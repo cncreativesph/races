@@ -21,14 +21,12 @@
     "locationP": "Bonifacio High Street, Taguig City",
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
-		"Race Day Photos",
-		"Race Kit Claiming Photos"
+		"Various Photographers"
       ],
       "photogsURL": [
-		"https://cncreatives.com/subscribe2",
 		"https://humblerunnerphoto.com/runbgc"
 	  ],
-	"notesP": "Race Day Photos - Pending Upload", 
+	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
   }, 	
@@ -44,7 +42,7 @@
 		"https://humblerunnerphoto.com/hello-kitty-run",
 		  "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
 	  ],
-	"notesP": "Race Day Photos - Pending Upload", 
+	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
   }, 	
