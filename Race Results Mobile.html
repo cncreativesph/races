@@ -4359,6 +4359,8 @@ for(const el of nodes){
 #finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #finisher-editor [data-preview-hint] {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-save-alternatives] {display:flex;flex-wrap:wrap;gap:8px}
+#finisher-editor [data-save-alternatives] .finisher-primary-download {flex:1 1 100%;background:#007aff;color:#fff;font-weight:900}
+#finisher-editor [data-save-alternatives] a[aria-disabled=true] {opacity:.45;pointer-events:none}
 #finisher-editor [data-save-alternatives] button, #finisher-editor [data-save-alternatives] a {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;text-align:center;flex:1 1 130px;border:1px solid var(--control-border,#484848);background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);font-weight:400}
 #finisher-editor .finisher-watermark-option {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;border:1px solid var(--card-border,#303030);border-radius:12px;background:var(--light-green,#202020);cursor:pointer}
 #finisher-editor .finisher-watermark-option input {display:block;flex:0 0 20px;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#007aff;appearance:auto;-webkit-appearance:checkbox;cursor:pointer}
@@ -4425,9 +4427,9 @@ for(const el of nodes){
  const alternatives = form.querySelector('[data-save-alternatives]');
  const alternateDownload = form.querySelector('[data-alt-download]');
  const sharePhoto = form.querySelector('[data-share-photo]');
- let previewTimer=0, previewJpeg='', previewBlobUrl='', pressTimer=0;
+ let previewTimer=0, previewJpeg='', previewBlobUrl='', previewBlob=null, previewRevision=0, pressTimer=0;
  function clearPreview(){
-   clearTimeout(previewTimer);previewTimer=0;previewJpeg='';
+   clearTimeout(previewTimer);previewTimer=0;previewJpeg='';previewBlob=null;previewRevision++;
    clearTimeout(pressTimer);pressTimer=0;
    if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl='';}
    preview.hidden=true;canvas.hidden=true;previewImage.removeAttribute('src');alternatives.hidden=true;
@@ -4444,27 +4446,56 @@ for(const el of nodes){
    if(!validEmail()||!fields.runner.value.trim()){
      clearPreview();canvas.hidden=false;return;
    }
+   if(androidDevice){
+     // Prepare the full-size JPEG off the click path. Avoid base64 copies on Android.
+     const revision=++previewRevision;
+     previewBlob=null;
+     updateControls();
+     canvas.hidden=false;
+     preview.hidden=true;
+     alternatives.hidden=true;
+     const fail=()=>{
+       if(revision!==previewRevision)return;
+       clearPreview();canvas.hidden=false;
+       status.textContent='Your device could not generate the full-resolution JPEG. Try a smaller photo.';
+       updateControls();
+     };
+     const done=blob=>{
+       if(revision!==previewRevision||!picture)return;
+       if(!blob||!blob.size){fail();return;}
+       try {
+         const nextUrl=URL.createObjectURL(blob);
+         const oldUrl=previewBlobUrl;
+         previewBlobUrl=nextUrl;previewBlob=blob;
+         previewImage.src=nextUrl;
+         alternateDownload.href=nextUrl;
+         if(oldUrl)setTimeout(()=>URL.revokeObjectURL(oldUrl),60000);
+         canvas.hidden=true;preview.hidden=false;alternatives.hidden=false;
+         alternateDownload.hidden=false;
+         sharePhoto.hidden=!(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function');
+         status.textContent='';updateControls();
+       }catch {fail();}
+     };
+     try {canvas.toBlob(done,'image/jpeg',.94);}catch {fail();}
+     return;
+   }
    try {
      const jpeg=currentJpeg();
      if(previewJpeg!==jpeg){
        previewJpeg=jpeg;
        if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl='';}
-       // iOS uses the same data-URL image that already supports native long press.
-       // Android uses a normal blob-backed image and a persistent download URL.
-       if(androidDevice){previewBlobUrl=URL.createObjectURL(jpegBlob(jpeg));previewImage.src=previewBlobUrl;}
-       else previewImage.src=jpeg;
+       // Keep the working iOS long-press image and desktop preview.
+       previewImage.src=jpeg;
      }
      canvas.hidden=true;
      preview.hidden=false;
-     alternatives.hidden=!androidDevice;
-     alternateDownload.hidden=!androidDevice;
-     if(androidDevice){alternateDownload.href=previewBlobUrl;}
-     sharePhoto.hidden=!androidDevice||!(typeof navigator.share==='function' && typeof navigator.canShare==='function' && typeof File==='function');
+     alternatives.hidden=true;
    } catch { clearPreview();canvas.hidden=true;status.textContent='Your device could not generate the full-resolution image. Try a smaller JPEG or PNG.'; }
  }
  function queuePreview(){
    clearTimeout(previewTimer);
-   // Debounce JPEG encoding while a runner is typing, not canvas rendering.
+   // Invalidate any older asynchronous Android JPEG when a field changes.
+   if(androidDevice){previewRevision++;previewBlob=null;updateControls();}
    previewTimer=setTimeout(refreshPreview,100);
  }
  const save = form.querySelector('[type=submit]');
@@ -4475,21 +4506,14 @@ for(const el of nodes){
  const ua=navigator.userAgent||'';
  const iosDevice=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const androidDevice=/Android/i.test(ua);
- // Keep only the long-press preview on Apple mobile devices.
- save.hidden=iosDevice;
+ // iOS retains long-press only. Android uses a genuine user-tapped download link.
+ save.hidden=iosDevice||androidDevice;
  alternatives.hidden=true;
- form.querySelector('[data-preview-hint]').textContent=androidDevice?'Use Save finisher photo or Browser download below.':'Long-press the photo to save it.';
- // Ordinary Safari/Chrome use the standard browser download path.
- // An explicit app identifier or typical embedded WebView UA selects the native path.
- // The native Android bridge is selected by feature detection, not by app UA markers.
- function prepareNativeDownload(){
-   if(!androidDevice||typeof window.WTN?.customFileDownload==='function'||document.querySelector('script[data-pixhero-wtn-sdk]'))return;
-   const script=document.createElement('script');
-   script.src='https://unpkg.com/webtonative@1.1.32/webtonative.min.js';
-   script.async=true;script.setAttribute('data-pixhero-wtn-sdk','');
-   document.head.appendChild(script);
+ if(androidDevice){
+   alternateDownload.textContent='SAVE FINISHER PHOTO';
+   alternateDownload.classList.add('finisher-primary-download');
  }
- prepareNativeDownload();
+ form.querySelector('[data-preview-hint]').textContent=androidDevice?'Tap Save finisher photo below, or long-press the image if supported.':'Long-press the photo to save it.';
  function jpegBlob(url=currentJpeg()){
    const bytes=atob(url.slice(url.indexOf(',')+1)), buffer=new Uint8Array(bytes.length);
    for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
@@ -4501,18 +4525,8 @@ for(const el of nodes){
    form.append(link);link.click();link.remove();
  }
  function requestPhotoDownload(blob){
-   const fileName='PixHero-Finisher.jpg';
    const downloadUrl=URL.createObjectURL(blob);
-   // Keep the native request's own URL alive even when the preview changes.
    setTimeout(()=>URL.revokeObjectURL(downloadUrl),300000);
-   const wtn=window.WTN;
-   // Do not rely on the WebView UA marker: custom Android UAs can omit it.
-   if(androidDevice&&typeof wtn?.customFileDownload==='function'){
-     try {
-       const result=wtn.customFileDownload({fileName,downloadUrl,mimeType:'image/jpeg',cookies:'',isBlob:true,userAgent:ua,openFileAfterDownload:false});
-       return {native:true,result};
-     } catch(_) { /* try an ordinary browser download */ }
-   }
    clickDownload(downloadUrl);return {native:false,result:null};
  }
  function loadSelectedImage(url){
@@ -4541,9 +4555,10 @@ for(const el of nodes){
    find.disabled=!!request || !validEmail() || (!!csvFile && !fields.lookupQuery.value.trim());
    // Optional watermark/network work never blocks a usable image. Validate names
    // and email on the save tap, so a missing value has a visible explanation.
-   save.hidden=iosDevice;
-   save.disabled=photoEditor.hidden || !picture || photoLoading;
+   save.hidden=iosDevice||androidDevice;
+   save.disabled=photoEditor.hidden || !picture || photoLoading || (androidDevice&&!previewBlob);
    alternateDownload.setAttribute('aria-disabled',String(save.disabled));
+   if(androidDevice){if(save.disabled)alternateDownload.removeAttribute('href');else alternateDownload.href=previewBlobUrl;}
    sharePhoto.disabled=save.disabled;
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
@@ -5054,7 +5069,7 @@ function placement(value){
    finally {if(session===editorSession)submitting=false;}
  }
  function savePhoto(){
-   if(iosDevice)return;
+   if(iosDevice||androidDevice)return;
    const session=editorSession;
    try {
      const prepared=prepareSave();if(!prepared)return;
@@ -5070,15 +5085,14 @@ function placement(value){
  form.onsubmit=e=>{e.preventDefault();savePhoto();};
  // A real, user-clicked anchor offers a second route without a synthetic click.
  alternateDownload.onclick=e=>{
-   if(iosDevice||save.disabled||!previewBlobUrl||!validEmail()||!fields.runner.value.trim()){e.preventDefault();return;}
-   status.textContent='Download requested. If nothing happens, open this race page in Chrome and recreate the photo.';
+   if(!androidDevice||save.disabled||!previewBlob||!previewBlobUrl||!validEmail()||!fields.runner.value.trim()){e.preventDefault();return;}
+   status.textContent='Download requested. Check Chrome Downloads. If no file appears, try Share / Save photo if available.';
    void collectAfterSave();
  };
  sharePhoto.onclick=()=>{
-   if(iosDevice)return;
+   if(!androidDevice||save.disabled||!previewBlob||!validEmail()||!fields.runner.value.trim())return;
    try {
-     const prepared=prepareSave();if(!prepared)return;
-     const file=new File([prepared.blob],'PixHero-Finisher.jpg',{type:'image/jpeg'});
+     const file=new File([previewBlob],'PixHero-Finisher.jpg',{type:'image/jpeg'});
      if(!navigator.canShare({files:[file]})){status.textContent='File sharing is unavailable. Try Browser download.';return;}
      const session=editorSession;
      navigator.share({files:[file]}).catch(error=>{if(session===editorSession&&error.name!=='AbortError')status.textContent='Sharing is unavailable. Try Browser download or open this race page in Chrome.';});
@@ -5089,9 +5103,9 @@ function placement(value){
  // cancel the system context menu or interfere with native photo saving.
  let pressX=0,pressY=0;
  function cancelPress(){clearTimeout(pressTimer);pressTimer=0;}
- function recordPress(){if(iosDevice&&!preview.hidden&&previewJpeg&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
+ function recordPress(){if((iosDevice||androidDevice)&&!preview.hidden&&(previewJpeg||previewBlob)&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
  previewImage.addEventListener('touchstart',e=>{
-   if(!iosDevice||e.touches.length!==1)return;
+   if(!(iosDevice||androidDevice)||e.touches.length!==1)return;
    cancelPress();pressX=e.touches[0].clientX;pressY=e.touches[0].clientY;
    pressTimer=setTimeout(recordPress,550);
  },{passive:true});
