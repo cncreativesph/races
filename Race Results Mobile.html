@@ -4355,6 +4355,11 @@ for(const el of nodes){
 #finisher-editor input::file-selector-button {font:inherit;color:var(--text-primary,#F3F3F3);background:var(--surface-hover,#292929);border:1px solid var(--control-border,#484848);border-radius:8px;padding:8px;margin-right:8px;cursor:pointer}
 #finisher-editor .finisher-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #finisher-editor canvas {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px}
+#finisher-editor [data-photo-preview] {display:grid;gap:8px;min-width:0}
+#finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#finisher-editor [data-preview-hint] {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8)}
+#finisher-editor [data-save-alternatives] {display:flex;flex-wrap:wrap;gap:8px}
+#finisher-editor [data-save-alternatives] button {flex:1 1 130px;border:1px solid var(--control-border,#484848);background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);font-weight:400}
 #finisher-editor .finisher-watermark-option {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;border:1px solid var(--card-border,#303030);border-radius:12px;background:var(--light-green,#202020);cursor:pointer}
 #finisher-editor .finisher-watermark-option input {display:block;flex:0 0 20px;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#007aff;appearance:auto;-webkit-appearance:checkbox;cursor:pointer}
 #finisher-editor button {min-height:44px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;line-height:1.4;cursor:pointer}
@@ -4393,9 +4398,17 @@ for(const el of nodes){
 <label>Overall rank<input name="rank" placeholder="4,420" maxlength="12"></label>
 </div>
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
-<canvas hidden aria-label="Finisher photo preview"></canvas>
+<canvas hidden aria-hidden="true"></canvas>
+<div data-photo-preview hidden>
+<img data-photo-image alt="Personalized finisher photo" draggable="false">
+<p data-preview-hint>Long-press the photo to save it.</p>
+</div>
 <p data-save-status role="status"></p>
 <button type="submit" disabled>Save finisher photo</button>
+<div data-save-alternatives hidden>
+<button type="button" data-alt-download>Alternate download</button>
+<button type="button" data-share-photo hidden>Share / Save photo</button>
+</div>
 </section>
 </form>
 </dialog>
@@ -4406,6 +4419,42 @@ for(const el of nodes){
  const fields = form.elements;
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
+ const preview = form.querySelector('[data-photo-preview]');
+ const previewImage = form.querySelector('[data-photo-image]');
+ const alternatives = form.querySelector('[data-save-alternatives]');
+ const alternateDownload = form.querySelector('[data-alt-download]');
+ const sharePhoto = form.querySelector('[data-share-photo]');
+ let previewTimer=0, previewJpeg='';
+ function clearPreview(){
+   clearTimeout(previewTimer);previewTimer=0;previewJpeg='';
+   preview.hidden=true;canvas.hidden=true;previewImage.removeAttribute('src');alternatives.hidden=true;
+ }
+ function currentJpeg(){
+   const url=canvas.toDataURL('image/jpeg',.94);
+   if(!url.startsWith('data:image/jpeg;base64,'))throw Error('JPEG encoding failed');
+   return url;
+ }
+ function refreshPreview(){
+   clearTimeout(previewTimer);previewTimer=0;
+   if(!picture)return;
+   // Keep the existing canvas preview until the required identity fields are filled.
+   if(!validEmail()||!fields.runner.value.trim()){
+     previewJpeg='';previewImage.removeAttribute('src');preview.hidden=true;alternatives.hidden=true;canvas.hidden=false;return;
+   }
+   try {
+     previewJpeg=currentJpeg();
+     if(previewImage.getAttribute('src')!==previewJpeg)previewImage.src=previewJpeg;
+     canvas.hidden=true;
+     preview.hidden=false;
+     alternatives.hidden=!(iosDevice||androidDevice);
+     sharePhoto.hidden=!(typeof navigator.share==='function' && typeof navigator.canShare==='function' && typeof File==='function');
+   } catch { previewJpeg='';previewImage.removeAttribute('src');preview.hidden=true;alternatives.hidden=true;canvas.hidden=false; }
+ }
+ function queuePreview(){
+   clearTimeout(previewTimer);
+   // Debounce JPEG encoding while a runner is typing, not canvas rendering.
+   previewTimer=setTimeout(refreshPreview,100);
+ }
  const save = form.querySelector('[type=submit]');
  const watermarkOption = form.querySelector('[data-watermark-option]');
  const status = form.querySelector('[data-save-status]');
@@ -4425,38 +4474,49 @@ for(const el of nodes){
    document.head.appendChild(script);
  }
  prepareNativeDownload();
- function jpegBlob(){
-   // Synchronous encoding preserves the original tap's user activation.
-   const url=canvas.toDataURL('image/jpeg',.94);
-   if(!url.startsWith('data:image/jpeg;base64,'))throw Error('JPEG encoding failed');
+ function jpegBlob(url=currentJpeg()){
    const bytes=atob(url.slice(url.indexOf(',')+1)), buffer=new Uint8Array(bytes.length);
    for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
    return new Blob([buffer],{type:'image/jpeg'});
  }
- function requestPhotoDownload(blob){
-   const fileName='PixHero-Finisher.jpg',downloadUrl=URL.createObjectURL(blob);
-   // Keep the URL alive for the native bridge to read asynchronously.
-   setTimeout(()=>URL.revokeObjectURL(downloadUrl),300000);
-   const wtn=window.WTN;
-   if(appWebView&&iosDevice&&typeof wtn?.downloadBlobFile==='function'){
-     try { const result=wtn.downloadBlobFile({fileName,downloadUrl,shareFileAfterDownload:false,openFileAfterDownload:false}); return {native:true,result}; }
-     catch(_) { /* fall back to browser download */ }
-   }
-   if(appWebView&&androidDevice&&typeof wtn?.customFileDownload==='function'){
-     try { const result=wtn.customFileDownload({fileName,downloadUrl,mimeType:'image/jpeg',cookies:'',isBlob:true,userAgent:ua,openFileAfterDownload:false}); return {native:true,result}; }
-     catch(_) { /* fall back to browser download */ }
-   }
+ function clickDownload(href){
    const link=document.createElement('a');
-   link.download=fileName;link.href=downloadUrl;
-   document.body.append(link);link.click();link.remove();
-   return {native:false,result:null};
+   link.download='PixHero-Finisher.jpg';link.href=href;
+   form.append(link);link.click();link.remove();
+ }
+ function requestPhotoDownload(blob,dataUrl,alternate=false){
+   // Alternate download restores the data URL path used before the native bridge.
+   if(alternate){clickDownload(dataUrl);return null;}
+   const fileName='PixHero-Finisher.jpg',downloadUrl=URL.createObjectURL(blob);
+   setTimeout(()=>URL.revokeObjectURL(downloadUrl),300000);
+   // On iOS WebToNative documents the named blob URL as its primary download path.
+   // The data URL alternative remains available even if native download is intercepted.
+   if(appWebView&&iosDevice){
+     clickDownload(downloadUrl+'?filename='+encodeURIComponent(fileName));return null;
+   }
+   const wtn=window.WTN;
+   if(appWebView&&androidDevice&&typeof wtn?.customFileDownload==='function'){
+     try { return wtn.customFileDownload({fileName,downloadUrl,mimeType:'image/jpeg',cookies:'',isBlob:true,userAgent:ua,openFileAfterDownload:false}); }
+     catch(_) { /* use the standard download link */ }
+   }
+   clickDownload(downloadUrl);return null;
  }
  function loadSelectedImage(url){
    return new Promise((resolve,reject)=>{
      const img=new Image();
-     img.onload=()=>img.naturalWidth&&img.naturalHeight?resolve(img):reject(Error('Invalid image'));
-     img.onerror=()=>reject(Error('Cannot open image'));
+     const timer=setTimeout(()=>finish(false),15000);
+     function finish(ok){clearTimeout(timer);img.onload=img.onerror=null;ok?resolve(img):reject(Error('Cannot open image'));}
+     img.onload=()=>finish(!!(img.naturalWidth&&img.naturalHeight));
+     img.onerror=()=>finish(false);
      img.src=url;
+   });
+ }
+ function readSelectedFile(file){
+   return new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>resolve(reader.result);
+     reader.onerror=reader.onabort=()=>reject(Error('Cannot read photo'));
+     reader.readAsDataURL(file);
    });
  }
  function validEmail(){
@@ -4465,7 +4525,11 @@ for(const el of nodes){
  }
  function updateControls(){
    find.disabled=!!request || !validEmail() || (!!csvFile && !fields.lookupQuery.value.trim());
-   save.disabled=photoEditor.hidden || submitting || photoLoading || !picture || !validEmail() || !fields.runner.value.trim();
+   // Optional watermark/network work never blocks a usable image. Validate names
+   // and email on the save tap, so a missing value has a visible explanation.
+   save.disabled=photoEditor.hidden || !picture || photoLoading;
+   alternateDownload.disabled=save.disabled;
+   sharePhoto.disabled=save.disabled;
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
  // redundant requests for the same name + email, including concurrent requests.
@@ -4690,6 +4754,7 @@ for(const el of nodes){
    ctx.textAlign='right';
    line(credit,w-left,eventY,creditSize,creditWidth);
    ctx.restore();
+   queuePreview();
  }
  function normalizedKey(text) {
   return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
@@ -4917,29 +4982,30 @@ function placement(value){
    editorSession++; submitting=false; photoLoading=false; collectedPairs=new Map(); generation++; picture=null; form.reset(); photoEditor.hidden=true; save.disabled=true;
    selectedDogCategory=selectedDistance=''; syncDogField();
    watermark=null; watermarkOption.hidden=true;
-   status.textContent=''; canvas.hidden=true; canvas.width=1; canvas.height=1;
+   status.textContent=''; clearPreview(); canvas.hidden=true; canvas.width=1; canvas.height=1;
  });
  fields.photo.onchange=async()=>{
    const ticket=++generation, file=fields.photo.files[0];
-   photoLoading=!!file; picture=null; watermark=null; watermarkOption.hidden=true; save.disabled=true; canvas.hidden=true; status.textContent='';
-   if(!file){updateControls();return;}
-   const url=URL.createObjectURL(file);
+   photoLoading=!!file; picture=null; watermark=null; watermarkOption.hidden=true; clearPreview(); status.textContent='';updateControls();
+   if(!file)return;
+   let url;
    status.textContent='Preparing your photo…';
    try {
-     const img=await loadSelectedImage(url); if(ticket!==generation) return;
+     let img;
+     try {url=URL.createObjectURL(file);img=await loadSelectedImage(url);}
+     catch {if(ticket!==generation)return;img=await loadSelectedImage(await readSelectedFile(file));}
+     if(ticket!==generation)return;
      const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
-     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-     // The photo is usable before the optional watermark finishes loading.
-     picture=img;render();canvas.hidden=false;status.textContent='Preparing optional watermark…';
-     // Missing files, bad filenames, CORS failures and slow connections never block creation.
+     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+     picture=img;render();refreshPreview();photoLoading=false;status.textContent='';updateControls();
+     // Load the optional watermark independently of the save button.
      let mark=null;
-     try { mark=await loadOptionalWatermark(watermarkUrl(img.naturalWidth>img.naturalHeight)); }
-     catch { mark=null; }
-     if(ticket!==generation) return;
-     watermark=mark; watermarkOption.hidden=!mark;
-     picture=img; render(); canvas.hidden=false; status.textContent=''; updateControls();
-   } catch { if(ticket===generation){picture=null;canvas.hidden=true;status.textContent='This photo could not be opened. Try a JPEG or PNG.';updateControls();} }
-   finally { URL.revokeObjectURL(url); if(ticket===generation){photoLoading=false;updateControls();} }
+     try {mark=await loadOptionalWatermark(watermarkUrl(img.naturalWidth>img.naturalHeight));}catch {}
+     if(ticket!==generation)return;
+     watermark=mark;watermarkOption.hidden=!mark;
+     if(mark){render();refreshPreview();}
+   } catch {if(ticket===generation){picture=null;clearPreview();status.textContent='This photo could not be opened. Try a JPEG or PNG.';}}
+   finally {if(url)URL.revokeObjectURL(url);if(ticket===generation){photoLoading=false;updateControls();}}
  };
  form.addEventListener('input',e=>{
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
@@ -4948,37 +5014,55 @@ function placement(value){
  fields.distance.addEventListener('change',()=>{syncDogField();render();});
  fields.rank.addEventListener('change',render);
  fields.includeWatermark.addEventListener('change',render);
- form.onsubmit=async e=>{
-   e.preventDefault(); if(photoEditor.hidden || !picture || photoLoading || submitting) return;
-   if(!validEmail()){fields.email.reportValidity();return;}
-   if(!fields.runner.value.trim()){fields.runner.reportValidity();return;}
-   const session=editorSession;
-   // A successful lookup was already submitted; manual entries use the second name field.
-   const matched=matchedCollection;
+ function prepareSave(){
+   if(photoEditor.hidden||!picture||photoLoading)return null;
+   if(!validEmail()){status.textContent='Enter a valid email address.';fields.email.focus();fields.email.reportValidity();return null;}
+   if(!fields.runner.value.trim()){status.textContent='Enter your full name.';fields.runner.focus();fields.runner.reportValidity();return null;}
+   render();refreshPreview();
+   const dataUrl=previewJpeg||currentJpeg();
+   return {dataUrl,blob:jpegBlob(dataUrl)};
+ }
+ async function collectAfterSave(){
+   if(submitting)return;
+   const session=editorSession,matched=matchedCollection;
    const data=matched?{...matched.data,category:matched.data.category||fields.distance.value.trim()}:{full_name:fields.runner.value.trim(),email:fields.email.value.trim(),race_name:raceLabel,category:fields.distance.value.trim()};
-   // Start the download during the original user gesture (important for mobile WebViews).
-   try {
-     render();
-     const download=requestPhotoDownload(jpegBlob());
-     status.textContent='Download requested.';
-     // The native API may return a Promise; do not report completion without confirmation.
-     if(download.result&&typeof download.result.then==='function'){
-       Promise.resolve(download.result).catch(()=>{if(session===editorSession)status.textContent='Download could not be started. Please try again.';});
-     }
-   } catch {status.textContent='Could not prepare the photo. Please try again.';return;}
-   submitting=true;updateControls();
+   submitting=true;
    try {
      if(matched){
-       // Do not send again after a successful lookup. Retry only if the earlier request failed.
        if(!(await matched.promise)){
          matched.promise=collectFinisher(data).then(()=>true,()=>false);
          if(!(await matched.promise))throw Error('Collection failed');
        }
      }else await collectFinisher(data);
-   }
-   catch {if(session===editorSession)status.textContent='Your information could not be saved. You can try saving again.';}
-   finally {if(session===editorSession){submitting=false;updateControls();}}
+   }catch { /* A network error must not prevent local saving. A later tap retries. */ }
+   finally {if(session===editorSession)submitting=false;}
+ }
+ function savePhoto(alternate=false){
+   const session=editorSession;
+   try {
+     const prepared=prepareSave();if(!prepared)return;
+     const result=requestPhotoDownload(prepared.blob,prepared.dataUrl,alternate);
+     status.textContent=(iosDevice||androidDevice)?'If the photo did not download, long-press the preview or use Alternate download.':'Download requested.';
+     if(result&&typeof result.then==='function')Promise.resolve(result).catch(()=>{
+       if(session===editorSession)status.textContent='Download could not be started. Long-press the preview or try Alternate download.';
+     });
+     void collectAfterSave();
+   }catch {status.textContent='Could not start the download. Long-press the preview to save it.';}
+ }
+ form.onsubmit=e=>{e.preventDefault();savePhoto();};
+ alternateDownload.onclick=()=>savePhoto(true);
+ sharePhoto.onclick=()=>{
+   try {
+     const prepared=prepareSave();if(!prepared)return;
+     const file=new File([prepared.blob],'PixHero-Finisher.jpg',{type:'image/jpeg'});
+     if(!navigator.canShare({files:[file]})){status.textContent='File sharing is unavailable. Long-press the preview or try Alternate download.';return;}
+     // Invoke sharing directly within the tap, before any asynchronous collection.
+     const session=editorSession;
+     navigator.share({files:[file]}).catch(error=>{if(session===editorSession&&error.name!=='AbortError')status.textContent='Sharing is unavailable. Try Alternate download.';});
+     void collectAfterSave();
+   }catch {status.textContent='Sharing is unavailable. Try Alternate download.';}
  };
+
 })();
 </script>
 </body></html>
