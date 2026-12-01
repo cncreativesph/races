@@ -9,6 +9,20 @@
     "photogsURL": [
       "https://www.sportograf.com/en/event/20089"
     ],
+        "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "resultsCsv": "2026 RockNRoll.csv",
+    "categoryColor": "#B24342",
+    "categoryTextColor": "#FFFFFF",
+    "watermarkPortrait": "2026 RockNRoll Portrait.png",
+    "watermarkLandscape": "2026 RockNRoll Landscape.png",
     "notesP": "",
     "resultsStatus": "Pending",
     "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
