@@ -17,6 +17,8 @@
 	{
     "nameP": "PalawanPay Trilogy Marathon MANILA",
 		    "organizer": "RUNRIO",
+			  "resultsCsv": "2026 PalawanPay.csv",
+						"categoryColor": "#FFD857",
     "locationP": "Mall of Asia",
     "dateP": "November 28, 2026",
     "listOfPhotogs": [
@@ -27,6 +29,15 @@
 		"https://humblerunnerphoto.com/palawanpay",
 		  "https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole"
 	  ],
+				"finisherFields": [
+  "distance",
+  "chipTime",
+  "gunTime",
+  "overallRank",
+  "genderPlace",
+  "ageGroupPlace",
+  "ageGroup"
+],
 	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew"
