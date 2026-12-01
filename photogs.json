@@ -1,2454 +1,2358 @@
-
-[{
+[
+  {
     "nameP": "AIA Rock ‘n’ Roll Manila",
     "locationP": "Quirino Grandstand, Manila",
-	
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
-		"Sportograf"
-      ],
-      "photogsURL": [
-		"https://www.sportograf.com/en/event/20089"
-	  ],
-	"notesP": "", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
-  }, 	
-	{
+      "Sportograf"
+    ],
+    "photogsURL": [
+      "https://www.sportograf.com/en/event/20089"
+    ],
+    "notesP": "",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
+  },
+  {
     "nameP": "PalawanPay Trilogy Marathon MANILA",
-
     "locationP": "Mall of Asia",
     "dateP": "November 28, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://humblerunnerphoto.com/palawanpay",
-		  "https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole"
-	  ],
-				"finisherFields": [
-  "distance",
-  "chipTime",
-  "gunTime",
-  "overallRank",
-"averagePace",
-  "genderPlace",
-  "ageGroupPlace",
-  "ageGroup"
-],
-				    "organizer": "RUNRIO",
-			  "resultsCsv": "2026 PalawanPay.csv",
-						"categoryColor": "#FFD857",
-		"categoryTextColor": "#000000",
-		"watermarkPortrait": "RUNRIO Portrait.png",
-"watermarkLandscape": "RUNRIO Landscape.png",
-	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://humblerunnerphoto.com/palawanpay",
+      "https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 PalawanPay.csv",
+    "categoryColor": "#FFD857",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew"
+  },
+  {
     "nameP": "Run BGC",
-		    "organizer": "RUNRIO",
-		  "resultsCsv": "2026 Run BGC.csv",
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Run BGC.csv",
     "locationP": "Bonifacio High Street, Taguig City",
     "dateP": "November 29, 2026",
-				"categoryColor": "#04959A",
+    "categoryColor": "#04959A",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/run-bgc-2026-humblerunner"
-	  ],
-		"finisherFields": [
-  "distance",
-  "chipTime",
-  "gunTime",
-  "overallRank",
-			"averagePace",
-  "genderPlace",
-  "ageGroupPlace",
-  "ageGroup"
-],
-		"watermarkPortrait": "RUNRIO Portrait.png",
-"watermarkLandscape": "RUNRIO Landscape.png",
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
-  }, 	
-	{
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/run-bgc-2026-humblerunner"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
+  },
+  {
     "nameP": "HELLO KITTY RUN",
-		    "organizer": "RUNRIO",
-  "resultsCsv": "2026 Hello Kitty.csv",
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Hello Kitty.csv",
     "locationP": "Mall of Asia",
     "dateP": "November 29, 2026",
-		"categoryColor": "#FF69B4",
-"watermarkPortrait": "RUNRIO Portrait.png",
-"watermarkLandscape": "RUNRIO Landscape.png",
+    "categoryColor": "#FF69B4",
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/hello-kitty-run-2026-humblerunner",
-		  "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
-	  ],
-		"finisherFields": [
-  "distance",
-  "chipTime",
-  "gunTime",
-  "overallRank",
-			"averagePace",
-  "genderPlace",
-  "ageGroupPlace",
-  "ageGroup"
-],
-	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hello-kitty-run-2026-humblerunner",
+      "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
+  },
+  {
     "nameP": "Nike After Dark Tour",
-    "locationP": "Quirino Grandstand, Manila", 
+    "locationP": "Quirino Grandstand, Manila",
     "dateP": "November 21, 2026",
     "listOfPhotogs": [
-		"FREE PHOTOS BY CN CREATIVES"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/events/nike-after-dark-tour-ph-manila-2026"
-	  ],
-	"notesP": "All photos are FREE courtesy of NIKE", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://www.nikeapp-exp.com/afterdarktour/results/manila/"
-  }, 	
-	{
+      "FREE PHOTOS BY CN CREATIVES"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/nike-after-dark-tour-ph-manila-2026"
+    ],
+    "notesP": "All photos are FREE courtesy of NIKE",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://www.nikeapp-exp.com/afterdarktour/results/manila/"
+  },
+  {
     "nameP": "SANTE BARLEY TRILOGY RUN ASIA - NATIONAL FINALS",
     "locationP": "Mall of Asia",
     "dateP": "November 22, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-national-finals?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
-		  "https://findmyshots.com/s/qiLRtPM7"
-	  ],
-						"finisherFields": [
-  "distance",
-  "chipTime",
-  "gunTime",
-  "overallRank",
-"averagePace",
-  "genderPlace",
-  "ageGroupPlace",
-  "ageGroup"
-],
-				    "organizer": "RUNRIO",
-			  "resultsCsv": "2026 TRA Finals.csv",
-						"categoryColor": "#2C7803",
-		"categoryTextColor": "#FFFFFF",
-		"watermarkPortrait": "2026 TRA Finals Portrait.png",
-"watermarkLandscape": "2026 TRA Finals Landscape.png",
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
-  }, 	
-		{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-national-finals?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
+      "https://findmyshots.com/s/qiLRtPM7"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 TRA Finals.csv",
+    "categoryColor": "#2C7803",
+    "categoryTextColor": "#FFFFFF",
+    "watermarkPortrait": "2026 TRA Finals Portrait.png",
+    "watermarkLandscape": "2026 TRA Finals Landscape.png",
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
+  },
+  {
     "nameP": "HOKA MIDNIGHT RUN ASIA",
     "locationP": "Clark Parade Grounds, Pampanga",
     "dateP": "November 14, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-humblerunner",
-		  "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-genuinesole"
-		 
-
-	  ],
-							"finisherFields": [
-  "distance",
-  "chipTime",
-  "gunTime",
-  "overallRank",
-"averagePace",
-  "genderPlace",
-  "ageGroupPlace",
-  "ageGroup"
-],
-				    "organizer": "RUNRIO",
-			  "resultsCsv": "2026 HOKA Clark.csv",
-						"categoryColor": "#C4FF01",
-		"categoryTextColor": "#000000",
-		"watermarkPortrait": "RUNRIO Portrait.png",
-"watermarkLandscape": "RUNRIO Landscape.png",
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-humblerunner",
+      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 HOKA Clark.csv",
+    "categoryColor": "#C4FF01",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
+  },
+  {
     "nameP": "RUN ORTIGAS",
     "locationP": "Ortigas East, Pasig",
     "dateP": "November 15, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/run-ortigas-2026-humblerunner"
-	  ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4"
-  }, 	
-	{
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/run-ortigas-2026-humblerunner"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4"
+  },
+  {
     "nameP": "HI-PRECISION RUN FOR YOUR LIFE",
     "locationP": "Filinvest, Alabang",
     "dateP": "November 8, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/hi-precision-diagnostics-run-for-your-life-2026-hu",
-		  "https://findmyshots.com/s/hi-precision-diagnostics-run-for-your-life-2026-ge"
-      ],
-	"notesP": "Upload complete. Using bib number displays more photos", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/shaprmj6f3ekq5hd"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hi-precision-diagnostics-run-for-your-life-2026-hu",
+      "https://findmyshots.com/s/hi-precision-diagnostics-run-for-your-life-2026-ge"
+    ],
+    "notesP": "Upload complete. Using bib number displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/shaprmj6f3ekq5hd"
+  },
+  {
     "nameP": "MCDONALD'S STRIPES RUN",
     "locationP": "Clark, Pampanga",
     "dateP": "November 7, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/mcdonalds-stripes-run-purple-edition-clark-humbler" ,
-		  ""
-      ],
-	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
-	"resultsStatus": "No Result",
-	 "resultsURL": ""
-  }, 	
-	{
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/mcdonalds-stripes-run-purple-edition-clark-humbler",
+      ""
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
     "nameP": "Lactacyd Women's Run PH",
     "locationP": "Ayala, Makati",
     "dateP": "October 25, 2026",
     "listOfPhotogs": [
-		"Genuine Sole",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/lactacyd-womens-run-ph-makati-genuinesole",
-		  "https://findmyshots.com/s/lactacyd-womens-run-ph-makati-humblerunner"
-      ],
-	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
-	
-	 "resultsURL": "https://results.raceroster.com/v3/events/netujcrgfgj3q2br"
+      "Genuine Sole",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/lactacyd-womens-run-ph-makati-genuinesole",
+      "https://findmyshots.com/s/lactacyd-womens-run-ph-makati-humblerunner"
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsURL": "https://results.raceroster.com/v3/events/netujcrgfgj3q2br"
   },
-	{
+  {
     "nameP": "Clark City Marathon Finale",
     "locationP": "Clark, Pampanga",
     "dateP": "October 18, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://momentping.com/run/clark-city-marathon-finale"
-      ],
-	 "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2026"
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/clark-city-marathon-finale"
+    ],
+    "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2026"
   },
-	{
+  {
     "nameP": "PCSO Charity Run",
     "locationP": "Ayala, Makati",
     "dateP": "October 18, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/pcso-charity-run-2026-humblerunner" ,
-		  "https://findmyshots.com/s/pcso-charity-run-2026-genuinesole"
-      ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://results.raceroster.com/v3/events/59qtfbpjatx2ag7t"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/pcso-charity-run-2026-humblerunner",
+      "https://findmyshots.com/s/pcso-charity-run-2026-genuinesole"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/59qtfbpjatx2ag7t"
+  },
+  {
     "nameP": "Yakult 10-Miler Run",
     "locationP": "Mall of Asia",
     "dateP": "October 18, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-humblerunner" ,
-		  "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-genuinesole"
-      ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	"resultsStatus": "Pending",
-	 "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-humblerunner",
+      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-genuinesole"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/"
+  },
+  {
     "nameP": "PUMA Manila Half Marathon",
     "locationP": "Mall of Asia",
     "dateP": "October 11, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-manila-h" ,
-		  "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-manila-g"
-      ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-
-	 "resultsURL": "https://results.raceroster.com/v3/events/x7vsdfsrd6fdpx6m"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-manila-h",
+      "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-manila-g"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsURL": "https://results.raceroster.com/v3/events/x7vsdfsrd6fdpx6m"
+  },
+  {
     "nameP": "JCO Run Philippines",
     "locationP": "Mall of Asia",
     "dateP": "October 10, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-		
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/jco-run-2026-humblerunner",
-		  "https://findmyshots.com/s/jco-run-2026-genuinesole"
-      ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-
-	 "resultsURL": "https://results.raceroster.com/v3/events/v54b25jeccd77jvj"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/jco-run-2026-humblerunner",
+      "https://findmyshots.com/s/jco-run-2026-genuinesole"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsURL": "https://results.raceroster.com/v3/events/v54b25jeccd77jvj"
+  },
+  {
     "nameP": "Sunnies Run",
     "locationP": "Ayala, Makati",
     "dateP": "October 4, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/sunnies-run-2026-humblerunner" ,
-		  "https://findmyshots.com/s/sunnies-run-2026-genuinesole"
-      ],
-	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
-	 "resultsURL": "https://results.raceroster.com/v3/events/4ajkh227rp77v2fv"
-  }, 	
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/sunnies-run-2026-humblerunner",
+      "https://findmyshots.com/s/sunnies-run-2026-genuinesole"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsURL": "https://results.raceroster.com/v3/events/4ajkh227rp77v2fv"
+  },
+  {
     "nameP": "Pokemon RUN 30 - Day 1 and 2",
     "locationP": "Mall of Asia",
     "dateP": "October 3, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/pokemon-run-30-humblerunner" ,
-		  "https://findmyshots.com/s/pokemon-run-30-genuinesole"
-      ],
-	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
-	"resultsStatus": "No Result",
-	 "resultsURL": ""
-  }, 	
-
-	{
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/pokemon-run-30-humblerunner",
+      "https://findmyshots.com/s/pokemon-run-30-genuinesole"
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
     "nameP": "Pokemon RUN 30 - Race Pack Collection",
     "locationP": "Mall of Asia",
     "dateP": "September 28, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/pokemon-run-30-humblerunner"
-      ],
-		"notesP": "Use facial recognition to see your photos"
-  }, 	 	
-	{
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/pokemon-run-30-humblerunner"
+    ],
+    "notesP": "Use facial recognition to see your photos"
+  },
+  {
     "nameP": "Disney Run Philippines",
     "locationP": "Mall of Asia",
     "dateP": "September 27, 2026",
-    
     "listOfPhotogs": [
-	"Humble Runner",
-		"Genuine Sole"
-		
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
-		  "https://findmyshots.com/s/disney-run-philippines-2026-genuinesole"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/tpcce23xxkmwfy2x"
-	
-      
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
+      "https://findmyshots.com/s/disney-run-philippines-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/tpcce23xxkmwfy2x"
   },
   {
     "nameP": "One Piece Run",
     "locationP": "Mall of Asia",
     "dateP": "September 26, 2026",
-    
     "listOfPhotogs": [
-	"Humble Runner",
-		"Genuine Sole"
-		
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/one-piece-run-2026-humblerunner",
-		  "https://findmyshots.com/s/one-piece-run-2026-genuinesole"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v2/en-US/results/cj3phyhjh7aja6te/results"
-	
-      
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/one-piece-run-2026-humblerunner",
+      "https://findmyshots.com/s/one-piece-run-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v2/en-US/results/cj3phyhjh7aja6te/results"
   },
   {
     "nameP": "Singlife One Clark International Marathon",
     "locationP": "Clark Parade Grounds, Pampanga",
     "dateP": "September 20, 2026",
-    
     "listOfPhotogs": [
-	"CN Creatives",
-		"Genuine Sole"
-		
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-cnc",
-		"https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu"
-	
-      
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-cnc",
+      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu"
   },
-{
+  {
     "nameP": "Disney Run Race Pack Collection",
     "locationP": "Mall of Asia",
     "dateP": "September 21, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581"
-      ]
-  }, 	 	
-{
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581"
+    ]
+  },
+  {
     "nameP": "Sagisag Half Marathon",
     "locationP": "Mall of Asia",
     "dateP": "September 19, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com"
-      ],
-	 "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/"
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/"
   },
   {
     "nameP": "The Music Run Manila",
     "locationP": "Mall of Asia",
     "dateP": "September 13, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/the-music-run-manila-humblerunner"
-      ],
-	  "resultsStatus": "No Result",
-	 "resultsURL": ""
-  },{
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/the-music-run-manila-humblerunner"
+    ],
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Ayala, Makati",
     "dateP": "September 13, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-humblerunn",
-		"https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-genuinesol"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/g2m6n4vhv92gsjv2"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-humblerunn",
+      "https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-genuinesol"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/g2m6n4vhv92gsjv2"
   },
-	{
+  {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 3",
     "locationP": "Mall of Asia",
     "dateP": "September 6, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/sante-barley-trilogy-run-asia-2026-manila-leg-3-hu",
-		"https://findmyshots.com/s/sante-barley-trilogy-run-asia-2026-manila-leg-3-ge"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/g4rcz74666fvnuz6"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/sante-barley-trilogy-run-asia-2026-manila-leg-3-hu",
+      "https://findmyshots.com/s/sante-barley-trilogy-run-asia-2026-manila-leg-3-ge"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/g4rcz74666fvnuz6"
   },
   {
     "nameP": "CAR-FREE SUNDAYS AT AYALA AVE. TURNS 3",
     "locationP": "Ayala, Makati",
     "dateP": "September 6, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/car-free-sundays-at-ayala-ave-turns-3-humblerunner"
-	  ],
-	    "resultsStatus": "No Result",
-	 "resultsURL": ""
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/car-free-sundays-at-ayala-ave-turns-3-humblerunner"
+    ],
+    "resultsStatus": "No Result",
+    "resultsURL": ""
   },
   {
     "nameP": "Spider-Man Web Warriors Run",
     "locationP": "Mall of Asia",
     "dateP": "September 5, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/spider-man-web-warriors-run-2026-humblerunner",
-		"https://findmyshots.com/s/spider-man-web-warriors-run-2026-genuinesole"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/jqmax6e5khn2vkef"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/spider-man-web-warriors-run-2026-humblerunner",
+      "https://findmyshots.com/s/spider-man-web-warriors-run-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/jqmax6e5khn2vkef"
   },
   {
     "nameP": "Decathlon Run",
     "locationP": "Mall of Asia",
     "dateP": "August 30, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/decathlon-run-2026-humblerunner",
-		"https://findmyshots.com/s/decathlon-run-2026-genuinesole"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/esbd72u9rqay3ur3"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/decathlon-run-2026-humblerunner",
+      "https://findmyshots.com/s/decathlon-run-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/esbd72u9rqay3ur3"
   },
-	{
+  {
     "nameP": "Mercury Suki Dash",
     "locationP": "Filinvest, Alabang",
     "dateP": "August 30, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/mercury-drug-suki-dash-2026-humblerunner",
-		"https://findmyshots.com/s/mercury-drug-suki-dash-2026-genuinesole"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/r4yc627stu9xzszs"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/mercury-drug-suki-dash-2026-humblerunner",
+      "https://findmyshots.com/s/mercury-drug-suki-dash-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/r4yc627stu9xzszs"
   },
-	{
+  {
     "nameP": "PUMA Clark City Half Marathon",
     "locationP": "Clark, Pampanga",
     "dateP": "August 23, 2026",
     "listOfPhotogs": [
-		"CN Creatives"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-clark-cn"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg"
-  }, {
+      "CN Creatives"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-clark-cn"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg"
+  },
+  {
     "nameP": "Great UP Run",
     "locationP": "UP Diliman",
     "dateP": "August 23, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-	
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/the-great-up-run-2026-humblerunner",
-		"https://findmyshots.com/s/the-great-up-run-2026-genuinesole"
-	  ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/fc965ueh5umbs9y9"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/the-great-up-run-2026-humblerunner",
+      "https://findmyshots.com/s/the-great-up-run-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/fc965ueh5umbs9y9"
   },
   {
     "nameP": "Zeus Olympus Run",
     "locationP": "Mall of Asia",
     "dateP": "August 23, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/"
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/"
   },
-    {
+  {
     "nameP": "IRUNPH Agri Run",
     "locationP": "Filinvest, Alabang",
     "dateP": "August 23, 2026",
-	"listOfPhotogs": [
-		""
-      ],
+    "listOfPhotogs": [
+      ""
+    ],
     "photogsURL": [
-		""
-      ],
-	"resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026"
+      ""
+    ],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026"
   },
-	{
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "UP Diliman",
     "dateP": "August 16, 2026",
     "listOfPhotogs": [
-		"Various Photographers",
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-cncreative",
-		"https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-humblerunn",
-		"https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-genuinesol"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/wey5tabdnmdhz4s4"
+      "Various Photographers",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-cncreative",
+      "https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-humblerunn",
+      "https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-genuinesol"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/wey5tabdnmdhz4s4"
   },
   {
     "nameP": "Bulacan Marathon",
     "locationP": "Pulilan, Bulacan",
     "dateP": "August 9, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://momentping.com/run/bulacan-marathon"
-      ],
-	"resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/"
+      "https://momentping.com/run/bulacan-marathon"
+    ],
+    "resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/"
   },
   {
     "nameP": "Angat Bayanihan Run",
     "locationP": "Ayala, Makati",
     "dateP": "July 19, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://momentping.com/run/angat-bayanihan-run-2026"
-      ],
-	"resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/"
+      "https://momentping.com/run/angat-bayanihan-run-2026"
+    ],
+    "resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/"
   },
   {
     "nameP": "Takbo para sa Kalikasan - Water Run",
     "locationP": "Quirino Grandstand, Manila",
     "dateP": "July 26, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
-      ],
-	"resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/"
+      "https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/"
   },
   {
     "nameP": "Takbo para sa Kalikasan - Fire Run",
     "locationP": "Quirino Grandstand, Manila",
     "dateP": "May 24, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
-
-	"resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/"
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/"
   },
-   {
+  {
     "nameP": "Kik’s Fun Run",
     "locationP": "Mall of Asia",
     "dateP": "August 1, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/"
+      "https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/"
   },
-     {
+  {
     "nameP": "I Am a Patriot: Takbo Para sa Bayan",
     "locationP": "Mall of Asia",
     "dateP": "July 25, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/"
+      "https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/"
   },
-{
+  {
     "nameP": "Colorfest ACER Electric AI Night Run",
     "locationP": "Mall of Asia",
     "dateP": "August 1, 2026",
     "listOfPhotogs": [
-		"CN Creatives",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/colorfest-electric-night-run-cncreatives",
-		  "https://findmyshots.com/events/colorfest-electric-night-run?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
-      ],
- "resultsURL": "https://registration.hyvesport.com/results/colorfest-electric-night-run-2026#/"
-
-  }	,
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/colorfest-electric-night-run-cncreatives",
+      "https://findmyshots.com/events/colorfest-electric-night-run?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/colorfest-electric-night-run-2026#/"
+  },
   {
     "nameP": "EastWest Dream Run",
     "locationP": "Filinvest, Alabang",
     "dateP": "August 2, 2026",
     "listOfPhotogs": [
-		"CN Creatives",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/eastwest-dream-run-2026-manila-cncreatives",
-		  "https://findmyshots.com/s/eastwest-dream-run-2026-manila-genuinesole"
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/njd93zjzpgpf79n3/"
-
-  }	,
-	{
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/eastwest-dream-run-2026-manila-cncreatives",
+      "https://findmyshots.com/s/eastwest-dream-run-2026-manila-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/njd93zjzpgpf79n3/"
+  },
+  {
     "nameP": "MILO Marathon Walk, Run, & Roll",
     "locationP": "UP Diliman",
     "dateP": "July 26, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/milo-walk-run-and-roll-2026-cncreatives"
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/6xu57r9nbwmcmqdv/race/301397"
-
-  }	,
-	{
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/milo-walk-run-and-roll-2026-cncreatives"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/6xu57r9nbwmcmqdv/race/301397"
+  },
+  {
     "nameP": "HOKA Midnight Run Asia",
     "locationP": "Mall of Asia",
     "dateP": "July 18, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole",
-		"Other Photographers"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/hoka-midnight-run-asia-manila-humblerunner",
-		  "https://findmyshots.com/s/hoka-midnight-run-asia-manila-genuinesole",
-		  "https://findmyshots.com/s/hoka-midnight-run-asia-manila-cncreatives"
-		  
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/q724byhd9axbcajr"
-
+      "Humble Runner",
+      "Genuine Sole",
+      "Other Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hoka-midnight-run-asia-manila-humblerunner",
+      "https://findmyshots.com/s/hoka-midnight-run-asia-manila-genuinesole",
+      "https://findmyshots.com/s/hoka-midnight-run-asia-manila-cncreatives"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/q724byhd9axbcajr"
   },
-	{
+  {
     "nameP": "PUMA Philippine Half Marathon",
     "locationP": "SM City Iloilo",
     "dateP": "July 12, 2026",
-
- "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4"
-
+    "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4"
   },
   {
     "nameP": "Singlife Cebu International Marathon",
     "locationP": "SM Seaside City, Cebu",
     "dateP": "July 12, 2026",
     "listOfPhotogs": [
-		"Various Photographers"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/events/singlife-cebu-international-marathon-2026?organization=smoothfinishphotography"
-		  
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5"
-
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/singlife-cebu-international-marathon-2026?organization=smoothfinishphotography"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5"
   },
   {
     "nameP": "REV Tri-City Half Marathon",
     "locationP": "Quirino, Grandstand",
     "dateP": "April 12, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"AR Sports PH",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-		  "https://photos.humblerunnerphoto.com/galleries/rev-manila-half-marathon",
-		  "https://photos.arsportsph.com/galleries/rev-manila-half-marathon",
-		  "https://photos.phrunningoverload.com/galleries/rev-manila-half-marathon"
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/efttfjdrbqe75cbe"
+      "Humble Runner",
+      "AR Sports PH",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/rev-manila-half-marathon",
+      "https://photos.arsportsph.com/galleries/rev-manila-half-marathon",
+      "https://photos.phrunningoverload.com/galleries/rev-manila-half-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/efttfjdrbqe75cbe"
   },
-	{
+  {
     "nameP": "REV Tri-City Half Marathon",
     "locationP": "Ayala, Makati",
     "dateP": "July 5, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/rev-tri-city-half-marathon-makati-2026-humblerunne",
-		  "https://findmyshots.com/s/rev-tri-city-half-marathon-makati-2026-genuinesole"
-		  
-      ],
- "resultsURL": "https://results.raceroster.com/v3/events/phx6heb9et3yrdgj"
-
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/rev-tri-city-half-marathon-makati-2026-humblerunne",
+      "https://findmyshots.com/s/rev-tri-city-half-marathon-makati-2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/phx6heb9et3yrdgj"
   },
-	{
+  {
     "nameP": "Wilcon 10-Miler Run",
     "locationP": "Parqal, Paranaque",
     "dateP": "June 21, 2026",
     "listOfPhotogs": [
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
-		  
-
-
-      ],
-	 "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026"
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
+    ],
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026"
   },
   {
     "nameP": "Pride Run",
     "locationP": "Mall of Asia",
     "dateP": "June 21, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/priderun2026-humblerunner",
-		  "https://findmyshots.com/s/priderun2026-genuinesole"
-		  
-
-
-      ],
-	  	 "resultsURL": "https://results.raceroster.com/v3/events/jc3agsvvqd45zmzy"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/priderun2026-humblerunner",
+      "https://findmyshots.com/s/priderun2026-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/jc3agsvvqd45zmzy"
   },
-	{
+  {
     "nameP": "Just One Fun Run",
     "locationP": "Vermosa, Cavite",
     "dateP": "June 20, 2026",
     "listOfPhotogs": [
-		"CN Creatives",
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://photos.cncreatives.com/galleries/just-one-fun-run",
-		  "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
-		  "https://photos.genuinesole.com/galleries/just-one-fun-run"
-		  
-
-
-      ],
-	  	 "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/"
-  },{
+      "CN Creatives",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/just-one-fun-run",
+      "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
+      "https://photos.genuinesole.com/galleries/just-one-fun-run"
+    ],
+    "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/"
+  },
+  {
     "nameP": "Galaxy Manila Marathon",
     "locationP": "Mall of Asia",
     "dateP": "June 12, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"RUNRIO",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/galaxymanilamarathon-humblerunner",
-		  "https://findmyshots.com/s/galaxymanilamarathon-cncreatives",
-		  "https://findmyshots.com/s/galaxymanilamarathon-genuinesole"
-		  
-
-
-      ],
-	  	 "resultsURL": "https://results.raceroster.com/v3/events/nhm6zm2wjwcy4ajk"
+      "Humble Runner",
+      "RUNRIO",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/galaxymanilamarathon-humblerunner",
+      "https://findmyshots.com/s/galaxymanilamarathon-cncreatives",
+      "https://findmyshots.com/s/galaxymanilamarathon-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/nhm6zm2wjwcy4ajk"
   },
   {
     "nameP": "Galaxy Manila Marathon - Kit Claiming",
     "locationP": "Mall of Asia",
     "dateP": "June 9, 2026",
     "listOfPhotogs": [
-		"RUNRIO"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/galaxymanilamarathon-cncreatives"
-		  
-
-
-      ]
+      "RUNRIO"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/galaxymanilamarathon-cncreatives"
+    ]
   },
-	  {
+  {
     "nameP": "BPI Best Life Run",
     "locationP": "Ayala, Makati City",
     "dateP": "June 7, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole",
-		"CN Creatives"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/bpibestliferun2026-humblerunner",
-		  "http://findmyshots.com/events/bpi-bestliferun-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14",
-		  "https://findmyshots.com/s/freephotosbpi"
-		  
-
-
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/pgnru5c7sxx6mzd2/"
+      "Humble Runner",
+      "Genuine Sole",
+      "CN Creatives"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/bpibestliferun2026-humblerunner",
+      "http://findmyshots.com/events/bpi-bestliferun-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14",
+      "https://findmyshots.com/s/freephotosbpi"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/pgnru5c7sxx6mzd2/"
   },
-	  {
+  {
     "nameP": "SpongeBob Run",
     "locationP": "Ayala, Makati City",
     "dateP": "May 31, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/spongebobrun2026-humblerunner"
-		  
-
-
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/a5352rsegepwedst"
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/spongebobrun2026-humblerunner"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/a5352rsegepwedst"
   },
   {
     "nameP": "JCI Manila Colorfest Carnival Run",
     "locationP": "Mall of Asia",
     "dateP": "May 31, 2026",
     "listOfPhotogs": [
-		"PH Running Overload",
-		"CN Creatives",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://photos.phrunningoverload.com/galleries/jci-manila-colorfest-carnival-run",
-		"https://photos.cncreatives.com/galleries/jci-manila-colorfest-carnival-run",
-		"https://photos.genuinesole.com/galleries/jci-colorfest-2026"
-      ],
-	 "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/"
+      "PH Running Overload",
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.phrunningoverload.com/galleries/jci-manila-colorfest-carnival-run",
+      "https://photos.cncreatives.com/galleries/jci-manila-colorfest-carnival-run",
+      "https://photos.genuinesole.com/galleries/jci-colorfest-2026"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/"
   },
- {
+  {
     "nameP": "Sparkle Run",
     "locationP": "Quirino Grandstand, Manila",
     "dateP": "May 30, 2026",
     "listOfPhotogs": [
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/sparklerun2026-humblerunner"
-		  
-
-
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/r5mjw26dkr3zraup"
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/sparklerun2026-humblerunner"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/r5mjw26dkr3zraup"
   },
-
-	  {
+  {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 2",
     "locationP": "Mall of Asia",
     "dateP": "May 17, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/s/thesantbarley-humblerunner",
-		  "https://findmyshots.com/s/thesantbarley-genuinesole"
-		  
-
-
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/j9trcswn72bj3de4"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/thesantbarley-humblerunner",
+      "https://findmyshots.com/s/thesantbarley-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/j9trcswn72bj3de4"
   },
   {
     "nameP": "Panasonic Run",
     "locationP": "Mall of Asia",
     "dateP": "May 16, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		  "https://findmyshots.com/events/7427cdb1-b90c-4bc1-915c-a025cb25ae7c?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
-		  "https://findmyshots.com/events/panasonic-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/mq2bd3akce6nereg"
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/7427cdb1-b90c-4bc1-915c-a025cb25ae7c?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
+      "https://findmyshots.com/events/panasonic-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/mq2bd3akce6nereg"
   },
   {
     "nameP": "Popeye Run Manila",
     "locationP": "CCP Complex, Pasay City",
     "dateP": "May 9, 2026",
     "listOfPhotogs": [
-        "Run Zion"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
-      ],
-	 "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/"
+      "Run Zion"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
+    ],
+    "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/"
   },
   {
     "nameP": "Star Wars Night Run",
     "locationP": "Mall of Asia",
     "dateP": "May 3, 2026",
     "listOfPhotogs": [
-		"CN Creatives x Smooth Finish",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-	  "https://photos.runrioinc.com/galleries/star-wars-night-run",
-		"https://photos.genuinesole.com/galleries/star-wars-night-run",
-		"https://photos.phrunningoverload.com/galleries/star-wars-night-run",
-		"https://photos.arsportsph.com/galleries/star-wars-night-run",
-		"https://photos.humblerunnerphoto.com/galleries/star-wars-night-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/skek7a5u9zy6atvp"
+      "CN Creatives x Smooth Finish",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.runrioinc.com/galleries/star-wars-night-run",
+      "https://photos.genuinesole.com/galleries/star-wars-night-run",
+      "https://photos.phrunningoverload.com/galleries/star-wars-night-run",
+      "https://photos.arsportsph.com/galleries/star-wars-night-run",
+      "https://photos.humblerunnerphoto.com/galleries/star-wars-night-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/skek7a5u9zy6atvp"
   },
   {
     "nameP": "Southstar Drug Run for Wellness",
     "locationP": "UP DILIMAN",
     "dateP": "April 26, 2026",
     "listOfPhotogs": [
-        "AR Sports PH"
-      ],
-      "photogsURL": [
-        "https://photos.arsportsph.com/galleries/southstar2026"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/3np5gq22c3kb64mu"
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.arsportsph.com/galleries/southstar2026"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/3np5gq22c3kb64mu"
   },
   {
     "nameP": "QuakerFit Run",
     "locationP": "Ayala, Makati City",
     "dateP": "April 26, 2026",
     "listOfPhotogs": [
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://photos.genuinesole.com/galleries/quaker-fit-run",
-		"https://photos.phrunningoverload.com/galleries/quakerfit-run",
-		"https://photos.humblerunnerphoto.com/galleries/quakerfit-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/asfmbwnqdefv4mzg"
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/quaker-fit-run",
+      "https://photos.phrunningoverload.com/galleries/quakerfit-run",
+      "https://photos.humblerunnerphoto.com/galleries/quakerfit-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/asfmbwnqdefv4mzg"
   },
   {
     "nameP": "TECNO CAMON 50 Series Earth Day Run",
     "locationP": "Mall of Asia",
     "dateP": "April 19, 2026",
     "listOfPhotogs": [
-		"CN Creatives X Smooth x Stories",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://photos.runrioinc.com/galleries/2026EarthDayRun",
-		"https://photos.genuinesole.com/galleries/earth-day-run-manila-2026",
-		"https://photos.phrunningoverload.com/galleries/tecno-camon-earth-day-run",
-		"https://photos.arsportsph.com/galleries/tecno-camon-earth-day-run",
-		"https://photos.humblerunnerphoto.com/galleries/tecno-camon-earth-day-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/nsuvcuncnahb5z3e"
+      "CN Creatives X Smooth x Stories",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.runrioinc.com/galleries/2026EarthDayRun",
+      "https://photos.genuinesole.com/galleries/earth-day-run-manila-2026",
+      "https://photos.phrunningoverload.com/galleries/tecno-camon-earth-day-run",
+      "https://photos.arsportsph.com/galleries/tecno-camon-earth-day-run",
+      "https://photos.humblerunnerphoto.com/galleries/tecno-camon-earth-day-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/nsuvcuncnahb5z3e"
   },
   {
     "nameP": "The Music Run Manila",
     "locationP": "Filinvest, Alabang",
     "dateP": "May 9, 2026",
     "listOfPhotogs": [
-		"AR Sports PH",
-		"Humble Runner",
-		"CN Creatives",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-		"https://photos.arsportsph.com/galleries/the-music-run-manila",
-		"https://photos.humblerunnerphoto.com/galleries/the-music-run-manila",
-		"https://photos.cncreatives.com/galleries/the-music-run-manila",
-		"https://photos.genuinesole.com/galleries/the-music-run-2026"
-      ] ,
-	  "resultsStatus": "No Result"
+      "AR Sports PH",
+      "Humble Runner",
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.arsportsph.com/galleries/the-music-run-manila",
+      "https://photos.humblerunnerphoto.com/galleries/the-music-run-manila",
+      "https://photos.cncreatives.com/galleries/the-music-run-manila",
+      "https://photos.genuinesole.com/galleries/the-music-run-2026"
+    ],
+    "resultsStatus": "No Result"
   },
   {
     "nameP": "Hades Olympus Run",
     "locationP": "Mall of Asia",
     "dateP": "April 5, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026"
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026"
   },
- 
   {
     "nameP": "Poseidon Olympus Run",
     "locationP": "Mall of Asia",
     "dateP": "May 23, 2026",
-	"listOfPhotogs": [
-		"Various Photographers"
-      ],
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
     "photogsURL": [
-		"https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/"
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/"
   },
   {
     "nameP": "ALL WOMEN’S RUN ASIA: SHINE HALF MARATHON",
     "locationP": "Filinvest, Alabang",
     "dateP": "March 29, 2026",
-	"resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
+    "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
   },
   {
     "nameP": "IRUNPH Sub60 10K Edition",
     "locationP": "UP Diliman",
     "dateP": "March 29, 2026",
-	"resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/"
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/"
   },
   {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Mall of Asia",
     "dateP": "March 29, 2026",
     "listOfPhotogs": [
-		"CN Creatives X Stories",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/rexona-10-miler-pasay-2026",
-		"https://photos.genuinesole.com/galleries/rexona-10-mile-run-pasay-leg-2026",
-		"https://photos.phrunningoverload.com/galleries/rexona-10-miler-pasay",
-		"https://photos.arsportsph.com/galleries/rexona-10-miler-pasay",
-		"https://photos.humblerunnerphoto.com/galleries/rexona-10-miler-pasay"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/mfqksjpsjs9tzpkz"
+      "CN Creatives X Stories",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/rexona-10-miler-pasay-2026",
+      "https://photos.genuinesole.com/galleries/rexona-10-mile-run-pasay-leg-2026",
+      "https://photos.phrunningoverload.com/galleries/rexona-10-miler-pasay",
+      "https://photos.arsportsph.com/galleries/rexona-10-miler-pasay",
+      "https://photos.humblerunnerphoto.com/galleries/rexona-10-miler-pasay"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/mfqksjpsjs9tzpkz"
   },
-	
   {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Quirino Grandstand, Manila",
     "dateP": "June 28, 2026",
     "listOfPhotogs": [
-		"Humble Runner",
-		"Genuine Sole"
-		
-      ],
-      "photogsURL": [
-		"https://findmyshots.com/s/rexona10miler-humblerunner",
-		"https://findmyshots.com/s/rexona10miler-genuinesole"
-
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/unen5jf6pjx6wfa7"
-	 
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/rexona10miler-humblerunner",
+      "https://findmyshots.com/s/rexona10miler-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/unen5jf6pjx6wfa7"
   },
   {
     "nameP": "GCASH Run",
     "locationP": "Ayala, Makati City",
     "dateP": "March 22, 2026",
     "listOfPhotogs": [
-        "CN Creatives X Smooth Finish",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/gcash-run",
-		"https://photos.genuinesole.com/galleries/gcash-run",
-		"https://photos.phrunningoverload.com/galleries/gcash-run",
-		"https://photos.arsportsph.com/galleries/gcash-run",
-		"https://photos.humblerunnerphoto.com/galleries/gcash-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/9rx5zpgbsxqc2qrc"
+      "CN Creatives X Smooth Finish",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/gcash-run",
+      "https://photos.genuinesole.com/galleries/gcash-run",
+      "https://photos.phrunningoverload.com/galleries/gcash-run",
+      "https://photos.arsportsph.com/galleries/gcash-run",
+      "https://photos.humblerunnerphoto.com/galleries/gcash-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/9rx5zpgbsxqc2qrc"
   },
   {
     "nameP": "Flight Run",
     "locationP": "Mall of Asia",
     "dateP": "March 21, 2026",
-	"resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026"
+    "resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026"
   },
   {
     "nameP": "Smoke10 Half Marathon",
     "locationP": "Clark, Pampanga",
     "dateP": "March 15, 2026",
-	"resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026"
+    "resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026"
   },
   {
     "nameP": "IRUN Bulacan",
     "locationP": "Malolos, Bulacan",
     "dateP": "March 8, 2026",
-	"resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/"
+    "resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/"
   },
   {
     "nameP": "SM2SM Run",
     "locationP": "SM Seaside City Cebu",
     "dateP": "March 8, 2026",
-	"resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/"
+    "resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/"
   },
   {
     "nameP": "HeartBeat Run: Stride to the Beat of Hope",
     "locationP": "Filinvest, Alabang",
     "dateP": "March 8, 2026",
-	"resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/"
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/"
   },
   {
     "nameP": "Pet Express: Doggie Run",
     "locationP": "Mall of Asia",
     "dateP": "March 7, 2026",
-	"resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/"
+    "resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/"
   },
   {
     "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
     "locationP": "Vermosa, Cavite",
     "dateP": "March 7, 2026",
     "listOfPhotogs": [
-        "CN Creatives",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
-		"https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
-		"https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
-        "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
-      ],
-	 "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026"
+      "CN Creatives",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
+      "https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
+      "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026"
   },
   {
     "nameP": "TCS CLARK ANIMO INTERNATIONAL MARATHON",
     "locationP": "Clark, Pampanga",
     "dateP": "March 8, 2026",
-	"resultsURL": "https://results.raceroster.com/v3/events/kayjfggdsfqhf7uv"
+    "resultsURL": "https://results.raceroster.com/v3/events/kayjfggdsfqhf7uv"
   },
   {
     "nameP": "National MILO Marathon - Pasay Leg",
     "locationP": "Mall of Asia",
     "dateP": "March 1, 2026",
     "listOfPhotogs": [
-        "CN Creatives X Stories",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/national-milo-marathon",
-		"https://photos.humblerunnerphoto.com/galleries/national-milo-marathon",
-		"https://photos.genuinesole.com/galleries/50th-national-milo-marathon-pasay-leg",
-		"https://photos.phrunningoverload.com/galleries/national-milo-marathon",
-        "https://photos.arsportsph.com/galleries/national-milo-marathon"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/fe4njmgcq6ck5ymk"
+      "CN Creatives X Stories",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/national-milo-marathon",
+      "https://photos.humblerunnerphoto.com/galleries/national-milo-marathon",
+      "https://photos.genuinesole.com/galleries/50th-national-milo-marathon-pasay-leg",
+      "https://photos.phrunningoverload.com/galleries/national-milo-marathon",
+      "https://photos.arsportsph.com/galleries/national-milo-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/fe4njmgcq6ck5ymk"
   },
   {
     "nameP": "FCC Women's Run PH",
     "locationP": "Mall of Asia",
     "dateP": "March 8, 2026",
     "listOfPhotogs": [
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.humblerunnerphoto.com/galleries/fcc-womens-run-ph",
-		"https://photos.genuinesole.com/galleries/fcc-womens-run-ph",
-		"https://photos.phrunningoverload.com/galleries/fcc-womens-run-ph",
-        "https://photos.arsportsph.com/galleries/fcc-womens-run-ph"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/93abqyagyjt5x2ne"
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/fcc-womens-run-ph",
+      "https://photos.genuinesole.com/galleries/fcc-womens-run-ph",
+      "https://photos.phrunningoverload.com/galleries/fcc-womens-run-ph",
+      "https://photos.arsportsph.com/galleries/fcc-womens-run-ph"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/93abqyagyjt5x2ne"
   },
   {
     "nameP": "SANTE BARLEY TRILOGY RUN ASIA - LEG 1",
     "locationP": "Mall of Asia",
     "dateP": "March 15, 2026",
     "listOfPhotogs": [
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
-		"https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-asia-leg-1",
-		"https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
-        "https://photos.arsportsph.com/galleries/sant-barley-trilogy-run-asia-2026-manila-leg-1"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/hp6jpem9yjq5v7ej"
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-asia-leg-1",
+      "https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
+      "https://photos.arsportsph.com/galleries/sant-barley-trilogy-run-asia-2026-manila-leg-1"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/hp6jpem9yjq5v7ej"
   },
   {
     "nameP": "AYALA PHILIPPINE MARATHON",
     "locationP": "Ayala, Makati City",
     "dateP": "February 22, 2026",
     "listOfPhotogs": [
-        "CN Creatives X Stories",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/ayala-philippine-marathon",
-		"https://photos.humblerunnerphoto.com/galleries/ayala-philippine-marathon",
-		"https://photos.genuinesole.com/galleries/ayala-philippine-marathon-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/ayala-philippine-marathon",
-        "https://photos.arsportsph.com/galleries/ayala-philippine-marathon"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/yywbs6fd4yux5q3e"
+      "CN Creatives X Stories",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/ayala-philippine-marathon",
+      "https://photos.humblerunnerphoto.com/galleries/ayala-philippine-marathon",
+      "https://photos.genuinesole.com/galleries/ayala-philippine-marathon-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/ayala-philippine-marathon",
+      "https://photos.arsportsph.com/galleries/ayala-philippine-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/yywbs6fd4yux5q3e"
   },
   {
     "nameP": "ISUZU Bulacan Half Marathon",
     "locationP": "Waltermart Plaridel, Bulacan",
     "dateP": "February 22, 2026",
-	"resultsURL": "https://teammalofit.myruntime.com/results/bhm2026"
+    "resultsURL": "https://teammalofit.myruntime.com/results/bhm2026"
   },
   {
     "nameP": "Cavite Half Marathon",
     "locationP": "Vermosa, Imus, Cavite",
     "dateP": "February 22, 2026",
-	"resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026"
+    "resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026"
   },
   {
     "nameP": "Clark Ultramarathon",
     "locationP": "Clark, Pampanga",
     "dateP": "February 22, 2026",
-	"resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026"
+    "resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026"
   },
   {
     "nameP": "DORAEMON RUN",
     "locationP": "Mall of Asia",
     "dateP": "February 15, 2026",
     "listOfPhotogs": [
-        "CN Creatives X Stories",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://www.facebook.com/runrioinc",
-		"https://photos.genuinesole.com/galleries/doraemon-run-2026",
-		"https://photos.phrunningoverload.com/galleries/doraemon-run",
-        "https://photos.arsportsph.com/galleries/doraemon-run-philippines"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/gyp9fsvkcxvuet9w"
+      "CN Creatives X Stories",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.genuinesole.com/galleries/doraemon-run-2026",
+      "https://photos.phrunningoverload.com/galleries/doraemon-run",
+      "https://photos.arsportsph.com/galleries/doraemon-run-philippines"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/gyp9fsvkcxvuet9w"
   },
   {
     "nameP": "HOME CREDIT TAKBO PARA SA LIFE",
     "locationP": "Mall of Asia",
     "dateP": "February 1, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://www.facebook.com/runrioinc",
-		"https://photos.genuinesole.com/galleries/home-credit-takbo-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/home-credit-takbo-para-sa-life",
-        "https://photos.arsportsph.com/galleries/home-credit-takbo-parasalife"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/2vmkjfc549tmbmwd"
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.genuinesole.com/galleries/home-credit-takbo-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/home-credit-takbo-para-sa-life",
+      "https://photos.arsportsph.com/galleries/home-credit-takbo-parasalife"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2vmkjfc549tmbmwd"
   },
   {
     "nameP": "7-ELEVEN 711 RUN 2026",
     "locationP": "Filinvest, Alabang",
     "dateP": "February 1, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/7-eleven-run-2026",
-		"https://photos.genuinesole.com/galleries/7-eleven-run-series-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/711-run-2026",
-        "https://photos.arsportsph.com/galleries/7-eleven-run-2026"
-      ],
-	 "resultsURL": "https://www.run711.com/results"
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/7-eleven-run-2026",
+      "https://photos.genuinesole.com/galleries/7-eleven-run-series-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/711-run-2026",
+      "https://photos.arsportsph.com/galleries/7-eleven-run-2026"
+    ],
+    "resultsURL": "https://www.run711.com/results"
   },
   {
     "nameP": "AYALA TACBO",
     "locationP": "Ayala, Makati City",
     "dateP": "January 18, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-		"https://photos.cncreatives.com/galleries/ayala-tacbo",
-		"https://photos.humblerunnerphoto.com/galleries/ayala-tacbo",
-		"https://photos.genuinesole.com/galleries/tacbo-2026-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/ayala-tacbo",
-        "https://photos.arsportsph.com/galleries/ayala-tacbo"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/2qqxnhdymmrwu5xe"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/ayala-tacbo",
+      "https://photos.humblerunnerphoto.com/galleries/ayala-tacbo",
+      "https://photos.genuinesole.com/galleries/tacbo-2026-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/ayala-tacbo",
+      "https://photos.arsportsph.com/galleries/ayala-tacbo"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2qqxnhdymmrwu5xe"
   },
   {
     "nameP": "DAILYFIX POWER RUN",
     "locationP": "Mall of Asia",
     "dateP": "January 11, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports PH",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/dailyfix-power-run",
-        "https://photos.humblerunnerphoto.com/galleries/dailyfix-power-run",
-		"https://photos.genuinesole.com/galleries/dailyfix-power-run-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/dailyfix-power-run",
-		"https://photos.arsportsph.com/galleries/dailyfix-power-run",
-		"https://findmyshots.com/events/32f60d3c-a09d-46fb-bec0-ad3a842843f7?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/jzazkp5aguh3hdrd"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/dailyfix-power-run",
+      "https://photos.humblerunnerphoto.com/galleries/dailyfix-power-run",
+      "https://photos.genuinesole.com/galleries/dailyfix-power-run-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/dailyfix-power-run",
+      "https://photos.arsportsph.com/galleries/dailyfix-power-run",
+      "https://findmyshots.com/events/32f60d3c-a09d-46fb-bec0-ad3a842843f7?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/jzazkp5aguh3hdrd"
   },
   {
     "nameP": "CEBU MARATHON",
     "locationP": "SM Seaside City Cebu - CCLEX",
     "dateP": "January 11, 2026",
-  "listOfPhotogs": [
-        "Paksit Photos",
-		"Pitik Idols Cebu",
-		"Stefners Photography",
-		"CieB Media",
-		"Nomad Photography",
-		"JM Shutter",
-		"Fotopedia"
-      ],
-      "photogsURL": [
-        "https://findmyshots.com/s/cebumarathon2026-paksitphotos",
-		"https://findmyshots.com/s/cebumarathon2026-pitikidolscebu",
-		"https://findmyshots.com/s/cebumarathon2026-stefnersphotography",
-		"https://findmyshots.com/s/cebumarathon2026-ciebmedia",
-		"https://findmyshots.com/s/cebumarathon2026-nomadphotography",
-		"https://findmyshots.com/s/cebumarathon2026-jmshutter",
-		"https://findmyshots.com/s/cebumarathon2026-fotopedia"
-      ],
-	 "resultsURL": "https://cebumarathon.myruntime.com/results/cebu-marathon-2026"
+    "listOfPhotogs": [
+      "Paksit Photos",
+      "Pitik Idols Cebu",
+      "Stefners Photography",
+      "CieB Media",
+      "Nomad Photography",
+      "JM Shutter",
+      "Fotopedia"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/cebumarathon2026-paksitphotos",
+      "https://findmyshots.com/s/cebumarathon2026-pitikidolscebu",
+      "https://findmyshots.com/s/cebumarathon2026-stefnersphotography",
+      "https://findmyshots.com/s/cebumarathon2026-ciebmedia",
+      "https://findmyshots.com/s/cebumarathon2026-nomadphotography",
+      "https://findmyshots.com/s/cebumarathon2026-jmshutter",
+      "https://findmyshots.com/s/cebumarathon2026-fotopedia"
+    ],
+    "resultsURL": "https://cebumarathon.myruntime.com/results/cebu-marathon-2026"
   },
   {
     "nameP": "CAPAS MARATHON",
     "locationP": "New Clark City, Tarlac",
     "dateP": "December 14, 2025",
-	"resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025"
+    "resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025"
   },
   {
     "nameP": "TZU CHI CHARITY RUN",
     "locationP": "Bridgetowne, Pasig City",
     "dateP": "February 8, 2026",
-	"resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936"
+    "resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936"
   },
   {
     "nameP": "ATHENA OLYMPUS RUN",
     "locationP": "Mall of Asia",
     "dateP": "January 4, 2026",
     "listOfPhotogs": [
-		"Running Photographers",
-		"Bicolano Runner",
-		"Run Zion"
-      ],
-      "photogsURL": [
-		"https://www.facebook.com/runningphotographers",
-		"https://www.facebook.com/bicolanorunner",
-		"https://www.facebook.com/paulzion1492"
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/athena-olympus-run-2026"
+      "Running Photographers",
+      "Bicolano Runner",
+      "Run Zion"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runningphotographers",
+      "https://www.facebook.com/bicolanorunner",
+      "https://www.facebook.com/paulzion1492"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/athena-olympus-run-2026"
   },
   {
     "nameP": "PUMA CLARK CITY HALF MARATHON",
     "locationP": "Clark, Pampanga",
     "dateP": "December 14, 2025",
     "listOfPhotogs": [
-        "CN Creatives",
-        "Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/puma-clark-city-half-marathon",
-        "https://photos.humblerunnerphoto.com/galleries/puma-clark-city-half-marathon"
-      ],
-	"resultsURL": "https://results.raceroster.com/v3/events/mrb56faz3q55xg9d"
+      "CN Creatives",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/puma-clark-city-half-marathon",
+      "https://photos.humblerunnerphoto.com/galleries/puma-clark-city-half-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/mrb56faz3q55xg9d"
   },
   {
     "nameP": "RUN BGC",
     "locationP": "BGC, Taguig",
     "dateP": "December 14, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/run-bgc",
-        "https://photos.humblerunnerphoto.com/galleries/run-bgc",
-		"https://photos.genuinesole.com/galleries/run-bgc-by-gsp",
-		"https://findmyshots.com/events/bc18c9b3-1803-4b6f-b897-4cdc559da6da?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/zhm9kmgzbme7ueyh"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/run-bgc",
+      "https://photos.humblerunnerphoto.com/galleries/run-bgc",
+      "https://photos.genuinesole.com/galleries/run-bgc-by-gsp",
+      "https://findmyshots.com/events/bc18c9b3-1803-4b6f-b897-4cdc559da6da?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/zhm9kmgzbme7ueyh"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - EARTH RUN",
     "locationP": "Quirino Grandstand",
     "dateP": "December 14, 2025",
-    "listOfPhotogs": [
-
-      ],
-      "photogsURL": [
-        ""
-      ],
-	"resultsURL": "https://greenmediaevents.myruntime.com/results/earth-run-2025"
+    "listOfPhotogs": [],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/earth-run-2025"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
     "locationP": "Quirino Grandstand",
     "dateP": "May 24, 2026",
-    "listOfPhotogs": [
-
-      ],
-      "photogsURL": [
-        ""
-      ],
-	"resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026"
+    "listOfPhotogs": [],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026"
   },
   {
     "nameP": "McDonald's Stripes Run",
     "locationP": "Mall of Asia",
     "dateP": "December 7, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/mcdonalds-stripes-run",
-		"https://photos.genuinesole.com/galleries/the-stripes-run-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/mcdonalds-stripes-run-2025",
-		"https://findmyshots.com/events/14676313-eb0f-477b-b5ae-d6851273bf72?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": ""
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/mcdonalds-stripes-run",
+      "https://photos.genuinesole.com/galleries/the-stripes-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/mcdonalds-stripes-run-2025",
+      "https://findmyshots.com/events/14676313-eb0f-477b-b5ae-d6851273bf72?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": ""
   },
   {
     "nameP": "Sante Barley TRILOGY RUN ASIA - NATIONAL FINALS",
     "locationP": "Mall of Asia",
     "dateP": "December 6, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/TrilogyRunAsia",
-        "https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-national-finals",
-		"https://photos.genuinesole.com/galleries/sante-barley-finals",
-		"https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-national-finals",
-		"https://photos.arsportsph.com/galleries/sante-barley-trilogy-run-asia-national-finals",
-		"https://findmyshots.com/events/bf219990-db00-4d0e-b210-720968adec13?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/cb6shdt2zmjp3f6g"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-national-finals",
+      "https://photos.genuinesole.com/galleries/sante-barley-finals",
+      "https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-national-finals",
+      "https://photos.arsportsph.com/galleries/sante-barley-trilogy-run-asia-national-finals",
+      "https://findmyshots.com/events/bf219990-db00-4d0e-b210-720968adec13?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/cb6shdt2zmjp3f6g"
   },
   {
     "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 3",
     "locationP": "Mall of Asia",
     "dateP": "July 13, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/TrilogyRunAsia",
-        "https://photos.humblerunnerphoto.com/galleries/2025TRALeg3",
-		"https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-3-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025TRALeg3",
-		"https://photos.arsportsph.com/galleries/2025TRALeg3"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg3",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-3-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025TRALeg3",
+      "https://photos.arsportsph.com/galleries/2025TRALeg3"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
   },
   {
     "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 2",
     "locationP": "Mall of Asia",
     "dateP": "May 18, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/TrilogyRunAsia",
-        "https://photos.humblerunnerphoto.com/galleries/2025TRALeg2",
-		"https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-2-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025TRALeg2",
-		"https://photos.arsportsph.com/galleries/2025TRALeg2"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg2",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-2-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025TRALeg2",
+      "https://photos.arsportsph.com/galleries/2025TRALeg2"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
   },
   {
     "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
     "locationP": "Mall of Asia",
     "dateP": "May 18, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/TrilogyRunAsia",
-        "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
-		"https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv"
   },
   {
     "nameP": "FCC WOMEN’S RUN PH",
     "locationP": "Mall of Asia",
     "dateP": "March 9, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "AR Sports PH",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/womensrunph",
-        "https://photos.arsportsph.com/galleries/2025WRPHbyAR",
-		"https://photos.genuinesole.com/galleries/fcc-womens-run-2025-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/womensrunph",
+      "https://photos.arsportsph.com/galleries/2025WRPHbyAR",
+      "https://photos.genuinesole.com/galleries/fcc-womens-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx"
   },
   {
     "nameP": "MINIONS RUN PHilippines",
     "locationP": "Mall of Asia",
     "dateP": "November 30, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/minions-run-philippines",
-        "https://photos.humblerunnerphoto.com/galleries/minions-run-ph",
-		"https://photos.genuinesole.com/galleries/minion-run-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/minions-run-ph",
-		"https://photos.arsportsph.com/galleries/minions-run-philippines",
-		"https://findmyshots.com/events/a7be5684-7712-4cfa-bb8a-2c7655ac9adc?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/kqxmdg6647v94bn4"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/minions-run-philippines",
+      "https://photos.humblerunnerphoto.com/galleries/minions-run-ph",
+      "https://photos.genuinesole.com/galleries/minion-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/minions-run-ph",
+      "https://photos.arsportsph.com/galleries/minions-run-philippines",
+      "https://findmyshots.com/events/a7be5684-7712-4cfa-bb8a-2c7655ac9adc?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/kqxmdg6647v94bn4"
   },
   {
     "nameP": "AIA ROCK ‘N’ ROLL MANILA",
     "locationP": "quirino grandstand",
     "dateP": "November 29, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "Humble Runner",
-		"Pinoy Fitness"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/aia-rnr",
-        "https://photos.humblerunnerphoto.com/galleries/aia-rock-n-roll-by-humble-runner",
-		"https://photos.pinoyfitness.com/galleries/aia-rock-n-roll-manila-jc"
-      ],
-	"resultsURL": "https://sportstats.one/event/rock-n-roll-running-series-manila"
+      "Genuine Sole",
+      "Humble Runner",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/aia-rnr",
+      "https://photos.humblerunnerphoto.com/galleries/aia-rock-n-roll-by-humble-runner",
+      "https://photos.pinoyfitness.com/galleries/aia-rock-n-roll-manila-jc"
+    ],
+    "resultsURL": "https://sportstats.one/event/rock-n-roll-running-series-manila"
   },
   {
     "nameP": "Manny PACQUIAO HALF MARATHON",
     "locationP": "Parqal, Paranaque",
     "dateP": "November 29, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/manny-pacquiao-half-marathon",
-        "https://photos.cncreatives.com/galleries/manny-pacquiao-half-marathon-2025"
-      ],
-	"resultsURL": "https://mannypacquiaorun.com/results"
+      "Genuine Sole",
+      "CN Creatives"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/manny-pacquiao-half-marathon",
+      "https://photos.cncreatives.com/galleries/manny-pacquiao-half-marathon-2025"
+    ],
+    "resultsURL": "https://mannypacquiaorun.com/results"
   },
   {
     "nameP": "MX3 Run for Life",
     "locationP": "Mall of Asia",
     "dateP": "November 23, 2025",
-    "listOfPhotogs": [
-        
-      ],
-      "photogsURL": [
-        
-      ],
-	"resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025"
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 6",
     "locationP": "UP Diliman",
     "dateP": "November 23, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/rexona-10-miler-run-quezon-city-leg-6",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-quezon-city-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/rexona-10-miler-run-quezon-city-leg-6",
-		"https://photos.arsportsph.com/galleries/rexona-10-miler-quezon-city",
-		"https://findmyshots.com/events/c55b26d2-5700-4f4c-a251-9f30ace81bb4?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/4a5zp45a3xdk3y5e"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/rexona-10-miler-run-quezon-city-leg-6",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-quezon-city-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/rexona-10-miler-run-quezon-city-leg-6",
+      "https://photos.arsportsph.com/galleries/rexona-10-miler-quezon-city",
+      "https://findmyshots.com/events/c55b26d2-5700-4f4c-a251-9f30ace81bb4?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/4a5zp45a3xdk3y5e"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 5",
     "locationP": "AYALA, MAKATI",
     "dateP": "September 14, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/RexonaLeg5ByHR",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-makati-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/RexonaLeg5ByPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg5ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-makati-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg5ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 4",
     "locationP": "PARQAL, PARANAQUE",
     "dateP": "August 3, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/RexonaLeg4ByHR",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-paranaque-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/RexonaLeg4ByPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg4ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-paranaque-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg4ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 3",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "July 6, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/RexonaLeg3ByHR",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-muntinlupa-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/RexonaLeg3ByPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg3ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-muntinlupa-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg3ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 2",
     "locationP": "Mall of Asia",
     "dateP": "May 4, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/Leg2RexonaByHR",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-pasay-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/Leg2RexonaByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-pasay-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 1",
     "locationP": "QUIRINO GRANDSTAND, MANILA",
     "dateP": "April 6, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/rexona10miler",
-        "https://photos.humblerunnerphoto.com/galleries/Leg1RexonaByHR",
-		"https://photos.genuinesole.com/galleries/rexona-10-miler-manila",
-		"https://photos.phrunningoverload.com/galleries/RexonaLeg1ByPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/Leg1RexonaByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-manila",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg1ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw"
   },
   {
     "nameP": "GALAXY EARTH DAY RUN",
     "locationP": "Mall of Asia",
     "dateP": "April 27, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioedr",
-        "https://photos.humblerunnerphoto.com/galleries/2025EDRByHR",
-		"https://photos.genuinesole.com/galleries/earth-day-run-2025-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/usmxpfqngmxvsn29"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioedr",
+      "https://photos.humblerunnerphoto.com/galleries/2025EDRByHR",
+      "https://photos.genuinesole.com/galleries/earth-day-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/usmxpfqngmxvsn29"
   },
   {
     "nameP": "DECATHLON 8TH ANNIVERSARY RUN",
     "locationP": "Mall of Asia",
     "dateP": "August 2, 2025",
     "listOfPhotogs": [
-        "CN CreativeS"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/Decathlon8th"
-      ],
-	 "resultsURL": ""
+      "CN CreativeS"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/Decathlon8th"
+    ],
+    "resultsURL": ""
   },
   {
     "nameP": "HOKA MIDNIGHT RUN ASIA",
     "locationP": "Mall of Asia",
     "dateP": "September 7, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/hoka-midnight-run-asia",
-        "https://photos.humblerunnerphoto.com/galleries/hoka-midnight-run-asia",
-		"https://photos.genuinesole.com/galleries/hoka-midnight-run-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/hoka-midnight-run-asia",
-		"https://photos.arsportsph.com/galleries/hoka-midnight-run-asia"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/hoka-midnight-run-asia",
+      "https://photos.humblerunnerphoto.com/galleries/hoka-midnight-run-asia",
+      "https://photos.genuinesole.com/galleries/hoka-midnight-run-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/hoka-midnight-run-asia",
+      "https://photos.arsportsph.com/galleries/hoka-midnight-run-asia"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4"
   },
   {
     "nameP": "SUNNIES RUN",
     "locationP": "AYALA, MAKATI",
     "dateP": "August 31, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/share/p/1Fwv4KcAiR/",
-        "https://photos.humblerunnerphoto.com/galleries/sunnies-run",
-		"https://photos.genuinesole.com/galleries/sunnies-run-2025",
-		"https://photos.phrunningoverload.com/galleries/sunnies-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/share/p/1Fwv4KcAiR/",
+      "https://photos.humblerunnerphoto.com/galleries/sunnies-run",
+      "https://photos.genuinesole.com/galleries/sunnies-run-2025",
+      "https://photos.phrunningoverload.com/galleries/sunnies-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk"
   },
   {
     "nameP": "XIAOMI POP RUN",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "August 30, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/XiaomiPhilippines",
-        "https://photos.humblerunnerphoto.com/galleries/2025Xiaomi",
-		"https://photos.genuinesole.com/galleries/xiaomi-pop-run-2025"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/XiaomiPhilippines",
+      "https://photos.humblerunnerphoto.com/galleries/2025Xiaomi",
+      "https://photos.genuinesole.com/galleries/xiaomi-pop-run-2025"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb"
   },
   {
     "nameP": "Great UP RUN",
     "locationP": "UP DILIMAN",
     "dateP": "August 24, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/thegreatuprun/",
-        "https://photos.humblerunnerphoto.com/galleries/2025GreatUPRun2",
-		"https://photos.genuinesole.com/galleries/the-great-up-run-2-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025GreatUPRun2"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun/",
+      "https://photos.humblerunnerphoto.com/galleries/2025GreatUPRun2",
+      "https://photos.genuinesole.com/galleries/the-great-up-run-2-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025GreatUPRun2"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp"
   },
   {
     "nameP": "ANGEL'S BURGER Great UP RUN",
     "locationP": "UP DILIMAN",
     "dateP": "January 25, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"Genuine Sole",
-		"PH Running Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/thegreatuprun",
-		"https://photos.genuinesole.com/galleries/angels-burger-the-great-up-run-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/great-up-run",
-		"https://photos.arsportsph.com/galleries/the-great-up-run2026",
-		"https://photos.humblerunnerphoto.com/galleries/angels-burger-great-up-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/2m4sacq6ehrf2r7k"
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun",
+      "https://photos.genuinesole.com/galleries/angels-burger-the-great-up-run-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/great-up-run",
+      "https://photos.arsportsph.com/galleries/the-great-up-run2026",
+      "https://photos.humblerunnerphoto.com/galleries/angels-burger-great-up-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2m4sacq6ehrf2r7k"
   },
   {
     "nameP": "ARMYNAVY RUN",
     "locationP": "Ayala, Makati",
     "dateP": "February 8, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"Genuine Sole",
-		"PH Running Overload",
-		"AR Sports PH",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-		"https://photos.genuinesole.com/galleries/army-navy-run-2026-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/armynavy-run",
-		"https://photos.arsportsph.com/galleries/armynavy-run",
-		"https://photos.humblerunnerphoto.com/galleries/armynavy-run"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/544ghhfy6cfcmfqc"
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.genuinesole.com/galleries/army-navy-run-2026-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/armynavy-run",
+      "https://photos.arsportsph.com/galleries/armynavy-run",
+      "https://photos.humblerunnerphoto.com/galleries/armynavy-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/544ghhfy6cfcmfqc"
   },
   {
     "nameP": "Great UP RUN",
     "locationP": "UP DILIMAN",
     "dateP": "March 30, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "AR Sports PH",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/thegreatuprun/",
-        "https://photos.arsportsph.com/galleries/GreatUPRunByAR",
-		"https://photos.genuinesole.com/galleries/the-great-up-run-2025-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun/",
+      "https://photos.arsportsph.com/galleries/GreatUPRunByAR",
+      "https://photos.genuinesole.com/galleries/the-great-up-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s"
   },
   {
     "nameP": "GCASH ECO RUN",
     "locationP": "AYALA, MAKATI",
     "dateP": "March 23, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/gcash-eco-run",
-		"https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/gcash-eco-run",
+      "https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
   },
   {
     "nameP": "GALAXY MANILA MARATHON",
     "locationP": "Mall of Asia",
     "dateP": "August 10, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/2025ManilaMarathon",
-        "https://photos.humblerunnerphoto.com/galleries/2025ManilaMarathonHR",
-		"https://photos.genuinesole.com/galleries/galaxy-manila-marathon-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025ManilaMarathonPRO",
-		"https://photos.arsportsph.com/galleries/2025ManilaMarathonAR"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2025ManilaMarathon",
+      "https://photos.humblerunnerphoto.com/galleries/2025ManilaMarathonHR",
+      "https://photos.genuinesole.com/galleries/galaxy-manila-marathon-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025ManilaMarathonPRO",
+      "https://photos.arsportsph.com/galleries/2025ManilaMarathonAR"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4"
   },
   {
     "nameP": "RUNRIO PRIDE RUN",
     "locationP": "Mall of Asia",
     "dateP": "June 29, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runriopriderun",
-        "https://photos.humblerunnerphoto.com/galleries/2025PrideRun",
-		"https://photos.genuinesole.com/galleries/pride-run-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/PrideRun2025"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runriopriderun",
+      "https://photos.humblerunnerphoto.com/galleries/2025PrideRun",
+      "https://photos.genuinesole.com/galleries/pride-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/PrideRun2025"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5"
   },
   {
     "nameP": "Southstar Drug X Maxicare Run for Wellness",
     "locationP": "UP DILIMAN",
     "dateP": "June 22, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/SSDxMaxicare2025",
-		"https://photos.genuinesole.com/galleries/southstar-drug-and-maxicare-run-2025-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025RunForWellness"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/SSDxMaxicare2025",
+      "https://photos.genuinesole.com/galleries/southstar-drug-and-maxicare-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025RunForWellness"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf"
   },
   {
     "nameP": "EastWest Dream Run",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "June 15, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"AR Sports PH"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/EastwestRun2025",
-		"https://photos.genuinesole.com/galleries/eastwest-bank-dream-run-2025-by-gsp",
-		"https://photos.arsportsph.com/galleries/2025EastwestRun"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/EastwestRun2025",
+      "https://photos.genuinesole.com/galleries/eastwest-bank-dream-run-2025-by-gsp",
+      "https://photos.arsportsph.com/galleries/2025EastwestRun"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez"
   },
   {
     "nameP": "BPI #BestLifeRun Corporate Race",
     "locationP": "AYALA, MAKATI",
     "dateP": "June 8, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/2025BPI",
-		"https://photos.genuinesole.com/galleries/bpi-best-life-run-2025",
-		"https://photos.phrunningoverload.com/galleries/2025BPIBLR"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/uw5b349c57spzyvh"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/2025BPI",
+      "https://photos.genuinesole.com/galleries/bpi-best-life-run-2025",
+      "https://photos.phrunningoverload.com/galleries/2025BPIBLR"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/uw5b349c57spzyvh"
   },
   {
     "nameP": "LAZADA RUN",
     "locationP": "MALL OF ASIA",
     "dateP": "June 1, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"AR Sports PH",
-		"PH Running Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/LazadaRun2025",
-		"https://photos.genuinesole.com/galleries/lazada-run-ph-2025-by-gsp",
-		"https://photos.arsportsph.com/galleries/2025LazadaRun",
-		"https://photos.phrunningoverload.com/galleries/2025LazadaRun"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7"
-  },  
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "AR Sports PH",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/LazadaRun2025",
+      "https://photos.genuinesole.com/galleries/lazada-run-ph-2025-by-gsp",
+      "https://photos.arsportsph.com/galleries/2025LazadaRun",
+      "https://photos.phrunningoverload.com/galleries/2025LazadaRun"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7"
+  },
   {
     "nameP": "Run Ortigas",
     "locationP": "Ortigas East, Pasig City",
     "dateP": "November 16, 2025",
     "listOfPhotogs": [
-        "Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.humblerunnerphoto.com/galleries/run-ortigas-2025"
-      ],
-	"resultsURL": "https://results.raceroster.com/v3/events/bbv2yuctszhyc5a6"
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/run-ortigas-2025"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/bbv2yuctszhyc5a6"
   },
   {
     "nameP": "RUN TO ZERO: BACK TO 80s",
     "locationP": "Parqal, Paranaque",
     "dateP": "November 16, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives",
-		"Humble Runner",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/run-to-zero-80s",
-        "https://photos.cncreatives.com/galleries/run-to-zero-back-to-the-80s",
-		"https://photos.humblerunnerphoto.com/galleries/run-to-zero-back-to-the-80s",
-		"https://findmyshots.com/events/3920d12f-22a8-4a73-b8b4-d18f1151aaee?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	"resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s"
+      "Genuine Sole",
+      "CN Creatives",
+      "Humble Runner",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/run-to-zero-80s",
+      "https://photos.cncreatives.com/galleries/run-to-zero-back-to-the-80s",
+      "https://photos.humblerunnerphoto.com/galleries/run-to-zero-back-to-the-80s",
+      "https://findmyshots.com/events/3920d12f-22a8-4a73-b8b4-d18f1151aaee?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - Air run",
     "locationP": "Mall of Asia",
     "dateP": "November 16, 2025",
-    "listOfPhotogs": [
-        
-      ],
-      "photogsURL": [
-        
-      ],
-	"resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025"
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025"
   },
   {
     "nameP": "IRUNPH - LEG 2",
     "locationP": "UP DILIMAN",
     "dateP": "November 9, 2025",
-    "listOfPhotogs": [
-        
-      ],
-      "photogsURL": [
-        
-      ],
-	"resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2"
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2"
   },
   {
     "nameP": "HUAWEI Active Rings Run",
     "locationP": "Mall of Asia",
     "dateP": "November 8, 2025",
-    "listOfPhotogs": [
-        
-      ],
-      "photogsURL": [
-        
-      ],
-	"resultsURL": "https://results.raceroster.com/v3/events/duq7xcegadx2u9yq"
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://results.raceroster.com/v3/events/duq7xcegadx2u9yq"
   },
   {
     "nameP": "CLARK CITY MARATHON",
     "locationP": "Clark, Pampanga",
     "dateP": "October 26, 2025",
-    "listOfPhotogs": [
-        
-      ],
-      "photogsURL": [
-        
-      ],
-	"resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2025"
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2025"
   },
   {
     "nameP": "GARMIN RUN ASIA",
     "locationP": "Filinvest, Alabang",
     "dateP": "October 26, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/garmin-run-2025",
-        "https://photos.cncreatives.com/galleries/garmin-run-asia",
-		"https://photos.humblerunnerphoto.com/galleries/garmin-run-asia"
-      ],
-	"resultsURL": "https://registration.hyvesport.com/results/2025-garmin-run-asia-philippines"
+      "Genuine Sole",
+      "CN Creatives",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/garmin-run-2025",
+      "https://photos.cncreatives.com/galleries/garmin-run-asia",
+      "https://photos.humblerunnerphoto.com/galleries/garmin-run-asia"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/2025-garmin-run-asia-philippines"
   },
   {
     "nameP": "JCO RUN PHILIPPINES",
     "locationP": "Mall of Asia",
     "dateP": "October 26, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/jco-run-2025",
-        "https://ph.jco.run/result/search/2025",
-		"https://photos.humblerunnerphoto.com/galleries/jco-run-philippines"
-      ],
-	"resultsURL": "https://results.raceroster.com/v3/events/weh4nq7jm67b4c4a"
+      "Genuine Sole",
+      "CN Creatives",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/jco-run-2025",
+      "https://ph.jco.run/result/search/2025",
+      "https://photos.humblerunnerphoto.com/galleries/jco-run-philippines"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/weh4nq7jm67b4c4a"
   },
   {
     "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
     "locationP": "Vermosa, Imus, Cavite",
     "dateP": "May 25, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives",
-		"Pinoy Fitness"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
-        "https://photos.cncreatives.com/galleries/2025PF21K",
-		"https://photos.pinoyfitness.com/pages/events"
-      ],
-	"resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025"
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025PF21K",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025"
   },
   {
     "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
     "locationP": "Vermosa, Imus, Cavite",
     "dateP": "March 8, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "CN Creatives",
-		"Pinoy Fitness"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
-        "https://photos.cncreatives.com/galleries/2025pfsub1",
-		"https://photos.pinoyfitness.com/pages/events"
-      ],
-	"resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025"
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025pfsub1",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025"
   },
   {
     "nameP": "PINOY FITNESS PF MAMAW RUN",
     "locationP": "Filinvest, Alabang",
     "dateP": "October 25, 2025",
     "listOfPhotogs": [
-        "Genuine Sole",
-        "22Pixels"
-      ],
-      "photogsURL": [
-        "https://photos.genuinesole.com/galleries/mamaw-run-2025",
-        "https://findmyshots.com/events/af9cc0c3-2dc5-4612-ba50-f106ddca6aaa?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	"resultsURL": ""
+      "Genuine Sole",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/mamaw-run-2025",
+      "https://findmyshots.com/events/af9cc0c3-2dc5-4612-ba50-f106ddca6aaa?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": ""
   },
   {
     "nameP": "LACTACYD WOMEN’S RUN PH",
     "locationP": "UP Diliman",
     "dateP": "October 19, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"22Pixels"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/womensrunph",
-        "https://photos.humblerunnerphoto.com/galleries/lactacyd-womens-run-ph",
-		"https://photos.genuinesole.com/galleries/lactacyd-womens-run-ph",
-		"https://photos.phrunningoverload.com/galleries/lactacyd-womens-run-ph",
-		"http://findmyshots.com/events/065e8f52-8405-48cb-b385-41a71cb94eaa?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/uzk4g95ja6ny9zmu"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "22Pixels"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/womensrunph",
+      "https://photos.humblerunnerphoto.com/galleries/lactacyd-womens-run-ph",
+      "https://photos.genuinesole.com/galleries/lactacyd-womens-run-ph",
+      "https://photos.phrunningoverload.com/galleries/lactacyd-womens-run-ph",
+      "http://findmyshots.com/events/065e8f52-8405-48cb-b385-41a71cb94eaa?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/uzk4g95ja6ny9zmu"
   },
   {
     "nameP": "33rd yakult 10-miler",
     "locationP": "Mall of Asia",
     "dateP": "October 12, 2025",
     "listOfPhotogs": [
-        "CN Creatives",
-		"Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/33rd-yakult-10-miler",
-		"https://photos.humblerunnerphoto.com/galleries/yakult-10-miler"
-      ],
-	"resultsURL": "https://registration.yakult10miler.com/results/yakult-33rd-10-miler"
+      "CN Creatives",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/33rd-yakult-10-miler",
+      "https://photos.humblerunnerphoto.com/galleries/yakult-10-miler"
+    ],
+    "resultsURL": "https://registration.yakult10miler.com/results/yakult-33rd-10-miler"
   },
   {
     "nameP": "ONE PIECE RUN PHILIPPINES",
     "locationP": "SM Fairview, Quezon City",
     "dateP": "October 12, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-        "https://photos.humblerunnerphoto.com/galleries/one-piece-run-philippines",
-		"https://photos.genuinesole.com/galleries/one-piece-run-2025",
-		"https://photos.phrunningoverload.com/galleries/one-piece-run-ph"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/rmf7339xj32vasj4"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/one-piece-run-philippines",
+      "https://photos.genuinesole.com/galleries/one-piece-run-2025",
+      "https://photos.phrunningoverload.com/galleries/one-piece-run-ph"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/rmf7339xj32vasj4"
   },
   {
     "nameP": "MILO NATIONAL MARATHON",
     "locationP": "Mall of Asia",
     "dateP": "March 2, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"AR Sports PH",
-		"Genuine Sole",
-		"PH RunninG Overload"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-		"https://photos.arsportsph.com/galleries/2025MILOByAR",
-		"https://photos.genuinesole.com/galleries/national-milo-marathon-2025-mnl-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/2025MILObyPRO"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.arsportsph.com/galleries/2025MILOByAR",
+      "https://photos.genuinesole.com/galleries/national-milo-marathon-2025-mnl-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025MILObyPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact"
   },
   {
     "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "February 15, 2026",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"AR Sports PH",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/TBR2026",
-		"https://photos.arsportsph.com/galleries/tbr-inlife-dream-marathon-2026",
-		"https://photos.genuinesole.com/galleries/tbr-inlife-dream-marathon-2026"
-      ],
-	 "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/TBR2026",
+      "https://photos.arsportsph.com/galleries/tbr-inlife-dream-marathon-2026",
+      "https://photos.genuinesole.com/galleries/tbr-inlife-dream-marathon-2026"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
   },
   {
     "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "February 16, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"AR Sports PH",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/2025TBR",
-		"https://photos.arsportsph.com/galleries/tbr-dream-marathon",
-		"https://photos.genuinesole.com/galleries/tbr-2025-by-gsp"
-      ],
-	 "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2025TBR",
+      "https://photos.arsportsph.com/galleries/tbr-dream-marathon",
+      "https://photos.genuinesole.com/galleries/tbr-2025-by-gsp"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
   },
   {
     "nameP": "THE BULL RUNNER TBR GARMIN DREAM MARATHON",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "February 18, 2024",
     "listOfPhotogs": [
-        "CN CreativeS"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/2024TBR"
-      ],
-	 "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+      "CN CreativeS"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2024TBR"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
   },
   {
     "nameP": "Pokemon RUN",
     "locationP": "Mall of Asia",
     "dateP": "February 9, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-		"AR Sports PH",
-		"Genuine Sole"
-      ],
-      "photogsURL": [
-        "https://www.facebook.com/runrioinc",
-		"https://photos.arsportsph.com/galleries/2025PokemonRun",
-		"https://photos.genuinesole.com/galleries/pokemon-run-by-gsp"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k"
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.arsportsph.com/galleries/2025PokemonRun",
+      "https://photos.genuinesole.com/galleries/pokemon-run-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k"
   },
   {
     "nameP": "CHOW FUN RUN",
     "locationP": "Mall of Asia",
     "dateP": "October 11, 2025",
     "listOfPhotogs": [
-        "CN Creatives & Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/chow-fun-run"
-      ],
-	"resultsURL": "https://registration.hyvesport.com/results/chow-fun-run-2025/"
+      "CN Creatives & Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/chow-fun-run"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/chow-fun-run-2025/"
   },
   {
     "nameP": "TAKBO PARA SA WEST PHILIPPINE SEA",
     "locationP": "Bridgetowne Central Park, Pasig City",
     "dateP": "October 11, 2025",
     "listOfPhotogs": [
-        "Humble Runner"
-      ],
-      "photogsURL": [
-        "https://photos.humblerunnerphoto.com/galleries/2025takbo-para-sa-west-philippine-sea"
-      ],
-	"resultsURL": "https://results.raceroster.com/v3/events/rzhvq65t6aje96uz"
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/2025takbo-para-sa-west-philippine-sea"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/rzhvq65t6aje96uz"
   },
   {
     "nameP": "PUMA MANILA HALF MARATHON",
     "locationP": "Mall of Asia",
     "dateP": "October 5, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"Genuine Sole",
-		"PH RunninG Overload",
-		"AR Sports ph"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/puma-manila-half-marathon",
-        "https://photos.humblerunnerphoto.com/galleries/puma-manila-half-marathon",
-		"https://photos.genuinesole.com/galleries/puma-half-marathon-by-gsp",
-		"https://photos.phrunningoverload.com/galleries/puma-manila-half-marathon",
-		"https://photos.arsportsph.com/galleries/puma-manila-half-marathon"
-      ],
-	 "resultsURL": "https://results.raceroster.com/v3/events/7ts3gv6dpmqptpqc"
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/puma-manila-half-marathon",
+      "https://photos.humblerunnerphoto.com/galleries/puma-manila-half-marathon",
+      "https://photos.genuinesole.com/galleries/puma-half-marathon-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/puma-manila-half-marathon",
+      "https://photos.arsportsph.com/galleries/puma-manila-half-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/7ts3gv6dpmqptpqc"
   },
   {
     "nameP": "7-ELEVEN 711 RUN",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "February 2, 2025",
     "listOfPhotogs": [
-        "CN CreativeS",
-        "Humble Runner",
-		"AR Sports ph"
-      ],
-      "photogsURL": [
-        "https://photos.cncreatives.com/galleries/2025Run711byCN",
-        "https://photos.humblerunnerphoto.com/galleries/2025Run711byHR",
-		"https://photos.arsportsph.com/galleries/2025Run711byAR"
-      ],
-	 "resultsURL": "https://run711.com/results"
+      "CN CreativeS",
+      "Humble Runner",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2025Run711byCN",
+      "https://photos.humblerunnerphoto.com/galleries/2025Run711byHR",
+      "https://photos.arsportsph.com/galleries/2025Run711byAR"
+    ],
+    "resultsURL": "https://run711.com/results"
   }
 ]
-
