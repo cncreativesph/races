@@ -34,6 +34,7 @@
   "chipTime",
   "gunTime",
   "overallRank",
+"averagePace",
   "genderPlace",
   "ageGroupPlace",
   "ageGroup"
@@ -60,6 +61,7 @@
   "chipTime",
   "gunTime",
   "overallRank",
+			"averagePace",
   "genderPlace",
   "ageGroupPlace",
   "ageGroup"
@@ -90,6 +92,7 @@
   "chipTime",
   "gunTime",
   "overallRank",
+			"averagePace",
   "genderPlace",
   "ageGroupPlace",
   "ageGroup"
