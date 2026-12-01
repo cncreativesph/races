@@ -52,6 +52,9 @@
   "resultsCsv": "2026 Hello Kitty.csv",
     "locationP": "Mall of Asia",
     "dateP": "November 29, 2026",
+		"categoryColor": "#FF69B4",
+"watermarkPortrait": "RUNRIO Portrait.png",
+"watermarkLandscape": "RUNRIO Landscape.png",
     "listOfPhotogs": [
 		"Humble Runner",
 		"Genuine Sole"
