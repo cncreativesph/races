@@ -4368,7 +4368,7 @@ for(const el of nodes){
 @media(max-width:360px){#finisher-editor form {padding-inline:12px}#finisher-editor header {margin-inline:-12px;padding-inline:12px}#finisher-editor .finisher-fields {gap:10px}#finisher-editor input {padding-inline:8px}}
 </style>
 <dialog id="finisher-editor" aria-labelledby="finisher-heading">
-<form>
+<form novalidate>
 <header><h2 id="finisher-heading">PERSONALIZE MY PHOTO</h2><button type="button" data-close aria-label="Close editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <p data-event></p>
 <section data-lookup>
@@ -4410,14 +4410,62 @@ for(const el of nodes){
  const watermarkOption = form.querySelector('[data-watermark-option]');
  const status = form.querySelector('[data-save-status]');
  const COLLECTION_URL = 'https://pixhero-finishers-api.cncreativesph101.workers.dev/collect';
- let submitting=false, editorSession=0;
+ let submitting=false, editorSession=0, photoLoading=false;
+ const ua=navigator.userAgent||'';
+ const iosDevice=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const androidDevice=/Android/i.test(ua);
+ // Ordinary Safari/Chrome use the standard browser download path.
+ // An explicit app identifier or typical embedded WebView UA selects the native path.
+ const appWebView=(iosDevice||androidDevice)&&(/WebToNative|PixHero|\bw2n\b|\bwv\b/i.test(ua)||(iosDevice&&!/Safari|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)));
+ function prepareNativeDownload(){
+   if(!appWebView||window.WTN||document.querySelector('script[data-pixhero-wtn-sdk]'))return;
+   const script=document.createElement('script');
+   script.src='https://unpkg.com/webtonative@1.1.32/webtonative.min.js';
+   script.async=true;script.setAttribute('data-pixhero-wtn-sdk','');
+   document.head.appendChild(script);
+ }
+ prepareNativeDownload();
+ function jpegBlob(){
+   // Synchronous encoding preserves the original tap's user activation.
+   const url=canvas.toDataURL('image/jpeg',.94);
+   if(!url.startsWith('data:image/jpeg;base64,'))throw Error('JPEG encoding failed');
+   const bytes=atob(url.slice(url.indexOf(',')+1)), buffer=new Uint8Array(bytes.length);
+   for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
+   return new Blob([buffer],{type:'image/jpeg'});
+ }
+ function requestPhotoDownload(blob){
+   const fileName='PixHero-Finisher.jpg',downloadUrl=URL.createObjectURL(blob);
+   // Keep the URL alive for the native bridge to read asynchronously.
+   setTimeout(()=>URL.revokeObjectURL(downloadUrl),300000);
+   const wtn=window.WTN;
+   if(appWebView&&iosDevice&&typeof wtn?.downloadBlobFile==='function'){
+     try { const result=wtn.downloadBlobFile({fileName,downloadUrl,shareFileAfterDownload:false,openFileAfterDownload:false}); return {native:true,result}; }
+     catch(_) { /* fall back to browser download */ }
+   }
+   if(appWebView&&androidDevice&&typeof wtn?.customFileDownload==='function'){
+     try { const result=wtn.customFileDownload({fileName,downloadUrl,mimeType:'image/jpeg',cookies:'',isBlob:true,userAgent:ua,openFileAfterDownload:false}); return {native:true,result}; }
+     catch(_) { /* fall back to browser download */ }
+   }
+   const link=document.createElement('a');
+   link.download=fileName;link.href=downloadUrl;
+   document.body.append(link);link.click();link.remove();
+   return {native:false,result:null};
+ }
+ function loadSelectedImage(url){
+   return new Promise((resolve,reject)=>{
+     const img=new Image();
+     img.onload=()=>img.naturalWidth&&img.naturalHeight?resolve(img):reject(Error('Invalid image'));
+     img.onerror=()=>reject(Error('Cannot open image'));
+     img.src=url;
+   });
+ }
  function validEmail(){
    const value=fields.email.value.trim();
    return value.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && fields.email.validity.valid;
  }
  function updateControls(){
    find.disabled=!!request || !validEmail() || (!!csvFile && !fields.lookupQuery.value.trim());
-   save.disabled=photoEditor.hidden || submitting || !picture || !validEmail() || !fields.runner.value.trim();
+   save.disabled=photoEditor.hidden || submitting || photoLoading || !picture || !validEmail() || !fields.runner.value.trim();
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
  // redundant requests for the same name + email, including concurrent requests.
@@ -4866,29 +4914,32 @@ function placement(value){
  };
  form.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-   editorSession++; submitting=false; collectedPairs=new Map(); generation++; picture=null; form.reset(); photoEditor.hidden=true; save.disabled=true;
+   editorSession++; submitting=false; photoLoading=false; collectedPairs=new Map(); generation++; picture=null; form.reset(); photoEditor.hidden=true; save.disabled=true;
    selectedDogCategory=selectedDistance=''; syncDogField();
    watermark=null; watermarkOption.hidden=true;
    status.textContent=''; canvas.hidden=true; canvas.width=1; canvas.height=1;
  });
  fields.photo.onchange=async()=>{
    const ticket=++generation, file=fields.photo.files[0];
-   picture=null; watermark=null; watermarkOption.hidden=true; save.disabled=true; canvas.hidden=true; status.textContent='';
-   if(!file) return;
-   const url=URL.createObjectURL(file), img=new Image();
+   photoLoading=!!file; picture=null; watermark=null; watermarkOption.hidden=true; save.disabled=true; canvas.hidden=true; status.textContent='';
+   if(!file){updateControls();return;}
+   const url=URL.createObjectURL(file);
+   status.textContent='Preparing your photo…';
    try {
-     img.src=url; await img.decode(); if(ticket!==generation) return;
-     const scale=Math.min(1,2048/Math.max(img.width,img.height));
-     canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
+     const img=await loadSelectedImage(url); if(ticket!==generation) return;
+     const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+     // The photo is usable before the optional watermark finishes loading.
+     picture=img;render();canvas.hidden=false;status.textContent='Preparing optional watermark…';
      // Missing files, bad filenames, CORS failures and slow connections never block creation.
      let mark=null;
      try { mark=await loadOptionalWatermark(watermarkUrl(img.naturalWidth>img.naturalHeight)); }
      catch { mark=null; }
      if(ticket!==generation) return;
      watermark=mark; watermarkOption.hidden=!mark;
-     picture=img; render(); canvas.hidden=false; updateControls();
-   } catch { if(ticket===generation) status.textContent='This photo could not be opened. Try a JPEG or PNG.'; }
-   finally { URL.revokeObjectURL(url); }
+     picture=img; render(); canvas.hidden=false; status.textContent=''; updateControls();
+   } catch { if(ticket===generation){picture=null;canvas.hidden=true;status.textContent='This photo could not be opened. Try a JPEG or PNG.';updateControls();} }
+   finally { URL.revokeObjectURL(url); if(ticket===generation){photoLoading=false;updateControls();} }
  };
  form.addEventListener('input',e=>{
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
@@ -4898,7 +4949,9 @@ function placement(value){
  fields.rank.addEventListener('change',render);
  fields.includeWatermark.addEventListener('change',render);
  form.onsubmit=async e=>{
-   e.preventDefault(); if(photoEditor.hidden || !picture || submitting || !form.reportValidity() || !validEmail() || !fields.runner.value.trim()) return;
+   e.preventDefault(); if(photoEditor.hidden || !picture || photoLoading || submitting) return;
+   if(!validEmail()){fields.email.reportValidity();return;}
+   if(!fields.runner.value.trim()){fields.runner.reportValidity();return;}
    const session=editorSession;
    // A successful lookup was already submitted; manual entries use the second name field.
    const matched=matchedCollection;
@@ -4906,11 +4959,14 @@ function placement(value){
    // Start the download during the original user gesture (important for mobile WebViews).
    try {
      render();
-     const link=document.createElement('a');
-     link.download='PixHero-Finisher.jpg'; link.href=canvas.toDataURL('image/jpeg',.94);
-     document.body.append(link); link.click(); link.remove();
+     const download=requestPhotoDownload(jpegBlob());
+     status.textContent='Download requested.';
+     // The native API may return a Promise; do not report completion without confirmation.
+     if(download.result&&typeof download.result.then==='function'){
+       Promise.resolve(download.result).catch(()=>{if(session===editorSession)status.textContent='Download could not be started. Please try again.';});
+     }
    } catch {status.textContent='Could not prepare the photo. Please try again.';return;}
-   submitting=true;updateControls();status.textContent='';
+   submitting=true;updateControls();
    try {
      if(matched){
        // Do not send again after a successful lookup. Retry only if the earlier request failed.
