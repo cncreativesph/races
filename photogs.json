@@ -42,6 +42,13 @@
       "photogsURL": [
 		"https://findmyshots.com/s/run-bgc-2026-humblerunner"
 	  ],
+		"finisherFields": [
+  "distance",
+  "chipTime",
+  "gunTime",
+  "averagePace",
+  "overallRank"
+],
 	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
@@ -63,6 +70,15 @@
 		"https://findmyshots.com/s/hello-kitty-run-2026-humblerunner",
 		  "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
 	  ],
+		"finisherFields": [
+  "distance",
+  "chipTime",
+  "gunTime",
+  "overallRank",
+  "genderPlace",
+  "ageGroupPlace",
+  "ageGroup"
+],
 	"notesP": "Use bib number or facial recognition, whichever displays more photos", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
