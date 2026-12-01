@@ -47,8 +47,10 @@
   "distance",
   "chipTime",
   "gunTime",
-  "averagePace",
-  "overallRank"
+  "overallRank",
+  "genderPlace",
+  "ageGroupPlace",
+  "ageGroup"
 ],
 	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
 	"resultsStatus": "Pending",
