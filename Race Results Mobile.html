@@ -4693,7 +4693,7 @@ for(const el of nodes){
    const name=fields.runner.value.trim().toUpperCase(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?values.distance.trim().toUpperCase():''].filter(Boolean).join(' · ');
    const eventY=bottom-11*u;
-   const raceNameY=eventY-13*u, ruleY=raceNameY-15*u;
+   const raceNameY=eventY-13*u, ruleY=raceNameY-19*u;
    const groupRow=shown.some(([, ,group])=>group?.trim());
    const statsValueY=ruleY-(groupRow?19:7)*u;
    const statsLabelY=statsValueY-19*u;
@@ -4701,7 +4701,7 @@ for(const el of nodes){
    const dogName=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
    const dogY=chip?chipY-54*u:chipY;
    const nameY=dogY-(dogName?23*u:0);
-   const badgeY=nameY-(name?46:21)*u;
+   const badgeY=nameY-(name?49:24)*u;
    const band=bottom-badgeY;
    const shade=ctx.createLinearGradient(0,bottom-band-28*u,0,h);
    shade.addColorStop(0,'rgba(6,23,36,0)'); shade.addColorStop(.48,'rgba(6,23,36,.69)'); shade.addColorStop(1,'rgba(6,23,36,.94)');
@@ -4715,14 +4715,14 @@ for(const el of nodes){
    const line=(value,x,y,size,limit=width,color='#fff')=>{
      ctx.font=font(size); ctx.fillStyle=color; ctx.fillText(value,x,y,limit);
    };
-   ctx.font=font(13);
-   const bw=Math.min(width,ctx.measureText(badge).width+20*u),bh=20*u;
+   ctx.font=font(15);
+   const bw=Math.min(width,ctx.measureText(badge).width+20*u),bh=23*u;
    ctx.fillStyle=DEFAULT_CATEGORY_COLOR;
    if(categoryColor) ctx.fillStyle=categoryColor;
    ctx.beginPath();
    ctx.arc(left+bh/2,badgeY+bh/2,bh/2,Math.PI/2,3*Math.PI/2);
    ctx.arc(left+bw-bh/2,badgeY+bh/2,bh/2,3*Math.PI/2,Math.PI/2);ctx.closePath();ctx.fill();
-   line(badge,left+10*u,badgeY+14.5*u,13,bw-16*u,categoryTextColor);
+   line(badge,left+10*u,badgeY+16.5*u,15,bw-20*u,categoryTextColor);
    line(name,left,nameY,26);
    if(dogName){
      drawPaw(ctx,left,dogY-15*u,.82*u);
@@ -4783,7 +4783,7 @@ for(const el of nodes){
    ctx.font=font(creditSize);
    const creditWidth=Math.min(ctx.measureText(credit).width,width*.44);
    const eventWidth=Math.max(1,width-creditWidth-12*u);
-   line(raceName,left,raceNameY,15,width);
+   line(raceName,left,raceNameY,19,width);
    if(raceLocationDate) line(raceLocationDate,left,eventY,10,eventWidth);
    ctx.save();
    ctx.textAlign='right';
