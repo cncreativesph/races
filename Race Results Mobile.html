@@ -3414,8 +3414,13 @@ if (photographersNote) {
   resultsButton.prepend(icon);
   resultsAction.appendChild(resultsButton);
   }
-  // Show personalization for any race with a configured results CSV.
-  const showFinisherPhoto = typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '';
+  // Temporary Android restriction: set to false to restore personalization on Android.
+  const hidePersonalizationOnAndroid = true;
+  const isAndroidPlatform = /Android/i.test(navigator.userAgent || '') ||
+    /Android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '');
+  // Show personalization for races with a configured CSV, except on Android while restricted.
+  const showFinisherPhoto = !(hidePersonalizationOnAndroid && isAndroidPlatform) &&
+    typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '';
   if (showFinisherPhoto) {
     const finisherButton = document.createElement('button');
     finisherButton.type = 'button';
