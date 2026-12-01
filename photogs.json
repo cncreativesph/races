@@ -168,6 +168,22 @@
 		 
 
 	  ],
+							"finisherFields": [
+  "distance",
+  "chipTime",
+  "gunTime",
+  "overallRank",
+"averagePace",
+  "genderPlace",
+  "ageGroupPlace",
+  "ageGroup"
+],
+				    "organizer": "RUNRIO",
+			  "resultsCsv": "2026 HOKA Clark.csv",
+						"categoryColor": "#C4FF01",
+		"categoryTextColor": "#000000",
+		"watermarkPortrait": "RUNRIO Portrait.png",
+"watermarkLandscape": "RUNRIO Landscape.png",
 	"notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.", 
 	"resultsStatus": "Pending",
 	 "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
