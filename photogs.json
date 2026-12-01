@@ -193,6 +193,22 @@
     "photogsURL": [
       "https://findmyshots.com/s/run-ortigas-2026-humblerunner"
     ],
+        "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Run Ortigas.csv",
+    "categoryColor": "#FFD400",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "2026 Run Ortigas Portrait.png",
+    "watermarkLandscape": "2026 Run Ortigas Landscape.png",
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4"
