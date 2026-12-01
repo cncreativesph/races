@@ -2,6 +2,7 @@
 [{
     "nameP": "AIA Rock ‘n’ Roll Manila",
     "locationP": "Quirino Grandstand, Manila",
+	
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
 		"Sportograf"
@@ -15,6 +16,7 @@
   }, 	
 	{
     "nameP": "PalawanPay Trilogy Marathon MANILA",
+		    "organizer": "RUNRIO",
     "locationP": "Mall of Asia",
     "dateP": "November 28, 2026",
     "listOfPhotogs": [
@@ -31,6 +33,7 @@
   }, 	
 	{
     "nameP": "Run BGC",
+		    "organizer": "RUNRIO",
     "locationP": "Bonifacio High Street, Taguig City",
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
@@ -45,6 +48,7 @@
   }, 	
 	{
     "nameP": "HELLO KITTY RUN",
+		    "organizer": "RUNRIO",
     "locationP": "Mall of Asia",
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
