@@ -4371,6 +4371,12 @@ for(const el of nodes){
 #finisher-editor .finisher-preview-frame > .finisher-guide-line {position:absolute;grid-area:auto;align-self:auto;z-index:8;pointer-events:none;background:rgba(210,220,230,.72);box-shadow:none;border-radius:0;display:none;max-width:none;max-height:none;}
 #finisher-editor .finisher-preview-frame > .finisher-guide-line.v {top:0;bottom:auto;width:1px;height:100%;transform:translateX(-.5px)}
 #finisher-editor .finisher-preview-frame > .finisher-guide-line.h {left:0;right:auto;height:1px;width:100%;transform:translateY(-.5px)}
+#finisher-editor .finisher-preview-frame > .finisher-spacing-guides {position:absolute;inset:0;grid-area:auto;align-self:auto;width:100%;height:100%;max-width:none;max-height:none;z-index:9;pointer-events:none;overflow:hidden;border-radius:12px;display:none;}
+#finisher-editor .finisher-spacing-guides .gap-line {stroke:rgba(225,232,238,.85);stroke-width:.75;fill:none;}
+#finisher-editor .finisher-spacing-guides .gap-line.is-equal {stroke:rgba(163,205,224,.95);}
+#finisher-editor .finisher-spacing-guides .gap-bg {fill:rgba(25,33,41,.83);}
+#finisher-editor .finisher-spacing-guides .gap-label {font-family:Arial,sans-serif;font-size:10px;font-weight:500;fill:#E7EDF1;text-anchor:middle;dominant-baseline:central;}
+#finisher-editor .finisher-spacing-guides .gap-label.is-equal {fill:#BCDCEB;}
 #finisher-editor .finisher-recent {display:grid;gap:0;margin-top:-2px;padding:2px 0;min-width:0;}
 #finisher-editor .finisher-recent button {display:block;width:100%;min-height:32px;padding:6px 10px;text-align:left;font-size:12px;font-weight:400;line-height:1.4;overflow-wrap:anywhere;background:transparent;color:var(--text-secondary,#B8B8B8);border:0;border-radius:6px;}
 #finisher-editor .finisher-recent button:hover,#finisher-editor .finisher-recent button:focus-visible {background:rgba(255,255,255,.06);color:var(--text-primary,#F3F3F3);}
@@ -4563,6 +4569,7 @@ for(const el of nodes){
  function hideAlignmentGuides(item){
    if(!item?._guides)return;
    [...(item._guides.v||[]),...(item._guides.h||[])].forEach(el=>el.style.display='none');
+   if(item._spacingGuides){item._spacingGuides.style.display='none';item._spacingGuides.replaceChildren();}
  }
  // Fixed credit bounds are kept separate from the draggable sections.
  function creditAlignmentBounds(ctx,text,x,baseline,limit,w,h,fallbackSize){
@@ -4608,6 +4615,90 @@ for(const el of nodes){
    }
    return matches;
  }
+ // Work in displayed photo pixels so the gap labels and tolerance are device-independent.
+ // Only compare facing sections with overlapping perpendicular projections. Keep the
+ // nearest visible neighbour in each direction, not gaps across intervening sections.
+ function spacingGuidePairs(rects,axis){
+   const [start,end,crossStart,crossEnd]=axis==='x'?['left','right','top','bottom']:['top','bottom','left','right'];
+   const candidates=[];
+   for(const a of rects)for(const b of rects){
+     if(a.id===b.id)continue;
+     const gap=b[start]-a[end],lo=Math.max(a[crossStart],b[crossStart]),hi=Math.min(a[crossEnd],b[crossEnd]);
+     if(gap<1||hi-lo<1)continue;
+     // Don't draw through a section that occupies any of the shared corridor.
+     // Choose a free slice of the corridor if a third section only partly blocks it.
+     let spans=[[lo,hi]];
+     for(const c of rects){
+       if(c.id===a.id||c.id===b.id||c[end]<=a[end]+.01||c[start]>=b[start]-.01)continue;
+       spans=spans.flatMap(([l,r])=>{
+         const cl=Math.max(l,c[crossStart]),cr=Math.min(r,c[crossEnd]);
+         return cr<=cl?[[l,r]]:[[l,cl],[cr,r]].filter(([u,v])=>v-u>=1);
+       });
+     }
+     if(!spans.length)continue;
+     const [l,r]=spans.sort((u,v)=>(v[1]-v[0])-(u[1]-u[0]))[0];
+     candidates.push({axis,a:a.id,b:b.id,start:a[end],end:b[start],cross:(l+r)/2,gap});
+   }
+   return candidates.filter(g=>!candidates.some(other=>other.gap<g.gap-.01&&(other.a===g.a||other.b===g.b)));
+ }
+ function spacingGuideMeasurements(bounds,selected,credit,frameWidth,frameHeight){
+   if(!frameWidth||!frameHeight)return [];
+   const rects=[];
+   const add=(b,t,id)=>{
+     if(!b)return;
+     const r=sectionMetrics(b,t),clip=(v,max)=>Math.max(0,Math.min(max,v));
+     const out={id,left:clip(r.left*frameWidth,frameWidth),right:clip(r.right*frameWidth,frameWidth),top:clip(r.top*frameHeight,frameHeight),bottom:clip(r.bottom*frameHeight,frameHeight)};
+     if(out.right-out.left>=1&&out.bottom-out.top>=1)rects.push(out);
+   };
+   bounds.forEach((b,i)=>add(b,sectionTransform(i),i));
+   add(credit,{x:0,y:0,z:1},'credit');
+   const selectedSet=new Set(selected),out=[];
+   for(const axis of ['x','y']){
+     const pairs=spacingGuidePairs(rects,axis);
+     const active=pairs.filter(g=>selectedSet.has(g.a)||selectedSet.has(g.b)).sort((a,b)=>a.gap-b.gap);
+     // Show the adjacent gaps plus one or more matching reference gaps elsewhere.
+     const chosen=active.slice(0,4);
+     for(const g of active){
+       for(const other of pairs){
+         if(other===g||Math.abs(g.gap-other.gap)>2||chosen.includes(other)||chosen.length>=6)continue;
+         chosen.push(other);
+       }
+     }
+     for(const g of chosen)out.push({...g,equal:chosen.some(other=>other!==g&&Math.abs(g.gap-other.gap)<=2)});
+   }
+   return out;
+ }
+ function drawSpacingGuides(item,live,selected,width,height){
+   const svg=item._spacingGuides;
+   if(!svg||!width||!height)return;
+   const measurements=spacingGuideMeasurements(live._resultBounds||[],selected,live._creditBounds,width,height);
+   if(!measurements.length)return;
+   svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+   const ns='http://www.w3.org/2000/svg';
+   const append=(tag,attrs)=>{const el=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));svg.append(el);return el;};
+   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+   const labelBoxes=[];
+   // Draw rulers first so the labels always stay readable above the lines.
+   for(const g of measurements){
+     const p=g.cross,s=g.start,e=g.end,tick=3;
+     const d=g.axis==='x'?`M${s} ${p}H${e} M${s} ${p-tick}V${p+tick} M${e} ${p-tick}V${p+tick}`:`M${p} ${s}V${e} M${p-tick} ${s}H${p+tick} M${p-tick} ${e}H${p+tick}`;
+     append('path',{d,class:'gap-line'+(g.equal?' is-equal':'')});
+   }
+   for(const g of measurements){
+     const label=(g.equal?'≈ ':'')+Math.round(g.gap)+' px',bw=Math.min(width-2,label.length*5.7+8),bh=15;
+     const middle=(g.start+g.end)/2;
+     const possibilities=g.axis==='x'?[[middle,g.cross-12],[middle,g.cross+12]]:[[g.cross+bw/2+6,middle],[g.cross-bw/2-6,middle]];
+     const fit=([x,y])=>({x:clamp(x,bw/2+1,width-bw/2-1),y:clamp(y,bh/2+1,height-bh/2-1)});
+     const possible=possibilities.map(fit);
+     const free=p=>!labelBoxes.some(b=>Math.abs(b.x-p.x)<(b.w+bw)/2+2&&Math.abs(b.y-p.y)<bh+2);
+     const point=possible.find(free);
+     if(!point)continue;
+     const {x,y}=point;labelBoxes.push({x,y,w:bw});
+     append('rect',{x:x-bw/2,y:y-bh/2,width:bw,height:bh,rx:3,class:'gap-bg'});
+     const text=append('text',{x,y,class:'gap-label'+(g.equal?' is-equal':'')});text.textContent=label;
+   }
+   svg.style.display='block';
+ }
  function updateAlignmentGuides(item,live,activeIndex){
    if(!item?._guides)return;
    hideAlignmentGuides(item);
@@ -4623,6 +4714,7 @@ for(const el of nodes){
    }
    matches.x.forEach((val,i)=>{const el=item._guides.v[i];el.style.left=(val*100)+'%';el.style.display='block';});
    matches.y.forEach((val,i)=>{const el=item._guides.h[i];el.style.top=(val*100)+'%';el.style.display='block';});
+   drawSpacingGuides(item,live,selected,rect.width,rect.height);
  }
  function syncResultTargets(item,live){
    const bounds=live._resultBounds||[],names=currentSectionNames();
@@ -4847,7 +4939,8 @@ for(const el of nodes){
    const live=document.createElement('canvas');live.className='finisher-live-preview';live.setAttribute('aria-label','Live photo preview');live.hidden=true;
    const guideV=Array.from({length:3},()=>{const el=document.createElement('div');el.className='finisher-guide-line v';return el;});
    const guideH=Array.from({length:3},()=>{const el=document.createElement('div');el.className='finisher-guide-line h';return el;});
-   frame.append(image,live,...guideV,...guideH);item._guides={v:guideV,h:guideH};
+   const spacing=document.createElementNS('http://www.w3.org/2000/svg','svg');spacing.setAttribute('class','finisher-spacing-guides');spacing.setAttribute('aria-hidden','true');spacing.setAttribute('focusable','false');
+   frame.append(image,live,...guideV,...guideH,spacing);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;
    setupResultGestures(frame,live,item);
    const controls=document.createElement('div');controls.className='finisher-result-controls';
    const adjustResults=document.createElement('button');adjustResults.type='button';adjustResults.className='finisher-results-adjust';adjustResults.textContent='Adjust Elements Position';
@@ -5002,7 +5095,7 @@ for(const el of nodes){
    const compact=isCompactLayout();
    compactOptionsWrap.hidden=!compact;
    if(compactGradientValue)compactGradientValue.textContent=(fields.compactGradientOpacity?.value||'0')+'%';
-   previewHint.textContent=activeCrop?(activeCrop.previewCanvas?'Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.':'Loading photo position editor…'):compact?(resultsEditing()?'Drag with one finger to move a section. Pinch with two fingers to resize.':'Use Adjust Elements Position to move, resize or multi-select sections.'):'';
+   previewHint.textContent=activeCrop?(activeCrop.previewCanvas?'Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.':'Loading photo position editor…'):compact?(resultsEditing()?'Drag to move. Pinch to resize. Matching gaps are marked ≈.':'Use Adjust Elements Position to move, resize or multi-select sections.'):'';
    previewHint.hidden=!previewHint.textContent;
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>item._syncResultControls?.());
  }
