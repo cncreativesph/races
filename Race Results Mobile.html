@@ -3437,7 +3437,7 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -4765,8 +4765,10 @@ for(const el of nodes){
  const resolveCategoryTextColor = value => typeof value === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim()) ? value.trim() : DEFAULT_CATEGORY_TEXT_COLOR;
  const WATERMARK_BASE = 'https://raw.githubusercontent.com/cncreativesph/races/main/Watermarks/';
  let raceLabel, raceName = '', raceLocationDate = '', isRunrio;
+ let footerOptions=resolveFooterOptions({});
  let categoryColor = DEFAULT_CATEGORY_COLOR, categoryTextColor = DEFAULT_CATEGORY_TEXT_COLOR, watermarkFiles = {};
  let resultsPositions = {portrait:null, landscape:null};
+ let resultsScales = {portrait:100, landscape:100};
  const fieldMap = Object.freeze({distance:'distance',chipTime:'chip',gunTime:'gun',averagePace:'pace',overallRank:'rank',genderPlace:'genderPlace',ageGroupPlace:'agePlace',ageGroup:'ageGroup'});
  const defaultFields = runrio => runrio
    ? ['distance','chipTime','gunTime','genderPlace','ageGroupPlace','ageGroup','overallRank']
@@ -4925,23 +4927,60 @@ for(const el of nodes){
    if(offset!==null) return baseBottom+h*(offset/100);
    return helloKitty?helloKittyResultsBottom(w,h,landscape,baseBottom,mark,enabled):baseBottom;
  }
+ // Optional JSON scales are percentages of the original overlay sizes.
+ // Missing or invalid values retain the original size; bound the range for mobile layouts.
+ function parseResultsScale(value){
+   if(typeof value==='string' && value.trim()!=='') value=Number(value);
+   return typeof value==='number' && Number.isFinite(value) && value>0?Math.max(50,Math.min(150,value)):100;
+ }
+ function resultsOverlayUnits(w,h,landscape,scales){
+   const baseU=Math.min(w/540,h/(landscape?430:640))*(landscape?.94:1.25);
+   const u=baseU*scales[landscape?'landscape':'portrait']/100;
+   return {baseU,u};
+ }
+ // Per-race footer configuration; omitted settings preserve the original layout.
+ function resolveFooterOptions(appearance){
+   const position=value=>typeof value==='string' && /^(top|middle|bottom)-(left|center|right)$/.test(value.trim().toLowerCase())?value.trim().toLowerCase():'bottom-right';
+   const offset=value=>parseResultsPosition(value)??0;
+   return {showRaceName:appearance.showRaceName!==false,showDate:appearance.showDate!==false,
+     showLocation:appearance.showLocation!==false,showDivider:appearance.showDivider!==false,
+     portrait:{position:position(appearance.poweredByPositionPortrait),x:offset(appearance.poweredByOffsetXPortrait),y:offset(appearance.poweredByOffsetYPortrait)},
+     landscape:{position:position(appearance.poweredByPositionLandscape),x:offset(appearance.poweredByOffsetXLandscape),y:offset(appearance.poweredByOffsetYLandscape)}};
+ }
+ function footerLayout(bottom,u,options,creditPosition,hasLocationDate,hasRaceName){
+   const baseY=bottom-11*u;
+   const inFooter=creditPosition.startsWith('bottom-');
+   const inlineCredit=inFooter && creditPosition==='bottom-right' && hasLocationDate;
+   const separateCredit=inFooter && hasLocationDate && !inlineCredit;
+   const eventY=baseY-(separateCredit?13*u:0);
+   const hasSmallRow=hasLocationDate || inFooter;
+   const raceNameY=hasSmallRow?eventY-13*u:baseY;
+   const firstRow=hasRaceName?raceNameY:hasSmallRow?eventY:null;
+   const ruleY=firstRow===null?baseY+(options.showDivider?-7:7)*u:firstRow-(hasRaceName?19:12)*u+(options.showDivider?0:5*u);
+   return {eventY,raceNameY,ruleY,creditY:baseY,inlineCredit};
+ }
  function drawPhoto(picture,watermark,crop,target=canvas) {
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
    const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
    ctx.drawImage(picture,source.x,source.y,source.width,source.height,0,0,w,h);
    const landscape=w>h;
-   const u=Math.min(w/540,h/(landscape?430:640))*(landscape?.94:1.25);
-   const left=24*u, baseBottom=h-(landscape?18:32)*u, width=w-2*left;
-   const bottom=resultsOverlayBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,resultsPositions,isHelloKitty2026);
+   const {baseU,u}=resultsOverlayUnits(w,h,landscape,resultsScales);
+   // Keep the original side margins and footer baseline so scaling and position
+   // are independent. Stats reflow within the same width as the original layout.
+   const left=24*baseU, baseBottom=h-(landscape?18:32)*baseU, width=w-2*left;
+   const positionedBottom=resultsOverlayBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,resultsPositions,isHelloKitty2026);
+   const bottom=positionedBottom+11*(u-baseU);
    const values=Object.fromEntries(Object.entries(fieldMap).map(([key,inputName])=>[key,fields[inputName].value]));
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
    const name=fields.runner.value.trim().toUpperCase(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
-   const eventY=bottom-11*u;
-   const raceNameY=eventY-13*u, ruleY=raceNameY-19*u;
+   const creditOptions=footerOptions[landscape?'landscape':'portrait'];
+   const hasRaceName=footerOptions.showRaceName && !!raceName;
+   const hasLocationDate=!!raceLocationDate;
+   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,creditOptions.position,hasLocationDate,hasRaceName);
    const groupRow=shown.some(([, ,group])=>group?.trim());
    const statsValueY=ruleY-(groupRow?19:7)*u;
    const statsLabelY=statsValueY-19*u;
@@ -5036,17 +5075,25 @@ for(const el of nodes){
        x+=columns[i]+gap;
      });
    }
-   ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(left,ruleY,width,Math.max(1,u));
-   // Race name on its own line; location/date and PixHero credit share the next line.
+   if(footerOptions.showDivider){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(left,ruleY,width,Math.max(1,u));}
    const credit='POWERED BY: PIXHERO APP', creditSize=10;
    ctx.font=font(creditSize);
-   const creditWidth=Math.min(ctx.measureText(credit).width,width*.44);
-   const eventWidth=Math.max(1,width-creditWidth-12*u);
-   line(raceName,left,raceNameY,19,width);
-   if(raceLocationDate) line(raceLocationDate,left,eventY,10,eventWidth);
+   const creditWidth=Math.min(ctx.measureText(credit).width,inlineCredit?width*.44:width);
+   const eventWidth=inlineCredit?Math.max(1,width-creditWidth-12*u):width;
+   if(hasRaceName) line(raceName,left,raceNameY,19,width);
+   if(hasLocationDate) line(raceLocationDate,left,eventY,10,eventWidth);
+   const [vertical,align]=creditOptions.position.split('-');
+   let creditX=align==='left'?left:align==='center'?w/2:w-left;
+   let creditBaseline=vertical==='top'?left+creditSize*u:vertical==='middle'?h/2+creditSize*u/2:creditY;
+   // Optional fine positioning, relative to the chosen anchor, in photo percentages.
+   creditX+=w*creditOptions.x/100;
+   creditBaseline+=h*creditOptions.y/100;
+   // Keep a manually offset credit within the output image.
+   if(creditOptions.x!==0){const before=align==='left'?0:align==='center'?creditWidth/2:creditWidth;creditX=Math.max(before,Math.min(w-creditWidth+before,creditX));}
+   if(creditOptions.y!==0) creditBaseline=Math.max(creditSize*u,Math.min(h-2*u,creditBaseline));
    ctx.save();
-   ctx.textAlign='right';
-   line(credit,w-left,eventY,creditSize,creditWidth);
+   ctx.textAlign=align;
+   line(credit,creditX,creditBaseline,creditSize,creditWidth);
    ctx.restore();
  }
  function normalizedKey(text) {
@@ -5274,6 +5321,8 @@ function placement(value){
    isAia2026=isAiaRace(name,date);
    isHelloKitty2026=isHelloKittyRace2026(name,date);
    resultsPositions={portrait:parseResultsPosition(appearance.resultsPositionPortrait),landscape:parseResultsPosition(appearance.resultsPositionLandscape)};
+   resultsScales={portrait:parseResultsScale(appearance.resultsScalePortrait),landscape:parseResultsScale(appearance.resultsScaleLandscape)};
+   footerOptions=resolveFooterOptions(appearance);
    for(const input of [fields.countryCode,fields.aiaGender]){input.value='';input.disabled=!isAia2026;input.closest('label').hidden=!isAia2026;}
    fields.aiaGender.closest('label').style.order=isAia2026?'4':'';
    const queryLabel=lookup.querySelector('[data-query-label]');
@@ -5284,7 +5333,7 @@ function placement(value){
    if(document.fonts) document.fonts.load('20px "Bebas Neue"').then(()=>render(true)).catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
    raceName=String(name||'Race').trim();
-   raceLocationDate=[appearance.location,date].filter(value=>typeof value==='string' && value.trim()).map(value=>value.trim()).join(' - ');
+   raceLocationDate=[footerOptions.showLocation?appearance.location:null,footerOptions.showDate?date:null].filter(value=>typeof value==='string' && value.trim()).map(value=>value.trim()).join(' - ');
    form.querySelector('[data-event]').textContent=raceLabel;
    dialog.showModal(); dialog.scrollTop=0;
  };
