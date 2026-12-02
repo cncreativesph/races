@@ -4360,7 +4360,27 @@ for(const el of nodes){
 #finisher-editor input::file-selector-button {font:inherit;color:var(--text-primary,#F3F3F3);background:var(--surface-hover,#292929);border:1px solid var(--control-border,#484848);border-radius:8px;padding:8px;margin-right:8px;cursor:pointer}
 #finisher-editor .finisher-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #finisher-editor canvas {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px}
-#finisher-editor [data-photo-preview] {display:grid;gap:8px;min-width:0}
+#finisher-editor [data-photo-preview] {display:grid;gap:12px;min-width:0}
+#finisher-editor [data-photo-gallery] {display:grid;gap:16px;min-width:0}
+#finisher-editor .finisher-photo-item {display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--card-border,#303030);border-radius:14px;background:var(--light-green,#202020)}
+#finisher-editor .finisher-preview-frame {display:grid;min-width:0;position:relative;isolation:isolate}
+#finisher-editor .finisher-preview-frame > * {grid-area:1/1;align-self:start;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px}
+#finisher-editor .finisher-preview-frame .finisher-live-preview {z-index:1;position:relative;max-height:none;touch-action:pan-y}
+#finisher-editor .finisher-photo-download[aria-disabled=true] {opacity:.65;pointer-events:none}
+#finisher-editor .finisher-photo-item h3 {font-size:12px;font-weight:700;overflow-wrap:anywhere;margin:0}
+#finisher-editor .finisher-photo-item [data-photo-image] {max-height:none;height:auto;object-fit:contain}
+#finisher-editor .finisher-photo-download {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900;text-align:center;background:#007aff;color:#fff;text-decoration:none}
+#finisher-editor .finisher-crop-hint {font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8);margin:0}
+#finisher-editor .finisher-crop-open {background:#007F78;color:#FFFFFF;border:1px solid #007F78;font-weight:700}
+#finisher-editor .finisher-crop-controls [data-reset-crop] {background:#FACC15;color:#181818;border:1px solid #FACC15;font-weight:700}
+#finisher-editor .finisher-crop-editor {display:grid;gap:8px;min-width:0}
+#finisher-editor .finisher-crop-editor canvas {width:100%;height:auto;max-height:none;touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;display:block}
+#finisher-editor .finisher-crop-editor canvas:active {cursor:grabbing}
+#finisher-editor .finisher-crop-controls {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#finisher-editor .finisher-crop-controls button {min-width:44px;padding:6px 10px}
+#finisher-editor .finisher-crop-controls .finisher-crop-arrow {font-size:25px;line-height:1}
+#finisher-editor .finisher-crop-controls [data-apply-crop] {background:#007aff;color:white;border-color:#007aff;flex:1}
+#finisher-editor .finisher-photo-item .photo-error {font-size:12px;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #finisher-editor [data-preview-hint] {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-save-alternatives] {display:flex;flex-wrap:wrap;gap:8px}
@@ -4369,13 +4389,6 @@ for(const el of nodes){
 #finisher-editor [data-save-alternatives] button, #finisher-editor [data-save-alternatives] a {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;text-align:center;flex:1 1 130px;border:1px solid var(--control-border,#484848);background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);font-weight:400}
 #finisher-editor .finisher-watermark-option {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;border:1px solid var(--card-border,#303030);border-radius:12px;background:var(--light-green,#202020);cursor:pointer}
 #finisher-editor .finisher-watermark-option input {display:block;flex:0 0 20px;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#007aff;appearance:auto;-webkit-appearance:checkbox;cursor:pointer}
-#finisher-editor [data-watermark-position] {display:grid;gap:12px;padding:12px;border:1px solid var(--card-border,#303030);border-radius:12px;background:var(--light-green,#202020)}
-#finisher-editor [data-watermark-position] h3 {font-size:13px;font-weight:700;margin:0;color:var(--text-primary,#F3F3F3)}
-#finisher-editor .watermark-slider-heading, #finisher-editor .watermark-slider-ticks {display:flex;justify-content:space-between;align-items:center;gap:8px}
-#finisher-editor .watermark-slider-heading output {font-weight:700;font-variant-numeric:tabular-nums}
-#finisher-editor .watermark-slider-ticks {font-size:10px;color:var(--text-secondary,#A8A8A8)}
-#finisher-editor [data-watermark-position] input[type=range] {display:block;appearance:auto;-webkit-appearance:auto;accent-color:#007aff;background:transparent;border:0;padding:0;min-height:32px;cursor:pointer;touch-action:pan-y}
-#finisher-editor [data-reset-watermark] {background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);border:1px solid var(--control-border,#484848)}
 #finisher-editor button {min-height:44px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;line-height:1.4;cursor:pointer}
 #finisher-editor [data-find],#finisher-editor [data-matches] button {width:100%;background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);border:1px solid var(--control-border,#484848)}
 #finisher-editor [data-find]:enabled {background:#007aff;color:#fff;border-color:#007aff}
@@ -4400,6 +4413,7 @@ for(const el of nodes){
 </section>
 <section data-photo-editor hidden>
 <label>Upload your race photo *<input name="photo" type="file" accept="image/*" required></label>
+
 <label>Full name *<input name="runner" required maxlength="90" autocomplete="name"></label>
 <label data-aia-country hidden>Representing (country code)<input name="countryCode" maxlength="3" placeholder="PHL" autocapitalize="characters" spellcheck="false" disabled></label>
 <label data-dog-name hidden>Name of Dog<input name="dogName" maxlength="90" placeholder="Enter your dog’s name" disabled></label>
@@ -4415,23 +4429,11 @@ for(const el of nodes){
 <label>Overall rank<input name="rank" placeholder="4,420" maxlength="12"></label>
 </div>
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
-<section data-watermark-position hidden aria-label="Watermark position">
-<h3>Watermark Position</h3>
-<label><span class="watermark-slider-heading"><span>Horizontal position</span><output data-watermark-x>0%</output></span><input type="range" name="watermarkX" min="-300" max="300" step="1" value="0" aria-label="Horizontal watermark position"><span class="watermark-slider-ticks"><span>-300% · Left</span><span>0%</span><span>+300% · Right</span></span></label>
-<label><span class="watermark-slider-heading"><span>Vertical position</span><output data-watermark-y>0%</output></span><input type="range" name="watermarkY" min="-5" max="5" step="1" value="0" aria-label="Vertical watermark position"><span class="watermark-slider-ticks"><span>-5% · Up</span><span>0%</span><span>+5% · Down</span></span></label>
-<button type="button" data-reset-watermark>Reset Watermark Position</button>
-</section>
 <canvas hidden aria-hidden="true"></canvas>
+<p data-save-status role="status" aria-live="polite"></p>
 <div data-photo-preview hidden>
-<img data-photo-image alt="Personalized finisher photo" draggable="false">
 <p data-preview-hint>Long-press the photo to save it.</p>
-</div>
-<p data-save-status role="status"></p>
-<button type="submit" disabled>Save finisher photo</button>
-<div data-save-alternatives hidden>
-<a data-alt-download download="PixHero-Finisher.jpg" role="button" href="#">Browser download</a>
-<button type="button" data-share-photo hidden>Share / Save photo</button>
-<a data-native-downloads href="w2n://download-screen" hidden>View downloads</a>
+<div data-photo-gallery></div>
 </div>
 </section>
 </form>
@@ -4444,134 +4446,271 @@ for(const el of nodes){
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
  const preview = form.querySelector('[data-photo-preview]');
- const previewImage = form.querySelector('[data-photo-image]');
- const alternatives = form.querySelector('[data-save-alternatives]');
- const alternateDownload = form.querySelector('[data-alt-download]');
- const sharePhoto = form.querySelector('[data-share-photo]');
- let previewTimer=0, previewJpeg='', previewBlobUrl='', previewBlob=null, previewRevision=0, pressTimer=0;
+ const gallery=form.querySelector('[data-photo-gallery]');
+ const MAX_PHOTOS=1;
+ let selectedPhotos=[], cropPositions=[], previewTimer=0, previewRevision=0, renderRunning=false, pressTimer=0;
+ let activeCrop=null, cropFocusIndex=null;
+ let previewUrls=[], selectionNote='', watermarkAvailable=false, markCache=null;
+ let photoCache=null, renderKey=null, previewDirty=false;
+ const EXPORT_DELAY=450;
  function clearPreview(){
-   clearTimeout(previewTimer);previewTimer=0;previewJpeg='';previewBlob=null;previewRevision++;
+   closeCropEditor();
+   clearTimeout(previewTimer);previewTimer=0;previewRevision++;
    clearTimeout(pressTimer);pressTimer=0;
-   if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl='';}
-   preview.hidden=true;canvas.hidden=true;previewImage.removeAttribute('src');alternatives.hidden=true;
+   gallery.replaceChildren();preview.hidden=true;canvas.hidden=true;
+   photoCache=null;renderKey=null;previewDirty=false;
+   for(const url of previewUrls)URL.revokeObjectURL(url);
+   previewUrls=[];
  }
  function currentJpeg(){
    const url=canvas.toDataURL('image/jpeg',.94);
    if(!url.startsWith('data:image/jpeg;base64,'))throw Error('JPEG encoding failed');
    return url;
  }
- function refreshPreview(){
-   clearTimeout(previewTimer);previewTimer=0;
-   if(!picture)return;
-   // Keep the existing canvas preview until the required identity fields are filled.
-   if(!validEmail()||!fields.runner.value.trim()){
-     clearPreview();canvas.hidden=false;return;
-   }
-   if(androidDevice){
-     // Prepare the full-size JPEG off the click path. Avoid base64 copies on Android.
-     const revision=++previewRevision;
-     previewBlob=null;
-     updateControls();
-     canvas.hidden=false;
-     preview.hidden=true;
-     alternatives.hidden=true;
-     const fail=()=>{
-       if(revision!==previewRevision)return;
-       clearPreview();canvas.hidden=false;
-       status.textContent='Your device could not generate the full-resolution JPEG. Try a smaller photo.';
-       updateControls();
+ function canvasJpegBlob(){
+   return new Promise((resolve,reject)=>{
+     try{canvas.toBlob(blob=>blob&&blob.size?resolve(blob):reject(Error('JPEG encoding failed')),'image/jpeg',.94);}
+     catch(error){reject(error);}
+   });
+ }
+ async function decodePhoto(file){
+   let url;
+   try {url=URL.createObjectURL(file);return await loadSelectedImage(url);}
+   catch {return await loadSelectedImage(await readSelectedFile(file));}
+   finally {if(url)URL.revokeObjectURL(url);}
+ }
+ function cachedPhoto(file){
+   if(photoCache?.file===file)return photoCache.promise;
+   const entry={file,image:null,promise:null};photoCache=entry;
+   entry.promise=decodePhoto(file).then(image=>{entry.image=image;return image;},error=>{if(photoCache===entry)photoCache=null;throw error;});
+   return entry.promise;
+ }
+ async function getPhotoWatermark(landscape,revision){
+   const url=watermarkUrl(landscape);
+   if(!url)return null;
+   if(markCache?.url===url)return markCache.promise;
+   // Cache the in-flight request as well as the decoded watermark.
+   const entry={url,image:null,promise:null};markCache=entry;
+   entry.promise=loadOptionalWatermark(url).then(image=>{entry.image=image;return image;});
+   return entry.promise;
+ }
+ // Largest exact-ratio crop within the original image, without stretching.
+ // Square images use portrait, consistent with the existing orientation rule.
+ function cropGeometry(w,h){
+   const landscape=w>h, rw=landscape?3:2,rh=landscape?2:3;
+   const units=Math.min(w/rw,h/rh), integerUnits=Math.max(1,Math.floor(units));
+   const sourceWidth=units*rw,sourceHeight=units*rh;
+   return {landscape,rw,rh,outputWidth:integerUnits*rw,outputHeight:integerUnits*rh,
+     sourceWidth,sourceHeight,overflowX:Math.max(0,w-sourceWidth),overflowY:Math.max(0,h-sourceHeight)};
+ }
+ function clampCrop(v){return Math.max(0,Math.min(1,Number.isFinite(v)?v:.5));}
+ function clampZoom(v){return Math.max(1,Math.min(4,Number.isFinite(v)?v:1));}
+ function cropSource(w,h,position){
+   const g=cropGeometry(w,h),p=position||{x:.5,y:.5,zoom:1};
+   const zoom=clampZoom(p.zoom),width=g.sourceWidth/zoom,height=g.sourceHeight/zoom;
+   return {x:(w-width)*clampCrop(p.x),y:(h-height)*clampCrop(p.y),width,height};
+ }
+ // Keep the image point under the fingers while zooming or panning.
+ function cropGesture(w,h,pos,zoom,from,to){
+   const src=cropSource(w,h,pos),g=cropGeometry(w,h),z=clampZoom(zoom);
+   const width=g.sourceWidth/z,height=g.sourceHeight/z;
+   const x=src.x+from.x*src.width-to.x*width,y=src.y+from.y*src.height-to.y*height;
+   return {zoom:z,x:w-width>1e-7?clampCrop(x/(w-width)):.5,y:h-height>1e-7?clampCrop(y/(h-height)):.5};
+ }
+ function closeCropEditor(){
+   if(!activeCrop)return;
+   const old=activeCrop;activeCrop=null;
+   if(old.previewCanvas){old.previewCanvas.width=1;old.previewCanvas.height=1;}
+   old.panel.remove();old.image.parentElement.hidden=false;old.adjust.hidden=false;
+   for(const control of old.saveControls||[])control.hidden=false;
+ }
+ async function openCropEditor(index,item,image,adjust){
+   closeCropEditor();
+   if(!selectedPhotos[index]||!item.isConnected)return;
+   const revision=previewRevision,file=selectedPhotos[index];
+   const panel=document.createElement('div');panel.className='finisher-crop-editor';
+   const message=document.createElement('p');message.className='finisher-crop-hint';message.textContent='Loading photo position editor…';
+   panel.append(message);image.parentElement.hidden=true;adjust.hidden=true;
+   const saveControls=Array.from(item.querySelectorAll('.finisher-photo-download, button')).filter(el=>el!==adjust);
+   for(const control of saveControls)control.hidden=true;
+   item.insertBefore(panel,adjust);
+   const session={panel,image,adjust,saveControls,previewCanvas:null};activeCrop=session;
+   const current=()=>activeCrop===session&&selectedPhotos[index]===file&&item.isConnected;
+   try{
+     const picture=await cachedPhoto(file);if(!current())return;
+     const g=cropGeometry(picture.naturalWidth,picture.naturalHeight);
+     // Do not replace the shared export watermark cache while a batch is running.
+     const url=watermarkUrl(g.landscape);
+     const mark=url?await getPhotoWatermark(g.landscape,revision):null;
+     if(!current())return;
+     const pc=document.createElement('canvas');session.previewCanvas=pc;
+     const units=Math.max(1,Math.min(300,Math.floor(g.outputWidth/g.rw)));
+     pc.width=units*g.rw;pc.height=units*g.rh;
+     pc.setAttribute('aria-label','Crop preview. Drag to reposition or pinch to zoom.');
+     const pos={x:.5,y:.5,zoom:1,...cropPositions[index]};
+     let paintFrame=0;
+     const redraw=()=>{if(paintFrame)return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(current())drawPhoto(picture,mark,pos,pc);});};
+     session.redraw=redraw;
+     message.textContent='Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.';
+     const controls=document.createElement('div');controls.className='finisher-crop-controls';
+     const reset=document.createElement('button');reset.type='button';reset.setAttribute('data-reset-crop','');reset.textContent='Reset Position';reset.onclick=()=>{Object.assign(pos,{x:.5,y:.5,zoom:1});redraw();};
+     const apply=document.createElement('button');apply.type='button';apply.setAttribute('data-apply-crop','');apply.textContent='Apply Position';
+     apply.onclick=()=>{if(!current())return;cropPositions[index]={...pos};cropFocusIndex=index;closeCropEditor();render(true);};
+     controls.append(reset,apply);panel.append(pc,controls);
+     const pointers=new Map();
+     const gesture=()=>{
+       const pts=Array.from(pointers.values()).slice(0,2);
+       if(!pts.length)return null;
+       const a=pts[0],b=pts[1];
+       return {x:b?(a.x+b.x)/2:a.x,y:b?(a.y+b.y)/2:a.y,span:b?Math.hypot(a.x-b.x,a.y-b.y):0};
      };
-     const done=blob=>{
-       if(revision!==previewRevision||!picture)return;
-       if(!blob||!blob.size){fail();return;}
-       try {
-         const nextUrl=URL.createObjectURL(blob);
-         const oldUrl=previewBlobUrl;
-         previewBlobUrl=nextUrl;previewBlob=blob;
-         previewImage.src=nextUrl;
-         alternateDownload.href=nextUrl;
-         if(oldUrl)setTimeout(()=>URL.revokeObjectURL(oldUrl),60000);
-         canvas.hidden=true;preview.hidden=false;alternatives.hidden=false;
-         alternateDownload.hidden=false;
-         sharePhoto.hidden=!(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function');
-         status.textContent='';updateControls();
-       }catch {fail();}
-     };
-     try {canvas.toBlob(done,'image/jpeg',.94);}catch {fail();}
-     return;
-   }
-   try {
-     const jpeg=currentJpeg();
-     if(previewJpeg!==jpeg){
-       previewJpeg=jpeg;
-       if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl='';}
-       // Keep the working iOS long-press image and desktop preview.
-       previewImage.src=jpeg;
+     const local=(p,rect)=>({x:(p.x-rect.left)/rect.width,y:(p.y-rect.top)/rect.height});
+     pc.addEventListener('pointerdown',e=>{
+       if(e.button!==0||pointers.size>=2)return;
+       e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+       try{pc.setPointerCapture(e.pointerId);}catch{}
+     });
+     pc.addEventListener('pointermove',e=>{
+       if(!pointers.has(e.pointerId))return;
+       e.preventDefault();const before=gesture();
+       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=gesture();
+       const rect=pc.getBoundingClientRect();if(!rect.width||!rect.height)return;
+       const z=before.span>1&&after.span>1?pos.zoom*after.span/before.span:pos.zoom;
+       Object.assign(pos,cropGesture(picture.naturalWidth,picture.naturalHeight,pos,z,local(before,rect),local(after,rect)));
+       redraw();
+     });
+     for(const event of ['pointerup','pointercancel','lostpointercapture'])pc.addEventListener(event,e=>pointers.delete(e.pointerId));
+     // Mouse/trackpad users can zoom directly over the preview without buttons.
+     pc.addEventListener('wheel',e=>{
+       e.preventDefault();const rect=pc.getBoundingClientRect();if(!rect.width||!rect.height)return;
+       const anchor=local({x:e.clientX,y:e.clientY},rect);
+       Object.assign(pos,cropGesture(picture.naturalWidth,picture.naturalHeight,pos,pos.zoom*Math.exp(-e.deltaY*.002),anchor,anchor));redraw();
+     },{passive:false});
+     pc.addEventListener('contextmenu',e=>e.preventDefault());
+     redraw();
+   }catch{if(current()){closeCropEditor();status.textContent='Could not open the position editor. Try again.';}}
+ }
+ function photoFilename(index,total){return total===1?'PixHero-Finisher.jpg':'PixHero-Finisher-'+(index+1)+'.jpg';}
+ function previewItem(index,total){
+   let item=gallery.querySelector('[data-photo-index="'+index+'"]');
+   if(item)return item;
+   gallery.replaceChildren();
+   item=document.createElement('section');item.className='finisher-photo-item';item.dataset.photoIndex=String(index);
+   const frame=document.createElement('div');frame.className='finisher-preview-frame';
+   const image=document.createElement('img');image.setAttribute('data-photo-image','');
+   image.alt='Personalized finisher photo';image.draggable=false;image.hidden=true;
+   const live=document.createElement('canvas');live.className='finisher-live-preview';live.setAttribute('aria-label','Live photo preview');live.hidden=true;
+   frame.append(image,live);item.append(frame);
+   const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
+   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust);
+   if(!iosDevice){
+     const link=document.createElement('a');link.className='finisher-photo-download';
+     link.download=photoFilename(index,total);link.textContent='SAVE FINISHER PHOTO';
+     link.addEventListener('click',e=>{if(previewDirty||!link.hasAttribute('href')){e.preventDefault();return;}void collectAfterSave();});item.append(link);
+     if(androidDevice&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
+       const share=document.createElement('button');share.type='button';share.textContent='Share / Save photo';share.dataset.previewShare='';
+       share.onclick=()=>{if(previewDirty||!item.jpegBlob)return;try{const file=new File([item.jpegBlob],photoFilename(index,total),{type:'image/jpeg'});if(!navigator.canShare({files:[file]}))throw Error('Sharing unavailable');navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='Sharing is unavailable.';});void collectAfterSave();}catch{status.textContent='Sharing is unavailable.';}};
+       item.append(share);
      }
-     canvas.hidden=true;
-     preview.hidden=false;
-     alternatives.hidden=true;
-   } catch { clearPreview();canvas.hidden=true;status.textContent='Your device could not generate the full-resolution image. Try a smaller JPEG or PNG.'; }
+   }
+   gallery.append(item);preview.hidden=false;return item;
  }
- function queuePreview(){
-   clearTimeout(previewTimer);
-   // Invalidate any older asynchronous Android JPEG when a field changes.
-   if(androidDevice){previewRevision++;previewBlob=null;updateControls();}
-   previewTimer=setTimeout(refreshPreview,100);
+ function setPreviewDirty(dirty){
+   previewDirty=dirty;
+   for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty));
+   for(const button of gallery.querySelectorAll('[data-preview-share]'))button.disabled=dirty;
  }
- const save = form.querySelector('[type=submit]');
+ function paintLive(image,mark,index=0){
+   const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
+   const live=item.querySelector('.finisher-live-preview');
+   const units=Math.max(1,Math.min(400,Math.floor(g.outputWidth/g.rw)));
+   if(live.width!==units*g.rw||live.height!==units*g.rh){live.width=units*g.rw;live.height=units*g.rh;}
+   drawPhoto(image,mark,cropPositions[index],live);
+   live.hidden=false;setPreviewDirty(true);
+   return item;
+ }
+ async function commitPhoto(item,src,blob,stillCurrent){
+   const image=item.querySelector('[data-photo-image]');
+   const live=item.querySelector('.finisher-live-preview');
+   const oldUrls=previewUrls;previewUrls=blob?[src]:[];
+   // Keep the live canvas visible until the finished JPEG is decoded.
+   image.src=src;image.hidden=false;
+   try{if(typeof image.decode==='function')await image.decode();else if(!image.complete)await new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});});}
+   finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
+   if(!stillCurrent())return;
+   if(!image.naturalWidth)throw Error('JPEG preview failed');
+   item.jpegBlob=blob;
+   const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
+   live.hidden=true;setPreviewDirty(false);
+ }
+ function appendPhotoError(){
+   if(gallery.querySelector('[data-photo-index]'))return;
+   const item=document.createElement('section');item.className='finisher-photo-item';
+   const message=document.createElement('p');message.className='photo-error';message.textContent='Could not prepare this full-resolution photo. Try a smaller JPEG or PNG.';
+   item.append(message);gallery.replaceChildren(item);preview.hidden=false;
+ }
+ function render(force=false){
+   if(!selectedPhotos.length||photoEditor.hidden)return;
+   const valid=validEmail()&&!!fields.runner.value.trim();
+   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,cropPositions,...Object.values(fieldMap).map(name=>fields[name].value)]);
+   if(force!==true&&key===renderKey)return;
+   renderKey=key;previewRevision++;clearTimeout(previewTimer);previewTimer=0;cancelPress();
+   if(activeCrop){activeCrop.redraw?.();return;}
+   // Never tear down the image or reload the original when editing values.
+   setPreviewDirty(true);
+   if(photoCache?.image){
+     const image=photoCache.image;
+     paintLive(image,markCache?.image||null);
+   }
+   if(!valid){status.textContent='Enter your full name and valid email address to personalize the photo.';return;}
+   status.textContent=photoCache?.image?'':'Preparing your photo…';
+   previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
+ }
+ async function renderPhotos(){
+   previewTimer=0;
+   if(renderRunning||activeCrop||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!fields.runner.value.trim())return;
+   renderRunning=true;
+   const revision=previewRevision,file=selectedPhotos[0];
+   const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop;
+   try{
+     const image=await cachedPhoto(file);if(!stillCurrent())return;
+     const mark=await getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision);if(!stillCurrent())return;
+     if(mark){watermarkAvailable=true;syncWatermarkOption();}
+     const item=paintLive(image,mark);
+     const geometry=cropGeometry(image.naturalWidth,image.naturalHeight);
+     canvas.width=geometry.outputWidth;canvas.height=geometry.outputHeight;
+     drawPhoto(image,mark,cropPositions[0]);
+     let src,blob=null;
+     // Preserve the full-resolution data JPEG for native iOS long-press saving.
+     if(iosDevice)src=currentJpeg();
+     else{blob=await canvasJpegBlob();if(!stillCurrent())return;src=URL.createObjectURL(blob);}
+     if(!stillCurrent()){if(blob)URL.revokeObjectURL(src);return;}
+     await commitPhoto(item,src,blob,stillCurrent);
+     if(stillCurrent()){
+       status.textContent=selectionNote;
+       if(cropFocusIndex!==null){cropFocusIndex=null;item.scrollIntoView({block:'nearest'});}
+     }
+   }catch{if(stillCurrent()){appendPhotoError();status.textContent='Could not prepare your photo.';renderKey=null;}}
+   finally{
+     canvas.width=1;canvas.height=1;renderRunning=false;
+     if(!stillCurrent()&&!activeCrop&&selectedPhotos.length&&!photoEditor.hidden&&validEmail()&&fields.runner.value.trim()){
+       clearTimeout(previewTimer);previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
+     }
+   }
+ }
  const watermarkOption = form.querySelector('[data-watermark-option]');
- const watermarkPosition = form.querySelector('[data-watermark-position]');
- const watermarkXOutput = form.querySelector('[data-watermark-x]');
- const watermarkYOutput = form.querySelector('[data-watermark-y]');
- function watermarkOffset(value,min,max){return Math.max(min,Math.min(max,Number(value)||0));}
- function watermarkShift(w,h,x,y){
-   // Each 100 horizontal units shifts by one third of the image width.
-   // Vertical percentage is relative to the original image height.
-   return {x:w/3*watermarkOffset(x,-300,300)/100,y:h*watermarkOffset(y,-5,5)/100};
- }
- function syncWatermarkPosition(){
-   // Hello Kitty Run 2026 uses a fixed watermark position to preserve its frame.
-   const visible=!!watermark&&fields.includeWatermark.checked&&!isHelloKitty2026;
-   if(isHelloKitty2026){fields.watermarkX.value='0';fields.watermarkY.value='0';}
-   watermarkOption.hidden=!watermark;
-   watermarkPosition.hidden=!visible;
-   fields.watermarkX.disabled=fields.watermarkY.disabled=!visible;
-   const format=value=>{const n=Number(value)||0;return (n>0?'+':'')+n+'%';};
-   watermarkXOutput.textContent=format(fields.watermarkX.value);
-   watermarkYOutput.textContent=format(fields.watermarkY.value);
- }
- function resetWatermarkPosition(){fields.watermarkX.value='0';fields.watermarkY.value='0';syncWatermarkPosition();}
+ function syncWatermarkOption(){watermarkOption.hidden=!watermarkAvailable;}
 
  const status = form.querySelector('[data-save-status]');
  const COLLECTION_URL = 'https://pixhero-finishers-api.cncreativesph101.workers.dev/collect';
- let submitting=false, editorSession=0, photoLoading=false;
+ let submitting=false, editorSession=0;
  const ua=navigator.userAgent||'';
  const iosDevice=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const androidDevice=/Android/i.test(ua);
- // iOS retains long-press only. Android uses a genuine user-tapped download link.
- save.hidden=iosDevice||androidDevice;
- alternatives.hidden=true;
- if(androidDevice){
-   alternateDownload.textContent='SAVE FINISHER PHOTO';
-   alternateDownload.classList.add('finisher-primary-download');
- }
- form.querySelector('[data-preview-hint]').textContent=androidDevice?'Tap Save finisher photo below, or long-press the image if supported.':'Long-press the photo to save it.';
- function jpegBlob(url=currentJpeg()){
-   const bytes=atob(url.slice(url.indexOf(',')+1)), buffer=new Uint8Array(bytes.length);
-   for(let i=0;i<bytes.length;i++)buffer[i]=bytes.charCodeAt(i);
-   return new Blob([buffer],{type:'image/jpeg'});
- }
- function clickDownload(href){
-   const link=document.createElement('a');
-   link.download='PixHero-Finisher.jpg';link.href=href;
-   form.append(link);link.click();link.remove();
- }
- function requestPhotoDownload(blob){
-   const downloadUrl=URL.createObjectURL(blob);
-   setTimeout(()=>URL.revokeObjectURL(downloadUrl),300000);
-   clickDownload(downloadUrl);return {native:false,result:null};
- }
+ // iOS retains long-press only; desktop gets an individual JPEG download link.
+ const previewHint=form.querySelector('[data-preview-hint]');
+ previewHint.textContent=iosDevice?'Long-press the photo to save it.':'';
+ previewHint.hidden=!iosDevice;
  function loadSelectedImage(url){
    return new Promise((resolve,reject)=>{
      const img=new Image();
@@ -4596,13 +4735,6 @@ for(const el of nodes){
  }
  function updateControls(){
    find.disabled=!!request || !validEmail() || (!!csvFile && !fields.lookupQuery.value.trim());
-   // Optional watermark/network work never blocks a usable image. Validate names
-   // and email on the save tap, so a missing value has a visible explanation.
-   save.hidden=iosDevice||androidDevice;
-   save.disabled=photoEditor.hidden || !picture || photoLoading || (androidDevice&&!previewBlob);
-   alternateDownload.setAttribute('aria-disabled',String(save.disabled));
-   if(androidDevice){if(save.disabled)alternateDownload.removeAttribute('href');else alternateDownload.href=previewBlobUrl;}
-   sharePhoto.disabled=save.disabled;
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
  // redundant requests for the same name + email, including concurrent requests.
@@ -4632,7 +4764,7 @@ for(const el of nodes){
  const DEFAULT_CATEGORY_TEXT_COLOR = '#FFFFFF';
  const resolveCategoryTextColor = value => typeof value === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim()) ? value.trim() : DEFAULT_CATEGORY_TEXT_COLOR;
  const WATERMARK_BASE = 'https://raw.githubusercontent.com/cncreativesph/races/main/Watermarks/';
- let picture, watermark, raceLabel, raceName = '', raceLocationDate = '', isRunrio, generation = 0;
+ let raceLabel, raceName = '', raceLocationDate = '', isRunrio;
  let categoryColor = DEFAULT_CATEGORY_COLOR, categoryTextColor = DEFAULT_CATEGORY_TEXT_COLOR, watermarkFiles = {};
  const fieldMap = Object.freeze({distance:'distance',chipTime:'chip',gunTime:'gun',averagePace:'pace',overallRank:'rank',genderPlace:'genderPlace',ageGroupPlace:'agePlace',ageGroup:'ageGroup'});
  const defaultFields = runrio => runrio
@@ -4673,7 +4805,7 @@ for(const el of nodes){
    if(!aiaFlagCache.has(key)){
      const entry={image:null};aiaFlagCache.set(key,entry);
      const url=AIA_FLAG_SVG[key]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(AIA_FLAG_SVG[key]):'https://flagcdn.com/w160/'+key+'.png';
-     loadOptionalWatermark(url).then(img=>{entry.image=img;if(img&&isAia2026&&aiaFlagKey(fields.countryCode.value)===key)render();});
+     loadOptionalWatermark(url).then(img=>{entry.image=img;if(img&&isAia2026&&aiaFlagKey(fields.countryCode.value)===key)render(true);});
    }
    return aiaFlagCache.get(key).image;
  }
@@ -4767,7 +4899,7 @@ for(const el of nodes){
    const key=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/2026$/,'');
    return (key==='hellokittyrun'||key==='hellokittyrunphilippines'||key==='hellokittyrunph') && /\b2026\b/.test(String(date||''));
  }
- function helloKittyResultsBottom(w,h,landscape,baseBottom,mark,enabled,vertical){
+ function helloKittyResultsBottom(w,h,landscape,baseBottom,mark,enabled){
    if(!enabled||!mark) return baseBottom;
    // Shift only the results overlay, preserving all font sizes and spacing.
    // Move the Hello Kitty 2026 results slightly lower than the previous version
@@ -4777,18 +4909,19 @@ for(const el of nodes){
    const mh=mark.naturalHeight*factor;
    // The supplied landscape/portrait frames have bottom artwork starting
    // at ~90% / ~93.5% of their respective heights. Allow a small safe gap
-   // even when the watermark moves vertically or is letterboxed.
-   const borderTop=(h-mh)/2+watermarkShift(w,h,0,vertical).y+mh*(landscape?.90:.93);
+   // for the fixed centered watermark.
+   const borderTop=(h-mh)/2+mh*(landscape?.90:.93);
    return Math.min(baseBottom-defaultLift,borderTop-h*.01);
  }
- function render() {
+ function drawPhoto(picture,watermark,crop,target=canvas) {
    if (!picture) return;
-   const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
-   ctx.drawImage(picture, 0, 0, w, h);
+   const w = target.width, h = target.height, ctx = target.getContext('2d');
+   const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
+   ctx.drawImage(picture,source.x,source.y,source.width,source.height,0,0,w,h);
    const landscape=w>h;
    const u=Math.min(w/540,h/(landscape?430:640))*(landscape?.94:1.25);
    const left=24*u, baseBottom=h-(landscape?18:32)*u, width=w-2*left;
-   const bottom=isHelloKitty2026?helloKittyResultsBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,fields.watermarkY.value):baseBottom;
+   const bottom=isHelloKitty2026?helloKittyResultsBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked):baseBottom;
    const values=Object.fromEntries(Object.entries(fieldMap).map(([key,inputName])=>[key,fields[inputName].value]));
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
@@ -4812,8 +4945,7 @@ for(const el of nodes){
    if(watermark && fields.includeWatermark.checked){
      const factor=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight);
      const mw=watermark.naturalWidth*factor,mh=watermark.naturalHeight*factor;
-     const offset=watermarkShift(w,h,fields.watermarkX.value,fields.watermarkY.value);
-     ctx.drawImage(watermark,(w-mw)/2+offset.x,(h-mh)/2+offset.y,mw,mh);
+     ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);
    }
    const font=size=>size*u+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';
    const line=(value,x,y,size,limit=width,color='#fff')=>{
@@ -4904,7 +5036,6 @@ for(const el of nodes){
    ctx.textAlign='right';
    line(credit,w-left,eventY,creditSize,creditWidth);
    ctx.restore();
-   queuePreview();
  }
  function normalizedKey(text) {
   return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
@@ -5122,9 +5253,9 @@ function placement(value){
    photoEditor.hidden=true;
    updateControls();
    isRunrio=typeof organizer==='string' && organizer.trim().toUpperCase()==='RUNRIO';
-   watermark=null;
+   watermarkAvailable=false;markCache=null;
    fields.includeWatermark.checked=true;
-   resetWatermarkPosition();
+   syncWatermarkOption();
    categoryColor=typeof appearance.categoryColor==='string' && appearance.categoryColor.trim() ? appearance.categoryColor.trim() : DEFAULT_CATEGORY_COLOR;
    categoryTextColor=resolveCategoryTextColor(appearance.categoryTextColor);
    watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape};
@@ -5137,7 +5268,7 @@ function placement(value){
    fields.lookupQuery.placeholder='Enter the full name you used upon registration';
    configureFinisherFields(isAia2026?AIA_FIELDS:appearance.finisherFields);
    selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
-   if(document.fonts) document.fonts.load('20px "Bebas Neue"').then(render).catch(()=>{});
+   if(document.fonts) document.fonts.load('20px "Bebas Neue"').then(()=>render(true)).catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
    raceName=String(name||'Race').trim();
    raceLocationDate=[appearance.location,date].filter(value=>typeof value==='string' && value.trim()).map(value=>value.trim()).join(' - ');
@@ -5146,59 +5277,29 @@ function placement(value){
  };
  form.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-   editorSession++; submitting=false; photoLoading=false; collectedPairs=new Map(); generation++; picture=null; form.reset(); photoEditor.hidden=true; save.disabled=true;
+   editorSession++; submitting=false; collectedPairs=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
+   form.reset(); photoEditor.hidden=true;
    selectedDogCategory=selectedDistance=''; syncDogField();
-   watermark=null; resetWatermarkPosition();
-   status.textContent=''; clearPreview(); form.querySelector('[data-native-downloads]').hidden=true; canvas.hidden=true; canvas.width=1; canvas.height=1;
+   watermarkAvailable=false;markCache=null;syncWatermarkOption();
+   status.textContent='';clearPreview();canvas.width=1;canvas.height=1;
  });
- fields.photo.onchange=async()=>{
-   const ticket=++generation, file=fields.photo.files[0];
-   photoLoading=!!file; picture=null; watermark=null; resetWatermarkPosition(); clearPreview(); status.textContent='';updateControls();
-   if(!file)return;
-   let url;
-   status.textContent='Preparing your photo…';
-   try {
-     let img;
-     try {url=URL.createObjectURL(file);img=await loadSelectedImage(url);}
-     catch {if(ticket!==generation)return;img=await loadSelectedImage(await readSelectedFile(file));}
-     if(ticket!==generation)return;
-     // Preserve the decoded source's full pixel dimensions; never silently resize.
-     canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-     picture=img;status.textContent='';render();refreshPreview();photoLoading=false;updateControls();
-     // Load the optional watermark independently of the save button.
-     let mark=null;
-     try {mark=await loadOptionalWatermark(watermarkUrl(img.naturalWidth>img.naturalHeight));}catch {}
-     if(ticket!==generation)return;
-     watermark=mark;syncWatermarkPosition();
-     if(mark){render();refreshPreview();}
-   } catch {if(ticket===generation){picture=null;clearPreview();status.textContent='This photo could not be opened. Try a JPEG or PNG.';}}
-   finally {if(url)URL.revokeObjectURL(url);if(ticket===generation){photoLoading=false;updateControls();}}
+ fields.photo.onchange=()=>{
+   const files=Array.from(fields.photo.files||[]);
+   clearPreview();
+   selectedPhotos=files.slice(0,MAX_PHOTOS);
+   cropPositions=selectedPhotos.map(()=>({x:.5,y:.5,zoom:1}));cropFocusIndex=null;
+   selectionNote=files.length>MAX_PHOTOS?'Only the first photo was selected.':'';
+   watermarkAvailable=false;markCache=null;syncWatermarkOption();
+   status.textContent='';render();updateControls();
  };
  form.addEventListener('input',e=>{
+   if(e.target===fields.photo)return;
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
-   if(e.target===fields.watermarkX||e.target===fields.watermarkY||e.target===fields.includeWatermark){
-     syncWatermarkPosition();
-     // Use the canvas while dragging; the saveable full-resolution JPEG refreshes after input settles.
-     if(picture){canvas.hidden=false;preview.hidden=true;}
-   }
    render();updateControls();
  });
  fields.distance.addEventListener('change',()=>{syncDogField();render();});
- fields.rank.addEventListener('change',render);
- fields.includeWatermark.addEventListener('change',()=>{syncWatermarkPosition();render();});
- form.querySelector('[data-reset-watermark]').addEventListener('click',()=>{
-   resetWatermarkPosition();if(picture){canvas.hidden=false;preview.hidden=true;}
-   render();updateControls();
- });
- function prepareSave(){
-   if(photoEditor.hidden||!picture||photoLoading)return null;
-   if(!validEmail()){status.textContent='Enter a valid email address.';fields.email.focus();fields.email.reportValidity();return null;}
-   if(!fields.runner.value.trim()){status.textContent='Enter your full name.';fields.runner.focus();fields.runner.reportValidity();return null;}
-   render();refreshPreview();
-   if(!previewJpeg)throw Error('Full-resolution JPEG unavailable');
-   const dataUrl=previewJpeg;
-   return {dataUrl,blob:jpegBlob(dataUrl)};
- }
+ fields.rank.addEventListener('change',()=>render());
+ fields.includeWatermark.addEventListener('change',()=>render());
  async function collectAfterSave(){
    if(submitting)return;
    const session=editorSession,matched=matchedCollection;
@@ -5214,52 +5315,22 @@ function placement(value){
    }catch { /* A network error must not prevent local saving. A later tap retries. */ }
    finally {if(session===editorSession)submitting=false;}
  }
- function savePhoto(){
-   if(iosDevice||androidDevice)return;
-   const session=editorSession;
-   try {
-     const prepared=prepareSave();if(!prepared)return;
-     const {native,result}=requestPhotoDownload(prepared.blob);
-     status.textContent=androidDevice?(native?'Native download requested. Check Downloads; if it does not appear, try Browser download or open this race page in Chrome.':'Download requested. If nothing happens, open this race page in Chrome and recreate the photo.'):'Download requested.';
-     if(native)form.querySelector('[data-native-downloads]').hidden=false;
-     if(result&&typeof result.then==='function')Promise.resolve(result).catch(()=>{
-       if(session===editorSession)status.textContent='Native download failed. Try Browser download or open this race page in Chrome.';
-     });
-     void collectAfterSave();
-   }catch {status.textContent='Could not prepare the full-resolution download. Try a smaller JPEG or PNG.';}
- }
- form.onsubmit=e=>{e.preventDefault();savePhoto();};
- // A real, user-clicked anchor offers a second route without a synthetic click.
- alternateDownload.onclick=e=>{
-   if(!androidDevice||save.disabled||!previewBlob||!previewBlobUrl||!validEmail()||!fields.runner.value.trim()){e.preventDefault();return;}
-   status.textContent='Download requested. Check Chrome Downloads. If no file appears, try Share / Save photo if available.';
-   void collectAfterSave();
- };
- sharePhoto.onclick=()=>{
-   if(!androidDevice||save.disabled||!previewBlob||!validEmail()||!fields.runner.value.trim())return;
-   try {
-     const file=new File([previewBlob],'PixHero-Finisher.jpg',{type:'image/jpeg'});
-     if(!navigator.canShare({files:[file]})){status.textContent='File sharing is unavailable. Try Browser download.';return;}
-     const session=editorSession;
-     navigator.share({files:[file]}).catch(error=>{if(session===editorSession&&error.name!=='AbortError')status.textContent='Sharing is unavailable. Try Browser download or open this race page in Chrome.';});
-     void collectAfterSave();
-   }catch {status.textContent='Sharing is unavailable. Try Browser download.';}
- };
- // Collect manual entries at the long-press save attempt on iOS. Do not
- // cancel the system context menu or interfere with native photo saving.
+ form.onsubmit=e=>{e.preventDefault();};
+ // Delegate long-press collection to every generated preview, without
+ // cancelling the native iOS context menu. Existing D1 deduplication applies.
  let pressX=0,pressY=0;
  function cancelPress(){clearTimeout(pressTimer);pressTimer=0;}
- function recordPress(){if((iosDevice||androidDevice)&&!preview.hidden&&(previewJpeg||previewBlob)&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
- previewImage.addEventListener('touchstart',e=>{
-   if(!(iosDevice||androidDevice)||e.touches.length!==1)return;
+ function recordPress(){if((iosDevice||androidDevice)&&!previewDirty&&!preview.hidden&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
+ gallery.addEventListener('touchstart',e=>{
+   if(!(iosDevice||androidDevice)||!e.target.closest('[data-photo-image]')||e.touches.length!==1)return;
    cancelPress();pressX=e.touches[0].clientX;pressY=e.touches[0].clientY;
    pressTimer=setTimeout(recordPress,550);
  },{passive:true});
- previewImage.addEventListener('touchmove',e=>{
+ gallery.addEventListener('touchmove',e=>{
    if(e.touches.length!==1||Math.hypot(e.touches[0].clientX-pressX,e.touches[0].clientY-pressY)>12)cancelPress();
  },{passive:true});
- for(const event of ['touchend','touchcancel'])previewImage.addEventListener(event,cancelPress,{passive:true});
- previewImage.addEventListener('contextmenu',recordPress);
+ for(const event of ['touchend','touchcancel'])gallery.addEventListener(event,cancelPress,{passive:true});
+ gallery.addEventListener('contextmenu',e=>{if(e.target.closest('[data-photo-image]'))recordPress();});
 
 
 })();
