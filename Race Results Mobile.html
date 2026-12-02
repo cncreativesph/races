@@ -4376,10 +4376,12 @@ for(const el of nodes){
 #finisher-editor .finisher-recent button:hover,#finisher-editor .finisher-recent button:focus-visible {background:rgba(255,255,255,.06);color:var(--text-primary,#F3F3F3);}
 #finisher-editor .finisher-recent .recent-clear {justify-self:end;width:auto;min-height:26px;padding:4px 10px;font-size:10px;color:var(--text-secondary,#A8A8A8);opacity:.85;}
 #finisher-editor [data-compact-options] select {width:100%;min-height:44px;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;color-scheme:dark;}
-#finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;margin-bottom:4px;width:100%}
+#finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin:0;width:100%}
+#finisher-editor .finisher-save-hint {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8);margin:12px 0 0;}
+#finisher-editor .finisher-crop-controls + .finisher-save-hint {margin-top:10px;}
 #finisher-editor .finisher-result-controls button {flex:1 1 0;min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font-weight:700}
-#finisher-editor .finisher-results-adjust {background:#5A3D9A;color:#fff;border-color:#5A3D9A}
-#finisher-editor .finisher-results-adjust.is-active {background:#7C57CC;border-color:#7C57CC}
+#finisher-editor .finisher-results-adjust {background:#5A3D9A;color:#FFFFFF;border-color:#5A3D9A}
+#finisher-editor .finisher-results-adjust.is-active {background:#007AFF;color:#FFFFFF;border-color:#007AFF}
 #finisher-editor .finisher-results-reset {background:#EAB308;color:#111827;border-color:#EAB308}
 #finisher-editor .finisher-results-multi {flex:1 1 100%;background:#303030;color:#fff;border-color:#626262}
 #finisher-editor .finisher-results-multi[aria-pressed="true"] {background:#35475A;border-color:#9BAEBF}
@@ -4401,14 +4403,27 @@ for(const el of nodes){
 #finisher-editor [data-compact-gradient-value] {display:block;margin:0;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-secondary,#A8A8A8);white-space:nowrap;}
 #finisher-editor .finisher-crop-hint {font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8);margin:0}
 #finisher-editor .finisher-crop-open {background:#007F78;color:#FFFFFF;border:1px solid #007F78;font-weight:700}
-#finisher-editor .finisher-crop-controls [data-reset-crop] {background:#FACC15;color:#181818;border:1px solid #FACC15;font-weight:700}
+#finisher-editor .finisher-crop-controls [data-reset-crop] {background:#EAB308;color:#111827;border:1px solid #EAB308;font-weight:700}
 #finisher-editor .finisher-crop-editor {display:grid;gap:8px;min-width:0}
 #finisher-editor .finisher-crop-editor canvas {width:100%;height:auto;max-height:none;touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;display:block}
 #finisher-editor .finisher-crop-editor canvas:active {cursor:grabbing}
 #finisher-editor .finisher-crop-controls {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #finisher-editor .finisher-crop-controls button {min-width:44px;padding:6px 10px}
 #finisher-editor .finisher-crop-controls .finisher-crop-arrow {font-size:25px;line-height:1}
-#finisher-editor .finisher-crop-controls [data-apply-crop] {background:#007aff;color:white;border-color:#007aff;flex:1}
+#finisher-editor .finisher-crop-controls [data-apply-crop] {background:#007AFF;color:#FFFFFF;border-color:#007AFF;flex:1}
+/* Consistent edit controls: reset always occupies the first third. */
+#finisher-editor .finisher-result-controls,
+#finisher-editor .finisher-crop-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;min-width:0;margin:0;align-items:stretch;}
+#finisher-editor .finisher-result-controls:not(.is-adjusting) .finisher-results-adjust {grid-column:1/-1;min-height:44px;}
+#finisher-editor .finisher-result-controls.is-adjusting > button,
+#finisher-editor .finisher-crop-controls > button {width:100%;min-width:0;min-height:72px;height:100%;padding:8px 6px;border-radius:10px;font-size:13px;font-weight:900;line-height:1.35;white-space:normal;overflow-wrap:normal;}
+#finisher-editor .finisher-result-controls .finisher-results-reset,
+#finisher-editor .finisher-crop-controls [data-reset-crop] {grid-column:1;background:#EAB308;color:#111827;border:1px solid #EAB308;}
+#finisher-editor .finisher-result-controls.is-adjusting .finisher-results-adjust {grid-column:2;}
+#finisher-editor .finisher-result-controls .finisher-results-multi {grid-column:3;}
+#finisher-editor .finisher-crop-controls [data-apply-crop] {grid-column:2/4;}
+#finisher-editor .finisher-result-controls .finisher-multi-hint {grid-column:1/-1;}
+
 #finisher-editor .finisher-photo-item .photo-error {font-size:12px;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #finisher-editor [data-preview-hint] {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8)}
@@ -4749,19 +4764,21 @@ for(const el of nodes){
    const old=activeCrop;activeCrop=null;
    if(old.previewCanvas){old.previewCanvas.width=1;old.previewCanvas.height=1;}
    old.panel.remove();old.image.parentElement.hidden=false;old.adjust.hidden=false;
-   for(const control of old.saveControls||[])control.hidden=false;old.adjust.closest('.finisher-photo-item')?._syncResultControls?.();
+   for(const control of old.saveControls||[])control.hidden=false;
+   syncCompactUi();
  }
  async function openCropEditor(index,item,image,adjust){
    closeCropEditor();
-   if(!selectedPhotos[index]||!item.isConnected)return;
+   if(!selectedPhotos[index]||!item.isConnected||item.dataset.adjustResults==='1')return;
+   cancelPress();clearTimeout(previewTimer);previewTimer=0;previewRevision++;setPreviewDirty(true);
    const revision=previewRevision,file=selectedPhotos[index];
    const panel=document.createElement('div');panel.className='finisher-crop-editor';
-   const message=document.createElement('p');message.className='finisher-crop-hint';message.textContent='Loading photo position editor…';
-   panel.append(message);image.parentElement.hidden=true;adjust.hidden=true;
+   image.parentElement.hidden=true;adjust.hidden=true;
    const saveControls=Array.from(item.querySelectorAll('.finisher-photo-download, button')).filter(el=>el!==adjust);
    for(const control of saveControls)control.hidden=true;
    item.insertBefore(panel,adjust);
    const session={panel,image,adjust,saveControls,previewCanvas:null};activeCrop=session;
+   syncCompactUi();
    const current=()=>activeCrop===session&&selectedPhotos[index]===file&&item.isConnected;
    try{
      const picture=await cachedPhoto(file);if(!current())return;
@@ -4778,12 +4795,13 @@ for(const el of nodes){
      let paintFrame=0;
      const redraw=()=>{if(paintFrame)return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(current())drawPhoto(picture,mark,pos,pc);});};
      session.redraw=redraw;
-     message.textContent='Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.';
+     syncCompactUi();
      const controls=document.createElement('div');controls.className='finisher-crop-controls';
      const reset=document.createElement('button');reset.type='button';reset.setAttribute('data-reset-crop','');reset.textContent='Reset Position';reset.onclick=()=>{Object.assign(pos,{x:.5,y:.5,zoom:1});redraw();};
      const apply=document.createElement('button');apply.type='button';apply.setAttribute('data-apply-crop','');apply.textContent='Apply Position';
      apply.onclick=()=>{if(!current())return;cropPositions[index]={...pos};cropFocusIndex=index;closeCropEditor();render(true);};
-     controls.append(reset,apply);panel.append(pc,controls);
+     const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Tap “Apply Position” before saving your photo.';
+     controls.append(reset,apply);panel.append(controls,saveHint,pc);
      const pointers=new Map();
      const gesture=()=>{
        const pts=Array.from(pointers.values()).slice(0,2);
@@ -4815,7 +4833,7 @@ for(const el of nodes){
      },{passive:false});
      pc.addEventListener('contextmenu',e=>e.preventDefault());
      redraw();
-   }catch{if(current()){closeCropEditor();status.textContent='Could not open the position editor. Try again.';}}
+   }catch{if(current()){closeCropEditor();render(true);status.textContent='Could not open the position editor. Try again.';}}
  }
  function photoFilename(index,total){return total===1?'PixHero-Finisher.jpg':'PixHero-Finisher-'+(index+1)+'.jpg';}
  function previewItem(index,total){
@@ -4830,18 +4848,27 @@ for(const el of nodes){
    const guideV=Array.from({length:3},()=>{const el=document.createElement('div');el.className='finisher-guide-line v';return el;});
    const guideH=Array.from({length:3},()=>{const el=document.createElement('div');el.className='finisher-guide-line h';return el;});
    frame.append(image,live,...guideV,...guideH);item._guides={v:guideV,h:guideH};
-   item.append(frame);setupResultGestures(frame,live,item);
+   setupResultGestures(frame,live,item);
    const controls=document.createElement('div');controls.className='finisher-result-controls';
    const adjustResults=document.createElement('button');adjustResults.type='button';adjustResults.className='finisher-results-adjust';adjustResults.textContent='Adjust Elements Position';
    const resetResults=document.createElement('button');resetResults.type='button';resetResults.className='finisher-results-reset';resetResults.textContent='Reset Elements';
    const multi=document.createElement('button');multi.type='button';multi.className='finisher-results-multi';multi.textContent='Select Multiple Elements';multi.setAttribute('aria-pressed','false');
    const multiHint=document.createElement('p');multiHint.className='finisher-multi-hint';multiHint.hidden=true;
+   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.setAttribute('aria-live','polite');
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
      const compact=isCompactLayout();
      const adjusting=compact&&item.dataset.adjustResults==='1';
-     controls.hidden=!compact;
+     const cropping=activeCrop?.image===image;
+     controls.hidden=!compact||cropping;
+     controls.classList.toggle('is-adjusting',adjusting);
+     adjust.hidden=adjusting||cropping;
+     saveHint.hidden=cropping||(!adjusting&&!iosDevice);
+     saveHint.textContent=adjusting?'Tap “Apply Adjustments” before saving your photo.':iosDevice?'Long-press the photo to save it.':'';
      adjustResults.hidden=!compact;
+     for(const el of item.querySelectorAll('.finisher-photo-download,[data-preview-share]'))el.hidden=adjusting||cropping;
+     if(adjusting){image.hidden=true;live.hidden=false;}
+
      resetResults.hidden=!compact||!adjusting;
      if(!adjusting){item._multiMode=false;item._selectedSections.clear();}
      multi.hidden=!adjusting;multi.setAttribute('aria-pressed',String(item._multiMode));multi.textContent=item._multiMode?'Multi-select: '+item._selectedSections.size+' selected':'Select Multiple Elements';
@@ -4849,21 +4876,27 @@ for(const el of nodes){
      frame.classList.toggle('is-adjusting',adjusting);
      if(!compact){item.dataset.adjustResults='0';adjustResults.classList.remove('is-active');hideAlignmentGuides(item);} 
      adjustResults.classList.toggle('is-active',adjusting);
-     adjustResults.textContent=adjusting?'Done Adjusting':'Adjust Elements Position';
+     adjustResults.textContent=adjusting?'Apply Adjustments':'Adjust Elements Position';
      syncResultTargets(item,live);
    };
-   adjustResults.onclick=()=>{if(!isCompactLayout())return;const on=item.dataset.adjustResults!=='1';item.dataset.adjustResults=on?'1':'0';item._syncResultControls();};
+   adjustResults.onclick=()=>{
+     if(!isCompactLayout()||activeCrop)return;
+     const on=item.dataset.adjustResults!=='1';
+     if(!on){item.querySelectorAll('[data-result-section]').forEach(el=>el._cancelGesture?.());activeResultGesture=null;hideAlignmentGuides(item);}
+     item.dataset.adjustResults=on?'1':'0';
+     syncCompactUi();render(true);
+   };
    resetResults.onclick=()=>{item._selectedSections.clear();const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},()=>({x:0,y:0,z:1}));hideAlignmentGuides(item);render(true);};
-   controls.append(adjustResults,resetResults,multi,multiHint);item.append(controls);
+   controls.append(resetResults,adjustResults,multi,multiHint);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
-   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust);
+   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
    if(!iosDevice){
      const link=document.createElement('a');link.className='finisher-photo-download';
      link.download=photoFilename(index,total);link.textContent='SAVE FINISHER PHOTO';
-     link.addEventListener('click',e=>{if(previewDirty||!link.hasAttribute('href')){e.preventDefault();return;}void collectAfterSave();});item.append(link);
+     link.addEventListener('click',e=>{if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){e.preventDefault();return;}void collectAfterSave();});item.append(link);
      if(androidDevice&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
        const share=document.createElement('button');share.type='button';share.textContent='Share / Save photo';share.dataset.previewShare='';
-       share.onclick=()=>{if(previewDirty||!item.jpegBlob)return;try{const file=new File([item.jpegBlob],photoFilename(index,total),{type:'image/jpeg'});if(!navigator.canShare({files:[file]}))throw Error('Sharing unavailable');navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='Sharing is unavailable.';});void collectAfterSave();}catch{status.textContent='Sharing is unavailable.';}};
+       share.onclick=()=>{if(previewDirty||activeCrop||resultsEditing()||!item.jpegBlob)return;try{const file=new File([item.jpegBlob],photoFilename(index,total),{type:'image/jpeg'});if(!navigator.canShare({files:[file]}))throw Error('Sharing unavailable');navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='Sharing is unavailable.';});void collectAfterSave();}catch{status.textContent='Sharing is unavailable.';}};
        item.append(share);
      }
    }
@@ -4888,14 +4921,14 @@ for(const el of nodes){
    const live=item.querySelector('.finisher-live-preview');
    const oldUrls=previewUrls;previewUrls=blob?[src]:[];
    // Keep the live canvas visible until the finished JPEG is decoded.
-   image.src=src;image.hidden=false;
+   image.src=src;image.hidden=item.dataset.adjustResults==='1';
    try{if(typeof image.decode==='function')await image.decode();else if(!image.complete)await new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});});}
    finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
    if(!stillCurrent())return;
    if(!image.naturalWidth)throw Error('JPEG preview failed');
    item.jpegBlob=blob;
    const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
-   live.hidden=true;setPreviewDirty(false);
+   const editing=item.dataset.adjustResults==='1';image.hidden=editing;live.hidden=!editing;setPreviewDirty(editing);
  }
  function appendPhotoError(){
    if(gallery.querySelector('[data-photo-index]'))return;
@@ -4918,14 +4951,14 @@ for(const el of nodes){
    }
    if(!valid){status.textContent='Enter your full name and valid email address to personalize the photo.';return;}
    status.textContent=photoCache?.image?'':'Preparing your photo…';
-   if(!activeResultGesture)previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
+   if(!activeResultGesture&&!resultsEditing())previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
  }
  async function renderPhotos(){
    previewTimer=0;
-   if(renderRunning||activeCrop||activeResultGesture||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!fields.runner.value.trim())return;
+   if(renderRunning||activeCrop||activeResultGesture||resultsEditing()||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!fields.runner.value.trim())return;
    renderRunning=true;
    const revision=previewRevision,file=selectedPhotos[0];
-   const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture;
+   const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture&&!resultsEditing();
    try{
      const image=await cachedPhoto(file);if(!stillCurrent())return;
      const mark=await getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision);if(!stillCurrent())return;
@@ -4947,7 +4980,7 @@ for(const el of nodes){
    }catch{if(stillCurrent()){appendPhotoError();status.textContent='Could not prepare your photo.';renderKey=null;}}
    finally{
      canvas.width=1;canvas.height=1;renderRunning=false;
-     if(!stillCurrent()&&!activeCrop&&!activeResultGesture&&selectedPhotos.length&&!photoEditor.hidden&&validEmail()&&fields.runner.value.trim()){
+     if(!stillCurrent()&&!activeCrop&&!activeResultGesture&&!resultsEditing()&&selectedPhotos.length&&!photoEditor.hidden&&validEmail()&&fields.runner.value.trim()){
        clearTimeout(previewTimer);previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
      }
    }
@@ -4964,13 +4997,12 @@ for(const el of nodes){
  // iOS retains long-press only; desktop gets an individual JPEG download link.
  const previewHint=form.querySelector('[data-preview-hint]');
  previewHint.hidden=false;
+ function resultsEditing(){return !!gallery.querySelector('[data-adjust-results="1"]');}
  function syncCompactUi(){
    const compact=isCompactLayout();
    compactOptionsWrap.hidden=!compact;
    if(compactGradientValue)compactGradientValue.textContent=(fields.compactGradientOpacity?.value||'0')+'%';
-   previewHint.textContent=compact
-     ? ('Use Adjust Elements Position to move, resize or multi-select sections.'+(iosDevice?' Long-press outside the text to save the photo.':''))
-     : (iosDevice?'Long-press the photo to save it.':'');
+   previewHint.textContent=activeCrop?(activeCrop.previewCanvas?'Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.':'Loading photo position editor…'):compact?(resultsEditing()?'Drag with one finger to move a section. Pinch with two fingers to resize.':'Use Adjust Elements Position to move, resize or multi-select sections.'):'';
    previewHint.hidden=!previewHint.textContent;
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>item._syncResultControls?.());
  }
@@ -5861,7 +5893,7 @@ function placement(value){
  // cancelling the native iOS context menu. Existing D1 deduplication applies.
  let pressX=0,pressY=0;
  function cancelPress(){clearTimeout(pressTimer);pressTimer=0;}
- function recordPress(){if((iosDevice||androidDevice)&&!previewDirty&&!preview.hidden&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
+ function recordPress(){if((iosDevice||androidDevice)&&!previewDirty&&!activeCrop&&!resultsEditing()&&!preview.hidden&&validEmail()&&fields.runner.value.trim())void collectAfterSave();}
  gallery.addEventListener('touchstart',e=>{
    if(!(iosDevice||androidDevice)||!e.target.closest('[data-photo-image]')||e.touches.length!==1)return;
    cancelPress();pressX=e.touches[0].clientX;pressY=e.touches[0].clientY;
@@ -5871,7 +5903,7 @@ function placement(value){
    if(e.touches.length!==1||Math.hypot(e.touches[0].clientX-pressX,e.touches[0].clientY-pressY)>12)cancelPress();
  },{passive:true});
  for(const event of ['touchend','touchcancel'])gallery.addEventListener(event,cancelPress,{passive:true});
- gallery.addEventListener('contextmenu',e=>{if(e.target.closest('[data-photo-image]'))recordPress();});
+ gallery.addEventListener('contextmenu',e=>{if(activeCrop||resultsEditing()){e.preventDefault();return;}if(e.target.closest('[data-photo-image]'))recordPress();});
 
 
 })();
