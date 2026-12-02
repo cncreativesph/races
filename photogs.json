@@ -82,8 +82,10 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "watermarkPortrait": "RUNRIO Portrait.png",
-    "watermarkLandscape": "RUNRIO Landscape.png",
+    "watermarkPortrait": "2026 Run BGC Portrait.png",
+    "watermarkLandscape": "2026 Run BGC Landscape.png",
+    "resultsPositionPortrait": 0,
+    "resultsPositionLandscape": -5,
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
@@ -97,6 +99,8 @@
     "categoryColor": "#FF69B4",
     "watermarkPortrait": "2026 Hello Kitty Portrait.png",
     "watermarkLandscape": "2026 Hello Kitty Landscape.png",
+    "resultsPositionPortrait": 0,
+    "resultsPositionLandscape": -5,
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
