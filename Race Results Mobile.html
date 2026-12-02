@@ -4531,7 +4531,9 @@ for(const el of nodes){
    return {x:w/3*watermarkOffset(x,-300,300)/100,y:h*watermarkOffset(y,-5,5)/100};
  }
  function syncWatermarkPosition(){
-   const visible=!!watermark&&fields.includeWatermark.checked;
+   // Hello Kitty Run 2026 uses a fixed watermark position to preserve its frame.
+   const visible=!!watermark&&fields.includeWatermark.checked&&!isHelloKitty2026;
+   if(isHelloKitty2026){fields.watermarkX.value='0';fields.watermarkY.value='0';}
    watermarkOption.hidden=!watermark;
    watermarkPosition.hidden=!visible;
    fields.watermarkX.disabled=fields.watermarkY.disabled=!visible;
@@ -4636,7 +4638,7 @@ for(const el of nodes){
  const defaultFields = runrio => runrio
    ? ['distance','chipTime','gunTime','genderPlace','ageGroupPlace','ageGroup','overallRank']
    : ['distance','chipTime','gunTime','averagePace','overallRank'];
- let enabledFields = [], customFields = false, isAia2026 = false;
+ let enabledFields = [], customFields = false, isAia2026 = false, isHelloKitty2026 = false;
  const AIA_FIELDS=['distance','chipTime','gunTime','overallRank','genderPlace','ageGroupPlace','ageGroup'];
  const AIA_TOTALS=Object.freeze({'42':{overall:1431,male:1161,female:270},'21':{overall:2761,male:1753,female:1008}});
  function isAiaRace(name,date){
@@ -4761,13 +4763,32 @@ for(const el of nodes){
    if (/(^|\b)21\s*K?M(\b|$)/i.test(text)) return '21KM HALF MARATHON';
    return text;
  }
+ function isHelloKittyRace2026(name,date){
+   const key=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/2026$/,'');
+   return (key==='hellokittyrun'||key==='hellokittyrunphilippines'||key==='hellokittyrunph') && /\b2026\b/.test(String(date||''));
+ }
+ function helloKittyResultsBottom(w,h,landscape,baseBottom,mark,enabled,vertical){
+   if(!enabled||!mark) return baseBottom;
+   // Shift only the results overlay, preserving all font sizes and spacing.
+   // Move the Hello Kitty 2026 results slightly lower than the previous version
+   // while still keeping safe clearance from the bottom watermark artwork.
+   const defaultLift=h*(landscape?.05:0);
+   const factor=Math.min(w/mark.naturalWidth,h/mark.naturalHeight);
+   const mh=mark.naturalHeight*factor;
+   // The supplied landscape/portrait frames have bottom artwork starting
+   // at ~90% / ~93.5% of their respective heights. Allow a small safe gap
+   // even when the watermark moves vertically or is letterboxed.
+   const borderTop=(h-mh)/2+watermarkShift(w,h,0,vertical).y+mh*(landscape?.90:.93);
+   return Math.min(baseBottom-defaultLift,borderTop-h*.01);
+ }
  function render() {
    if (!picture) return;
    const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
    ctx.drawImage(picture, 0, 0, w, h);
    const landscape=w>h;
    const u=Math.min(w/540,h/(landscape?430:640))*(landscape?.94:1.25);
-   const left=24*u, bottom=h-(landscape?18:32)*u, width=w-2*left;
+   const left=24*u, baseBottom=h-(landscape?18:32)*u, width=w-2*left;
+   const bottom=isHelloKitty2026?helloKittyResultsBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,fields.watermarkY.value):baseBottom;
    const values=Object.fromEntries(Object.entries(fieldMap).map(([key,inputName])=>[key,fields[inputName].value]));
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
@@ -5014,9 +5035,7 @@ function nameKey(value) {
   const parts=value.split(',');
   return normalizedKey(parts.length===2?parts[1]+' '+parts[0]:value);
 }
-function matchingRows(rows,query,aia=false){
-  const bib=String(query||'').trim().match(/^#?(\d+)$/);
-  if(aia&&bib)return rows.filter(r=>String(r.bib||'').replace(/^#/,'').trim()===bib[1]);
+function matchingRows(rows,query){
   const name=nameKey(query);
   return name ? rows.filter(r=>r.runner && nameKey(r.runner)===name) : [];
 }
@@ -5029,8 +5048,7 @@ function placement(value){
  // Record the search field's name, not the CSV's spelling or the editable name below.
  function startMatchedCollection(query,email,found){
    const categories=[...new Set(found.map(row=>row.distance||''))];
-   const actualName=isAia2026&&/^#?\d+$/.test(query.trim())&&found.length===1?found[0].runner:query;
-   const data={full_name:actualName,email,race_name:raceLabel,category:categories.length===1?categories[0].trim():''};
+   const data={full_name:query,email,race_name:raceLabel,category:categories.length===1?categories[0].trim():''};
    const entry={data,promise:null};
    matchedCollection=entry;
    entry.promise=collectFinisher(data).then(()=>true,()=>false);
@@ -5065,7 +5083,7 @@ function placement(value){
      return;
    }
    const query=fields.lookupQuery.value.trim();
-   if(!query){feedback.textContent=isAia2026?'Enter a full name or bib number.':'Enter a full name.';return;}
+   if(!query){feedback.textContent='Enter a full name.';return;}
    const email=fields.email.value.trim();
    const version=lookupVersion;
    find.disabled=true;feedback.textContent='Finding your result…';
@@ -5076,10 +5094,10 @@ function placement(value){
        if(version!==lookupVersion)return;
        loadedRows=rows;
      }
-     const found=matchingRows(loadedRows,query,isAia2026);
+     const found=matchingRows(loadedRows,query);
      if(found.length) startMatchedCollection(query,email,found);
      if(found.length===1){fillResult(found[0]);return;}
-     feedback.textContent=found.length?'Multiple matches. Select your result below.':((isAia2026?'No match found. Check your full name or bib number, or enter your result manually.':'No match found. Check your full name or enter your result manually.')+(loadedRows.skipped?' Skipped '+loadedRows.skipped+' incomplete or differently sized row(s).':''));
+     feedback.textContent=found.length?'Multiple matches. Select your result below.':('No match found. Check your full name or enter your result manually.'+(loadedRows.skipped?' Skipped '+loadedRows.skipped+' incomplete or differently sized row(s).':''));
      found.forEach(row=>{
        const btn=document.createElement('button');btn.type='button';
        btn.textContent=[row.runner,row.bib?'Bib '+row.bib:'',row.distance,row.chip].filter(Boolean).join(' · ');
@@ -5111,11 +5129,12 @@ function placement(value){
    categoryTextColor=resolveCategoryTextColor(appearance.categoryTextColor);
    watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape};
    isAia2026=isAiaRace(name,date);
+   isHelloKitty2026=isHelloKittyRace2026(name,date);
    for(const input of [fields.countryCode,fields.aiaGender]){input.value='';input.disabled=!isAia2026;input.closest('label').hidden=!isAia2026;}
    fields.aiaGender.closest('label').style.order=isAia2026?'4':'';
    const queryLabel=lookup.querySelector('[data-query-label]');
-   queryLabel.firstChild.textContent=isAia2026?'Full name or bib number *':'Full name *';
-   fields.lookupQuery.placeholder=isAia2026?'Enter full name or bib number':'Enter the full name you used upon registration';
+   queryLabel.firstChild.textContent='Full name *';
+   fields.lookupQuery.placeholder='Enter the full name you used upon registration';
    configureFinisherFields(isAia2026?AIA_FIELDS:appearance.finisherFields);
    selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
    if(document.fonts) document.fonts.load('20px "Bebas Neue"').then(render).catch(()=>{});
