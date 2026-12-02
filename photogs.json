@@ -93,9 +93,9 @@
     "showLocation": false,
     "showDivider": false,
     "poweredByOffsetXPortrait": 0,
-    "poweredByOffsetYPortrait": -5,
+    "poweredByOffsetYPortrait": 5,
      "poweredByOffsetXLandscape": 0,
-     "poweredByOffsetYLandscape": -5,
+     "poweredByOffsetYLandscape": 5,
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
