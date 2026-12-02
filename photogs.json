@@ -84,7 +84,7 @@
     "categoryColor": "#04959A",
     "watermarkPortrait": "2026 Run BGC Portrait.png",
     "watermarkLandscape": "2026 Run BGC Landscape.png",
-    "resultsPositionPortrait": -5,
+    "resultsPositionPortrait": -10,
     "resultsPositionLandscape": -13,
     "resultsScalePortrait": 100,
     "resultsScaleLandscape": 100,
@@ -109,7 +109,7 @@
     "categoryColor": "#FF69B4",
     "watermarkPortrait": "2026 Hello Kitty Portrait.png",
     "watermarkLandscape": "2026 Hello Kitty Landscape.png",
-    "resultsPositionPortrait": 0,
+    "resultsPositionPortrait": -5,
     "resultsPositionLandscape": -5,
     "listOfPhotogs": [
       "Humble Runner",
