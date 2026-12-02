@@ -3437,7 +3437,7 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, finisherFields: photo.finisherFields, location: photo.locationP });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -4766,6 +4766,7 @@ for(const el of nodes){
  const WATERMARK_BASE = 'https://raw.githubusercontent.com/cncreativesph/races/main/Watermarks/';
  let raceLabel, raceName = '', raceLocationDate = '', isRunrio;
  let categoryColor = DEFAULT_CATEGORY_COLOR, categoryTextColor = DEFAULT_CATEGORY_TEXT_COLOR, watermarkFiles = {};
+ let resultsPositions = {portrait:null, landscape:null};
  const fieldMap = Object.freeze({distance:'distance',chipTime:'chip',gunTime:'gun',averagePace:'pace',overallRank:'rank',genderPlace:'genderPlace',ageGroupPlace:'agePlace',ageGroup:'ageGroup'});
  const defaultFields = runrio => runrio
    ? ['distance','chipTime','gunTime','genderPlace','ageGroupPlace','ageGroup','overallRank']
@@ -4913,6 +4914,17 @@ for(const el of nodes){
    const borderTop=(h-mh)/2+mh*(landscape?.90:.93);
    return Math.min(baseBottom-defaultLift,borderTop-h*.01);
  }
+ // Optional JSON offsets are percentages of the output photo height.
+ // A missing/invalid value keeps the existing race default; explicit zero overrides it.
+ function parseResultsPosition(value){
+   if(typeof value==='string' && value.trim()!=='') value=Number(value);
+   return typeof value==='number' && Number.isFinite(value)?value:null;
+ }
+ function resultsOverlayBottom(w,h,landscape,baseBottom,mark,enabled,positions,helloKitty){
+   const offset=positions[landscape?'landscape':'portrait'];
+   if(offset!==null) return baseBottom+h*(offset/100);
+   return helloKitty?helloKittyResultsBottom(w,h,landscape,baseBottom,mark,enabled):baseBottom;
+ }
  function drawPhoto(picture,watermark,crop,target=canvas) {
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
@@ -4921,7 +4933,7 @@ for(const el of nodes){
    const landscape=w>h;
    const u=Math.min(w/540,h/(landscape?430:640))*(landscape?.94:1.25);
    const left=24*u, baseBottom=h-(landscape?18:32)*u, width=w-2*left;
-   const bottom=isHelloKitty2026?helloKittyResultsBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked):baseBottom;
+   const bottom=resultsOverlayBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,resultsPositions,isHelloKitty2026);
    const values=Object.fromEntries(Object.entries(fieldMap).map(([key,inputName])=>[key,fields[inputName].value]));
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
@@ -5261,6 +5273,7 @@ function placement(value){
    watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape};
    isAia2026=isAiaRace(name,date);
    isHelloKitty2026=isHelloKittyRace2026(name,date);
+   resultsPositions={portrait:parseResultsPosition(appearance.resultsPositionPortrait),landscape:parseResultsPosition(appearance.resultsPositionLandscape)};
    for(const input of [fields.countryCode,fields.aiaGender]){input.value='';input.disabled=!isAia2026;input.closest('label').hidden=!isAia2026;}
    fields.aiaGender.closest('label').style.order=isAia2026?'4':'';
    const queryLabel=lookup.querySelector('[data-query-label]');
