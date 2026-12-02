@@ -84,8 +84,8 @@
     ],
     "watermarkPortrait": "2026 Run BGC Portrait.png",
     "watermarkLandscape": "2026 Run BGC Landscape.png",
-    "resultsPositionPortrait": 0,
-    "resultsPositionLandscape": -5,
+    "resultsPositionPortrait": -20,
+    "resultsPositionLandscape": -25,
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
