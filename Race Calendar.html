@@ -7,11 +7,25 @@
       (function () {
         var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (!isIOS) return;
-        document.documentElement.classList.add('ios-compact');
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua) || /Android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '');
+        // Prefer an explicit PixHero app UA token; otherwise recognize standard mobile WebViews.
+        var explicitApp = /\bPixHero(?:App)?\b/i.test(ua);
+        var iosBrowser = /Safari\/|CriOS\/|FxiOS\/|EdgiOS\/|OPiOS\/|DuckDuckGo|Brave\/|YaBrowser\/|GSA\/|FBAN|FBAV|Instagram|Line\//i.test(ua);
+        var iosWebView = isIOS && /AppleWebKit\//i.test(ua) && !iosBrowser;
+        var androidWebView = isAndroid && /(?:;\s*wv\b|\bwv\))/i.test(ua) && !/FBAN|FBAV|Instagram|Line\//i.test(ua);
+        var appMode = (isIOS || isAndroid) && (explicitApp || iosWebView || androidWebView);
+        document.documentElement.classList.toggle('pixhero-app-mode', appMode);
+        document.documentElement.dataset.pixheroDevice = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
+        if (isIOS) document.documentElement.classList.add('ios-compact');
       })();
     </script>
     <title>Philippines Race Calendar</title>
+    <style id="pixhero-app-only-features">
+      html:not(.pixhero-app-mode) .favorites-control,
+      html:not(.pixhero-app-mode) .favorite-star,
+      html:not(.pixhero-app-mode) #filtersContainer { display: none !important; }
+    </style>
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;900&amp;display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1346,8 +1360,123 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   #paginationContainer.pagination-single .pagination-empty { white-space: normal; }
 </style>
 
+<style id="pixhero-browser-sticky-promo">
+/* Keep the existing header untouched inside the app. In browsers the two
+   sections share one sticky wrapper, so their heights never overlap. */
+html.pixhero-app-mode #pixhero-browser-promo { display: none !important; }
+html.pixhero-app-mode #pixhero-sticky-top { display: contents; }
+html:not(.pixhero-app-mode) #pixhero-sticky-top {
+  position: -webkit-sticky; position: sticky; top: 0; z-index: 1000;
+  display: flow-root; background: var(--background);
+}
+html:not(.pixhero-app-mode) #pixhero-sticky-top > .header { position: relative; top: auto; }
+#pixhero-sticky-top .search-suggestions { z-index: 1100; }
+#pixhero-browser-promo { padding: 20px 16px; color: #000; }
+#pixhero-browser-promo > div, #pixhero-browser-promo > div > div {
+  display: flex; align-items: center; justify-content: center; max-width: 896px; margin: 0 auto;
+}
+#pixhero-browser-promo .poppins-black { color: #000; text-transform: uppercase; }
+#pixhero-browser-promo a { display: block; flex-shrink: 0; }
+/* Use the same device detection as the personalization download prompt. */
+html[data-pixhero-device="android"] #pixhero-browser-promo [data-pixhero-store="ios"],
+html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="android"] {
+  display: none !important;
+}
+
+#pixhero-browser-promo img { display: block; }
+@media (max-width: 720px) {
+  #pixhero-browser-promo { padding: 10px 12px; }
+  #pixhero-browser-promo > div > div {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 140px));
+    gap: 6px 10px; justify-items: center;
+  }
+  #pixhero-browser-promo .poppins-black {
+    font-size: 15px !important; line-height: 1.3; margin-right: 0 !important;
+    text-align: right; justify-self: end;
+  }
+  #pixhero-browser-promo > div > div > img {
+    height: 44px !important; width: auto; max-width: 100%; margin-right: 0 !important; justify-self: start;
+  }
+  #pixhero-browser-promo a { width: 100%; }
+  #pixhero-browser-promo a img { width: 100% !important; height: 38px !important; margin-right: 0 !important; }
+}
+/* On phones keep the original text → logo → store badge arrangement.
+   Preserve the original 30px and 20px gaps; scale only the content to fit. */
+@media (max-width: 720px) {
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div { width: 100%; }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div > div {
+    display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0; max-width: 100%;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo .poppins-black {
+    flex: 0 1 auto; min-width: 0; font-size: clamp(12px, 3.6vw, 15px) !important;
+    margin-right: 30px !important; text-align: left;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div > div > img {
+    flex: 0 0 44px; width: 44px !important; height: 44px !important; object-fit: contain; margin-right: 20px !important;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo a {
+    flex: 0 0 auto; width: clamp(90px, 32vw, 140px); max-width: none;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo a[data-pixhero-store="android"] img {
+    margin-right: 5px !important;
+  }
+}
+</style>
 </head>
 <body class="pb-20">
+  <div id="pixhero-sticky-top">
+    <!-- PixHero App Promo Section (Yellow) -->
+    <div
+      id="pixhero-browser-promo" class="px-4 py-5"
+      style="background-color: #F4C430;"
+    >
+      <div class="flex items-center justify-center gap-6 max-w-4xl mx-auto">
+
+        <div class="flex items-center justify-center max-w-4xl mx-auto">
+          <!-- Download Text -->
+          <div
+            class="poppins-black text-black text-sm md:text-base uppercase"
+            style="letter-spacing: 0.08em; margin-right: 30px; font-size: 1.5rem;"
+          >
+            Download the Mobile App
+          </div>
+
+          <!-- PixHero Logo (NOT clickable) -->
+          <img
+            src="https://raw.githubusercontent.com/cncreativesph/races/main/PixHero.png"
+            alt="PixHero Logo"
+            style="height: 70px; margin-right: 20px;"
+          />
+
+          <!-- Google Play -->
+          <a data-pixhero-store="android"
+            href="https://play.google.com/store/apps/details?id=pixheroapp.com"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+              alt="Get it on Google Play"
+              style="height: 42px; width: 140px; object-fit: contain; border-radius: 10px; margin-right: 5px;"
+            />
+          </a>
+
+          <!-- App Store -->
+          <a data-pixhero-store="ios"
+            href="https://apps.apple.com/ph/app/pixhero/id6749287330"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
+              alt="Download on the App Store"
+              style="height: 44px; width: 140px; object-fit: contain; border-radius: 10px;"
+            />
+          </a>
+
+        </div>
+      </div>
+    </div>
     <div class="header">
         <div class="flex justify-between items-center mb-2">
             <h1 class="text-xl poppins-black">Race Calendar - PixHero App</h1>
@@ -1392,6 +1521,7 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
         </div>
 
     </div>
+  </div>
 
     <div class="flex justify-between items-center px-4 py-2">
         <button id="refreshButton" class="toggle-button refresh flex items-center" aria-label="Refresh races" title="Refresh races">
@@ -1525,41 +1655,17 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 <script>
     let searchErrorTimeout = null;
 
-    // FAVORITES STORAGE
+    // FAVORITES STORAGE — app only. Browser visits never read or modify saved favorites.
+    const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
     const FAVORITES_KEY = 'pixhero_favorite_races_v1';
-
-    // iOS STORAGE DIAGNOSTIC
-    console.log('Race Calendar URL:', window.location.href);
-    console.log('Storage Origin:', window.location.origin);
-    console.log('Inside iframe:', window.self !== window.top);
-
-    try {
-        console.log(
-            'Saved Favorites:',
-            localStorage.getItem(FAVORITES_KEY)
-        );
-    } catch (error) {
-        console.error('Storage Error:', error);
-    }
-	console.log('Current URL:', location.href);
-console.log('Storage origin:', location.origin);
-console.log(
-    'Saved favorites:',
-    localStorage.getItem(FAVORITES_KEY)
-);
-
     let favoriteRaceKeys = new Set();
-
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(FAVORITES_KEY) || '[]'
-        );
-
-        if (Array.isArray(saved)) {
-            favoriteRaceKeys = new Set(saved);
+    if (APP_FEATURES_ENABLED) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+            if (Array.isArray(saved)) favoriteRaceKeys = new Set(saved);
+        } catch (error) {
+            console.warn('Favorites could not be loaded:', error);
         }
-    } catch (error) {
-        console.warn('Favorites could not be loaded:', error);
     }
 
     let favoritesOnly = false;
@@ -1573,6 +1679,7 @@ console.log(
     }
 
     function toggleRaceFavorite(race) {
+        if (!APP_FEATURES_ENABLED) return;
         const key = raceFavoriteKey(race);
 
         if (favoriteRaceKeys.has(key)) {
@@ -1666,6 +1773,7 @@ console.log(
           state.pagination.page = 1;
 		  searchInput.value = '';
 		  state.searchTerm = '';
+		  if (!APP_FEATURES_ENABLED) resetFiltersOnly();
 		  searchSuggestions.classList.add('hidden');
 		  toggleClearBtn();
 
@@ -1753,7 +1861,7 @@ console.log(
                 };
                 
                 // Show/hide filters based on view
-                filtersContainer.style.display = state.view === 'photos' ? 'none' : 'block';
+                filtersContainer.style.display = !APP_FEATURES_ENABLED || state.view === 'photos' ? 'none' : 'block';
                 
                 if (state.view === 'photos') {
                     try {
@@ -1960,6 +2068,7 @@ console.log(
 	
         // Setup filters based on data
         function setupFilters(data, isPhotos) {
+            if (!APP_FEATURES_ENABLED) return;
             // Extract unique values for filters
 			locations = new Set();
             const distances = new Set();
@@ -2409,6 +2518,7 @@ console.log(
 
         // Update filter visibility based on expanded state
         function updateFilterVisibility() {
+            if (!APP_FEATURES_ENABLED) return;
             // Keep the user's visibility choices when new filter chips are loaded.
             Object.keys(state.expandedFilters).forEach(filter => {
                 const content = document.getElementById(`${filter}Filters`);
@@ -3179,7 +3289,7 @@ favoriteButton.addEventListener('click', (event) => {
     }
 });
 
-raceTitleRow.appendChild(favoriteButton);
+if (APP_FEATURES_ENABLED) raceTitleRow.appendChild(favoriteButton);
 raceTitleRow.appendChild(raceName);
 
 detailsSection.appendChild(raceTitleRow);
@@ -3502,7 +3612,7 @@ return data.filter(item => {
     const organizer = item.organizer;
 
     // FAVORITES FILTER
-    if (!isPhotos && favoritesOnly &&
+    if (APP_FEATURES_ENABLED && !isPhotos && favoritesOnly &&
         !favoriteRaceKeys.has(raceFavoriteKey(item))) {
         return false;
     }
@@ -3732,7 +3842,7 @@ return data.filter(item => {
             toggleViewButton.className = state.view === 'photos' ? 'toggle-button calendar flex items-center' : 'toggle-button photos flex items-center';
             
             // Show/hide filters based on view
-            filtersContainer.style.display = state.view === 'photos' ? 'none' : 'block';
+            filtersContainer.style.display = !APP_FEATURES_ENABLED || state.view === 'photos' ? 'none' : 'block';
             
             // Update toggle button icon
             if (state.view === 'photos') {
@@ -3859,6 +3969,7 @@ function updateFavoritesControl() {
 
 favoriteOptions.forEach(button => {
     button.addEventListener('click', () => {
+        if (!APP_FEATURES_ENABLED) return;
         const nextFavoritesOnly = button.dataset.favorites === 'yes';
         if (nextFavoritesOnly !== favoritesOnly) resetPaginationForSearch();
         favoritesOnly = nextFavoritesOnly;
@@ -4035,7 +4146,7 @@ updateFavoritesControl();
   const root = document.documentElement;
   const handle = document.getElementById('paginationDragHandle');
   const inner = document.getElementById('stickyFooterBarInner');
-  const header = document.querySelector('.header');
+  const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
   const ios = root.classList.contains('ios-compact');
   const documentScale = ios ? 0.9 : 1;
