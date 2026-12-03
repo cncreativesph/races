@@ -38,6 +38,10 @@
     "categoryTextColor": "#FFFFFF",
     "watermarkPortrait": "2026 RockNRoll Portrait.png",
     "watermarkLandscape": "2026 RockNRoll Landscape.png",
+    "routeGpx": {
+    "21KM": "2026 AIA Rock n Roll Manila 21KM.gpx",
+    "42KM": "2026 AIA Rock n Roll Manila 42KM.gpx"
+},
     "notesP": "",
     "resultsStatus": "Pending",
     "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
@@ -190,6 +194,11 @@
     "categoryTextColor": "#FFFFFF",
     "watermarkPortrait": "2026 TRA Finals Portrait.png",
     "watermarkLandscape": "2026 TRA Finals Landscape.png",
+    "routeGpx": {
+    "21KM": "2026 TRA Finals 21KM.gpx",
+    "10KM": "2026 TRA Finals 10KM.gpx",
+    "42KM": "2026 TRA Finals 42KM.gpx"
+},
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
@@ -222,6 +231,9 @@
     "categoryTextColor": "#000000",
     "watermarkPortrait": "RUNRIO Portrait.png",
     "watermarkLandscape": "RUNRIO Landscape.png",
+    "routeGpx": {
+    "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx"
+},
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
