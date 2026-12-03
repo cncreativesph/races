@@ -1443,8 +1443,6 @@ html[data-pixhero-device="android"] #pixhero-browser-promo [data-pixhero-store="
 html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="android"] {
   display: none !important;
 }
-html[data-pixhero-device="android"] #pixhero-browser-promo a img,
-html[data-pixhero-device="ios"] #pixhero-browser-promo a img { margin-right: 0 !important; }
 
 #pixhero-browser-promo img { display: block; }
 @media (max-width: 720px) {
@@ -1461,11 +1459,28 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo a img { margin-right: 0 !
     height: 44px !important; width: auto; max-width: 100%; margin-right: 0 !important; justify-self: start;
   }
   #pixhero-browser-promo a { width: 100%; }
-  html[data-pixhero-device="android"] #pixhero-browser-promo a,
-  html[data-pixhero-device="ios"] #pixhero-browser-promo a {
-    grid-column: 1 / -1; justify-self: center; width: 140px; max-width: 100%;
-  }
   #pixhero-browser-promo a img { width: 100% !important; height: 38px !important; margin-right: 0 !important; }
+}
+/* On phones keep the original text → logo → store badge arrangement.
+   Preserve the original 30px and 20px gaps; scale only the content to fit. */
+@media (max-width: 720px) {
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div { width: 100%; }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div > div {
+    display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0; max-width: 100%;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo .poppins-black {
+    flex: 0 1 auto; min-width: 0; font-size: clamp(12px, 3.6vw, 15px) !important;
+    margin-right: 30px !important; text-align: left;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo > div > div > img {
+    flex: 0 0 44px; width: 44px !important; height: 44px !important; object-fit: contain; margin-right: 20px !important;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo a {
+    flex: 0 0 auto; width: clamp(90px, 32vw, 140px); max-width: none;
+  }
+  html:is([data-pixhero-device="android"], [data-pixhero-device="ios"]) #pixhero-browser-promo a[data-pixhero-store="android"] img {
+    margin-right: 5px !important;
+  }
 }
 </style>
 </head>
