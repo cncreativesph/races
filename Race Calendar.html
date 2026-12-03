@@ -1145,8 +1145,9 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   #favoritesLabelStar {
     display: inline-flex; align-items: center; justify-content: center;
     flex: 0 0 23px; width: 23px; height: 23px; line-height: 1;
-    color: #ff3b30;
+    color: var(--text-secondary);
   }
+  #favoritesLabelStar.is-filled { color: #ff3b30; }
   #favoritesLabelStar svg {
     display: block; width: 23px; height: 23px; flex-shrink: 0;
     fill: none; stroke: currentColor; stroke-width: 1.5;
@@ -3843,7 +3844,7 @@ const favoritesLabelStar =
     document.getElementById('favoritesLabelStar');
 
 function updateFavoritesControl() {
-    // Keep the same SVG geometry for both states; only change the fill.
+    // Keep the same SVG geometry; CSS changes the color and fill with the selected state.
     favoritesLabelStar.classList.toggle('is-filled', favoritesOnly);
 
     // Update selected Yes / No button
