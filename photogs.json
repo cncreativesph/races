@@ -148,6 +148,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
+    "routeGpx": {
+    "10KM": "2026 Hello Kitty Run 10KM.gpx"
+},
     "notesP": "Use bib number or facial recognition, whichever displays more photos",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
@@ -232,7 +235,8 @@
     "watermarkPortrait": "RUNRIO Portrait.png",
     "watermarkLandscape": "RUNRIO Landscape.png",
     "routeGpx": {
-    "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx"
+    "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx",
+    "5KM": "2026 HOKA CLARK MIDNIGHT RUN 5KM.gpx"
 },
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
