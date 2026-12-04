@@ -7375,11 +7375,14 @@ function placement(value){
  fields.lookupQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchResults();}});
  dialog.addEventListener('close',()=>{stopLookup();loadedRows=null;csvFile='';requireInitialName=false;fields.lookupQuery.required=false;});
  // Temporary desktop-only test access. Set to false to restore the download prompt.
- const ALLOW_DESKTOP_PERSONALIZATION_TEST = true;
- window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
+ const ALLOW_DESKTOP_PERSONALIZATION_TEST = false;
+ window.canAccessFinisherPersonalization = () => {
     const root = document.documentElement;
     const desktopTestAccess = ALLOW_DESKTOP_PERSONALIZATION_TEST && root.dataset.pixheroDevice === 'desktop';
-    if (!root.classList.contains('pixhero-app-mode') && !desktopTestAccess) {
+    return root.classList.contains('pixhero-app-mode') || desktopTestAccess;
+ };
+ window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
+    if (!window.canAccessFinisherPersonalization()) {
       window.openFinisherAppPrompt();
       return;
     }
@@ -7625,6 +7628,11 @@ function placement(value){
   form.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(dialog.open)return;session++;current=null;busy=false;completed=false;form.reset();message('');update();});
   window.openRaceNotification=(photo,kind,status)=>{
+    // Pending personalization uses the same app-only access rule as the editor.
+    if(kind==='results' && !window.canAccessFinisherPersonalization()){
+      window.openFinisherAppPrompt();
+      return;
+    }
     session++;busy=false;completed=false;name.disabled=email.disabled=false;form.reset();message('');
     const raceName=String(photo.nameP||'Race').trim();
     const raceDate=String(photo.dateP||'').trim();
