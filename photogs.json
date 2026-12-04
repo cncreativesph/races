@@ -1,4 +1,44 @@
 [
+      {
+    "nameP": "Xiaomi Pop Run",
+    "locationP": "Parqal, Paranaque",
+    "dateP": "December 4, 2026",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "",
+    "categoryColor": "#DF72B9",
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+  "5KM": "2026 Xiaomi POP Run 5KM.gpx",
+  "10KM": "2026 Xiaomi POP Run 10KM.gpx"
+    },
+    "watermarkPosition": "upper-left",
+"watermarkToggleEdge": "Right",
+"watermarkPortraitDark": "2026 Xiaomi Portrait Black.png",
+"watermarkLandscapeDark": "2026 Xiaomi Landscape Black.png",
+"watermarkPortraitWhite": "2026 Xiaomi Portrait White",
+"watermarkLandscapeWhite": "2026 Xiaomi Landscape White.png"
+ "personalizationStatus": "in-progress",
+    "photoStatus": "in-progress"
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": ""
+  },
     {
     "nameP": "QC Eco Run",
     "locationP": "Quezon City Hall, Quezon City",
