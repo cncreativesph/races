@@ -4857,6 +4857,10 @@ for(const el of nodes){
  let previewUrls=[], selectionNote='', watermarkAvailable=false, markCache=null;
  let photoCache=null, renderKey=null, previewDirty=false;
  let resultTransforms={}, activeResultGesture=null;
+ // One automatic placement per uploaded photo, route and results layout.
+ const automaticRoutePlacements=new Map();
+ function automaticRouteKey(){return JSON.stringify([routeKey,fields.resultsLayout.value]);}
+ function lockedRoutePlacement(){return automaticRoutePlacements.get(automaticRouteKey());}
  const isCompactLayout=()=>fields.resultsLayout.value!=='classic';
  const compactPalettes={white:['#FFFFFF','#000000'],black:['#000000','#FFFFFF'],yellow:['#DFFF00','#000000'],cyan:['#4DEBFF','#000000'],pink:['#FF87CA','#000000'],orange:['#FF9F43','#000000'],gold:['#FFD166','#14213D'],mint:['#A7F3D0','#073B32'],lavender:['#D8B4FE','#301548'],red:['#B91C1C','#FFF4E5'],blue:['#2449C6','#EAF2FF']};
  function compactPalette(){return fields.compactTextColor.value==='category'?[categoryColor||DEFAULT_CATEGORY_COLOR,categoryTextColor||DEFAULT_CATEGORY_TEXT_COLOR]:(compactPalettes[fields.compactTextColor.value]||compactPalettes.white);}
@@ -4865,7 +4869,10 @@ for(const el of nodes){
  function resetOnLayoutChange(){
    const key=fields.resultsLayout.value;
    if(key===lastResultsLayout)return false;
-   lastResultsLayout=key;resultTransforms={};fields.routeColor.value=defaultRouteColor();
+   lastResultsLayout=key;
+   // Reset the result controls as before, but retain the map's own position for each layout.
+   for(const list of Object.values(resultTransforms))for(let i=0;i<list.length;i++)if(i!==ROUTE_SECTION)list[i]={x:0,y:0,z:1,angle:0};
+   fields.routeColor.value=defaultRouteColor();
    if(activeResultGesture){activeResultGesture._cancelGesture?.();activeResultGesture=null;}
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item.dataset.adjustResults='0';item.dataset.adjustMode='';item._chooseInitialHintSection=false;item._initialHintSection=undefined;item._multiMode=false;item._selectedSections?.clear();hideAlignmentGuides(item);});
    syncCompactUi();render(true);return true;
@@ -4931,7 +4938,7 @@ for(const el of nodes){
    routeOptions.hidden=!file||!included||(!editing&&!routeLoading&&!routeError&&!needsPlacement);form.querySelector('[data-route-toggle]').hidden=!file;routeSettings.hidden=!file||!editing||!included;
    form.querySelector('[data-route-thickness]').textContent=fields.routeThickness.value;
    form.querySelector('[data-route-opacity]').textContent=fields.routeOpacity.value+'%';
-   routeStatus.textContent=!file||!included?'':routeLoading?'Loading race route…':routeError?'Race route unavailable.':needsPlacement?'No clear space for the map.':'';
+   routeStatus.textContent=!file||!included?'':routeLoading?'Loading race route…':routeError?'Race route unavailable.':needsPlacement?'Map placed in the least obstructed space. You can customize its position.':'';
  }
  function syncRaceRoute(){
    const file=routeFile();const key=file||'';
@@ -5047,54 +5054,61 @@ for(const el of nodes){
    return {x:(x-pad)/w,y:(y-pad)/h,w:(g.w*scale+stroke)/w,h:(g.h*scale+stroke)/h,aspect:w/h};
  }
  function placeRaceRoute(original,faces,sections,overWatermark){
-   const {x:preferredX,y:preferredY,w:bw,h:bh,aspect}=original,gap=.012;
+   const {x:preferredX,y:preferredY,w:originalW,h:originalH,aspect}=original,gap=.012;
    const marginX=.025*Math.min(1,1/aspect),marginY=.025*Math.min(1,aspect);
    const edges=[...sections,...faces.slice(0,10)];
-   const positions=(axis,length,span,margin,preferred)=>{
-     const inset=Math.min(margin,(1-span)/2),limit=1-inset-span;
-     const fit=p=>Math.min(limit,Math.max(inset,p));
-     return [...new Set([fit(preferred),...Array.from({length:9},(_,i)=>inset+(limit-inset)*i/8),
-       ...edges.flatMap(b=>[fit(b[axis]-span-gap),fit(b[axis]+b[length]+gap)])])];
-   };
-   const xs=positions('x','w',bw,marginX,preferredX),ys=positions('y','h',bh,marginY,preferredY);
-   let best,fallback;
-   for(const y of ys)for(const x of xs){
-     const bounds={x,y,w:bw,h:bh,aspect};
-     const faceOverlap=faces.reduce((total,box)=>total+overlapArea(bounds,box,gap),0);
-     const otherOverlap=sections.reduce((total,box)=>total+overlapArea(bounds,box,gap),0)+overWatermark(bounds);
-     const distance=((x-preferredX)*aspect)**2+(y-preferredY)**2;
-     if(faceOverlap<1e-9&&otherOverlap<1e-9){
-       if(!best||distance<best.distance)best={bounds,clear:true,distance};
-     }else{
-       const score=otherOverlap/(bw*bh)+distance*.05;
-       if(!fallback||faceOverlap<fallback.faceOverlap||faceOverlap===fallback.faceOverlap&&score<fallback.score){
-         fallback={bounds,clear:false,faceOverlap,score};
+   const distanceTo=(a,b)=>Math.hypot(Math.max(0,a.x-b.x-b.w,b.x-a.x-a.w)*aspect,
+     Math.max(0,a.y-b.y-b.h,b.y-a.y-a.h));
+   let leastOverlap=null;
+   // Keep the full size if possible; only shrink if the actual overlays leave no space.
+   for(const factor of [1,.85,.7,.55,.4,.28,.18,.1,.05]){
+     const bw=originalW*factor,bh=originalH*factor;
+     const positions=(axis,length,span,margin,preferred)=>{
+       const inset=Math.min(margin,(1-span)/2),limit=1-inset-span;
+       const fit=p=>Math.min(limit,Math.max(inset,p));
+       return [...new Set([fit(preferred),...Array.from({length:17},(_,i)=>inset+(limit-inset)*i/16),
+         ...edges.flatMap(b=>[fit(b[axis]-span-gap),fit(b[axis]+b[length]+gap)])])];
+     };
+     const xs=positions('x','w',bw,marginX,preferredX),ys=positions('y','h',bh,marginY,preferredY);
+     let best=null,nearResults=null;
+     for(const y of ys)for(const x of xs){
+       const bounds={x,y,w:bw,h:bh,aspect};
+       const otherOverlap=sections.reduce((total,box)=>total+overlapArea(bounds,box,gap),0)+overWatermark(bounds);
+       const faceOverlap=faces.reduce((total,box)=>total+overlapArea(bounds,box,gap),0)/(bw*bh);
+       const distance=Math.hypot((x-preferredX)*aspect,y-preferredY);
+       const proximity=sections.length?Math.min(...sections.map(box=>distanceTo(bounds,box))):distance;
+       if(otherOverlap<1e-9){
+         if(faceOverlap<1e-9&&(!best||distance<best.distance))best={bounds,clear:true,distance};
+         // Faces are soft obstacles: favor an empty spot beside the results, even on a face.
+         const score=proximity+distance*.08+faceOverlap*.015;
+         if(!nearResults||score<nearResults.score)nearResults={bounds,clear:true,score,faceFallback:true};
+       }else{
+         const score=otherOverlap/(bw*bh)+proximity*.001+distance*.0001;
+         if(!leastOverlap||score<leastOverlap.score)leastOverlap={bounds,clear:false,score};
        }
      }
+     if(best||nearResults)return best||nearResults;
    }
-   return best||fallback;
+   // A completely occupied canvas is physically impossible to satisfy without overlap.
+   // Never suppress the route; use the least obstructed location in that exceptional case.
+   return leastOverlap||{bounds:original,clear:false};
  }
- function drawRaceRoute(ctx,w,h,mark,faces,placement){
+ function drawRaceRoute(ctx,w,h,mark,faces,placement,lockRoute=false){
    if(!fields.includeRoute.checked||!routeGeometry)return;
    const g=routeGeometry,t=sectionTransform(ROUTE_SECTION);
    const preset=ROUTE_DEFAULTS[fields.resultsLayout.value][w>h?'landscape':'portrait'];
    const stroke=Math.max(1,Math.min(w,h)*.0022*Number(fields.routeThickness.value)/3),pad=stroke/2;
    if(t.baseBounds)placement={bounds:t.baseBounds,clear:true};
-   else{
+   else if(lockedRoutePlacement())placement=lockedRoutePlacement();
+   else if(!placement){
      const original=originalRouteBounds(w,h,stroke,preset);
-     if(placement){
-       // Reuse the preview position and calculate the original size for this canvas.
-       const {x,y}=placement.bounds;
-       placement={...placement,bounds:{...original,x:Math.min(x,1-original.w),y:Math.min(y,1-original.h)}};
-     }else{
-       const sections=ctx.canvas._resultBounds.flatMap((b,i)=>b&&i!==ROUTE_SECTION?[transformedBounds(b,sectionTransform(i))]:[]);
-       if(ctx.canvas._creditBounds)sections.push(ctx.canvas._creditBounds);
-       placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
-     }
+     const sections=ctx.canvas._resultBounds.flatMap((b,i)=>b&&i!==ROUTE_SECTION?[transformedBounds(b,sectionTransform(i))]:[]);
+     if(ctx.canvas._creditBounds)sections.push(ctx.canvas._creditBounds);
+     placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
    }
+   // Cache only the hydrated initial preview, after face and watermark loading.
+   if(lockRoute&&!lockedRoutePlacement()&&!t.baseBounds)automaticRoutePlacements.set(automaticRouteKey(),placement);
    ctx.canvas._routePlacement=placement;
-   // An unsafe suggestion is only drawn while the runner is positioning it.
-   if(!placement.clear&&!mapEditing())return;
    const b=placement.bounds,x=b.x*w+pad,y=b.y*h+pad;
    const scale=Math.max(0,Math.min((b.w*w-stroke)/g.w,(b.h*h-stroke)/g.h));
    beginResultSection(ctx,ROUTE_SECTION,w,h,b.x*w,b.y*h,b.w*w,b.h*h);
@@ -5924,7 +5938,7 @@ for(const el of nodes){
    closeCropEditor();
    clearTimeout(previewTimer);previewTimer=0;previewRevision++;
    clearTimeout(pressTimer);pressTimer=0;
-   gallery.replaceChildren();preview.hidden=true;canvas.hidden=true;resultTransforms={};activeResultGesture=null;
+   gallery.replaceChildren();preview.hidden=true;canvas.hidden=true;resultTransforms={};automaticRoutePlacements.clear();activeResultGesture=null;
    photoCache=null;renderKey=null;previewDirty=false;syncRouteControls();
    for(const url of previewUrls)URL.revokeObjectURL(url);
    previewUrls=[];
@@ -6157,7 +6171,7 @@ for(const el of nodes){
      setAdjustmentMode('map');
    };
    adjustResults.onclick=()=>{if(activeCrop)return;if(item.dataset.adjustResults==='1')setAdjustmentMode('');else if(isCompactLayout())setAdjustmentMode('elements');};
-   resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},()=>({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
+   resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},(_,i)=>i===ROUTE_SECTION?sectionTransform(i):({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
    adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
@@ -6178,12 +6192,12 @@ for(const el of nodes){
    for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty));
    for(const button of gallery.querySelectorAll('[data-preview-share]'))button.disabled=dirty;
  }
- function paintLive(image,mark,index=0){
+ function paintLive(image,mark,index=0,lockRoute=false){
    const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
    const live=item.querySelector('.finisher-live-preview');
    const units=Math.max(1,Math.min(400,Math.floor(g.outputWidth/g.rw)));
    if(live.width!==units*g.rw||live.height!==units*g.rh){live.width=units*g.rw;live.height=units*g.rh;}
-   drawPhoto(image,mark,cropPositions[index],live);syncRouteControls();item._syncResultControls?.();
+   drawPhoto(image,mark,cropPositions[index],live,null,lockRoute);syncRouteControls();item._syncResultControls?.();
    live.hidden=false;setPreviewDirty(true);
    return item;
  }
@@ -6218,7 +6232,7 @@ for(const el of nodes){
    if(activeCrop){activeCrop.redraw?.();return;}
    // Never tear down the image or reload the original when editing values.
    setPreviewDirty(true);
-   if(photoCache?.image){
+   if(photoCache?.image&&(!fields.includeRoute.checked||!routeGeometry||lockedRoutePlacement()||sectionTransform(ROUTE_SECTION).baseBounds)){
      const image=photoCache.image;
      paintLive(image,markCache?.image||null);
    }
@@ -6234,14 +6248,14 @@ for(const el of nodes){
    const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture&&!resultsEditing();
    try{
      const image=await cachedPhoto(file);if(!stillCurrent())return;
-     const automaticMap=fields.includeRoute.checked&&routeGeometry&&!sectionTransform(ROUTE_SECTION).baseBounds;
+     const automaticMap=fields.includeRoute.checked&&routeGeometry&&!lockedRoutePlacement()&&!sectionTransform(ROUTE_SECTION).baseBounds;
      if(automaticMap&&!photoFaces.has(image))status.textContent='Positioning race map…';
      const [mark]=await Promise.all([
        getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision),
        automaticMap?findPhotoFaces(image):null
      ]);if(!stillCurrent())return;
      if(mark){watermarkAvailable=true;syncWatermarkOption();}
-     const item=paintLive(image,mark);
+     const item=paintLive(image,mark,0,true);
      const placement=item.querySelector('.finisher-live-preview')._routePlacement;
      const geometry=cropGeometry(image.naturalWidth,image.naturalHeight);
      canvas.width=geometry.outputWidth;canvas.height=geometry.outputHeight;
@@ -6695,14 +6709,16 @@ for(const el of nodes){
    if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);
    ctx.restore();
  }
- function drawPhoto(picture,watermark,crop,target=canvas,placement=null) {
+ function drawPhoto(picture,watermark,crop,target=canvas,placement=null,lockRoute=false) {
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
    const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
    target._resultBounds=[];target._creditBounds=null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
    const hasRoute=fields.includeRoute.checked&&routeGeometry;
-   const manualRoute=hasRoute&&sectionTransform(ROUTE_SECTION).baseBounds;
-   const drawRoute=hasRoute?()=>drawRaceRoute(ctx,w,h,watermark,routeFaceBounds(picture,source),placement):null;
+   const manualRoute=hasRoute&&(sectionTransform(ROUTE_SECTION).baseBounds||lockedRoutePlacement());
+   // Always use the original unzoomed photo for the one-time automatic placement.
+   const initialSource=hasRoute&&!manualRoute?cropSource(picture.naturalWidth,picture.naturalHeight,{x:.5,y:.5,zoom:1}):null;
+   const drawRoute=hasRoute?()=>drawRaceRoute(ctx,w,h,watermark,initialSource?routeFaceBounds(picture,initialSource):[],placement,lockRoute):null;
    ctx.drawImage(picture,source.x,source.y,source.width,source.height,0,0,w,h);
    const landscape=w>h;
    const {baseU,u}=resultsOverlayUnits(w,h,landscape,resultsScales);
