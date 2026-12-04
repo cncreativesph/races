@@ -1785,7 +1785,7 @@ function showNavLoader(){
   const filtersContainer = document.getElementById('filtersContainer');
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
   // TEMPORARY: allow the normal editor for in-progress personalization. Set false to restore notifications.
-  const ALLOW_PENDING_PERSONALIZATION = true;
+  const ALLOW_PENDING_PERSONALIZATION = false;
   const distanceFilters = document.getElementById('distanceFilters');
   const organizerFilters = document.getElementById('organizerFilters');
   const monthFilters = document.getElementById('monthFilters');
@@ -7557,6 +7557,33 @@ function placement(value){
 @media(max-width:360px){#race-notification-editor form {padding-inline:12px}#race-notification-editor header {margin-inline:-12px;padding-inline:12px}#race-notification-editor .finisher-fields {gap:10px}#race-notification-editor input {padding-inline:8px}}
 
 #race-notification-editor [data-feedback][data-state="success"] {color:#86efac;}
+#race-notification-editor [data-feedback][data-state="pending-success"] {
+  display:grid; justify-items:center; gap:8px; padding:13px 12px 15px;
+  background:linear-gradient(155deg,#1c3029,#19241f);border:1px solid #365e4b;
+  border-radius:14px;text-align:center;color:#e1ece6;line-height:1.65;
+}
+#race-notification-editor .notification-runner {display:block;width:118px;height:86px;overflow:hidden;pointer-events:none;--runner-accent:#79db78;--runner-shade:#4dab57;--runner-light:#b3efac;--runner-hair:#634135;}
+#race-notification-editor .notification-title {font-size:15px;font-weight:800;color:#a7f3c0;line-height:1.35;}
+#race-notification-editor .notification-copy {font-size:12px;color:#e1ece6;line-height:1.65;}
+#race-notification-editor .notification-runner[data-character="girl"] {--runner-accent:#f486b9;--runner-shade:#cc528c;--runner-light:#ffd0e6;}
+#race-notification-editor .notification-runner .runner-ponytail,#race-notification-editor .notification-runner .runner-bangs {display:none;}
+#race-notification-editor .notification-runner[data-character="girl"] .runner-ponytail,#race-notification-editor .notification-runner[data-character="girl"] .runner-bangs {display:block;}
+#race-notification-editor .notification-runner .runner-bob {animation:pixhero-mascot-bob .34s ease-in-out infinite;}
+#race-notification-editor .notification-runner .runner-leg {transform-origin:57px 56px;animation:pixhero-mascot-hip .68s linear infinite;}
+#race-notification-editor .notification-runner .runner-shin {transform-origin:57px 68px;animation:pixhero-mascot-knee .68s linear infinite;}
+#race-notification-editor .notification-runner .runner-foot {transform-origin:57px 80px;animation:pixhero-mascot-ankle .68s linear infinite;}
+#race-notification-editor .notification-runner .runner-arm {transform-origin:63px 43px;animation:pixhero-mascot-arm .68s ease-in-out infinite;}
+#race-notification-editor .notification-runner .runner-back,#race-notification-editor .notification-runner .runner-back .runner-shin,#race-notification-editor .notification-runner .runner-back .runner-foot {animation-delay:-.34s;}
+#race-notification-editor .notification-runner .runner-tail {transform-origin:50px 18px;animation:pixhero-mascot-tail .34s ease-in-out infinite alternate;}
+#race-notification-editor .notification-runner .runner-ponytail {transform-origin:51px 20px;animation:pixhero-mascot-tail .34s ease-in-out infinite alternate-reverse;}
+@keyframes pixhero-mascot-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes pixhero-mascot-hip {0%,100%{transform:rotate(-48deg)}25%{transform:rotate(-4deg)}50%{transform:rotate(39deg)}75%{transform:rotate(-12deg)}}
+@keyframes pixhero-mascot-knee {0%,100%{transform:rotate(12deg)}25%{transform:rotate(14deg)}50%{transform:rotate(70deg)}75%{transform:rotate(86deg)}}
+@keyframes pixhero-mascot-ankle {0%,100%{transform:rotate(7deg)}25%{transform:rotate(-12deg)}50%{transform:rotate(-35deg)}75%{transform:rotate(-22deg)}}
+@keyframes pixhero-mascot-arm {0%,100%{transform:rotate(37deg)}50%{transform:rotate(-37deg)}}
+@keyframes pixhero-mascot-tail {from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){#race-notification-editor .notification-runner * {animation:none!important;}}
+
 #race-notification-editor [data-feedback][data-state="error"] {color:#fca5a5;}
 </style>
 <dialog id="race-notification-editor" aria-labelledby="race-notification-heading">
@@ -7568,7 +7595,40 @@ function placement(value){
 <label>Email address *<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="Enter email address"></label>
 <button type="submit" data-find disabled>Find my race photos</button>
 <p class="finisher-collection-note" data-purpose></p>
-<p data-feedback role="status" aria-live="polite"></p>
+<div data-feedback role="status" aria-live="polite" aria-atomic="true"></div>
+<template data-notification-success-template>
+<svg class="notification-runner" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+  <ellipse cx="60" cy="88" rx="23" ry="2.8" fill="#0c1a13" opacity=".55"/>
+  <g stroke="var(--runner-light)" stroke-width="1.8" stroke-linecap="round"><path d="M89 10l3-5M94 15l5-3M96 21h5"/></g>
+  <g class="runner-bob">
+    <g class="runner-ponytail" fill="var(--runner-hair)" stroke="#392b29" stroke-width="1.2"><path d="M53 15Q38 5 29 18Q23 30 12 37Q25 45 37 34Q48 27 51 24Z"/><circle cx="49" cy="19" r="3" fill="var(--runner-accent)" stroke="none"/></g>
+    <g class="runner-tail" fill="none" stroke="var(--runner-accent)" stroke-width="4.6" stroke-linecap="round"><path d="M51 18Q40 16 34 22T17 24"/><path d="M50 21Q42 24 37 29T19 31"/></g>
+    <g class="runner-leg runner-back" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 56v12" stroke="#dce4df" stroke-width="6.5"/>
+  <g class="runner-shin"><path d="M57 68v12" stroke="#f5f8f6" stroke-width="5.5"/>
+    <g class="runner-foot"><path d="M54 77h6l1 2 5 1.5q2 2-1 4H54q-2-1 0-7.5Z" fill="var(--runner-accent)" stroke="#eaf4e9" stroke-width="1.3"/><path d="M54 83h11" stroke="#fff" stroke-width="1.1"/></g>
+  </g></g>
+    <g class="runner-arm runner-back" fill="none" stroke="#dce4df" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M63 43l-9 3-6 9"/></g>
+    <path d="M56 40q6-3 14 2l-7 17-13-3z" fill="var(--runner-accent)" stroke="var(--runner-shade)" stroke-width="1.1"/>
+    <path d="M51 54l13 3-2 6-13-3z" fill="#26332e"/>
+    <path d="M59 45l6 1-2 6-6-1z" fill="#fff" opacity=".84"/>
+    <g class="runner-leg " stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 56v12" stroke="#dce4df" stroke-width="6.5"/>
+  <g class="runner-shin"><path d="M57 68v12" stroke="#f5f8f6" stroke-width="5.5"/>
+    <g class="runner-foot"><path d="M54 77h6l1 2 5 1.5q2 2-1 4H54q-2-1 0-7.5Z" fill="var(--runner-accent)" stroke="#eaf4e9" stroke-width="1.3"/><path d="M54 83h11" stroke="#fff" stroke-width="1.1"/></g>
+  </g></g>
+    <g class="runner-arm" fill="none" stroke="#fafcf9" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"><path d="M63 43l7 7 10-6"/></g>
+    <circle cx="66" cy="26" r="16.5" fill="#fafcf9" stroke="#d8e3dd" stroke-width="1.1"/>
+    <path class="runner-bangs" d="M50 24Q47 8 65 8Q83 8 83 25L78 20Q69 19 65 14Q60 22 50 24Z" fill="var(--runner-hair)"/>
+    <path d="M50 20Q65 13 82 20" fill="none" stroke="var(--runner-shade)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M50 18.8Q65 12 82 18.8" fill="none" stroke="var(--runner-accent)" stroke-width="4.6" stroke-linecap="round"/>
+    <g fill="none" stroke="#313936" stroke-width="1.7" stroke-linecap="round"><path d="M59 26q2.5-4 5 0M72 26q2.5-4 5 0M65 32q4 5 8 0"/></g>
+    <circle cx="56.5" cy="31" r="2.4" fill="#f6acc0" opacity=".8"/><circle cx="78" cy="31" r="2.4" fill="#f6acc0" opacity=".8"/>
+  </g>
+</svg>
+<div class="notification-title"></div>
+<div class="notification-copy"></div>
+</template>
 </section>
 </form>
 </dialog>
@@ -7593,7 +7653,17 @@ function placement(value){
       list.find(p=>p.name.replace(/\s/g,'')==='humblerunner'&&p.url)?.url || '';
   }
   function update(){find.disabled=busy||completed||!name.value.trim()||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());}
-  function message(value,state=''){feedback.textContent=value;feedback.dataset.state=state;}
+  function message(value,state=''){
+    feedback.dataset.state=state;
+    if(state==='pending-success'){
+      const card=dialog.querySelector('[data-notification-success-template]').content.cloneNode(true);
+      const divider=value.indexOf('!')+1;
+      card.querySelector('.notification-runner').dataset.character=current?.kind==='photos'?'girl':'boy';
+      card.querySelector('.notification-title').textContent=value.slice(0,divider);
+      card.querySelector('.notification-copy').textContent=value.slice(divider).trim();
+      feedback.replaceChildren(card);
+    }else{feedback.textContent=value;}
+  }
   function clearInputFeedback(){if(busy)return;completed=false;message('');update();}
   name.addEventListener('input',clearInputFeedback);email.addEventListener('input',clearInputFeedback);
   form.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -7633,7 +7703,7 @@ function placement(value){
         try{sessionStorage.setItem('scrollY',String(window.scrollY));}catch{}
         window.location.assign(entry.url);
       }else{
-        message(entry.kind==='results'?"Results are coming soon! We'll email you once the results are available so you can personalize your race photo.":"Race photos are coming soon! We're still processing the race photos. We'll email you once they're available.",'success');
+        message(entry.kind==='results'?"Results are coming soon! We'll update you once the results are available so you can personalize your race photo.":"Race photos are coming soon! We're still processing the race photos. We'll update you once they're available.",'pending-success');
       }
     }catch(error){if(version===session&&dialog.open)message('We could not save your details. Please try again.','error');}
     finally{clearTimeout(timer);if(version===session){busy=false;name.disabled=email.disabled=false;update();}}
