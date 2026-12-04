@@ -189,7 +189,10 @@
       "ageGroup"
     ],
     "routeGpx": {
-    "10KM": "2026 Hello Kitty Run 10KM.gpx"
+    "10KM": "2026 Hello Kitty Run 10KM.gpx",
+    "5KM": "2026 Hello Kitty Run 5KM.gpx",
+           "3KM": "2026 Hello Kitty Run 3KM.gpx",
+          "1KM": "2026 Hello Kitty Run 1KM.gpx"
 },
     "notesP": "Use bib number or facial recognition, whichever displays more photos",
     "resultsStatus": "Pending",
