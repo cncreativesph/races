@@ -1784,6 +1784,8 @@ function showNavLoader(){
   const toggleFiltersButton = document.getElementById('toggleFiltersButton');
   const filtersContainer = document.getElementById('filtersContainer');
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
+  // TEMPORARY: allow the normal editor for in-progress personalization. Set false to restore notifications.
+  const ALLOW_PENDING_PERSONALIZATION = true;
   const distanceFilters = document.getElementById('distanceFilters');
   const organizerFilters = document.getElementById('organizerFilters');
   const monthFilters = document.getElementById('monthFilters');
@@ -3386,6 +3388,9 @@ function renderRaces() {
 			const leftWrap = document.createElement('div');
 			leftWrap.className = 'photo-photographers flex flex-col min-w-0';
 
+			const newPhotoStatus = String(photo.photoStatus || '').trim().toLowerCase();
+			const hasPhotoStatusFlow = newPhotoStatus === 'in-progress' || newPhotoStatus === 'available';
+
 			// Title
 			if (photo.listOfPhotogs && Array.isArray(photo.listOfPhotogs) && photo.listOfPhotogs.length > 0) {
 			  const photographersLabel = document.createElement('div');
@@ -3442,7 +3447,28 @@ if (notesP) {
 				return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 			  });
 
-			  photographerItems.forEach(p => {
+              // The crimson button replaces legacy entries covered by its destination.
+              // Retain a distinct Humble Runner album when an Official album also exists.
+              const photographerKey = p => String(p.raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+              const canonicalPhotoUrl = value => {
+                if (typeof value !== 'string' || !value.trim()) return '';
+                try {
+                  const url = new URL(value.trim());
+                  return /^(https?:)$/.test(url.protocol) ? url.href : '';
+                } catch { return ''; }
+              };
+              const officialAlbum = photographerItems.find(p => photographerKey(p) === 'official photographers' && canonicalPhotoUrl(p.url));
+              const officialAlbumUrl = officialAlbum ? canonicalPhotoUrl(officialAlbum.url) : '';
+              const visiblePhotographerItems = hasPhotoStatusFlow ? photographerItems.filter(p => {
+                if (photographerKey(p) === 'official photographers') return false;
+                if (photographerKey(p).replace(/\s/g, '') === 'humblerunner') {
+                  const humbleUrl = canonicalPhotoUrl(p.url);
+                  return Boolean(officialAlbumUrl && humbleUrl && humbleUrl !== officialAlbumUrl);
+                }
+                return true;
+              }) : photographerItems;
+
+              visiblePhotographerItems.forEach(p => {
 				  const button = document.createElement('button');
 				  button.className = `photographer-button ${getPhotographerClass(p.name)} mr-1 mb-1.5`;
 				  button.textContent = p.name;
@@ -3508,6 +3534,28 @@ if (photographersNote) {
 			//leftWrap.appendChild(spacer);
 			  leftWrap.appendChild(photographersContainer);
 			}
+
+            // Opt-in race photo flow; render one crimson Official Photographers button.
+            if (hasPhotoStatusFlow) {
+              let newPhotogsContainer = leftWrap.querySelector('.flex.flex-wrap');
+              if (!newPhotogsContainer) {
+                const label = document.createElement('div');
+                label.className = 'photographers-title poppins-black';
+                label.textContent = 'LIST OF PHOTOGRAPHERS';
+                leftWrap.appendChild(label);
+                newPhotogsContainer = document.createElement('div');
+                newPhotogsContainer.className = 'flex flex-wrap gap-1 mt-1';
+                leftWrap.appendChild(newPhotogsContainer);
+              }
+              const officialButton = document.createElement('button');
+              officialButton.type = 'button';
+              officialButton.className = 'photographer-button photographer-official-status mr-1 mb-1.5';
+              officialButton.textContent = 'Official Photographers';
+              officialButton.addEventListener('click', () => {
+                window.openRaceNotification(photo, 'photos', newPhotoStatus);
+              });
+              newPhotogsContainer.appendChild(officialButton);
+            }
 
 			// Results button below photographers
 			const resultsStatus = typeof photo.resultsStatus === 'string'
@@ -3582,8 +3630,9 @@ if (photographersNote) {
   const isAndroidPlatform = /Android/i.test(navigator.userAgent || '') ||
     /Android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '');
   // Show the browser download prompt for CSV-enabled races; preserve the Android app restriction.
-  const showFinisherPhoto = !(APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform) &&
-    typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '';
+  const pendingPersonalization = String(photo.personalizationStatus || '').trim().toLowerCase() === 'in-progress';
+  const showFinisherPhoto = pendingPersonalization || (!(APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform) &&
+    typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '');
   if (showFinisherPhoto) {
     const finisherButton = document.createElement('button');
     finisherButton.type = 'button';
@@ -3600,7 +3649,10 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
+      if (pendingPersonalization && (!ALLOW_PENDING_PERSONALIZATION || (APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform))) {
+        window.openRaceNotification(photo, 'results', 'in-progress'); return;
+      }
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -4497,7 +4549,7 @@ for(const el of nodes){
 <style>
 .photo-results-action .finisher-trigger,
 .photo-results-action .finisher-trigger:hover,
-.photo-results-action .finisher-trigger:active {background:#FACC15;color:#181818;margin-top:7px!important;min-height:40px;font-weight:900}
+.photo-results-action .finisher-trigger:active {background:#7C3AED;color:#FFFFFF;margin-top:7px!important;min-height:40px;font-weight:900}
 .photo-results-action .finisher-trigger svg {width:18px;height:18px;flex-shrink:0}
 .photo-results-action .finisher-trigger:hover {filter:brightness(1.07)}
 .photo-results-action .finisher-trigger:active {filter:brightness(.94)}
@@ -4541,6 +4593,12 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-item {display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--card-border,#303030);border-radius:14px;background:var(--light-green,#202020)}
 #finisher-editor .finisher-preview-frame {display:grid;min-width:0;position:relative;isolation:isolate}
 #finisher-editor .finisher-preview-frame.is-adjusting {touch-action:none}
+#finisher-editor .finisher-preview-frame > .finisher-watermark-toggle {--hint-accent:#909090;--hint-bright:#fff;position:absolute;grid-area:auto;align-self:auto;z-index:12;box-sizing:border-box;width:max-content;min-width:0;max-width:calc(100% - 8px);height:auto;min-height:0;max-height:none;display:flex;align-items:center;justify-content:center;padding:4px 7px;margin:0;border:0;border-radius:6px;background:rgba(255,255,255,.9);color:#111;font:400 9px/1.35 'Poppins',sans-serif;white-space:nowrap;touch-action:manipulation;box-shadow:0 0 0 1px rgba(255,255,255,.12);isolation:isolate;cursor:pointer;}
+#finisher-editor .finisher-preview-frame > .finisher-watermark-toggle[data-version="dark"] {background:rgba(0,0,0,.8);color:#fff;}
+#finisher-editor .finisher-watermark-toggle .finisher-hint-ring {padding:1.5px;}
+#finisher-editor .finisher-preview-frame > .finisher-watermark-toggle[hidden] {display:none!important;}
+#finisher-editor .finisher-photo-item.watermark-toggle-outside .finisher-preview-frame {margin-top:29px;}
+
 #finisher-editor .finisher-preview-frame > .finisher-photo-hints {position:absolute;inset:0;grid-area:auto;z-index:11;width:100%;height:100%;overflow:hidden;pointer-events:none}
 #finisher-editor.finisher-hints-paused .finisher-photo-hints {visibility:hidden}
 /* Compact, rotating-gradient hints anchored beside their elements. */
@@ -4574,7 +4632,8 @@ for(const el of nodes){
     -webkit-animation:finisher-hint-orbit 3s linear infinite!important;
     animation:finisher-hint-orbit 3s linear infinite!important;
   }
-  #finisher-editor.finisher-hints-paused .finisher-hint-ring::before {animation-play-state:paused!important;}
+  #finisher-editor.finisher-hints-paused .finisher-photo-hints .finisher-hint-ring::before {animation-play-state:paused!important;}
+  #finisher-editor .finisher-watermark-toggle .finisher-hint-ring::before {-webkit-animation-play-state:running!important;animation-play-state:running!important;}
   @keyframes finisher-hint-orbit {to{transform:translate(-50%,-50%) rotate(360deg);}}
 }
 @media (prefers-reduced-motion:reduce){
@@ -4818,6 +4877,7 @@ for(const el of nodes){
 <label>Overall rank<input name="rank" placeholder="4,420" maxlength="12"></label>
 </div>
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
+<input type="hidden" name="watermarkVersion" value="auto">
 <label class="finisher-watermark-option" data-route-toggle hidden><span>Include race map</span><input type="checkbox" name="includeRoute" checked></label>
 <label>Results Layout<select name="resultsLayout"><option value="classic">Classic</option><option value="compact-stack">Vertical Stack</option><option value="compact-grid">Two Columns</option><option value="compact-horizontal">Three Columns</option></select></label>
 <div class="finisher-fields" data-compact-options hidden>
@@ -4855,6 +4915,103 @@ for(const el of nodes){
  let selectedPhotos=[], cropPositions=[], previewTimer=0, previewRevision=0, renderRunning=false, pressTimer=0;
  let activeCrop=null, cropFocusIndex=null;
  let previewUrls=[], selectionNote='', watermarkAvailable=false, markCache=null;
+ const watermarkImageCache=new Map();
+ let availableWatermarkVersions=[];
+ let watermarkPositions={portrait:'upper-right',landscape:'upper-right'};
+ let watermarkSampleCanvas=null,watermarkSampleContext=null,lastWatermarkSample=null;
+ let watermarkToggleEdges={portrait:'left',landscape:'left'};
+ let selectedWatermarkVersion=null,watermarkLoadNotice='';
+ const watermarkLogoCache=new WeakMap();
+ // Only two distinct, successfully loaded color variants need automatic selection
+ // or logo-edge detection. A single watermark remains a normal static overlay.
+ function hasWatermarkColorPair(){
+   const dark=availableWatermarkVersions.find(entry=>entry.version==='dark'&&entry.image);
+   const white=availableWatermarkVersions.find(entry=>entry.version==='white'&&entry.image);
+   return !!(dark&&white&&dark.url!==white.url);
+ }
+ function normalizeWatermarkEdge(value){
+   const edge=String(value||'').trim().toLowerCase();
+   return ['left','right','top','bottom'].includes(edge)?edge:null;
+ }
+ // Locate the leftmost visible logo in the configured upper corner of the PNG.
+ // A transparent gap separates horizontally arranged logos; ignore isolated specks.
+ function watermarkLogoBounds(mark,position){
+   if(!hasWatermarkColorPair()||!mark?.naturalWidth||!mark.naturalHeight)return null;
+   let cached=watermarkLogoCache.get(mark);
+   if(!cached){cached=new Map();watermarkLogoCache.set(mark,cached);}
+   if(cached.has(position))return cached.get(position);
+   let result=null;
+   const sample=document.createElement('canvas');sample.width=256;sample.height=256;
+   try{
+     const ctx=sample.getContext('2d',{willReadFrequently:true});
+     ctx.drawImage(mark,0,0,256,256);
+     const pixels=ctx.getImageData(0,0,256,256).data;
+     const n=256,top=Math.ceil(n*.35),start=position==='upper-left'?0:Math.floor(n*.5),end=position==='upper-left'?Math.ceil(n*.5):n;
+     const hits=new Uint16Array(n),lo=new Int16Array(n).fill(n),hi=new Int16Array(n).fill(-1);
+     let opaque=0;
+     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(pixels[(y*n+x)*4+3]>=48){
+       opaque++;
+       if(y<top&&x>=start&&x<end){hits[x]++;lo[x]=Math.min(lo[x],y);hi[x]=Math.max(hi[x],y);}
+     }
+     // Fully opaque images cannot reveal a logo edge through alpha.
+     if(opaque<n*n*.98){
+       const groups=[];let group=null;
+       for(let x=start;x<end;x++)if(hits[x]>=2){
+         if(!group||x-group.right>4){group={left:x,right:x,top:lo[x],bottom:hi[x],mass:0};groups.push(group);}
+         group.right=x;group.top=Math.min(group.top,lo[x]);group.bottom=Math.max(group.bottom,hi[x]);group.mass+=hits[x];
+       }
+       const logo=groups.find(g=>g.right-g.left>=3&&g.bottom-g.top>=3&&g.mass>=16);
+       if(logo)result={x:logo.left/n,y:logo.top/n,w:(logo.right-logo.left+1)/n,h:(logo.bottom-logo.top+1)/n};
+     }
+   }catch{}finally{sample.width=sample.height=1;}
+   cached.set(position,result);return result;
+ }
+ function renderedWatermarkLogo(mark,w,h,position){
+   const b=watermarkLogoBounds(mark,position);
+   if(!b)return null;
+   const factor=Math.min(w/mark.naturalWidth,h/mark.naturalHeight),mw=mark.naturalWidth*factor,mh=mark.naturalHeight*factor;
+   return {x:(w-mw)/2+b.x*mw,y:(h-mh)/2+b.y*mh,w:b.w*mw,h:b.h*mh};
+ }
+ function normalizeWatermarkPosition(value){
+   const key=String(value||'').trim().toLowerCase().replace(/[\s_]+/g,'-');
+   if(['upper-left','top-left','left'].includes(key))return 'upper-left';
+   if(['upper-right','top-right','right'].includes(key))return 'upper-right';
+   return null;
+ }
+ // Inspect the visible, unadorned photo corner, not the results or watermark.
+ function chooseWatermarkVersion(picture,crop){
+   if(!hasWatermarkColorPair()||!picture?.naturalWidth||!picture.naturalHeight)return 'white';
+   if(lastWatermarkSample?.picture===picture)return lastWatermarkSample.version;
+   const source=cropSource(picture.naturalWidth,picture.naturalHeight,{x:.5,y:.5,zoom:1});
+   const position=watermarkPositions[picture.naturalWidth>picture.naturalHeight?'landscape':'portrait'];
+   let version='white';
+   try{
+     if(!watermarkSampleCanvas){
+       watermarkSampleCanvas=document.createElement('canvas');
+       watermarkSampleCanvas.width=48;watermarkSampleCanvas.height=48;
+       watermarkSampleContext=watermarkSampleCanvas.getContext('2d',{willReadFrequently:true});
+     }
+     const ctx=watermarkSampleContext,sw=source.width*.30,sh=source.height*.25;
+     const sx=source.x+(position==='upper-left'?0:source.width-sw);
+     ctx.clearRect(0,0,48,48);
+     ctx.drawImage(picture,sx,source.y,sw,sh,0,0,48,48);
+     const pixels=ctx.getImageData(0,0,48,48).data;
+     let bright=0;
+     for(let i=0;i<pixels.length;i+=4){
+       const luma=(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2])*(pixels[i+3]/255);
+       if(luma>=205)bright++;
+     }
+     if(bright/(pixels.length/4)>=.60)version='dark';
+   }catch{version='white';}
+   lastWatermarkSample={picture,version};
+   return version;
+ }
+ function resetWatermarkCache(resetSelection=false){
+   watermarkAvailable=false;markCache=null;watermarkImageCache.clear();availableWatermarkVersions=[];
+   lastWatermarkSample=null;selectedWatermarkVersion=null;watermarkLoadNotice='';
+   if(resetSelection)fields.watermarkVersion.value='auto';
+   syncWatermarkOption();
+ }
  let photoCache=null, renderKey=null, previewDirty=false;
  let resultTransforms={}, activeResultGesture=null;
  // One automatic placement per uploaded photo, route and results layout.
@@ -5361,8 +5518,8 @@ for(const el of nodes){
      used.add(tool);
    }
  }
- const hintPointers=new Set(),hintTouches=new Set();
- let hintTimer=0,hintFrame=0;
+ const HINT_LONG_PRESS_DELAY=1000,HINT_LONG_PRESS_SLOP=12;
+ let hintTimer=0,hintFrame=0,hintHoldTimer=0,hintHold=null;
  function queuePhotoHints(){
    if(hintFrame||dialog.classList.contains('finisher-hints-paused'))return;
    hintFrame=requestAnimationFrame(()=>{
@@ -5371,59 +5528,63 @@ for(const el of nodes){
    });
  }
  function showPhotoHints(){
-   if(hintPointers.size||hintTouches.size)return;
+   if(hintHold?.qualified)return;
    clearTimeout(hintTimer);hintTimer=0;
    dialog.classList.remove('finisher-hints-paused');
    queuePhotoHints();
  }
- function pausePhotoHints(){
-   clearTimeout(hintTimer);
-   dialog.classList.add('finisher-hints-paused');
-   if(!hintPointers.size&&!hintTouches.size){
+ function touchesHintArea(target){
+   // Only a press on the photo/preview can hide hints; not the logo toggle.
+   return !!target?.closest?.('.finisher-preview-frame')&&!target.closest('button,.finisher-watermark-toggle');
+ }
+ function endHintHold(){
+   clearTimeout(hintHoldTimer);hintHoldTimer=0;
+   const qualified=hintHold?.qualified;hintHold=null;
+   if(qualified){
+     clearTimeout(hintTimer);
      hintTimer=setTimeout(showPhotoHints,activeCrop||resultsEditing()?EDIT_HINT_IDLE_DELAY:PREVIEW_HINT_IDLE_DELAY);
    }
  }
- function touchesHintArea(target){
-   return activeCrop||resultsEditing()||target.closest?.('.finisher-preview-frame');
+ function startHintHold(kind,id,x,y,target){
+   if(!touchesHintArea(target))return;
+   if(hintHold){endHintHold();return;}
+   const hold={kind,id,x,y,qualified:false};hintHold=hold;
+   hintHoldTimer=setTimeout(()=>{
+     hintHoldTimer=0;
+     if(hintHold!==hold||!dialog.open)return;
+     hold.qualified=true;
+     clearTimeout(hintTimer);hintTimer=0;
+     dialog.classList.add('finisher-hints-paused');
+   },HINT_LONG_PRESS_DELAY);
  }
+ function moveHintHold(kind,id,x,y){
+   if(hintHold?.kind===kind&&hintHold.id===id&&!hintHold.qualified&&Math.hypot(x-hintHold.x,y-hintHold.y)>HINT_LONG_PRESS_SLOP)endHintHold();
+ }
+ // Use native touch events for fingers, and pointer events for mouse/pen.
+ // Do not prevent the native photo-saving menu or alter collection timing.
  dialog.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!touchesHintArea(e.target))return;
-   hintPointers.add(e.pointerId);pausePhotoHints();
+   if(e.pointerType==='touch'||e.button!==0)return;
+   startHintHold('pointer',e.pointerId,e.clientX,e.clientY,e.target);
  },true);
- for(const type of ['pointerup','pointercancel']){
-   window.addEventListener(type,e=>{
-     if(hintPointers.delete(e.pointerId))pausePhotoHints();
-   },true);
- }
- // Touch events keep tracking fingers after a pointer is cancelled for scrolling.
+ window.addEventListener('pointermove',e=>moveHintHold('pointer',e.pointerId,e.clientX,e.clientY),true);
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+   if(hintHold?.kind==='pointer'&&hintHold.id===e.pointerId)endHintHold();
+ },true);
  dialog.addEventListener('touchstart',e=>{
-   if(!touchesHintArea(e.target))return;
-   for(const touch of Array.from(e.changedTouches))hintTouches.add(touch.identifier);
-   pausePhotoHints();
+   if(e.touches.length!==1){endHintHold();return;}
+   const t=e.changedTouches[0];if(t)startHintHold('touch',t.identifier,t.clientX,t.clientY,e.target);
  },{capture:true,passive:true});
- for(const type of ['touchend','touchcancel']){
-   window.addEventListener(type,e=>{
-     let released=false;
-     for(const touch of Array.from(e.changedTouches))released=hintTouches.delete(touch.identifier)||released;
-     if(released)pausePhotoHints();
-   },{capture:true,passive:true});
- }
- dialog.addEventListener('contextmenu',e=>{
-   if(touchesHintArea(e.target))pausePhotoHints();
- },true);
- dialog.addEventListener('wheel',()=>{
-   if(activeCrop||resultsEditing())pausePhotoHints();
+ window.addEventListener('touchmove',e=>{
+   if(e.touches.length!==1){endHintHold();return;}
+   const t=e.touches[0];moveHintHold('touch',t.identifier,t.clientX,t.clientY);
  },{capture:true,passive:true});
- dialog.addEventListener('keydown',e=>{
-   if(e.key.startsWith('Arrow')&&e.target.closest('.finisher-element-handle'))pausePhotoHints();
- },true);
- window.addEventListener('blur',()=>{
-   if(dialog.open&&(hintPointers.size||hintTouches.size)){
-     hintPointers.clear();hintTouches.clear();pausePhotoHints();
-   }
- });
+ for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
+   if(hintHold?.kind==='touch'&&Array.from(e.changedTouches).some(t=>t.identifier===hintHold.id))endHintHold();
+ },{capture:true,passive:true});
+ // A context menu, quick tap, scroll, wheel or keyboard action must not hide hints.
+ window.addEventListener('blur',endHintHold);
  dialog.addEventListener('close',()=>{
-   hintPointers.clear();hintTouches.clear();clearTimeout(hintTimer);
+   endHintHold();clearTimeout(hintTimer);
    cancelAnimationFrame(hintFrame);hintTimer=hintFrame=0;
    dialog.classList.remove('finisher-hints-paused');
  });
@@ -5542,7 +5703,10 @@ for(const el of nodes){
    const item=gallery.querySelector('.finisher-photo-item'),live=item?.querySelector('.finisher-live-preview');
    const layer=live?.parentElement.querySelector('.finisher-photo-hints');
    if(!layer)return;
-   layer.replaceChildren();
+   // Keep animated hint nodes mounted across canvas/JPEG refreshes.
+   // Removing and reinserting them restarts their CSS animation timeline.
+   const existingHints=new Map(Array.from(layer.querySelectorAll('[data-hint-kind]'),label=>[label.dataset.hintKind,label]));
+   const hideHint=kind=>{const label=existingHints.get(kind);if(label)label.style.visibility='hidden';};
    const frame=layer.getBoundingClientRect();
    const {width,height}=frame;
    if(!width||!height)return;
@@ -5566,34 +5730,51 @@ for(const el of nodes){
      const visible=hintRect(box,width,height);
      return visible.w>0&&visible.h>0?[{i,stat,box:visible}]:[];
    }):[];
+   if(!map)hideHint('map');
+   if(!resultTargets.length)hideHint('elements');
    if(!map&&!resultTargets.length){
      if(item._chooseInitialHintSection){item._chooseInitialHintSection=false;syncResultTargets(item,live);}
      return;
    }
    const fixed=[];
    if(live._creditBounds)fixed.push(hintRect(live._creditBounds,width,height));
-   const overWatermark=watermarkOverlap(markCache?.image,width,height);
+   // Both color variants reserve the same combined space, so changing
+   // watermark color alone does not change the instructional hint layout.
+   const hintMarks=fields.includeWatermark.checked?(hasWatermarkColorPair()?availableWatermarkVersions.filter(entry=>entry.image&&(entry.version==='dark'||entry.version==='white')).map(entry=>entry.image):[markCache?.image]):[];
+   const hintMasks=hintMarks.map(mark=>watermarkOverlap(mark,width,height));
+   const overWatermark=region=>hintMasks.reduce((sum,check)=>sum+check(region),0);
    const actionButtons=Array.from(item.querySelectorAll('.finisher-element-handle:not([hidden])'),handle=>{
      const rect=handle.getBoundingClientRect();
      return {x:rect.left-frame.left,y:rect.top-frame.top,w:rect.width,h:rect.height};
    });
    fixed.push(...actionButtons);
+   if(item._watermarkToggle&&!item._watermarkToggle.hidden){const r=item._watermarkToggle.getBoundingClientRect();fixed.push({x:r.left-frame.left,y:r.top-frame.top,w:r.width,h:r.height});}
    const hint=(kind,text,buttonName)=>{
-     const label=document.createElement('span');
-     label.className=editing?'finisher-photo-hint':'finisher-photo-hint finisher-preview-hint';
-     label.dataset.hintKind=kind;
-     const ring=document.createElement('span');ring.className='finisher-hint-ring';ring.setAttribute('aria-hidden','true');
-     label.append(ring);
-     if(buttonName){
-       const bold=document.createElement('strong');bold.textContent='"'+buttonName+'"';
-       label.append('Tap ',bold,text);
-     }else label.append(text);
-     layer.append(label);
+     let label=existingHints.get(kind);
+     if(!label){
+       label=document.createElement('span');label.dataset.hintKind=kind;
+       const ring=document.createElement('span');ring.className='finisher-hint-ring';ring.setAttribute('aria-hidden','true');
+       const content=document.createElement('span');content.className='finisher-hint-content';
+       label.append(ring,content);layer.append(label);existingHints.set(kind,label);
+     }
+     const className=editing?'finisher-photo-hint':'finisher-photo-hint finisher-preview-hint';
+     if(label.className!==className)label.className=className;
+     const contentKey=JSON.stringify([text,buttonName]);
+     if(label._hintContentKey!==contentKey){
+       const content=label.querySelector('.finisher-hint-content');
+       if(buttonName){
+         const bold=document.createElement('strong');bold.textContent='"'+buttonName+'"';
+         content.replaceChildren('Tap ',bold,text);
+       }else content.textContent=text;
+       label._hintContentKey=contentKey;
+     }
+     // Reset the measurement width, not the animated border element.
+     label.style.maxWidth='';
      return label;
    };
    const positionHint=(label,i,{x,y})=>{
      label.dataset.hintSection=String(i);
-     label.style.left=x+'px';label.style.top=y+'px';
+     label.style.left=x+'px';label.style.top=y+'px';label.style.visibility='';
    };
    const mapLabel=map?hint('map',editing&&item._multiMode&&!item._selectedSections.has(ROUTE_SECTION)?'Tap to select':
      editing?'Drag to move\nPinch to resize\nTwist to rotate':'\nto move, resize, recolor or rotate the map',editing?null:'Customize Map'):null;
@@ -5663,16 +5844,16 @@ for(const el of nodes){
      item._initialHandlePlacement=result?.handle?.placement;
      item._activeHandleSection=result?.i;
      syncResultTargets(item,live);
-     layer.replaceChildren();
+     hideHint('map');hideHint('elements');
      return;
    }
    if(mapLabel){
      if(mapPlacement){positionHint(mapLabel,ROUTE_SECTION,mapPlacement.position);}
-     else mapLabel.remove();
+     else hideHint('map');
    }
    if(resultLabel){
      if(result){positionHint(resultLabel,result.i,result.position);}
-     else resultLabel.remove();
+     else hideHint('elements');
    }
 
  }
@@ -5709,6 +5890,7 @@ for(const el of nodes){
      if(rotate){rotate.style.left=(cx-19)+'px';rotate.style.top=cy+'px';}
    });
    if(!adjusting)hideAlignmentGuides(item);
+   positionWatermarkToggle(item,live);
    queuePhotoHints();
  }
  // Move all selected sections with a common translation; pinch scales around the finger midpoint.
@@ -5966,14 +6148,36 @@ for(const el of nodes){
    entry.promise=decodePhoto(file).then(image=>{entry.image=image;return image;},error=>{if(photoCache===entry)photoCache=null;throw error;});
    return entry.promise;
  }
- async function getPhotoWatermark(landscape,revision){
-   const url=watermarkUrl(landscape);
-   if(!url)return null;
-   if(markCache?.url===url)return markCache.promise;
-   // Cache the in-flight request as well as the decoded watermark.
-   const entry={url,image:null,promise:null};markCache=entry;
+ function cachedWatermark(url){
+   if(!url)return Promise.resolve(null);
+   if(watermarkImageCache.has(url))return watermarkImageCache.get(url).promise;
+   const entry={url,image:null,promise:null};watermarkImageCache.set(url,entry);
    entry.promise=loadOptionalWatermark(url).then(image=>{entry.image=image;return image;});
    return entry.promise;
+ }
+ function selectCachedWatermark(picture=photoCache?.image,crop=cropPositions[0]){
+   const mode=fields.watermarkVersion.value;
+   const paired=hasWatermarkColorPair();
+   const desired=paired?(mode==='auto'?chooseWatermarkVersion(picture,crop):mode):null;
+   const selected=(paired&&availableWatermarkVersions.find(entry=>entry.version===desired))||availableWatermarkVersions[0];
+   markCache=selected?watermarkImageCache.get(selected.url)||null:null;
+   selectedWatermarkVersion=selected?.version||null;
+   return markCache?.image||null;
+ }
+ async function getPhotoWatermark(landscape,revision){
+   const candidates=['dark','white','default'].map(version=>({version,url:watermarkUrl(landscape,version)})).filter(entry=>entry.url);
+   const loaded=await Promise.all(candidates.map(async entry=>({...entry,image:await cachedWatermark(entry.url)})));
+   const explicit=loaded.filter(entry=>entry.version!=='default'&&entry.image);
+   const usable=explicit.length?explicit:loaded.filter(entry=>entry.version==='default'&&entry.image);
+   if(revision!==previewRevision)return null;
+   availableWatermarkVersions=usable;
+   watermarkAvailable=usable.length>0;
+   const configuredPair=candidates.some(entry=>entry.version==='dark')&&candidates.some(entry=>entry.version==='white');
+   const missing=loaded.filter(entry=>entry.version!=='default'&&!entry.image).map(entry=>entry.version==='dark'?'Dark':'White');
+   watermarkLoadNotice=configuredPair&&missing.length?'Could not load '+missing.join(' and ')+' race watermark. Check the filename and upload in the Watermarks folder.':'';
+   const mark=selectCachedWatermark();
+   syncWatermarkOption();
+   return mark;
  }
  // Largest exact-ratio crop within the original image, without stretching.
  // Square images use portrait, consistent with the existing orientation rule.
@@ -6022,9 +6226,8 @@ for(const el of nodes){
    try{
      const picture=await cachedPhoto(file);if(!current())return;
      const g=cropGeometry(picture.naturalWidth,picture.naturalHeight);
-     // Do not replace the shared export watermark cache while a batch is running.
-     const url=watermarkUrl(g.landscape);
-     const mark=url?await getPhotoWatermark(g.landscape,revision):null;
+     // Load the same orientation and version as the main preview.
+     await getPhotoWatermark(g.landscape,revision);
      if(!current())return;
      const pc=document.createElement('canvas');session.previewCanvas=pc;
      const units=Math.max(1,Math.min(300,Math.floor(g.outputWidth/g.rw)));
@@ -6033,7 +6236,7 @@ for(const el of nodes){
      pc.setAttribute('aria-label','Photo crop preview. Drag or use arrow keys to reposition. Pinch, scroll, or use plus and minus to zoom.');
      const pos={x:.5,y:.5,zoom:1,...cropPositions[index]};
      let paintFrame=0;
-     const redraw=()=>{if(paintFrame)return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(current())drawPhoto(picture,mark,pos,pc);});};
+     const redraw=()=>{if(paintFrame)return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(current())drawPhoto(picture,selectCachedWatermark(),pos,pc);});};
      session.redraw=redraw;
      syncCompactUi();
      const controls=document.createElement('div');controls.className='finisher-crop-controls';
@@ -6122,7 +6325,11 @@ for(const el of nodes){
    const guideH=Array.from({length:3},()=>{const el=document.createElement('div');el.className='finisher-guide-line h';return el;});
    const spacing=document.createElementNS('http://www.w3.org/2000/svg','svg');spacing.setAttribute('class','finisher-spacing-guides');spacing.setAttribute('aria-hidden','true');spacing.setAttribute('focusable','false');
    const angleHint=document.createElement('div');angleHint.className='finisher-angle-hint';angleHint.hidden=true;angleHint.setAttribute('aria-hidden','true');
-   frame.append(image,live,...guideV,...guideH,spacing,angleHint);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
+   const watermarkToggle=document.createElement('button');watermarkToggle.type='button';watermarkToggle.className='finisher-watermark-toggle';watermarkToggle.hidden=true;
+   watermarkToggle.innerHTML='<span>Click Here to Change Logo</span><span class="finisher-hint-ring" aria-hidden="true"></span>';
+   watermarkToggle.addEventListener('click',e=>{e.stopPropagation();if(!canToggleWatermark())return;fields.watermarkVersion.value=selectedWatermarkVersion==='dark'?'white':'dark';render(true);});
+   item._watermarkToggle=watermarkToggle;
+   frame.append(image,live,...guideV,...guideH,spacing,angleHint,watermarkToggle);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
    setupResultGestures(frame,live,item);
    const hints=document.createElement('div');hints.className='finisher-photo-hints';
    hints.setAttribute('aria-hidden','true');frame.append(hints);
@@ -6214,6 +6421,7 @@ for(const el of nodes){
    item.jpegBlob=blob;
    const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
    const editing=item.dataset.adjustResults==='1';image.hidden=editing;live.hidden=!editing;setPreviewDirty(editing);
+   positionWatermarkToggle(item,live);
    queuePhotoHints();
  }
  function appendPhotoError(){
@@ -6226,9 +6434,10 @@ for(const el of nodes){
    syncRaceRoute();
    if(!selectedPhotos.length||photoEditor.hidden)return;
    const valid=validEmail()&&!!fields.runner.value.trim();
-   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.resultsLayout.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,...Object.values(fieldMap).map(name=>fields[name].value)]);
+   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.resultsLayout.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,...Object.values(fieldMap).map(name=>fields[name].value)]);
    if(force!==true&&key===renderKey)return;
    renderKey=key;previewRevision++;clearTimeout(previewTimer);previewTimer=0;cancelPress();
+   selectCachedWatermark();
    if(activeCrop){activeCrop.redraw?.();return;}
    // Never tear down the image or reload the original when editing values.
    setPreviewDirty(true);
@@ -6267,7 +6476,7 @@ for(const el of nodes){
      if(!stillCurrent()){if(blob)URL.revokeObjectURL(src);return;}
      await commitPhoto(item,src,blob,stillCurrent);
      if(stillCurrent()){
-       status.textContent=selectionNote;
+       status.textContent=[selectionNote,watermarkLoadNotice].filter(Boolean).join(' ');
        if(cropFocusIndex!==null){cropFocusIndex=null;item.scrollIntoView({block:'nearest'});}
      }
    }catch{if(stillCurrent()){appendPhotoError();status.textContent='Could not prepare your photo.';renderKey=null;}}
@@ -6279,7 +6488,52 @@ for(const el of nodes){
    }
  }
  const watermarkOption = form.querySelector('[data-watermark-option]');
- function syncWatermarkOption(){watermarkOption.hidden=!watermarkAvailable;}
+ function canToggleWatermark(){
+   return watermarkAvailable&&fields.includeWatermark.checked&&hasWatermarkColorPair();
+ }
+ function syncWatermarkOption(){
+   watermarkOption.hidden=!watermarkAvailable;
+   gallery.querySelectorAll('.finisher-photo-item').forEach(item=>positionWatermarkToggle(item,item.querySelector('.finisher-live-preview')));
+ }
+ function positionWatermarkToggle(item,live){
+   const button=item._watermarkToggle;
+   if(!button||!live)return;
+   const shouldHide=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
+   if(button.hidden!==shouldHide)button.hidden=shouldHide;
+   if(button.hidden){item.classList.remove('watermark-toggle-outside');return;}
+   const dark=selectedWatermarkVersion==='dark';
+   const version=dark?'dark':'white';
+   if(button.dataset.version!==version)button.dataset.version=version;
+   button.setAttribute('aria-label','Switch watermark to '+(dark?'White':'Dark'));
+   button.title='Switch watermark to '+(dark?'White':'Dark');
+   const file=selectedPhotos[Number(item.dataset.photoIndex)||0];
+   const previous=item._watermarkTogglePlacement;
+   // Reuse the anchor for the life of this upload. Changes to the watermark,
+   // crop, result layout, map, hints or text must never run edge detection again.
+   if(previous?.file===file&&file)return;
+   // Wait until the first real photo has been drawn, not the default canvas.
+   if(!file||!live._resultBounds){button.hidden=true;return;}
+   const rect=live.parentElement.getBoundingClientRect(),w=rect.width,h=live.width?w*live.height/live.width:0;
+   if(!w||!h||!live.width||!live.height){button.hidden=true;return;}
+   const orientation=live.width>live.height?'landscape':'portrait';
+   const position=watermarkPositions[orientation],edge=watermarkToggleEdges[orientation];
+   // Both colors use one shared logo footprint.
+   const pair=availableWatermarkVersions.filter(entry=>entry.image&&(entry.version==='dark'||entry.version==='white'));
+   const bounds=pair.map(entry=>renderedWatermarkLogo(entry.image,w,h,position)).filter(Boolean);
+   const box=bounds.length?{x:Math.min(...bounds.map(b=>b.x)),y:Math.min(...bounds.map(b=>b.y)),w:Math.max(...bounds.map(b=>b.x+b.w))-Math.min(...bounds.map(b=>b.x)),h:Math.max(...bounds.map(b=>b.y+b.h))-Math.min(...bounds.map(b=>b.y))}:{x:position==='upper-left'?w*.05:w*.72,y:h*.04,w:w*.23,h:h*.14};
+   const bw=button.offsetWidth||130,bh=button.offsetHeight||21,gap=5,pad=4;
+   // Store the anchor as percentages of the photo. CSS preserves the centered
+   // edge and keeps the button in the preview if the viewport changes size,
+   // without rerunning logo detection or changing the cached anchor.
+   const cx=box.x+box.w/2,cy=box.y+box.h/2;
+   const anchors={left:[box.x,cy,-bw-gap,-bh/2],right:[box.x+box.w,cy,gap,-bh/2],top:[cx,box.y,-bw/2,-bh-gap],bottom:[cx,box.y+box.h,-bw/2,gap]};
+   const [x,y,dx,dy]=anchors[edge]||anchors.left;
+   const axis=(fraction,offset,size)=>`clamp(${pad}px, calc(${Number((fraction*100).toFixed(6))}% ${offset<0?'-':'+'} ${Math.abs(offset)}px), max(${pad}px, calc(100% - ${size+pad}px)))`;
+   const left=axis(x/w,dx,bw),top=axis(y/h,dy,bh);
+   item.classList.remove('watermark-toggle-outside');
+   button.style.left=left;button.style.top=top;
+   item._watermarkTogglePlacement={file,left,top};
+ }
 
  const status = form.querySelector('[data-save-status]');
  const COLLECTION_URL = 'https://pixhero-finishers-api.cncreativesph101.workers.dev/collect';
@@ -6319,16 +6573,16 @@ for(const el of nodes){
    return value.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && fields.email.validity.valid;
  }
  function updateControls(){
-   find.disabled=!!request || !validEmail() || (!!csvFile && !fields.lookupQuery.value.trim());
+   find.disabled=!!request || !validEmail() || ((!!csvFile || requireInitialName) && !fields.lookupQuery.value.trim());
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
- // redundant requests for the same name + email, including concurrent requests.
- let collectedPairs=new Map();
+ // redundant requests for the same name + email + race name, including concurrent requests.
+ let collectedRaceEntries=new Map();
  function collectFinisher(data){
-   const payload={...data,full_name:data.full_name.trim(),email:data.email.trim().toLowerCase()};
+   const payload={...data,full_name:data.full_name.trim(),email:data.email.trim().toLowerCase(),race_name:data.race_name.trim()};
    // Match SQLite NOCASE (ASCII case folding) for the name.
-   const key=JSON.stringify([payload.full_name.replace(/[A-Z]/g,c=>c.toLowerCase()),payload.email]);
-   const cache=collectedPairs;
+   const key=JSON.stringify([payload.full_name.replace(/[A-Z]/g,c=>c.toLowerCase()),payload.email,payload.race_name]);
+   const cache=collectedRaceEntries;
    if(cache.has(key)) return cache.get(key);
    const pending=sendFinisher(payload).catch(error=>{
      if(cache.get(key)===pending)cache.delete(key);
@@ -6439,14 +6693,17 @@ for(const el of nodes){
    return order.filter(key=>active.includes(key) && Object.prototype.hasOwnProperty.call(labels,key) && String(values[key]||'').trim())
      .map(key=>[labels[key],key==='gunTime'?rawRaceTime(values[key]):String(values[key]).trim(),key==='ageGroupPlace' && active.includes('ageGroup')?String(values.ageGroup||'').trim():'']);
  }
- function watermarkUrl(landscape) {
+ function watermarkUrl(landscape,version='default') {
    const orientation = landscape ? 'Landscape' : 'Portrait';
-   const filename = watermarkFiles['watermark'+orientation];
+   const suffix=version==='dark'?'Dark':version==='white'?'White':'';
+   const filename = watermarkFiles['watermark'+orientation+suffix];
    if (typeof filename === 'string' && filename.trim()) {
      const clean = filename.trim();
      // Custom watermarks must be filenames in the fixed Watermarks folder.
      if (/[\\/]/.test(clean) || clean === '.' || clean === '..') return null;
-     return WATERMARK_BASE + encodeURIComponent(clean);
+     // Existing watermark filenames without an extension are assumed to be PNG.
+     const resolved=/\.[a-z0-9]{2,5}$/i.test(clean)?clean:clean+'.png';
+     return WATERMARK_BASE + encodeURIComponent(resolved);
    }
    // Without an explicit orientation-specific filename, do not load a watermark.
    return null;
@@ -6713,6 +6970,8 @@ for(const el of nodes){
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
    const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
+   // Auto is sampled once per uploaded photo; subsequent renders reuse that choice.
+   if(availableWatermarkVersions.length)watermark=selectCachedWatermark(picture,crop);
    target._resultBounds=[];target._creditBounds=null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
    const hasRoute=fields.includeRoute.checked&&routeGeometry;
    const manualRoute=hasRoute&&(sectionTransform(ROUTE_SECTION).baseBounds||lockedRoutePlacement());
@@ -7013,7 +7272,7 @@ function placement(value){
 }
  const lookup=form.querySelector('[data-lookup]'), find=lookup.querySelector('[data-find]');
  const feedback=lookup.querySelector('[data-feedback]'), matches=lookup.querySelector('[data-matches]');
- let csvFile='', loadedRows=null, lookupVersion=0, request, matchedCollection=null;
+ let csvFile='', requireInitialName=false, loadedRows=null, lookupVersion=0, request, matchedCollection=null;
  // Record the search field's name, not the CSV's spelling or the editable name below.
  function startMatchedCollection(query,email,found){
    const categories=[...new Set(found.map(row=>row.distance||''))];
@@ -7046,14 +7305,16 @@ function placement(value){
  async function searchResults(){
    stopLookup();
    if(!validEmail()){fields.email.reportValidity();return;}
+   const query=fields.lookupQuery.value.trim();
+   if((csvFile || requireInitialName) && !query){feedback.textContent='Enter a full name.';fields.lookupQuery.focus();return;}
    if(!csvFile){
+     if(requireInitialName) fields.runner.value=query;
      photoEditor.hidden=false;
-   syncCompactUi();
+     syncCompactUi();
+     render();
      updateControls();
      return;
    }
-   const query=fields.lookupQuery.value.trim();
-   if(!query){feedback.textContent='Enter a full name.';return;}
    const email=fields.email.value.trim();
    const version=lookupVersion;
    find.disabled=true;feedback.textContent='Finding your result…';
@@ -7112,7 +7373,7 @@ function placement(value){
  fields.lookupQuery.addEventListener('input',stopLookup);
  fields.email.addEventListener('input',stopLookup);
  fields.lookupQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchResults();}});
- dialog.addEventListener('close',()=>{stopLookup();loadedRows=null;csvFile='';});
+ dialog.addEventListener('close',()=>{stopLookup();loadedRows=null;csvFile='';requireInitialName=false;fields.lookupQuery.required=false;});
  // Temporary desktop-only test access. Set to false to restore the download prompt.
  const ALLOW_DESKTOP_PERSONALIZATION_TEST = true;
  window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
@@ -7124,22 +7385,27 @@ function placement(value){
     }
    stopLookup();loadedRows=null;
    csvFile=typeof resultsCsv==='string'?resultsCsv.trim():'';
-   editorSession++; submitting=false; collectedPairs=new Map();
+   requireInitialName=appearance.requireInitialName===true;
+   editorSession++; submitting=false; collectedRaceEntries=new Map();
    lookup.hidden=false;
-   lookup.querySelector('[data-query-label]').hidden=!csvFile;
+   lookup.querySelector('[data-query-label]').hidden=!csvFile&&!requireInitialName;
+   fields.lookupQuery.required=!!csvFile||requireInitialName;
    find.hidden=false;
    find.textContent=csvFile?'Find my result':'Continue';
    photoEditor.hidden=true;
    updateControls();
    isRunrio=typeof organizer==='string' && organizer.trim().toUpperCase()==='RUNRIO';
-   watermarkAvailable=false;markCache=null;
    fields.includeWatermark.checked=true;
-   syncWatermarkOption();
+   resetWatermarkCache(true);
    categoryColor=typeof appearance.categoryColor==='string' && appearance.categoryColor.trim() ? appearance.categoryColor.trim() : DEFAULT_CATEGORY_COLOR;
    categoryTextColor=resolveCategoryTextColor(appearance.categoryTextColor);
    cancelRouteLoad();routeFiles=routeMap(appearance.routeGpx);routeColors=routeMap(appearance.routeColors);routeColorOverride=appearance.routeColor;
    fields.includeRoute.checked=true;fields.routeColor.value='orange';fields.routeThickness.value='3';fields.routeOpacity.value='100';
-   watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape};
+   watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape,watermarkPortraitDark:appearance.watermarkPortraitDark,watermarkLandscapeDark:appearance.watermarkLandscapeDark,watermarkPortraitWhite:appearance.watermarkPortraitWhite,watermarkLandscapeWhite:appearance.watermarkLandscapeWhite};
+   const sharedWatermarkPosition=normalizeWatermarkPosition(appearance.watermarkPosition)||'upper-right';
+   watermarkPositions={portrait:normalizeWatermarkPosition(appearance.watermarkPositionPortrait)||sharedWatermarkPosition,landscape:normalizeWatermarkPosition(appearance.watermarkPositionLandscape)||sharedWatermarkPosition};
+   const sharedWatermarkEdge=normalizeWatermarkEdge(appearance.watermarkToggleEdge)||'left';
+   watermarkToggleEdges={portrait:normalizeWatermarkEdge(appearance.watermarkToggleEdgePortrait)||sharedWatermarkEdge,landscape:normalizeWatermarkEdge(appearance.watermarkToggleEdgeLandscape)||sharedWatermarkEdge};
    isAia2026=isAiaRace(name,date);
    const threeColumnOption=fields.resultsLayout.querySelector('option[value="compact-horizontal"]');
    if(isAia2026){threeColumnOption?.remove();}
@@ -7174,11 +7440,11 @@ function placement(value){
  };
  form.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-   editorSession++; submitting=false; collectedPairs=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
+   editorSession++; submitting=false; collectedRaceEntries=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
    cancelRouteLoad();routeFiles={};routeColors={};routeColorOverride='';
    form.reset();lastResultsLayout=fields.resultsLayout.value;photoEditor.hidden=true;syncCompactUi();hideRecentSuggestions();
    selectedDogCategory=selectedDistance=''; syncDogField();
-   watermarkAvailable=false;markCache=null;syncWatermarkOption();
+   resetWatermarkCache();
    status.textContent='';clearPreview();canvas.width=1;canvas.height=1;
  });
  fields.photo.onchange=()=>{
@@ -7188,11 +7454,12 @@ function placement(value){
    photoHintStates.clear();
    cropPositions=selectedPhotos.map(()=>({x:.5,y:.5,zoom:1}));cropFocusIndex=null;
    selectionNote=files.length>MAX_PHOTOS?'Only the first photo was selected.':'';
-   watermarkAvailable=false;markCache=null;syncWatermarkOption();
+   resetWatermarkCache(true);
    status.textContent='';render();updateControls();
  };
  form.addEventListener('input',e=>{
    if(e.target===fields.photo)return;
+   if(e.target===fields.includeWatermark)syncWatermarkOption();
    if(e.target===fields.resultsLayout){resetOnLayoutChange();return;}
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
    render();updateControls();
@@ -7203,7 +7470,7 @@ function placement(value){
  fields.compactTextColor?.addEventListener('change',()=>{syncCompactUi();render();});
  fields.compactGradientDirection?.addEventListener('change',()=>{syncCompactUi();render();});
  fields.compactGradientOpacity?.addEventListener('input',()=>{syncCompactUi();render();});
- fields.includeWatermark.addEventListener('change',()=>render());
+ fields.includeWatermark.addEventListener('change',()=>{syncWatermarkOption();render();});
  fields.includeRoute.addEventListener('change',()=>{
    if(!fields.includeRoute.checked){gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item._exitMapMode?.();item._selectedSections?.delete(ROUTE_SECTION);});}
    syncCompactUi();render(true);
@@ -7245,4 +7512,135 @@ function placement(value){
 
 })();
 </script>
+
+<style id="pixhero-race-notification-style">
+.photographer-button.photographer-official-status,
+.photographer-button.photographer-official-status:hover,
+.photographer-button.photographer-official-status:active {background:#BE123C;color:#FFFFFF;}
+#race-notification-editor {
+  --finisher-hint-bg:rgba(0,0,0,.7); --finisher-hint-text:#fff;
+  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
+  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
+  background:var(--card-bg,#181818); color:var(--text-primary,#F3F3F3);
+  box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
+  font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
+}
+#race-notification-editor::backdrop {background:rgba(0,0,0,.72)}
+#race-notification-editor *, #race-notification-editor input, #race-notification-editor button {font-family:'Poppins',sans-serif}
+#race-notification-editor form {display:grid;gap:16px;padding:0 16px 20px}
+#race-notification-editor header {
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);
+  border-bottom:1px solid var(--card-border,#303030);
+}
+#race-notification-editor h2 {font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
+#race-notification-editor [data-close] {flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--secondary-color,#202020);border:1px solid var(--control-border,#484848);border-radius:50%;color:var(--text-primary,#F3F3F3)}
+#race-notification-editor [data-close] svg {width:20px;height:20px;pointer-events:none}
+#race-notification-editor [data-event] {font-size:13px;line-height:1.5;color:var(--text-secondary,#A8A8A8);overflow-wrap:anywhere}
+#race-notification-editor .finisher-collection-note {font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8)}
+#race-notification-editor [data-photo-editor] {display:grid;gap:16px;min-width:0}
+#race-notification-editor [data-lookup] {display:grid;gap:12px;padding:12px;background:var(--light-green,#202020);border:1px solid var(--card-border,#303030);border-radius:14px}
+#race-notification-editor [hidden] {display:none!important}
+#race-notification-editor label {display:grid;align-content:start;gap:6px;min-width:0;font-size:13px;font-weight:400;color:var(--text-primary,#F3F3F3)}
+#race-notification-editor input {display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--control-border,#484848);border-radius:10px;font-size:16px;line-height:1.4;font-weight:400;background:var(--secondary-color,#1C1C1C);color:var(--text-primary,#F3F3F3);-webkit-user-select:text;user-select:text}
+#race-notification-editor input::placeholder {color:var(--text-secondary,#A8A8A8);font-size:14px;opacity:1}
+#race-notification-editor input[name="lookupQuery"]::placeholder, #race-notification-editor input[name="email"]::placeholder {font-size:12px}
+#race-notification-editor button {min-height:44px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;line-height:1.4;cursor:pointer}
+#race-notification-editor [data-find],#race-notification-editor [data-matches] button {width:100%;background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);border:1px solid var(--control-border,#484848)}
+#race-notification-editor [data-find]:enabled {background:#007aff;color:#fff;border-color:#007aff}
+#race-notification-editor [data-matches] {display:grid;gap:8px}
+#race-notification-editor [data-matches] button {text-align:left;overflow-wrap:anywhere}
+#race-notification-editor [data-feedback],#race-notification-editor [data-save-status] {font-size:12px;line-height:1.6;color:var(--text-secondary,#A8A8A8);overflow-wrap:anywhere}
+#race-notification-editor [data-feedback]:empty,#race-notification-editor [data-matches]:empty,#race-notification-editor [data-save-status]:empty {display:none}
+#race-notification-editor button:disabled {opacity:.45;cursor:default}
+@media(max-width:360px){#race-notification-editor form {padding-inline:12px}#race-notification-editor header {margin-inline:-12px;padding-inline:12px}#race-notification-editor .finisher-fields {gap:10px}#race-notification-editor input {padding-inline:8px}}
+
+#race-notification-editor [data-feedback][data-state="success"] {color:#86efac;}
+#race-notification-editor [data-feedback][data-state="error"] {color:#fca5a5;}
+</style>
+<dialog id="race-notification-editor" aria-labelledby="race-notification-heading">
+<form novalidate>
+<header><h2 id="race-notification-heading">RACE PHOTOS</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<p data-event></p>
+<section data-lookup>
+<label>Full name *<input type="search" name="lookupQuery" autocomplete="name" maxlength="90" required placeholder="Enter the full name you used upon registration"></label>
+<label>Email address *<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="Enter email address"></label>
+<button type="submit" data-find disabled>Find my race photos</button>
+<p class="finisher-collection-note" data-purpose></p>
+<p data-feedback role="status" aria-live="polite"></p>
+</section>
+</form>
+</dialog>
+<script id="pixhero-race-notification-script">
+(function(){
+  'use strict';
+  const endpoint='https://pixhero-finishers-api.cncreativesph101.workers.dev/notifications';
+  const dialog=document.getElementById('race-notification-editor');
+  const form=dialog.querySelector('form');
+  const name=form.elements.lookupQuery, email=form.elements.email;
+  const find=form.querySelector('[data-find]'), feedback=form.querySelector('[data-feedback]');
+  let current=null, busy=false, completed=false, session=0;
+  function safeUrl(value){
+    if(typeof value!=='string'||!value.trim())return '';
+    try{const u=new URL(value.trim());return /^(https?:)$/.test(u.protocol)?u.href:'';}catch{return '';}
+  }
+  function photoDestination(photo){
+    const names=Array.isArray(photo.listOfPhotogs)?photo.listOfPhotogs:[];
+    const urls=Array.isArray(photo.photogsURL)?photo.photogsURL:[];
+    const list=names.map((n,i)=>({name:String(n||'').trim().toLowerCase().replace(/\s+/g,' '),url:safeUrl(urls[i])}));
+    return list.find(p=>p.name==='official photographers'&&p.url)?.url ||
+      list.find(p=>p.name.replace(/\s/g,'')==='humblerunner'&&p.url)?.url || '';
+  }
+  function update(){find.disabled=busy||completed||!name.value.trim()||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());}
+  function message(value,state=''){feedback.textContent=value;feedback.dataset.state=state;}
+  function clearInputFeedback(){if(busy)return;completed=false;message('');update();}
+  name.addEventListener('input',clearInputFeedback);email.addEventListener('input',clearInputFeedback);
+  form.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(dialog.open)return;session++;current=null;busy=false;completed=false;form.reset();message('');update();});
+  window.openRaceNotification=(photo,kind,status)=>{
+    session++;busy=false;completed=false;name.disabled=email.disabled=false;form.reset();message('');
+    const raceName=String(photo.nameP||'Race').trim();
+    const raceDate=String(photo.dateP||'').trim();
+    const displayDate=raceDate?formatDate(raceDate):'';
+    const label=[raceName,displayDate].filter(Boolean).join('  ·  ');
+    current={raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,url:kind==='photos'?photoDestination(photo):''};
+    dialog.querySelector('h2').textContent=kind==='photos'?'RACE PHOTOS':'PERSONALIZE MY PHOTO';
+    form.querySelector('[data-event]').textContent=label;
+    find.textContent=kind==='photos'?'Find my race photos':'Find my result';
+    const purpose=form.querySelector('[data-purpose]');
+    purpose.hidden=status==='in-progress';
+    purpose.textContent=purpose.hidden?'':'Your name and email will be recorded to help manage access to race photos.';
+    update();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  };
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();update();if(find.disabled||!current)return;
+    const entry=current, version=session;
+    if(entry.kind==='photos'&&entry.status==='available'&&!entry.url){message('The race photo link is not available yet. Please try again later.','error');return;}
+    // Notifications are recorded in race_notifications by the Worker.
+    // D1 deduplicates name + email + race name + notification type.
+    const payload={full_name:name.value.trim(),email:email.value.trim().toLowerCase(),race_name:entry.raceName,type:entry.kind==='results'?'RESULTS':'PHOTOS',status:entry.status==='available'?'AVAILABLE':'IN PROGRESS'};
+    busy=true;name.disabled=email.disabled=true;update();message('Submitting…');
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
+    try{
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',cache:'no-store',signal:controller.signal});
+      if(!response.ok||!(await response.json()).success)throw Error('Registration failed');
+      if(version!==session||!dialog.open)return;
+      completed=true;
+      if(entry.status==='available'){
+        message('Race photos are now available! Redirecting you to your race photos…','success');
+        // Same-tab navigation avoids popup blockers after the asynchronous save.
+        try{sessionStorage.setItem('scrollY',String(window.scrollY));}catch{}
+        window.location.assign(entry.url);
+      }else{
+        message(entry.kind==='results'?"Results are coming soon! We'll email you once the results are available so you can personalize your race photo.":"Race photos are coming soon! We're still processing the race photos. We'll email you once they're available.",'success');
+      }
+    }catch(error){if(version===session&&dialog.open)message('We could not save your details. Please try again.','error');}
+    finally{clearTimeout(timer);if(version===session){busy=false;name.disabled=email.disabled=false;update();}}
+  });
+  // Ensure a previous in-flight request never leaves fields disabled in a new popup.
+  dialog.addEventListener('close',()=>{if(!dialog.open)name.disabled=email.disabled=false;});
+})();
+</script>
+
 </body></html>
