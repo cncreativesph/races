@@ -4502,6 +4502,7 @@ for(const el of nodes){
 .photo-results-action .finisher-trigger:hover {filter:brightness(1.07)}
 .photo-results-action .finisher-trigger:active {filter:brightness(.94)}
 #finisher-editor {
+  --finisher-hint-bg:rgba(0,0,0,.7); --finisher-hint-text:#fff;
   position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
   max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
   padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
@@ -4540,6 +4541,49 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-item {display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--card-border,#303030);border-radius:14px;background:var(--light-green,#202020)}
 #finisher-editor .finisher-preview-frame {display:grid;min-width:0;position:relative;isolation:isolate}
 #finisher-editor .finisher-preview-frame.is-adjusting {touch-action:none}
+#finisher-editor .finisher-preview-frame > .finisher-photo-hints {position:absolute;inset:0;grid-area:auto;z-index:11;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#finisher-editor.finisher-hints-paused .finisher-photo-hints {visibility:hidden}
+/* Compact, rotating-gradient hints anchored beside their elements. */
+#finisher-editor .finisher-photo-hint {
+  --hint-accent:#b69aff;--hint-bright:#eee3ff;
+  position:absolute;box-sizing:border-box;width:max-content;
+  max-width:min(132px,calc(100% - 12px));padding:5px 8px;
+  border-radius:9px;background:rgba(0,0,0,.78);color:#fff;
+  font:400 10px/1.35 system-ui,sans-serif;white-space:pre-line;text-align:center;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12);isolation:isolate;
+}
+#finisher-editor .finisher-photo-hint[data-hint-kind="map"] {--hint-accent:#ff9e45;--hint-bright:#ffe3b7;}
+#finisher-editor .finisher-preview-hint {max-width:min(180px,calc(100% - 12px));}
+#finisher-editor .finisher-photo-hint strong {font-weight:700;}
+#finisher-editor .finisher-hint-ring {
+  position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;
+  padding:2px;pointer-events:none;box-sizing:border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+#finisher-editor .finisher-hint-ring::before {
+  content:"";position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;
+  background:conic-gradient(transparent 0%,var(--hint-accent) 15%,var(--hint-bright) 24%,var(--hint-accent) 30%,transparent 45%,transparent 55%,var(--hint-accent) 70%,var(--hint-bright) 80%,transparent 90%);
+  transform:translate(-50%,-50%) rotate(0deg);
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Override the browser-mode decorative-animation rule for functional hints. */
+  html #finisher-editor .finisher-hint-ring::before {
+    -webkit-animation:finisher-hint-orbit 3s linear infinite!important;
+    animation:finisher-hint-orbit 3s linear infinite!important;
+  }
+  #finisher-editor.finisher-hints-paused .finisher-hint-ring::before {animation-play-state:paused!important;}
+  @keyframes finisher-hint-orbit {to{transform:translate(-50%,-50%) rotate(360deg);}}
+}
+@media (prefers-reduced-motion:reduce){
+  #finisher-editor .finisher-hint-ring::before {background:var(--hint-accent);}
+}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  #finisher-editor .finisher-hint-ring {padding:0;border:2px solid var(--hint-accent);}
+  #finisher-editor .finisher-hint-ring::before {display:none;}
+}
 #finisher-editor .finisher-preview-frame > * {grid-area:1/1;align-self:start;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px}
 #finisher-editor .finisher-preview-frame .finisher-result-touch {position:absolute;grid-area:auto;align-self:auto;z-index:3;touch-action:none;-webkit-touch-callout:none;user-select:none;cursor:grab;box-sizing:border-box;border-radius:4px;background:transparent;}
 #finisher-editor .finisher-preview-frame .finisher-result-touch.is-moving {outline:1px dashed rgba(255,255,255,.75);cursor:grabbing;z-index:4;}
@@ -4568,7 +4612,6 @@ for(const el of nodes){
 #finisher-editor [data-compact-options] select {width:100%;min-height:44px;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;color-scheme:dark;}
 #finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin:0;width:100%}
 #finisher-editor .finisher-save-hint {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8);margin:12px 0 0;}
-#finisher-editor .finisher-crop-controls + .finisher-save-hint {margin-top:10px;}
 #finisher-editor .finisher-result-controls button {flex:1 1 0;min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font-weight:700}
 #finisher-editor .finisher-results-adjust {background:#5A3D9A;color:#FFFFFF;border-color:#5A3D9A}
 #finisher-editor .finisher-results-adjust.is-active {background:#007AFF;color:#FFFFFF;border-color:#007AFF}
@@ -4576,7 +4619,6 @@ for(const el of nodes){
 #finisher-editor .finisher-results-multi {flex:1 1 100%;background:#303030;color:#fff;border-color:#626262}
 #finisher-editor .finisher-results-multi[aria-pressed="true"] {background:#35475A;border-color:#9BAEBF}
 #finisher-editor .finisher-preview-frame .finisher-result-touch.is-selected {outline:1px solid rgba(210,220,230,.9);background:rgba(210,220,230,.05)}
-#finisher-editor .finisher-multi-hint {flex:1 1 100%;font-size:11px;color:#c8c8c8;margin:0}
 #finisher-editor .finisher-result-controls[hidden],#finisher-editor .finisher-result-controls [hidden] {display:none!important}
 
 #finisher-editor .finisher-preview-frame .finisher-live-preview {z-index:1;position:relative;max-height:none;touch-action:pan-y}
@@ -4591,12 +4633,59 @@ for(const el of nodes){
 #finisher-editor .finisher-opacity-row {display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:12px;align-items:center;width:100%;min-width:0;}
 #finisher-editor [data-compact-options] input[type="range"] {display:block;width:100%;min-width:0;max-width:none;min-height:30px;margin:0;padding:0;border:0;border-radius:0;background:transparent;appearance:auto;-webkit-appearance:auto;accent-color:#93C5FD;cursor:pointer;}
 #finisher-editor [data-compact-gradient-value] {display:block;margin:0;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-secondary,#A8A8A8);white-space:nowrap;}
-#finisher-editor .finisher-crop-hint {font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8);margin:0}
 #finisher-editor .finisher-crop-open {background:#007F78;color:#FFFFFF;border:1px solid #007F78;font-weight:700}
 #finisher-editor .finisher-crop-controls [data-reset-crop] {background:#EAB308;color:#111827;border:1px solid #EAB308;font-weight:700}
 #finisher-editor .finisher-crop-editor {display:grid;gap:8px;min-width:0}
-#finisher-editor .finisher-crop-editor canvas {width:100%;height:auto;max-height:none;touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;display:block}
+#finisher-editor .finisher-crop-editor canvas {
+  width:100%; height:auto; max-height:none;
+  touch-action:none; cursor:grab; -webkit-touch-callout:none; user-select:none; display:block;
+}
 #finisher-editor .finisher-crop-editor canvas:active {cursor:grabbing}
+#finisher-editor .finisher-crop-stage {position:relative;min-width:0}
+#finisher-editor .finisher-crop-coach {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:grid;justify-items:center;gap:7px;box-sizing:border-box;padding:11px 18px 12px;pointer-events:none;
+  border:1px solid #ffffff38;border-radius:18px;background:var(--finisher-hint-bg);color:var(--finisher-hint-text);
+  font:600 13px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:nowrap;
+}
+#finisher-editor .finisher-crop-coach[hidden] {display:none!important;}
+#finisher-editor .finisher-crop-coach strong {font:inherit}
+#finisher-editor .finisher-crop-gesture {position:relative;width:104px;height:45px}
+#finisher-editor .finisher-pinch-finger {
+  position:absolute;top:12px;left:35px;width:14px;height:25px;box-sizing:border-box;
+  border:1.5px solid #fff;border-radius:9px;background:#ffffff3d;
+  --pinch-travel:-8px;--pinch-angle:-19deg;transform:rotate(var(--pinch-angle));
+}
+#finisher-editor .finisher-pinch-finger + .finisher-pinch-finger {
+  left:55px;--pinch-travel:8px;--pinch-angle:19deg;
+}
+#finisher-editor .finisher-pinch-finger::before {
+  content:'';position:absolute;top:3px;left:3px;right:3px;height:6px;border-radius:4px;background:#ffffffcc;
+}
+#finisher-editor .finisher-pinch-arrow {
+  position:absolute;top:17px;left:11px;width:15px;height:2px;border-radius:1px;background:currentColor;
+  --pinch-travel:-7px;--pinch-angle:0deg;
+}
+#finisher-editor .finisher-pinch-arrow::before {
+  content:'';position:absolute;top:-3px;left:0;width:8px;height:8px;box-sizing:border-box;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);
+}
+#finisher-editor .finisher-pinch-arrow:last-child {
+  left:auto;right:11px;--pinch-travel:7px;--pinch-angle:180deg;transform:rotate(var(--pinch-angle));
+}
+@media (prefers-reduced-motion:no-preference){
+  /* Functional coaching animation must also run in regular browser mode. */
+  html #finisher-editor .finisher-crop-gesture .finisher-pinch-finger,
+  html #finisher-editor .finisher-crop-gesture .finisher-pinch-arrow {
+    -webkit-animation:finisher-demo-pinch 1.8s ease-in-out infinite!important;
+    animation:finisher-demo-pinch 1.8s ease-in-out infinite!important;
+  }
+  @keyframes finisher-demo-pinch {
+    0%,12%,100% {transform:translateX(0) rotate(var(--pinch-angle))}
+    53%,65% {transform:translateX(var(--pinch-travel)) rotate(var(--pinch-angle))}
+  }
+}
+#finisher-editor .finisher-crop-stage canvas:focus-visible {outline:2px solid #93C5FD;outline-offset:2px}
 #finisher-editor .finisher-crop-controls {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #finisher-editor .finisher-crop-controls button {min-width:44px;padding:6px 10px}
 #finisher-editor .finisher-crop-controls .finisher-crop-arrow {font-size:25px;line-height:1}
@@ -4612,7 +4701,6 @@ for(const el of nodes){
 #finisher-editor .finisher-result-controls.is-adjusting .finisher-results-adjust {grid-column:2;}
 #finisher-editor .finisher-result-controls .finisher-results-multi {grid-column:3;}
 #finisher-editor .finisher-crop-controls [data-apply-crop] {grid-column:2/4;}
-#finisher-editor .finisher-result-controls .finisher-multi-hint {grid-column:1/-1;}
 
 #finisher-editor .finisher-photo-item .photo-error {font-size:12px;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
@@ -4624,7 +4712,6 @@ for(const el of nodes){
 #finisher-editor [data-route-settings] {grid-template-columns:1fr;gap:8px}
 #finisher-editor [data-route-status] {font-size:12px;line-height:1.5;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-route-status]:empty {display:none}
-#finisher-editor [data-preview-hint] {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8)}
 #finisher-editor [data-save-alternatives] {display:flex;flex-wrap:wrap;gap:8px}
 #finisher-editor [data-save-alternatives] .finisher-primary-download {flex:1 1 100%;background:#007aff;color:#fff;font-weight:900}
 #finisher-editor [data-save-alternatives] a[aria-disabled=true] {opacity:.45;pointer-events:none}
@@ -4748,7 +4835,6 @@ for(const el of nodes){
 <canvas hidden aria-hidden="true"></canvas>
 <p data-save-status role="status" aria-live="polite"></p>
 <div data-photo-preview hidden>
-<p data-preview-hint>Long-press the photo to save it.</p>
 <div data-photo-gallery></div>
 </div>
 </section>
@@ -4781,7 +4867,7 @@ for(const el of nodes){
    if(key===lastResultsLayout)return false;
    lastResultsLayout=key;resultTransforms={};fields.routeColor.value=defaultRouteColor();
    if(activeResultGesture){activeResultGesture._cancelGesture?.();activeResultGesture=null;}
-   gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item.dataset.adjustResults='0';item.dataset.adjustMode='';item._multiMode=false;item._selectedSections?.clear();hideAlignmentGuides(item);});
+   gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item.dataset.adjustResults='0';item.dataset.adjustMode='';item._chooseInitialHintSection=false;item._initialHintSection=undefined;item._multiMode=false;item._selectedSections?.clear();hideAlignmentGuides(item);});
    syncCompactUi();render(true);return true;
  }
  const ROUTE_SECTION=5;
@@ -4791,8 +4877,11 @@ for(const el of nodes){
  const routePalette={white:'#FFFFFF',black:'#000000',orange:'#FC4C02',yellow:'#FFFF00',cyan:'#00D5FF',pink:'#FF0066',gold:'#FFD700',mint:'#98FF98',lavender:'#B794F4',red:'#DC143C',blue:'#4169E1'};
  let routeFiles={},routeColors={},routeColorOverride='',routeKey='',routeGeometry=null,routeLoading=false,routeError=false,routeGeneration=0,routeController=null;
  const routeCache=new Map();
- // Positions are percentages of the entire output photo (top-left anchor).
- // Compact widths use the placement preview defaults where no width was supplied.
+ const photoFaces=new WeakMap(),watermarkMasks=new WeakMap();
+ const FACE_VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+ const FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+ let faceDetectorPromise;
+ // Preferred anchors and maximum map widths in output photo percentages.
  const ROUTE_DEFAULTS={
    classic:{portrait:{x:53.3,y:58.9,width:30},landscape:{x:33.8,y:66.5,width:36}},
    'compact-stack':{portrait:{x:54.5,y:48.3,width:40},landscape:{x:60.3,y:28.4,width:32}},
@@ -4801,7 +4890,7 @@ for(const el of nodes){
  };
  const defaultRouteColor=()=>'orange';
  function mapEditing(){return !!gallery.querySelector('[data-adjust-results="1"][data-adjust-mode="map"]');}
- function resetMap(){sectionTransform(ROUTE_SECTION).x=0;sectionTransform(ROUTE_SECTION).y=0;sectionTransform(ROUTE_SECTION).z=1;sectionTransform(ROUTE_SECTION).angle=0;fields.includeRoute.checked=true;fields.routeColor.value=defaultRouteColor();fields.routeThickness.value='3';fields.routeOpacity.value='100';}
+ function resetMap(){const t=sectionTransform(ROUTE_SECTION);delete t.baseBounds;Object.assign(t,{x:0,y:0,z:1,angle:0});fields.includeRoute.checked=true;fields.routeColor.value=defaultRouteColor();fields.routeThickness.value='3';fields.routeOpacity.value='100';}
  function routeDistanceKey(value){
    const str=String(value||'').trim().toUpperCase();
    const match=str.match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z]|MARATHON|RUN|DOG)/);
@@ -4837,10 +4926,12 @@ for(const el of nodes){
    return {w:Math.max(w,1),h:Math.max(h,1),segments:segments.map(g=>g.map(p=>({x:p.x-minX,y:p.y-minY})))};
  }
  function syncRouteControls(){
-   const file=routeFile(),included=fields.includeRoute.checked,editing=mapEditing()&&!activeCrop;routeOptions.hidden=!file||!included||(!editing&&!routeLoading&&!routeError);form.querySelector('[data-route-toggle]').hidden=!file;routeSettings.hidden=!file||!editing||!included;
+   const file=routeFile(),included=fields.includeRoute.checked,editing=mapEditing()&&!activeCrop;
+   const needsPlacement=gallery.querySelector('.finisher-live-preview')?._routePlacement?.clear===false;
+   routeOptions.hidden=!file||!included||(!editing&&!routeLoading&&!routeError&&!needsPlacement);form.querySelector('[data-route-toggle]').hidden=!file;routeSettings.hidden=!file||!editing||!included;
    form.querySelector('[data-route-thickness]').textContent=fields.routeThickness.value;
    form.querySelector('[data-route-opacity]').textContent=fields.routeOpacity.value+'%';
-   routeStatus.textContent=!file||!fields.includeRoute.checked?'':routeLoading?'Loading race route…':routeError?'Race route unavailable. You can still save your photo.':'';
+   routeStatus.textContent=!file||!included?'':routeLoading?'Loading race route…':routeError?'Race route unavailable.':needsPlacement?'No clear space for the map.':'';
  }
  function syncRaceRoute(){
    const file=routeFile();const key=file||'';
@@ -4854,16 +4945,176 @@ for(const el of nodes){
    const timer=setTimeout(()=>controller.abort(),12000);
    fetch(ROUTE_BASE+encodeURIComponent(key),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('GPX unavailable');return r.text();}).then(text=>{if(text.length>8000000)throw Error('GPX too large');return parseRouteGpx(text);}).then(geometry=>{if(generation!==routeGeneration)return;routeGeometry=geometry;routeCache.set(key,geometry);if(routeCache.size>12)routeCache.delete(routeCache.keys().next().value);}).catch(()=>{if(generation===routeGeneration)routeError=true;}).finally(()=>{clearTimeout(timer);if(generation!==routeGeneration)return;routeLoading=false;routeController=null;syncRouteControls();render(true);});
  }
- function drawRaceRoute(ctx,w,h){
+ function loadFaceDetector(){
+   if(!faceDetectorPromise){
+     faceDetectorPromise=new Promise(resolve=>{
+       let expired=false;
+       const timer=setTimeout(()=>{expired=true;resolve(null);},6000);
+       import(FACE_VISION+'/vision_bundle.mjs').then(async ({FilesetResolver,FaceDetector})=>{
+         if(expired)return null;
+         const files=await FilesetResolver.forVisionTasks(FACE_VISION+'/wasm');
+         if(expired)return null;
+         return FaceDetector.createFromOptions(files,{
+           baseOptions:{modelAssetPath:FACE_MODEL,delegate:'CPU'},minDetectionConfidence:.4
+         });
+       }).then(detector=>{
+         if(expired)detector?.close();
+         else resolve(detector);
+       }).catch(()=>resolve(null)).finally(()=>clearTimeout(timer));
+     });
+   }
+   return faceDetectorPromise;
+ }
+ function findPhotoFaces(image){
+   let entry=photoFaces.get(image);
+   if(entry)return entry.promise;
+   entry={faces:null};
+   entry.promise=loadFaceDetector().then(detector=>{
+     if(!detector)return;
+     const surface=document.createElement('canvas');
+     const scale=Math.min(1,960/Math.max(image.naturalWidth,image.naturalHeight));
+     const iw=image.naturalWidth,ih=image.naturalHeight;
+     const detect=(x,y,w,h)=>{
+       const dw=surface.width=Math.max(1,Math.round(w*scale));
+       const dh=surface.height=Math.max(1,Math.round(h*scale));
+       surface.getContext('2d').drawImage(image,x,y,w,h,0,0,dw,dh);
+       return detector.detect(surface).detections.flatMap(({boundingBox:b})=>b&&b.width>0&&b.height>0?
+         [{x:(x+b.originX*w/dw)/iw,y:(y+b.originY*h/dh)/ih,w:b.width*w/dw/iw,h:b.height*h/dh/ih}]:[]);
+     };
+     try{
+       // Analyze only local pixels. Overlapping tiles help find smaller, distant faces.
+       entry.faces=detect(0,0,iw,ih);
+       if(Math.min(iw,ih)>=320){
+         const w=Math.round(iw*.65),h=Math.round(ih*.65);
+         for(const x of [0,iw-w])for(const y of [0,ih-h]){
+           for(const face of detect(x,y,w,h)){
+             if(!entry.faces.some(b=>overlapArea(b,face)>.65*Math.min(b.w*b.h,face.w*face.h))){
+               entry.faces.push(face);
+             }
+           }
+         }
+       }
+     }finally{surface.width=surface.height=1;}
+   }).catch(()=>{entry.faces=null;});
+   photoFaces.set(image,entry);
+   return entry.promise;
+ }
+ function routeFaceBounds(image,source){
+   const faces=photoFaces.get(image)?.faces;
+   // Leave typical headroom when no face can be localized.
+   if(!faces?.length)return [{x:.32,y:.09,w:.36,h:.42}];
+   const iw=image.naturalWidth,ih=image.naturalHeight,pad=.18;
+   return faces.flatMap(b=>{
+     const left=(b.x*iw-source.x)/source.width,top=(b.y*ih-source.y)/source.height;
+     const w=b.w*iw/source.width,h=b.h*ih/source.height;
+     if(left+w<=0||top+h<=0||left>=1||top>=1)return [];
+     return [{x:left-pad*w,y:top-pad*h,w:w*(1+2*pad),h:h*(1+2*pad)}];
+   });
+ }
+ function watermarkOverlap(mark,w,h){
+   if(!mark||!fields.includeWatermark.checked)return ()=>0;
+   const size=48,stride=size+1;
+   let mask=watermarkMasks.get(mark);
+   if(!mask){
+     const sample=document.createElement('canvas');sample.width=sample.height=size;
+     const ctx=sample.getContext('2d',{willReadFrequently:true});ctx.drawImage(mark,0,0,size,size);
+     const pixels=ctx.getImageData(0,0,size,size).data;
+     mask=new Uint16Array(stride*stride);
+     for(let y=1;y<=size;y++)for(let x=1;x<=size;x++){
+       const i=y*stride+x,alpha=pixels[((y-1)*size+x-1)*4+3];
+       mask[i]=mask[i-1]+mask[i-stride]-mask[i-stride-1]+(alpha>=48?1:0);
+     }
+     watermarkMasks.set(mark,mask);
+   }
+   const scale=Math.min(w/mark.naturalWidth,h/mark.naturalHeight);
+   const mw=scale*mark.naturalWidth/w,mh=scale*mark.naturalHeight/h;
+   const mx=(1-mw)/2,my=(1-mh)/2,clamp=value=>Math.max(0,Math.min(size,value));
+   return box=>{
+     const x1=clamp(Math.floor((box.x-mx-.008)/mw*size)),x2=clamp(Math.ceil((box.x+box.w-mx+.008)/mw*size));
+     const y1=clamp(Math.floor((box.y-my-.008)/mh*size)),y2=clamp(Math.ceil((box.y+box.h-my+.008)/mh*size));
+     return (mask[y2*stride+x2]-mask[y1*stride+x2]-mask[y2*stride+x1]+mask[y1*stride+x1])*mw*mh/(size*size);
+   };
+ }
+ function overlapArea(a,b,pad=0){
+   const w=Math.max(0,Math.min(a.x+a.w,b.x+b.w+pad)-Math.max(a.x,b.x-pad));
+   const h=Math.max(0,Math.min(a.y+a.h,b.y+b.h+pad)-Math.max(a.y,b.y-pad));
+   return w*h;
+ }
+ function originalRouteBounds(w,h,stroke,preset){
+   const g=routeGeometry,pad=stroke/2,x=w*preset.x/100,y=h*preset.y/100;
+   // Keep the size that fit the original anchor for this layout and route.
+   const scale=Math.max(0,Math.min(w*preset.width/100/g.w,(w-x-pad)/g.w,(h-y-pad)/g.h));
+   return {x:(x-pad)/w,y:(y-pad)/h,w:(g.w*scale+stroke)/w,h:(g.h*scale+stroke)/h,aspect:w/h};
+ }
+ function placeRaceRoute(original,faces,sections,overWatermark){
+   const {x:preferredX,y:preferredY,w:bw,h:bh,aspect}=original,gap=.012;
+   const marginX=.025*Math.min(1,1/aspect),marginY=.025*Math.min(1,aspect);
+   const edges=[...sections,...faces.slice(0,10)];
+   const positions=(axis,length,span,margin,preferred)=>{
+     const inset=Math.min(margin,(1-span)/2),limit=1-inset-span;
+     const fit=p=>Math.min(limit,Math.max(inset,p));
+     return [...new Set([fit(preferred),...Array.from({length:9},(_,i)=>inset+(limit-inset)*i/8),
+       ...edges.flatMap(b=>[fit(b[axis]-span-gap),fit(b[axis]+b[length]+gap)])])];
+   };
+   const xs=positions('x','w',bw,marginX,preferredX),ys=positions('y','h',bh,marginY,preferredY);
+   let best,fallback;
+   for(const y of ys)for(const x of xs){
+     const bounds={x,y,w:bw,h:bh,aspect};
+     const faceOverlap=faces.reduce((total,box)=>total+overlapArea(bounds,box,gap),0);
+     const otherOverlap=sections.reduce((total,box)=>total+overlapArea(bounds,box,gap),0)+overWatermark(bounds);
+     const distance=((x-preferredX)*aspect)**2+(y-preferredY)**2;
+     if(faceOverlap<1e-9&&otherOverlap<1e-9){
+       if(!best||distance<best.distance)best={bounds,clear:true,distance};
+     }else{
+       const score=otherOverlap/(bw*bh)+distance*.05;
+       if(!fallback||faceOverlap<fallback.faceOverlap||faceOverlap===fallback.faceOverlap&&score<fallback.score){
+         fallback={bounds,clear:false,faceOverlap,score};
+       }
+     }
+   }
+   return best||fallback;
+ }
+ function drawRaceRoute(ctx,w,h,mark,faces,placement){
    if(!fields.includeRoute.checked||!routeGeometry)return;
-   const g=routeGeometry,preset=ROUTE_DEFAULTS[fields.resultsLayout.value][w>h?'landscape':'portrait'];
+   const g=routeGeometry,t=sectionTransform(ROUTE_SECTION);
+   const preset=ROUTE_DEFAULTS[fields.resultsLayout.value][w>h?'landscape':'portrait'];
    const stroke=Math.max(1,Math.min(w,h)*.0022*Number(fields.routeThickness.value)/3),pad=stroke/2;
-   const x=w*preset.x/100,y=h*preset.y/100;
-   // Preserve the chosen anchor and aspect ratio, shrinking only if necessary.
-   const scale=Math.max(0,Math.min(w*preset.width/100/g.w,(w-x-pad)/g.w,(h-y-pad)/g.h)),rw=g.w*scale,rh=g.h*scale;
-   beginResultSection(ctx,ROUTE_SECTION,w,h,x-pad,y-pad,rw+2*pad,rh+2*pad);
+   if(t.baseBounds)placement={bounds:t.baseBounds,clear:true};
+   else{
+     const original=originalRouteBounds(w,h,stroke,preset);
+     if(placement){
+       // Reuse the preview position and calculate the original size for this canvas.
+       const {x,y}=placement.bounds;
+       placement={...placement,bounds:{...original,x:Math.min(x,1-original.w),y:Math.min(y,1-original.h)}};
+     }else{
+       const sections=ctx.canvas._resultBounds.flatMap((b,i)=>b&&i!==ROUTE_SECTION?[transformedBounds(b,sectionTransform(i))]:[]);
+       if(ctx.canvas._creditBounds)sections.push(ctx.canvas._creditBounds);
+       placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
+     }
+   }
+   ctx.canvas._routePlacement=placement;
+   // An unsafe suggestion is only drawn while the runner is positioning it.
+   if(!placement.clear&&!mapEditing())return;
+   const b=placement.bounds,x=b.x*w+pad,y=b.y*h+pad;
+   const scale=Math.max(0,Math.min((b.w*w-stroke)/g.w,(b.h*h-stroke)/g.h));
+   beginResultSection(ctx,ROUTE_SECTION,w,h,b.x*w,b.y*h,b.w*w,b.h*h);
    ctx.globalAlpha=Number(fields.routeOpacity.value)/100;ctx.strokeStyle=fields.routeColor.value==='race'?raceRouteColor():routePalette[fields.routeColor.value]||raceRouteColor();ctx.lineWidth=stroke;ctx.lineCap='round';ctx.lineJoin='round';
-   ctx.beginPath();for(const group of g.segments){group.forEach((p,i)=>{const px=x+p.x*scale,py=y+p.y*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});}ctx.stroke();endResultSection(ctx);
+   const hintExtrema=ctx.canvas.classList.contains('finisher-live-preview')?{}:null;
+   const hintRoutePoints=hintExtrema?[]:null;
+   const hintStride=Math.max(1,Math.ceil(g.segments.reduce((sum,group)=>sum+group.length,0)/160));
+   const matrix=hintExtrema?ctx.getTransform():null;
+   ctx.beginPath();for(const group of g.segments){group.forEach((p,i)=>{
+     const px=x+p.x*scale,py=y+p.y*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+     if(hintExtrema){
+       const q={x:(matrix.a*px+matrix.c*py+matrix.e)/w,y:(matrix.b*px+matrix.d*py+matrix.f)/h};
+       if(i%hintStride===0||i===group.length-1)hintRoutePoints.push(q);
+       if(!hintExtrema.left||q.x<hintExtrema.left.x)hintExtrema.left=q;
+       if(!hintExtrema.right||q.x>hintExtrema.right.x)hintExtrema.right=q;
+       if(!hintExtrema.top||q.y<hintExtrema.top.y)hintExtrema.top=q;
+       if(!hintExtrema.bottom||q.y>hintExtrema.bottom.y)hintExtrema.bottom=q;
+     }
+   });}ctx.stroke();endResultSection(ctx);
+   if(hintExtrema){ctx.canvas._hintRouteExtrema=hintExtrema;ctx.canvas._hintRoutePoints=hintRoutePoints;}
  }
 
  function layoutSectionCount(key=fields.resultsLayout.value){
@@ -4927,8 +5178,7 @@ for(const el of nodes){
    if(item._spacingGuides){item._spacingGuides.style.display='none';item._spacingGuides.replaceChildren();}
    if(item._angleHint)item._angleHint.hidden=true;
  }
- // Fixed credit bounds are kept separate from the draggable sections.
- function creditAlignmentBounds(ctx,text,x,baseline,limit,w,h,fallbackSize){
+ function textAlignmentBounds(ctx,text,x,baseline,limit,w,h,fallbackSize){
    const m=ctx.measureText(text),tw=Math.min(m.width,Math.max(1,limit));
    const left=x-(ctx.textAlign==='center'?tw/2:ctx.textAlign==='right'?tw:0);
    const ascent=Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:fallbackSize*.8;
@@ -5082,14 +5332,344 @@ for(const el of nodes){
      hint.style.top=clamp(bottom+4<=rect.height-19?bottom+4:bottom-20,2,Math.max(2,rect.height-19))+'px';hint.hidden=false;
    }
  }
+ const PREVIEW_HINT_IDLE_DELAY=2000, EDIT_HINT_IDLE_DELAY=2000;
+ // Dismissal belongs to the selected photo AND layout, not to the whole editor.
+ const photoHintStates=new Map();
+ function photoHintState(key=fields.resultsLayout.value){
+   if(!photoHintStates.has(key))photoHintStates.set(key,{opened:new Set(),used:new Set(),cropPinch:false});
+   return photoHintStates.get(key);
+ }
+ function markPhotoToolsUsed(sections){
+   const {opened,used}=photoHintState();
+   for(const section of sections){
+     const tool=section===ROUTE_SECTION?'map':'elements';
+     opened.add(tool);
+     used.add(tool);
+   }
+ }
+ const hintPointers=new Set(),hintTouches=new Set();
+ let hintTimer=0,hintFrame=0;
+ function queuePhotoHints(){
+   if(hintFrame||dialog.classList.contains('finisher-hints-paused'))return;
+   hintFrame=requestAnimationFrame(()=>{
+     hintFrame=0;
+     if(dialog.open&&!activeCrop&&!dialog.classList.contains('finisher-hints-paused'))syncPhotoHints();
+   });
+ }
+ function showPhotoHints(){
+   if(hintPointers.size||hintTouches.size)return;
+   clearTimeout(hintTimer);hintTimer=0;
+   dialog.classList.remove('finisher-hints-paused');
+   queuePhotoHints();
+ }
+ function pausePhotoHints(){
+   clearTimeout(hintTimer);
+   dialog.classList.add('finisher-hints-paused');
+   if(!hintPointers.size&&!hintTouches.size){
+     hintTimer=setTimeout(showPhotoHints,activeCrop||resultsEditing()?EDIT_HINT_IDLE_DELAY:PREVIEW_HINT_IDLE_DELAY);
+   }
+ }
+ function touchesHintArea(target){
+   return activeCrop||resultsEditing()||target.closest?.('.finisher-preview-frame');
+ }
+ dialog.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!touchesHintArea(e.target))return;
+   hintPointers.add(e.pointerId);pausePhotoHints();
+ },true);
+ for(const type of ['pointerup','pointercancel']){
+   window.addEventListener(type,e=>{
+     if(hintPointers.delete(e.pointerId))pausePhotoHints();
+   },true);
+ }
+ // Touch events keep tracking fingers after a pointer is cancelled for scrolling.
+ dialog.addEventListener('touchstart',e=>{
+   if(!touchesHintArea(e.target))return;
+   for(const touch of Array.from(e.changedTouches))hintTouches.add(touch.identifier);
+   pausePhotoHints();
+ },{capture:true,passive:true});
+ for(const type of ['touchend','touchcancel']){
+   window.addEventListener(type,e=>{
+     let released=false;
+     for(const touch of Array.from(e.changedTouches))released=hintTouches.delete(touch.identifier)||released;
+     if(released)pausePhotoHints();
+   },{capture:true,passive:true});
+ }
+ dialog.addEventListener('contextmenu',e=>{
+   if(touchesHintArea(e.target))pausePhotoHints();
+ },true);
+ dialog.addEventListener('wheel',()=>{
+   if(activeCrop||resultsEditing())pausePhotoHints();
+ },{capture:true,passive:true});
+ dialog.addEventListener('keydown',e=>{
+   if(e.key.startsWith('Arrow')&&e.target.closest('.finisher-element-handle'))pausePhotoHints();
+ },true);
+ window.addEventListener('blur',()=>{
+   if(dialog.open&&(hintPointers.size||hintTouches.size)){
+     hintPointers.clear();hintTouches.clear();pausePhotoHints();
+   }
+ });
+ dialog.addEventListener('close',()=>{
+   hintPointers.clear();hintTouches.clear();clearTimeout(hintTimer);
+   cancelAnimationFrame(hintFrame);hintTimer=hintFrame=0;
+   dialog.classList.remove('finisher-hints-paused');
+ });
+
+ function hintRect(b,width,height){
+   const x=Math.max(0,b.x)*width,y=Math.max(0,b.y)*height;
+   return {x,y,w:Math.min(1,b.x+b.w)*width-x,h:Math.min(1,b.y+b.h)*height-y};
+ }
+ // Find the closest free position to the actual visible map or statistic.
+ function findHintPlacement(label,targets,width,height,obstacles,overWatermark,{editing=false,handles=null,category=null,faces=[],routePoints=[]}={}){
+   const {width:w,height:h}=label.getBoundingClientRect(),margin=6;
+   if(w+2*margin>width||h+2*margin>height)return null;
+   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+   let best=null,score=Infinity;
+   for(const {i,box} of targets){
+     const cx=box.x+box.w/2,cy=box.y+box.h/2,locations=new Map();
+     const add=(x,y)=>{
+       x=clamp(x,margin,width-w-margin);y=clamp(y,margin,height-h-margin);
+       const k=Math.round(x)+','+Math.round(y);
+       if(!locations.has(k))locations.set(k,{x,y,w,h});
+     };
+     for(const gap of [6,9,13,18,22]){
+       for(const x of [box.x,cx-w/2,box.x+box.w-w,box.x-w*.5,box.x+box.w-w*.5]){
+         add(x,box.y-h-gap);add(x,box.y+box.h+gap);
+       }
+       for(const y of [box.y,cy-h/2,box.y+box.h-h,box.y-h*.5,box.y+box.h-h*.5]){
+         add(box.x-w-gap,y);add(box.x+box.w+gap,y);
+       }
+     }
+     // Only search beside the target, including intermediate positions along its edges.
+     for(let n=0;n<=12;n++){
+       const x=box.x-w+(box.w+w)*n/12,y=box.y-h+(box.h+h)*n/12;
+       for(const gap of [6,12,20]){
+         add(x,box.y-h-gap);add(x,box.y+box.h+gap);
+         add(box.x-w-gap,y);add(box.x+box.w+gap,y);
+       }
+     }
+     const handleOptions=handles?.get(i);
+     for(const p of locations.values()){
+       if(obstacles.some(b=>overlapArea(p,b,5)>0)||overWatermark({x:p.x/width,y:p.y/height,w:w/width,h:h/height})>0)continue;
+       let handle;
+       if(handleOptions){
+         const clear=handleOptions.filter(({box})=>!overlapArea(p,box,5));
+         handle=clear.find(({box})=>!obstacles.some(other=>overlapArea(box,other)>0))||clear[0];
+         if(!handle)continue;
+       }
+       const dx=Math.max(0,box.x-(p.x+w),p.x-(box.x+box.w));
+       const dy=Math.max(0,box.y-(p.y+h),p.y-(box.y+box.h));
+       const gap=Math.hypot(dx,dy);
+       // Keep text within 22 CSS pixels of the relevant element, never across the photo.
+       if(gap>22)continue;
+       const routeGap=routePoints.length?Math.min(...routePoints.map(q=>Math.hypot(
+         Math.max(0,p.x-q.x,q.x-(p.x+w)),Math.max(0,p.y-q.y,q.y-(p.y+h))))):gap;
+       if(routePoints.length&&routeGap>26)continue;
+       const centerDistance=Math.hypot(p.x+w/2-cx,p.y+h/2-cy);
+       const facePenalty=faces.reduce((sum,b)=>sum+overlapArea(p,b,4)/(w*h)*250,0);
+       const cost=2*Math.abs(gap-7)+routeGap*.6+.035*centerDistance+facePenalty+
+         (category&&overlapArea(p,category,6)>0?30:0);
+       if(cost<score){best={i,position:p,handle,cost};score=cost;}
+     }
+   }
+   return best;
+ }
+ // Search additional nearby free rectangles, never sacrificing element visibility.
+ function fallbackHintPlacement(label,targets,width,height,obstacles,overWatermark,{faces=[],routePoints=[],other=null,handles=null,maxGap=22}={}){
+   const {width:w,height:h}=label.getBoundingClientRect(),margin=6,clearance=5;
+   if(w+2*margin>width||h+2*margin>height)return null;
+   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+   const blocked=[...obstacles,...(other?[other.position]:[])];
+   const distance=(p,q)=>Math.hypot(Math.max(0,p.x-(q.x+q.w),q.x-(p.x+p.w)),Math.max(0,p.y-(q.y+q.h),q.y-(p.y+p.h)));
+   let best=null;
+   for(const {i,box} of targets){
+     const minX=Math.max(margin,box.x-w-maxGap),maxX=Math.min(width-w-margin,box.x+box.w+maxGap);
+     const minY=Math.max(margin,box.y-h-maxGap),maxY=Math.min(height-h-margin,box.y+box.h+maxGap);
+     if(minX>maxX||minY>maxY)continue;
+     const xs=new Set(),ys=new Set();
+     const addX=x=>xs.add(clamp(x,minX,maxX)),addY=y=>ys.add(clamp(y,minY,maxY));
+     addX(minX);addX(maxX);addY(minY);addY(maxY);
+     addX(box.x+box.w/2-w/2);addY(box.y+box.h/2-h/2);
+     // Exact obstacle-edge candidates find slots missed by evenly spaced samples.
+     for(const b of [...blocked,...faces,box]){
+       addX(b.x-w-clearance);addX(b.x+b.w+clearance);
+       addY(b.y-h-clearance);addY(b.y+b.h+clearance);
+     }
+     for(let n=0;n<=12;n++){
+       addX(minX+(maxX-minX)*n/12);addY(minY+(maxY-minY)*n/12);
+     }
+     for(const x of xs)for(const y of ys){
+       const p={x,y,w,h},gap=distance(p,box);
+       if(gap>maxGap||blocked.some(b=>overlapArea(p,b,clearance)>0)||
+         overWatermark({x:x/width,y:y/height,w:w/width,h:h/height})>0)continue;
+       const routeGap=routePoints.length?routePoints.reduce((best,q)=>Math.min(best,Math.hypot(Math.max(0,p.x-q.x,q.x-(p.x+w)),Math.max(0,p.y-q.y,q.y-(p.y+h)))),Infinity):gap;
+       if(routePoints.length&&routeGap>maxGap+4)continue;
+       let handle;
+       const options=handles?.get(i);
+       if(options){handle=options.find(({box})=>!overlapArea(p,box,clearance));if(!handle)continue;}
+       const facePenalty=faces.reduce((sum,b)=>sum+overlapArea(p,b,4)/(w*h)*250,0);
+       const cost=2*Math.abs(gap-7)+routeGap*.6+facePenalty+.035*Math.hypot(x+w/2-box.x-box.w/2,y+h/2-box.y-box.h/2);
+       if(!best||cost<best.cost)best={i,position:p,handle,cost};
+     }
+   }
+   return best;
+ }
+ function resultHandleCenter(box,width,height,pair,placement){
+   const clamp=(value,lo,hi)=>Math.max(lo,Math.min(hi,value));
+   const half=pair?37:18,top=box.y,bottom=box.y+box.h;
+   let x=box.x+box.w/2,y=top>=39?top-21:bottom+39<=height?bottom+21:top+19;
+   if(placement==='start')x=box.x;
+   if(placement==='end')x=box.x+box.w;
+   if(placement==='left'){x=box.x-21;y=top+box.h/2;}
+   if(placement==='right'){x=box.x+box.w+21;y=top+box.h/2;}
+   if(placement==='below')y=bottom+21;
+   return {x:clamp(x,half,Math.max(half,width-half)),y:clamp(y,18,Math.max(18,height-18))};
+ }
+ function syncPhotoHints(){
+   const item=gallery.querySelector('.finisher-photo-item'),live=item?.querySelector('.finisher-live-preview');
+   const layer=live?.parentElement.querySelector('.finisher-photo-hints');
+   if(!layer)return;
+   layer.replaceChildren();
+   const frame=layer.getBoundingClientRect();
+   const {width,height}=frame;
+   if(!width||!height)return;
+   const editing=item.dataset.adjustResults==='1',mapOnly=item.dataset.adjustMode==='map';
+   const sections=(live._resultBounds||[]).flatMap((b,i)=>{
+     if(!b)return [];
+     const box=hintRect(transformedBounds(b,sectionTransform(i)),width,height);
+     return box.w>0&&box.h>0?[{i,box}]:[];
+   });
+   const hintState=photoHintState();
+   const dismissed=editing?hintState.used:hintState.opened;
+   const visibleMap=sections.find(({i})=>i===ROUTE_SECTION);
+   // Even if automatic placement cannot draw a clear map, coach the user
+   // near its suggested position so Customize Map remains discoverable.
+   const proposedMap=!visibleMap&&live._routePlacement?.bounds;
+   const proposedBox=proposedMap?hintRect(proposedMap,width,height):null;
+   const map=!dismissed.has('map')&&fields.includeRoute.checked&&
+     (visibleMap||(proposedBox&&proposedBox.w>0&&proposedBox.h>0?{i:ROUTE_SECTION,box:proposedBox}:null));
+   const showResults=!mapOnly&&isCompactLayout()&&!dismissed.has('elements');
+   const resultTargets=showResults?(live._hintStats||[]).flatMap(({i,stat,box})=>{
+     const visible=hintRect(box,width,height);
+     return visible.w>0&&visible.h>0?[{i,stat,box:visible}]:[];
+   }):[];
+   if(!map&&!resultTargets.length){
+     if(item._chooseInitialHintSection){item._chooseInitialHintSection=false;syncResultTargets(item,live);}
+     return;
+   }
+   const fixed=[];
+   if(live._creditBounds)fixed.push(hintRect(live._creditBounds,width,height));
+   const overWatermark=watermarkOverlap(markCache?.image,width,height);
+   const actionButtons=Array.from(item.querySelectorAll('.finisher-element-handle:not([hidden])'),handle=>{
+     const rect=handle.getBoundingClientRect();
+     return {x:rect.left-frame.left,y:rect.top-frame.top,w:rect.width,h:rect.height};
+   });
+   fixed.push(...actionButtons);
+   const hint=(kind,text,buttonName)=>{
+     const label=document.createElement('span');
+     label.className=editing?'finisher-photo-hint':'finisher-photo-hint finisher-preview-hint';
+     label.dataset.hintKind=kind;
+     const ring=document.createElement('span');ring.className='finisher-hint-ring';ring.setAttribute('aria-hidden','true');
+     label.append(ring);
+     if(buttonName){
+       const bold=document.createElement('strong');bold.textContent='"'+buttonName+'"';
+       label.append('Tap ',bold,text);
+     }else label.append(text);
+     layer.append(label);
+     return label;
+   };
+   const positionHint=(label,i,{x,y})=>{
+     label.dataset.hintSection=String(i);
+     label.style.left=x+'px';label.style.top=y+'px';
+   };
+   const mapLabel=map?hint('map',editing&&item._multiMode&&!item._selectedSections.has(ROUTE_SECTION)?'Tap to select':
+     editing?'Drag to move\nPinch to resize\nTwist to rotate':'\nto move, resize, recolor or rotate the map',editing?null:'Customize Map'):null;
+   const resultLabel=resultTargets.length?hint('elements',editing?(item._multiMode?'Tap to select or drag':'Drag to move'):'\nto move the results',editing?null:'Adjust Elements Position'):null;
+   // Protect every visible overlay for both hints, regardless of the active layout or edit mode.
+   const statBounds=(live._hintStats||[]).map(({box})=>hintRect(box,width,height)).filter(b=>b.w>0&&b.h>0);
+   const categoryBounds=live._hintCategoryBounds?hintRect(live._hintCategoryBounds,width,height):null;
+   const protectedBounds=[...sections.map(({box})=>box),...fixed,...statBounds,
+     ...(categoryBounds&&categoryBounds.w>0&&categoryBounds.h>0?[categoryBounds]:[])];
+   const statsObstacles=protectedBounds,mapObstacles=protectedBounds;
+   const faces=(live._hintFaces||[]).map(b=>hintRect(b,width,height)).filter(b=>b.w>0&&b.h>0);
+   const initialHandles=item._chooseInitialHintSection?new Map(sections.map(({i,box})=>{
+     const handles=['default','start','end','left','right','below'].map(placement=>{
+       const center=resultHandleCenter(box,width,height,false,placement);
+       return {placement,box:{x:center.x-16,y:center.y-16,w:32,h:32}};
+     });
+     return [i,handles];
+   })):null;
+   const targets=item._initialHintSection==null?resultTargets:resultTargets.filter(({i})=>i===item._initialHintSection);
+   const category=editing&&live._hintCategoryBounds?hintRect(live._hintCategoryBounds,width,height):null;
+   const reserved=placement=>placement?[placement.position]:[];
+   const routePoints=(live._hintRoutePoints||[]).filter(q=>q.x>=0&&q.x<=1&&q.y>=0&&q.y<=1).map(q=>({x:q.x*width,y:q.y*height}));
+   const placeClearHint=(label,targets,obstacles,other,options,maxGap)=>{
+     if(!label||!targets.length)return null;
+     const blocked=[...obstacles,...reserved(other)];
+     // Retain the fast nearby search, then look at exact obstacle edges.
+     return findHintPlacement(label,targets,width,height,blocked,overWatermark,options)||
+       fallbackHintPlacement(label,targets,width,height,blocked,overWatermark,{...options,maxGap});
+   };
+   const placeMap=(other,radius)=>placeClearHint(mapLabel,map?[map]:[],mapObstacles,other,{editing,faces,routePoints},radius);
+   const placeStats=(other,radius)=>placeClearHint(resultLabel,targets,statsObstacles,other,{editing,handles:initialHandles,category,faces},radius);
+   const labels=[mapLabel,resultLabel];
+   const setWidths=widths=>labels.forEach((label,i)=>{if(label)label.style.maxWidth=widths[i];});
+   const normalWidths=labels.map(label=>label?.style.maxWidth||'');
+   const compactWidth=Math.min(126,Math.max(94,width*.38),width-12)+'px';
+   const narrowWidth=Math.min(102,Math.max(90,width*.30),width-12)+'px';
+   const widthOptions=[normalWidths,[compactWidth,compactWidth],[narrowWidth,narrowWidth]];
+   // Also try narrowing only one hint: different gaps suit wide and tall boxes.
+   if(mapLabel&&resultLabel)widthOptions.push([normalWidths[0],compactWidth],[compactWidth,normalWidths[1]],
+     [normalWidths[0],narrowWidth],[narrowWidth,normalWidths[1]]);
+   const required=Number(!!mapLabel)+Number(!!resultLabel);
+   const pairCount=(m,r)=>Number(!!m)+Number(!!r);
+   const pairCost=(m,r)=>(m?.cost||0)+(r?.cost||0);
+   let best=null;
+   // Keep the smallest radius possible, progressively extending only when necessary.
+   search: for(const radius of [22,40,60,80]){
+     for(const widths of widthOptions){
+       setWidths(widths);
+       let m=placeMap(null,radius),r=placeStats(m,radius);
+       if(mapLabel&&resultLabel&&(!m||!r)){
+         const rr=placeStats(null,radius),mm=placeMap(rr,radius);
+         if(pairCount(mm,rr)>pairCount(m,r)||
+            (pairCount(mm,rr)===pairCount(m,r)&&pairCost(mm,rr)<pairCost(m,r))){m=mm;r=rr;}
+       }
+       const count=pairCount(m,r);
+       if(!best||count>best.count)best={m,r,widths:[...widths],count};
+       if(count===required)break search;
+     }
+   }
+   setWidths(best?.widths||normalWidths);
+   const mapPlacement=best?.m||null,result=best?.r||null;
+   // No overlapping fallback: if no nearby clear slot exists, omit the hint
+   // for this frame only. Its per-layout dismissal state is not modified.
+   if(item._chooseInitialHintSection){
+     item._chooseInitialHintSection=false;
+     item._initialHintSection=result?.i;
+     item._initialHandlePlacement=result?.handle?.placement;
+     item._activeHandleSection=result?.i;
+     syncResultTargets(item,live);
+     layer.replaceChildren();
+     return;
+   }
+   if(mapLabel){
+     if(mapPlacement){positionHint(mapLabel,ROUTE_SECTION,mapPlacement.position);}
+     else mapLabel.remove();
+   }
+   if(resultLabel){
+     if(result){positionHint(resultLabel,result.i,result.position);}
+     else resultLabel.remove();
+   }
+
+ }
+
  function syncResultTargets(item,live){
    const bounds=live._resultBounds||[],names=currentSectionNames();
    const adjusting=item.dataset.adjustResults==='1',mapOnly=item.dataset.adjustMode==='map';
    const movableIndices=adjusting?bounds.map((b,i)=>b&&(!mapOnly||i===ROUTE_SECTION)&& (i!==ROUTE_SECTION||fields.includeRoute.checked)?i:null).filter(i=>i!==null):[];
    if(mapOnly)item._activeHandleSection=ROUTE_SECTION;
-   else if(!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
+   else if(!item._chooseInitialHintSection&&!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
    const rect=live.parentElement.getBoundingClientRect();
-   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
    item.querySelectorAll('[data-result-section]').forEach(el=>{
      const i=Number(el.dataset.resultSection),b=bounds[i],name=i===ROUTE_SECTION?'Race map':names[i]||('Section '+(i+1));
      const selected=adjusting&&item._multiMode&&item._selectedSections.has(i);el.classList.toggle('is-selected',selected);el.setAttribute('aria-label',name+(i===ROUTE_SECTION?': drag, pinch or twist to rotate':': drag or pinch')+(selected?' (selected)':''));
@@ -5107,20 +5687,24 @@ for(const el of nodes){
      if(!active||!rect.width||!rect.height)return;
      // Keep the controls close to the selected section, above it whenever possible.
      // Fall back below (or just inside the edge) when there is no room above.
-     const pair=!!rotate,half=pair?37:18;
-     const cx=clamp((x+right)/2*rect.width,half,Math.max(half,rect.width-half));
-     const top=y*rect.height,bot=bottom*rect.height;
-     const cy=clamp(top>=39?top-21:bot+39<=rect.height?bot+21:top+19,18,Math.max(18,rect.height-18));
+     const pair=!!rotate;
+     const placement=item._initialHintSection===i?item._initialHandlePlacement:undefined;
+     const {x:cx,y:cy}=resultHandleCenter({x:x*rect.width,y:y*rect.height,w:(right-x)*rect.width,
+       h:(bottom-y)*rect.height},rect.width,rect.height,pair,placement);
      if(move){move.style.left=(cx+(pair?19:0))+'px';move.style.top=cy+'px';}
      if(rotate){rotate.style.left=(cx-19)+'px';rotate.style.top=cy+'px';}
    });
    if(!adjusting)hideAlignmentGuides(item);
+   queuePhotoHints();
  }
  // Move all selected sections with a common translation; pinch scales around the finger midpoint.
  function moveResultGroup(bounds,indices,before,after,factor){
    const groups=indices.filter(i=>bounds[i]).map(i=>({b:bounds[i],t:sectionTransform(i)}));
    if(!groups.length)return;
    const onlyRoute=indices.length===1&&indices[0]===ROUTE_SECTION;
+   if(indices.includes(ROUTE_SECTION)&&bounds[ROUTE_SECTION]){
+     sectionTransform(ROUTE_SECTION).baseBounds??=bounds[ROUTE_SECTION];
+   }
    const lo=Math.max(...groups.map(({t})=>.35/t.z)),hi=Math.min(...groups.map(({b,t})=>{
      const unit=transformedBounds(b,{x:0,y:0,z:1,angle:t.angle});
      return Math.min(3/t.z,onlyRoute?Math.min(1/unit.w,1/unit.h)/t.z:Infinity);
@@ -5209,12 +5793,13 @@ for(const el of nodes){
        moveResultGroup(live._resultBounds,ids,before,after,factor);
        const rect=frame.getBoundingClientRect();
        magnetResultGroup(live._resultBounds,ids,live._creditBounds,rect.width,rect.height,state);
+       if(before.x!==after.x||before.y!==after.y||factor!==1||rotation)markPhotoToolsUsed(ids);
        moved=true;render();updateAlignmentGuides(item,live,i);
      };
      const down=e=>{
        if(item.dataset.adjustResults!=='1'||(item.dataset.adjustMode==='map'&&i!==ROUTE_SECTION)||zone.hidden||e.button!==0||pointers.size>=2||(activeResultGesture&&activeResultGesture!==zone))return;
        e.preventDefault();cancelPress();clearTimeout(previewTimer);previewTimer=0;
-       if(!pointers.size){item._activeHandleSection=i;magnet={};wheelMagnet={};clearTimeout(wheelGuideTimer);moved=false;hadPinch=false;gestureIndices=indices();initial=point(e);syncResultTargets(item,live);}
+       if(!pointers.size){item._chooseInitialHintSection=false;if(item._initialHintSection!==i)item._initialHintSection=undefined;item._activeHandleSection=i;magnet={};wheelMagnet={};clearTimeout(wheelGuideTimer);moved=false;hadPinch=false;gestureIndices=indices();initial=point(e);syncResultTargets(item,live);}
        else {hadPinch=true;magnet.angleRaw=sectionTransform(i).angle||0;magnet.angleLock=null;}
        activeResultGesture=zone;pointers.set(e.pointerId,point(e));zone.classList.add('is-moving');
        updateAlignmentGuides(item,live,i);
@@ -5278,7 +5863,9 @@ for(const el of nodes){
      moveHandle.addEventListener('keydown',e=>{
        const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
        if(!d||moveHandle.hidden||activeResultGesture)return;e.preventDefault();const r=frame.getBoundingClientRect(),step=e.shiftKey?10:2;
-       moveResultGroup(live._resultBounds,indices(),{x:0,y:0},{x:d[0]*step/Math.max(1,r.width),y:d[1]*step/Math.max(1,r.height)},1);render(true);hideAlignmentGuides(item);
+       const ids=indices();
+       moveResultGroup(live._resultBounds,ids,{x:0,y:0},{x:d[0]*step/Math.max(1,r.width),y:d[1]*step/Math.max(1,r.height)},1);
+       markPhotoToolsUsed(ids);render(true);hideAlignmentGuides(item);
      });
      if(i===ROUTE_SECTION){
        // A separate preview-only handle lets a single finger rotate the map.
@@ -5428,19 +6015,51 @@ for(const el of nodes){
      const pc=document.createElement('canvas');session.previewCanvas=pc;
      const units=Math.max(1,Math.min(300,Math.floor(g.outputWidth/g.rw)));
      pc.width=units*g.rw;pc.height=units*g.rh;
-     pc.setAttribute('aria-label','Crop preview. Drag to reposition or pinch to zoom.');
+     pc.tabIndex=0;
+     pc.setAttribute('aria-label','Photo crop preview. Drag or use arrow keys to reposition. Pinch, scroll, or use plus and minus to zoom.');
      const pos={x:.5,y:.5,zoom:1,...cropPositions[index]};
      let paintFrame=0;
      const redraw=()=>{if(paintFrame)return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(current())drawPhoto(picture,mark,pos,pc);});};
      session.redraw=redraw;
      syncCompactUi();
      const controls=document.createElement('div');controls.className='finisher-crop-controls';
-     const reset=document.createElement('button');reset.type='button';reset.setAttribute('data-reset-crop','');reset.textContent='Reset Position';reset.onclick=()=>{Object.assign(pos,{x:.5,y:.5,zoom:1});redraw();};
+     const reset=document.createElement('button');reset.type='button';reset.setAttribute('data-reset-crop','');reset.textContent='Reset Position';
      const apply=document.createElement('button');apply.type='button';apply.setAttribute('data-apply-crop','');apply.textContent='Apply Position';
      apply.onclick=()=>{if(!current())return;cropPositions[index]={...pos};cropFocusIndex=index;closeCropEditor();render(true);};
-     const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Tap “Apply Position” before saving your photo.';
-     controls.append(reset,apply);panel.append(controls,saveHint,pc);
+     const stage=document.createElement('div');stage.className='finisher-crop-stage';
+     const coach=document.createElement('div');coach.className='finisher-crop-coach';
+     const cropHintState=photoHintState();
+     coach.hidden=cropHintState.cropPinch;
+     coach.innerHTML='<div class="finisher-crop-gesture" aria-hidden="true"><span class="finisher-pinch-arrow"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-arrow"></span></div><strong>Pinch to zoom</strong>';
+     stage.append(pc,coach);
+     const centerPoint={x:.5,y:.5};
+     function dismissCropCoach(){
+       cropHintState.cropPinch=true;
+       coach.hidden=true;
+     }
+     function adjustCrop(zoom,from,to){
+       const next=cropGesture(picture.naturalWidth,picture.naturalHeight,pos,zoom,from,to);
+       if(Math.abs(next.zoom-pos.zoom)>1e-6)dismissCropCoach();
+       Object.assign(pos,next);
+       redraw();
+     }
+     const directions={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0]};
+     pc.addEventListener('keydown',e=>{
+       const d=directions[e.key];
+       if(d){
+         e.preventDefault();
+         const {width,height}=pc.getBoundingClientRect();
+         if(width&&height)adjustCrop(pos.zoom,centerPoint,{x:.5+d[0]*18/width,y:.5+d[1]*18/height});
+       }else if(['+','=','-','_'].includes(e.key)){
+         e.preventDefault();
+         const step=['+','='].includes(e.key)? .2 : -.2;
+         adjustCrop(pos.zoom+step,centerPoint,centerPoint);
+       }
+     });
+     reset.onclick=()=>{Object.assign(pos,{x:.5,y:.5,zoom:1});redraw();};
+     controls.append(reset,apply);panel.append(controls,stage);
      const pointers=new Map();
+     let pinchStartSpan=0;
      const gesture=()=>{
        const pts=Array.from(pointers.values()).slice(0,2);
        if(!pts.length)return null;
@@ -5451,6 +6070,7 @@ for(const el of nodes){
      pc.addEventListener('pointerdown',e=>{
        if(e.button!==0||pointers.size>=2)return;
        e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+       if(pointers.size===2)pinchStartSpan=gesture().span;
        try{pc.setPointerCapture(e.pointerId);}catch{}
      });
      pc.addEventListener('pointermove',e=>{
@@ -5458,16 +6078,17 @@ for(const el of nodes){
        e.preventDefault();const before=gesture();
        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=gesture();
        const rect=pc.getBoundingClientRect();if(!rect.width||!rect.height)return;
-       const z=before.span>1&&after.span>1?pos.zoom*after.span/before.span:pos.zoom;
-       Object.assign(pos,cropGesture(picture.naturalWidth,picture.naturalHeight,pos,z,local(before,rect),local(after,rect)));
-       redraw();
+       const pinch=before.span>1&&after.span>1;
+       if(!cropHintState.cropPinch&&pinch&&Math.abs(after.span-pinchStartSpan)>=5)dismissCropCoach();
+       const z=pinch?pos.zoom*after.span/before.span:pos.zoom;
+       adjustCrop(z,local(before,rect),local(after,rect));
      });
      for(const event of ['pointerup','pointercancel','lostpointercapture'])pc.addEventListener(event,e=>pointers.delete(e.pointerId));
      // Mouse/trackpad users can zoom directly over the preview without buttons.
      pc.addEventListener('wheel',e=>{
        e.preventDefault();const rect=pc.getBoundingClientRect();if(!rect.width||!rect.height)return;
        const anchor=local({x:e.clientX,y:e.clientY},rect);
-       Object.assign(pos,cropGesture(picture.naturalWidth,picture.naturalHeight,pos,pos.zoom*Math.exp(-e.deltaY*.002),anchor,anchor));redraw();
+       if(e.deltaY)adjustCrop(pos.zoom*Math.exp(-e.deltaY*.002),anchor,anchor);
      },{passive:false});
      pc.addEventListener('contextmenu',e=>e.preventDefault());
      redraw();
@@ -5489,47 +6110,55 @@ for(const el of nodes){
    const angleHint=document.createElement('div');angleHint.className='finisher-angle-hint';angleHint.hidden=true;angleHint.setAttribute('aria-hidden','true');
    frame.append(image,live,...guideV,...guideH,spacing,angleHint);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
    setupResultGestures(frame,live,item);
-   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!item.isConnected){ro.disconnect();return;}if(item.dataset.adjustResults==='1')syncResultTargets(item,live);});ro.observe(frame);}
+   const hints=document.createElement('div');hints.className='finisher-photo-hints';
+   hints.setAttribute('aria-hidden','true');frame.append(hints);
+   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!item.isConnected){ro.disconnect();return;}syncResultTargets(item,live);});ro.observe(frame);}
    const controls=document.createElement('div');controls.className='finisher-result-controls';
    const adjustResults=document.createElement('button');adjustResults.type='button';adjustResults.className='finisher-results-adjust';adjustResults.textContent='Adjust Elements Position';
    const customizeMap=document.createElement('button');customizeMap.type='button';customizeMap.className='finisher-map-open';customizeMap.textContent='Customize Map';
    const resetResults=document.createElement('button');resetResults.type='button';resetResults.className='finisher-results-reset';resetResults.textContent='Reset Elements';
    const multi=document.createElement('button');multi.type='button';multi.className='finisher-results-multi';multi.textContent='Select Multiple Elements';multi.setAttribute('aria-pressed','false');
-   const multiHint=document.createElement('p');multiHint.className='finisher-multi-hint';multiHint.hidden=true;
-   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.setAttribute('aria-live','polite');
+   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Long-press the photo to save it.';
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
      const compact=isCompactLayout(),adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
-     const cropping=activeCrop?.image===image,hasRoute=!!routeFile()&&fields.includeRoute.checked;
+     const cropping=activeCrop?.image===image,hasRoute=!!routeFile();
      controls.hidden=cropping||(!compact&&!hasRoute&&!adjusting);
      controls.classList.toggle('is-adjusting',adjusting);controls.classList.toggle('is-map-adjusting',mapOnly);
      customizeMap.hidden=adjusting||cropping||!hasRoute;
      adjust.hidden=adjusting||cropping;
-     saveHint.hidden=cropping||(!adjusting&&!iosDevice);
-     saveHint.textContent=adjusting?'Tap “Apply Adjustments” before saving your photo.':iosDevice?'Long-press the photo to save it.':'';
+     saveHint.hidden=cropping||adjusting||!iosDevice;
      adjustResults.hidden=!compact&&!adjusting;
      for(const el of item.querySelectorAll('.finisher-photo-download,[data-preview-share]'))el.hidden=adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
      resetResults.hidden=!adjusting;resetResults.textContent=mapOnly?'Reset Map':'Reset Elements';
      if(!adjusting||mapOnly){item._multiMode=false;item._selectedSections.clear();}
      multi.hidden=!adjusting||mapOnly;multi.setAttribute('aria-pressed',String(item._multiMode));multi.textContent=item._multiMode?'Multi-select: '+item._selectedSections.size+' selected':'Select Multiple Elements';
-     multiHint.hidden=!adjusting||mapOnly||!item._multiMode;multiHint.textContent='Tap sections to select or deselect. Drag or pinch a selected section to move or resize the group.';
      frame.classList.toggle('is-adjusting',adjusting);
      adjustResults.classList.toggle('is-active',adjusting);
      adjustResults.textContent=adjusting?'Apply Adjustments':'Adjust Elements Position';
      syncResultTargets(item,live);
    };
    function setAdjustmentMode(mode){
+     const hintState=photoHintState();
+     if(mode)hintState.opened.add(mode);
+     item._initialHintSection=undefined;
+     item._chooseInitialHintSection=mode==='elements'&&!hintState.used.has('elements');
      item.querySelectorAll('[data-result-section],[data-map-rotate-handle],[data-result-move-handle]').forEach(el=>el._cancelGesture?.());activeResultGesture=null;hideAlignmentGuides(item);
      item.dataset.adjustMode=mode;item.dataset.adjustResults=mode?'1':'0';item._activeHandleSection=mode==='map'?ROUTE_SECTION:undefined;
      item._multiMode=false;item._selectedSections.clear();
-     syncCompactUi();render(true);
+     syncCompactUi();render(true);showPhotoHints();
    }
    item._exitMapMode=()=>{if(item.dataset.adjustMode==='map')setAdjustmentMode('');};
-   customizeMap.onclick=()=>{if(routeFile()&&fields.includeRoute.checked&&!activeCrop&&!resultsEditing())setAdjustmentMode('map');};
+   customizeMap.onclick=()=>{
+     if(!routeFile()||activeCrop||resultsEditing())return;
+     fields.includeRoute.checked=true;
+     if(routeError)cancelRouteLoad();
+     setAdjustmentMode('map');
+   };
    adjustResults.onclick=()=>{if(activeCrop)return;if(item.dataset.adjustResults==='1')setAdjustmentMode('');else if(isCompactLayout())setAdjustmentMode('elements');};
    resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},()=>({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
-   controls.append(resetResults,adjustResults,multi,multiHint,customizeMap);item.append(controls);
+   controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
    adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
    if(!iosDevice){
@@ -5554,7 +6183,7 @@ for(const el of nodes){
    const live=item.querySelector('.finisher-live-preview');
    const units=Math.max(1,Math.min(400,Math.floor(g.outputWidth/g.rw)));
    if(live.width!==units*g.rw||live.height!==units*g.rh){live.width=units*g.rw;live.height=units*g.rh;}
-   live._resultBounds=[];live._creditBounds=null;drawPhoto(image,mark,cropPositions[index],live);syncResultTargets(item,live);item._syncResultControls?.();
+   drawPhoto(image,mark,cropPositions[index],live);syncRouteControls();item._syncResultControls?.();
    live.hidden=false;setPreviewDirty(true);
    return item;
  }
@@ -5571,6 +6200,7 @@ for(const el of nodes){
    item.jpegBlob=blob;
    const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
    const editing=item.dataset.adjustResults==='1';image.hidden=editing;live.hidden=!editing;setPreviewDirty(editing);
+   queuePhotoHints();
  }
  function appendPhotoError(){
    if(gallery.querySelector('[data-photo-index]'))return;
@@ -5604,12 +6234,18 @@ for(const el of nodes){
    const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture&&!resultsEditing();
    try{
      const image=await cachedPhoto(file);if(!stillCurrent())return;
-     const mark=await getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision);if(!stillCurrent())return;
+     const automaticMap=fields.includeRoute.checked&&routeGeometry&&!sectionTransform(ROUTE_SECTION).baseBounds;
+     if(automaticMap&&!photoFaces.has(image))status.textContent='Positioning race map…';
+     const [mark]=await Promise.all([
+       getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision),
+       automaticMap?findPhotoFaces(image):null
+     ]);if(!stillCurrent())return;
      if(mark){watermarkAvailable=true;syncWatermarkOption();}
      const item=paintLive(image,mark);
+     const placement=item.querySelector('.finisher-live-preview')._routePlacement;
      const geometry=cropGeometry(image.naturalWidth,image.naturalHeight);
      canvas.width=geometry.outputWidth;canvas.height=geometry.outputHeight;
-     drawPhoto(image,mark,cropPositions[0]);
+     drawPhoto(image,mark,cropPositions[0],canvas,placement);
      let src,blob=null;
      // Preserve the full-resolution data JPEG for native iOS long-press saving.
      if(iosDevice)src=currentJpeg();
@@ -5638,15 +6274,11 @@ for(const el of nodes){
  const iosDevice=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const androidDevice=/Android/i.test(ua);
  // iOS retains long-press only; desktop gets an individual JPEG download link.
- const previewHint=form.querySelector('[data-preview-hint]');
- previewHint.hidden=false;
  function resultsEditing(){return !!gallery.querySelector('[data-adjust-results="1"]');}
  function syncCompactUi(){
    const compact=isCompactLayout();
    compactOptionsWrap.hidden=!compact;syncRouteControls();
    if(compactGradientValue)compactGradientValue.textContent=(fields.compactGradientOpacity?.value||'0')+'%';
-   previewHint.textContent=activeCrop?(activeCrop.previewCanvas?'Drag with one finger. Pinch with two fingers to zoom in or out. The watermark and results stay fixed.':'Loading photo position editor…'):mapEditing()?(fields.includeRoute.checked?'Drag the map or Move button to move it. Pinch to resize. Twist with two fingers or drag the Rotate button to rotate.':'Enable Include race map to move, resize or rotate the map.'):compact?(resultsEditing()?'Tap an element to show its Move button. Drag to move or pinch to resize. The map can also rotate.':'Use Adjust Elements Position to move, resize or multi-select sections.'):'';
-   previewHint.hidden=!previewHint.textContent;
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>item._syncResultControls?.());
  }
  syncCompactUi();
@@ -5938,7 +6570,7 @@ for(const el of nodes){
    if(!compactIcons[key])return;
    ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(compactIcons[key]));ctx.restore();
  }
- function drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,layout){
+ function drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,layout,drawManualRoute){
    const name=fields.runner.value.trim().toUpperCase(), dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
    const chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
@@ -5955,7 +6587,8 @@ for(const el of nodes){
    const line=(value,x,y,size,weight=400,limit=width,color=compactTextColor)=>{if(!value)return;ctx.font=font(size,weight);ctx.fillStyle=color;ctx.fillText(String(value),x,y,Math.max(1,limit));};
    const rowUnitsForStat=stat=>stat.sub?68:56;
    const blockHeightUnits=list=>list.reduce((sum,stat)=>sum+rowUnitsForStat(stat),0)+(list.length?6:0);
-   const listWidthUnits=list=>Math.max(...list.map(stat=>Math.max(15,measure(stat.label,10),measure(stat.value,16,800),measure(stat.sub||'',9))),0);
+   const statWidth=stat=>Math.max(15,measure(stat.label,10),measure(stat.value,16,800),measure(stat.sub||'',9));
+   const listWidthUnits=list=>Math.max(...list.map(statWidth),0);
    const fitGroups=(groups,gapUnits=24)=>{
      const gap=gapUnits*v;const maxFactor=layout==='compact-horizontal'?.92:.82;
      let widths=groups.map(g=>Math.max(34*v,listWidthUnits(g)+6*v));
@@ -5988,14 +6621,26 @@ for(const el of nodes){
      ctx.save();ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.restore();
    }
    if(watermark&&fields.includeWatermark.checked){const factor=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*factor,mh=watermark.naturalHeight*factor;ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
-   drawRaceRoute(ctx,w,h);
+   drawManualRoute?.();
+   const hintStats=ctx.canvas.classList.contains('finisher-live-preview')?ctx.canvas._hintStats:null;
    const drawStatList=(sectionIndex,list,x,y,maxWidth)=>{
      if(!list.length)return {width:0,height:0};
      const sectionHeight=blockHeightUnits(list)*v;
      const sectionWidth=Math.min(maxWidth||width,Math.max(listWidthUnits(list),26*v));
      beginResultSection(ctx,sectionIndex,w,h,x,y,sectionWidth,sectionHeight);
      let yy=y;
-     list.forEach(stat=>{compactIcon(ctx,stat.icon,x,yy,13*v,compactTextColor);line(stat.label,x,yy+23*v,10,400,maxWidth);line(stat.value,x,yy+40*v,16,800,maxWidth);if(stat.sub)line(stat.sub,x,yy+53*v,9,400,maxWidth);yy+=rowUnitsForStat(stat)*v;});
+     for(const stat of list){
+       compactIcon(ctx,stat.icon,x,yy,13*v,compactTextColor);
+       line(stat.label,x,yy+23*v,10,400,maxWidth);
+       line(stat.value,x,yy+40*v,16,800,maxWidth);
+       if(stat.sub)line(stat.sub,x,yy+53*v,9,400,maxWidth);
+       if(hintStats){
+         const rowWidth=Math.max(13*v,Math.min(maxWidth||width,statWidth(stat)));
+         const {a,d,e,f}=ctx.getTransform();
+         hintStats.push({i:sectionIndex,stat:stat.raw,box:{x:(a*x+e)/w,y:(d*yy+f)/h,w:a*rowWidth/w,h:d*(stat.sub?56:43)*v/h}});
+       }
+       yy+=rowUnitsForStat(stat)*v;
+     }
      endResultSection(ctx);
      return {width:sectionWidth,height:sectionHeight};
    };
@@ -6003,6 +6648,10 @@ for(const el of nodes){
    beginResultSection(ctx,0,w,h,left,top,identityWidth,identityUnits*v-5*v);
    let y=top;
    const bw=Math.min(width,measure(badge,11,700)+30*v),bh=21*v;
+   if(hintStats){
+     const {a,d,e,f}=ctx.getTransform();
+     ctx.canvas._hintCategoryBounds={x:(a*left+e)/w,y:(d*y+f)/h,w:a*bw/w,h:d*bh/h};
+   }
    ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();ctx.moveTo(left+bh/2,y);ctx.arcTo(left+bw,y,left+bw,y+bh,bh/2);ctx.arcTo(left+bw,y+bh,left,y+bh,bh/2);ctx.arcTo(left,y+bh,left,y,bh/2);ctx.arcTo(left,y,left+bw,y,bh/2);ctx.closePath();ctx.fill();
    compactIcon(ctx,'route',left+6*v,y+4*v,13*v,categoryTextColor);line(badge,left+23*v,y+14.5*v,11,700,bw-29*v,categoryTextColor);
    y+=26*v;
@@ -6043,13 +6692,17 @@ for(const el of nodes){
    if(creditOptions.x!==0){const before=align==='left'?0:align==='center'?creditWidth/2:creditWidth;cx=Math.max(before,Math.min(w-creditWidth+before,cx));}if(creditOptions.y!==0)cy=Math.max(creditSize*v,Math.min(h-2*v,cy));
    ctx.save();ctx.textAlign=align;
    line(credit,cx,cy,creditSize,700,creditWidth);
-   if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=creditAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);
+   if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);
    ctx.restore();
  }
- function drawPhoto(picture,watermark,crop,target=canvas) {
+ function drawPhoto(picture,watermark,crop,target=canvas,placement=null) {
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
    const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
+   target._resultBounds=[];target._creditBounds=null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
+   const hasRoute=fields.includeRoute.checked&&routeGeometry;
+   const manualRoute=hasRoute&&sectionTransform(ROUTE_SECTION).baseBounds;
+   const drawRoute=hasRoute?()=>drawRaceRoute(ctx,w,h,watermark,routeFaceBounds(picture,source),placement):null;
    ctx.drawImage(picture,source.x,source.y,source.width,source.height,0,0,w,h);
    const landscape=w>h;
    const {baseU,u}=resultsOverlayUnits(w,h,landscape,resultsScales);
@@ -6062,7 +6715,11 @@ for(const el of nodes){
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
-   if(fields.resultsLayout.value!=='classic'){drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,fields.resultsLayout.value);return;}
+   if(fields.resultsLayout.value!=='classic'){
+     drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,fields.resultsLayout.value,manualRoute?drawRoute:null);
+     if(!manualRoute)drawRoute?.();
+     return;
+   }
    const name=fields.runner.value.trim().toUpperCase(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
    const creditOptions=footerOptions[landscape?'landscape':'portrait'];
@@ -6086,7 +6743,7 @@ for(const el of nodes){
      const mw=watermark.naturalWidth*factor,mh=watermark.naturalHeight*factor;
      ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);
    }
-   drawRaceRoute(ctx,w,h);
+   if(manualRoute)drawRoute();
    const font=size=>size*u+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';
    const line=(value,x,y,size,limit=width,color='#fff')=>{
      ctx.font=font(size); ctx.fillStyle=color; ctx.fillText(value,x,y,limit);
@@ -6198,8 +6855,9 @@ for(const el of nodes){
    ctx.save();
    ctx.textAlign=align;
    line(credit,creditX,creditBaseline,creditSize,creditWidth);
-   if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=creditAlignmentBounds(ctx,credit,creditX,creditBaseline,creditWidth,w,h,creditSize*u);
+   if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,creditX,creditBaseline,creditWidth,w,h,creditSize*u);
    ctx.restore();
+   if(!manualRoute)drawRoute?.();
  }
  function normalizedKey(text) {
   return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
@@ -6511,6 +7169,7 @@ function placement(value){
    const files=Array.from(fields.photo.files||[]);
    clearPreview();
    selectedPhotos=files.slice(0,MAX_PHOTOS);
+   photoHintStates.clear();
    cropPositions=selectedPhotos.map(()=>({x:.5,y:.5,zoom:1}));cropFocusIndex=null;
    selectionNote=files.length>MAX_PHOTOS?'Only the first photo was selected.':'';
    watermarkAvailable=false;markCache=null;syncWatermarkOption();
