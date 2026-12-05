@@ -1,4 +1,44 @@
-[
+[{
+    "nameP": "McDonald's Stripes Run",
+    "locationP": "Mall of Asia",
+    "dateP": "December 6, 2026",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "finisherFields": [
+      "distance"
+
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "",
+    "categoryColor": "#FDB815",
+    "categoryTextColor": "#572438",
+"routeGpx": {
+  "1KM": "2026 Stripes Run 1KM.gpx",
+  "1KM Duo Stripes": "2026 Stripes Run 1KM Duo Stripes.gpx",
+  "1KM Fur Stripes": "2026 Stripes Run 1KM Fur Stripes.gpx",
+  "3KM": "2026 Stripes Run 3KM.gpx",
+  "3KM Family Stripes": "2026 Stripes Run 3KM Family Stripes.gpx",
+  "5KM": "2026 Stripes Run 5KM.gpx",
+  "10KM": "2026 Stripes Run 10KM.gpx",
+  "15KM": "2026 Stripes Run 15KM.gpx"
+},
+"watermarkPosition": "upper-left",
+"watermarkToggleEdge": "Right",
+"watermarkPortraitDark": "",
+"watermarkLandscapeDark": "",
+"watermarkPortraitWhite": "",
+"watermarkLandscapeWhite": "",
+"personalizationMode": "fun-run",
+"personalizationStatus": "in-progress",
+"photoStatus": "in-progress",
+"notesP": "Pending Photos and Customization",
+"resultsStatus": "Pending",
+"resultsURL": ""
+  },
       {
     "nameP": "Xiaomi Pop Run",
     "locationP": "Parqal, Paranaque",
