@@ -1,4 +1,45 @@
-[{
+[
+          {
+    "nameP": "National MILO Marathon - Finals",
+    "locationP": "Clark Parade Grounds, Pampanga",
+    "dateP": "December 6, 2026",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "",
+    "categoryColor": "#078230",
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+  "5KM": "",
+  "10KM": ""
+    },
+    "watermarkPosition": "upper-left",
+"watermarkToggleEdge": "Right",
+"watermarkPortraitDark": "2026 Milo Portrait.png",
+"watermarkLandscapeDark": "2026 Milo Landscape.png",
+"watermarkPortraitWhite": "",
+"watermarkLandscapeWhite": "",
+ "personalizationStatus": "in-progress",
+    "photoStatus": "in-progress",
+    "notesP": "Pending Photos and Customization",
+    "resultsStatus": "Pending",
+    "resultsURL": ""
+  },
+    {
     "nameP": "McDonald's Stripes Run",
     "locationP": "Mall of Asia",
     "dateP": "December 6, 2026",
