@@ -27,6 +27,10 @@
         backgroundMusic: false
       });
       document.documentElement.classList.toggle('pixhero-bt21-overlay-enabled', window.PIXHERO_OPENING_MEDIA.bt21Overlay);
+      // Set to true to restore the Humble Runner name/email photo-access form.
+      window.PIXHERO_PHOTO_ACCESS = Object.freeze({
+        humbleRunnerPopup: false
+      });
     </script>
     <title>Race Results & Photos</title>
     <style id="pixhero-app-only-features">html:not(.pixhero-app-mode) #filtersContainer {display:none!important}</style>
@@ -3399,6 +3403,8 @@ function renderRaces() {
 
 			const newPhotoStatus = String(photo.photoStatus || '').trim().toLowerCase();
 			const hasPhotoStatusFlow = newPhotoStatus === 'in-progress' || newPhotoStatus === 'available';
+            let statusPhotographerName = 'Official Photographers';
+            let statusPhotographerUrl = '';
 
 			// Title
 			if (photo.listOfPhotogs && Array.isArray(photo.listOfPhotogs) && photo.listOfPhotogs.length > 0) {
@@ -3436,7 +3442,7 @@ if (notesP) {
 				  'CN Creatives': 4,
 				  'AR Sports PH': 5,
 				  'Genuine Sole': 7,
-				  'Humble Runner': 6,
+				  'Humble Runner': -3,
 				  'PH Running Overload': 8,
 				  'Pinoy Fitness': 9,
 				  'Bicolano Runner': 10,
@@ -3456,7 +3462,7 @@ if (notesP) {
 				return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 			  });
 
-              // The crimson button replaces legacy entries covered by its destination.
+              // Use the actual photographer name for the gated photo album.
               // Retain a distinct Humble Runner album when an Official album also exists.
               const photographerKey = p => String(p.raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
               const canonicalPhotoUrl = value => {
@@ -3468,9 +3474,17 @@ if (notesP) {
               };
               const officialAlbum = photographerItems.find(p => photographerKey(p) === 'official photographers' && canonicalPhotoUrl(p.url));
               const officialAlbumUrl = officialAlbum ? canonicalPhotoUrl(officialAlbum.url) : '';
+              const humbleAlbums = photographerItems.filter(p => p.name === 'Humble Runner');
+              const humbleAlbum = humbleAlbums.find(p => canonicalPhotoUrl(p.url)) || humbleAlbums[0];
+              if (!officialAlbumUrl && humbleAlbum) {
+                statusPhotographerName = 'Humble Runner';
+                statusPhotographerUrl = canonicalPhotoUrl(humbleAlbum.url);
+              } else {
+                statusPhotographerUrl = officialAlbumUrl;
+              }
               const visiblePhotographerItems = hasPhotoStatusFlow ? photographerItems.filter(p => {
                 if (photographerKey(p) === 'official photographers') return false;
-                if (photographerKey(p).replace(/\s/g, '') === 'humblerunner') {
+                if (p.name === 'Humble Runner') {
                   const humbleUrl = canonicalPhotoUrl(p.url);
                   return Boolean(officialAlbumUrl && humbleUrl && humbleUrl !== officialAlbumUrl);
                 }
@@ -3544,7 +3558,7 @@ if (photographersNote) {
 			  leftWrap.appendChild(photographersContainer);
 			}
 
-            // Opt-in race photo flow; render one crimson Official Photographers button.
+            // Opt-in race photo flow; display the selected photographer and its existing color.
             if (hasPhotoStatusFlow) {
               let newPhotogsContainer = leftWrap.querySelector('.flex.flex-wrap');
               if (!newPhotogsContainer) {
@@ -3558,12 +3572,29 @@ if (photographersNote) {
               }
               const officialButton = document.createElement('button');
               officialButton.type = 'button';
-              officialButton.className = 'photographer-button photographer-official-status mr-1 mb-1.5';
-              officialButton.textContent = 'Official Photographers';
+              const statusPhotographerClass = statusPhotographerName === 'Humble Runner'
+                ? getPhotographerClass(statusPhotographerName) : 'photographer-official-status';
+              officialButton.className = `photographer-button ${statusPhotographerClass} mr-1 mb-1.5`;
+              officialButton.textContent = statusPhotographerName;
               officialButton.addEventListener('click', () => {
-                window.openRaceNotification(photo, 'photos', newPhotoStatus);
+                if (statusPhotographerName === 'Humble Runner' && !window.PIXHERO_PHOTO_ACCESS.humbleRunnerPopup) {
+                  // Bypass the form and notification API while direct access is enabled.
+                  if (!statusPhotographerUrl) {
+                    window.alert('The race photo link is not available yet. Please try again later.');
+                    return;
+                  }
+                  try { sessionStorage.setItem('scrollY', String(window.scrollY)); } catch {}
+                  window.location.assign(statusPhotographerUrl);
+                  return;
+                }
+                window.openRaceNotification(photo, 'photos', newPhotoStatus, statusPhotographerUrl);
               });
-              newPhotogsContainer.appendChild(officialButton);
+              // Keep Humble Runner first in both direct-link and photo-access modes.
+              if (statusPhotographerName === 'Humble Runner') {
+                newPhotogsContainer.prepend(officialButton);
+              } else {
+                newPhotogsContainer.appendChild(officialButton);
+              }
             }
 
 			// Results button below photographers
@@ -7592,7 +7623,6 @@ function placement(value){
 <label>Full name *<input type="search" name="lookupQuery" autocomplete="name" maxlength="90" required placeholder="Enter the full name you used upon registration"></label>
 <label>Email address *<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="Enter email address"></label>
 <button type="submit" data-find disabled>Find my race photos</button>
-<p class="finisher-collection-note" data-purpose></p>
 <div data-feedback role="status" aria-live="polite" aria-atomic="true"></div>
 <template data-notification-success-template>
 <img class="notification-runner" alt="" aria-hidden="true" width="118" height="86" decoding="sync">
@@ -7640,7 +7670,7 @@ function placement(value){
   name.addEventListener('input',clearInputFeedback);email.addEventListener('input',clearInputFeedback);
   form.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(dialog.open)return;session++;current=null;busy=false;completed=false;form.reset();message('');update();});
-  window.openRaceNotification=(photo,kind,status)=>{
+  window.openRaceNotification=(photo,kind,status,selectedPhotoUrl)=>{
     // Pending personalization uses the same app-only access rule as the editor.
     if(kind==='results' && !window.canAccessFinisherPersonalization()){
       window.openFinisherAppPrompt();
@@ -7651,13 +7681,10 @@ function placement(value){
     const raceDate=String(photo.dateP||'').trim();
     const displayDate=raceDate?formatDate(raceDate):'';
     const label=[raceName,displayDate].filter(Boolean).join('  ·  ');
-    current={raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,url:kind==='photos'?photoDestination(photo):''};
+    current={raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,url:kind==='photos'?(selectedPhotoUrl === undefined ? photoDestination(photo) : safeUrl(selectedPhotoUrl)):''};
     dialog.querySelector('h2').textContent=kind==='photos'?'RACE PHOTOS':'PERSONALIZE MY PHOTO';
     form.querySelector('[data-event]').textContent=label;
     find.textContent=kind==='photos'?'Find my race photos':'Find my result';
-    const purpose=form.querySelector('[data-purpose]');
-    purpose.hidden=status==='in-progress';
-    purpose.textContent=purpose.hidden?'':'Your name and email will be recorded to help manage access to race photos.';
     update();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   };
   form.addEventListener('submit',async e=>{
