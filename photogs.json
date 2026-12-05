@@ -23,10 +23,13 @@
     "resultsCsv": "",
     "categoryColor": "#078230",
     "categoryTextColor": "#FFFFFF",
-    "routeGpx": {
-  "5KM": "",
-  "10KM": ""
-    },
+"routeGpx": {
+  "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
+  "5KM": "2026 MILO National Marathon Finals 5KM.gpx",
+  "10KM": "2026 MILO National Marathon Finals 10KM.gpx",
+  "21KM": "2026 MILO National Marathon Finals 21KM.gpx",
+  "42KM": "2026 MILO National Marathon Finals 42KM.gpx"
+},
     "watermarkPosition": "upper-left",
 "watermarkToggleEdge": "Right",
 "watermarkPortraitDark": "2026 Milo Portrait.png",
