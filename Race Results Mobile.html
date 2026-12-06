@@ -3580,7 +3580,8 @@ if (photographersNote) {
               officialButton.className = `photographer-button ${statusPhotographerClass} mr-1 mb-1.5`;
               officialButton.textContent = statusPhotographerName;
               officialButton.addEventListener('click', () => {
-                if (statusPhotographerName === 'Humble Runner' && !window.PIXHERO_PHOTO_ACCESS.humbleRunnerPopup) {
+                if ((statusPhotographerName === 'Official Photographers' && newPhotoStatus === 'available') ||
+                    (statusPhotographerName === 'Humble Runner' && !window.PIXHERO_PHOTO_ACCESS.humbleRunnerPopup)) {
                   // Bypass the form and notification API while direct access is enabled.
                   if (!statusPhotographerUrl) {
                     window.alert('The race photo link is not available yet. Please try again later.');
