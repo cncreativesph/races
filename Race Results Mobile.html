@@ -1797,6 +1797,13 @@ function showNavLoader(){
   const toggleFiltersButton = document.getElementById('toggleFiltersButton');
   const filtersContainer = document.getElementById('filtersContainer');
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
+  // Set to true when Android personalization is ready for release.
+  const ALLOW_ANDROID_PERSONALIZATION = false;
+  function isAndroidPersonalizationRestricted() {
+    const root = document.documentElement;
+    return !ALLOW_ANDROID_PERSONALIZATION &&
+      root.classList.contains('pixhero-app-mode') && root.dataset.pixheroDevice === 'android';
+  }
   // TEMPORARY: allow the normal editor for in-progress personalization. Set false to restore notifications.
   const ALLOW_PENDING_PERSONALIZATION = false;
   // TEMPORARY: allow desktop-browser testing of the McDonald's Stripes Run only,
@@ -3669,11 +3676,8 @@ if (photographersNote) {
   resultsButton.prepend(icon);
   resultsAction.appendChild(resultsButton);
   }
-  // Temporary Android restriction: set to false to restore personalization on Android.
-  const hidePersonalizationOnAndroid = true;
-  const isAndroidPlatform = /Android/i.test(navigator.userAgent || '') ||
-    /Android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '');
-  // Show the browser download prompt for CSV-enabled races; preserve the Android app restriction.
+  // Display the same eligible personalization buttons on all platforms.
+  // The access gate shows the coming-soon prompt for Android app users.
   const pendingPersonalization = String(photo.personalizationStatus || '').trim().toLowerCase() === 'in-progress';
   const isDesktopBrowserTest = !APP_FEATURES_ENABLED &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') &&
@@ -3684,8 +3688,8 @@ if (photographersNote) {
     String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run';
   const funRunAvailable = String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run' &&
     String(photo.personalizationStatus || '').trim().toLowerCase() === 'available';
-  const showFinisherPhoto = pendingPersonalization || (!(APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform) &&
-    (funRunAvailable || (typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '')));
+  const showFinisherPhoto = pendingPersonalization || funRunAvailable ||
+    (typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '');
   if (showFinisherPhoto) {
     const finisherButton = document.createElement('button');
     finisherButton.type = 'button';
@@ -3702,7 +3706,11 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
-      if (pendingPersonalization && ((!ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) || (APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform))) {
+      if (isAndroidPersonalizationRestricted()) {
+        window.openFinisherAppPrompt();
+        return;
+      }
+      if (pendingPersonalization && !ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) {
         window.openRaceNotification(photo, 'results', 'in-progress'); return;
       }
       openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
@@ -4890,13 +4898,18 @@ for(const el of nodes){
   prompt.querySelector('[data-close]').addEventListener('click', () => prompt.close());
   window.openFinisherAppPrompt = () => {
     const device = document.documentElement.dataset.pixheroDevice;
-    message.textContent = device === 'desktop'
-      ? 'Download the PixHero app on your mobile device to use this feature.'
-      : 'Download the PixHero mobile app to use this feature.';
+    const androidComingSoon = isAndroidPersonalizationRestricted();
+    message.textContent = androidComingSoon
+      ? 'This feature is currently available on iOS. Coming very soon to Android devices. Stay tuned!'
+      : device === 'desktop'
+        ? 'Download the PixHero app on your mobile device to use this feature.'
+        : 'Download the PixHero mobile app to use this feature.';
     store.hidden = true;
     store.removeAttribute('href');
     store.textContent = '';
-    if (device === 'ios') {
+    if (androidComingSoon) {
+      // Already in the Android app; no download button is needed.
+    } else if (device === 'ios') {
       store.href = 'https://apps.apple.com/ph/app/pixhero/id6749287330';
       store.textContent = 'Download on the App Store';
       store.hidden = false;
@@ -7681,7 +7694,8 @@ function placement(value){
  const ALLOW_BROWSER_PERSONALIZATION_TEST = false;
  window.canAccessFinisherPersonalization = () => {
     const root = document.documentElement;
-    return root.classList.contains('pixhero-app-mode') || ALLOW_BROWSER_PERSONALIZATION_TEST;
+    return !isAndroidPersonalizationRestricted() &&
+      (root.classList.contains('pixhero-app-mode') || ALLOW_BROWSER_PERSONALIZATION_TEST);
  };
  window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
     if (!window.canAccessFinisherPersonalization()) {
