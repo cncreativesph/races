@@ -47,10 +47,12 @@
     "locationP": "Mall of Asia",
     "dateP": "December 6, 2026",
     "listOfPhotogs": [
-      "Official Photographers"
+      "Humble Runner",
+              "Genuine Sole"
     ],
     "photogsURL": [
-      ""
+      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-humblerunner",
+              "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole"
     ],
     "finisherFields": [
       "distance"
@@ -72,14 +74,14 @@
 },
 "watermarkPosition": "upper-left",
 "watermarkToggleEdge": "Right",
-"watermarkPortraitDark": "",
-"watermarkLandscapeDark": "",
+"watermarkPortraitDark": "2026 Mcdo Portrait.png",
+"watermarkLandscapeDark": "2026 Mcdo Landscape.png",
 "watermarkPortraitWhite": "",
 "watermarkLandscapeWhite": "",
 "personalizationMode": "fun-run",
-"personalizationStatus": "in-progress",
-"photoStatus": "in-progress",
-"notesP": "Pending Photos and Customization",
+"personalizationStatus": "available",
+"photoStatus": "available",
+"notesP": "You can now download and personalize your race photos",
 "resultsStatus": "No Result",
 "resultsURL": ""
   },
