@@ -1799,6 +1799,9 @@ function showNavLoader(){
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
   // TEMPORARY: allow the normal editor for in-progress personalization. Set false to restore notifications.
   const ALLOW_PENDING_PERSONALIZATION = false;
+  // TEMPORARY: allow desktop-browser testing of the McDonald's Stripes Run only,
+  // even while personalizationStatus is in-progress. Set false to disable.
+  const ALLOW_MCDONALDS_DESKTOP_PENDING_TEST = false;
   const distanceFilters = document.getElementById('distanceFilters');
   const organizerFilters = document.getElementById('organizerFilters');
   const monthFilters = document.getElementById('monthFilters');
@@ -3671,8 +3674,17 @@ if (photographersNote) {
     /Android/i.test((navigator.userAgentData && navigator.userAgentData.platform) || '');
   // Show the browser download prompt for CSV-enabled races; preserve the Android app restriction.
   const pendingPersonalization = String(photo.personalizationStatus || '').trim().toLowerCase() === 'in-progress';
+  const isDesktopBrowserTest = !APP_FEATURES_ENABLED &&
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') &&
+    !(navigator.userAgentData && navigator.userAgentData.mobile) &&
+    !(/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+  const allowMcDonaldsDesktopTest = ALLOW_MCDONALDS_DESKTOP_PENDING_TEST && isDesktopBrowserTest &&
+    /mcdonalds\s+stripes\s+run/i.test(String(photo.nameP || '').replace(/['’]/g, '')) &&
+    String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run';
+  const funRunAvailable = String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run' &&
+    String(photo.personalizationStatus || '').trim().toLowerCase() === 'available';
   const showFinisherPhoto = pendingPersonalization || (!(APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform) &&
-    typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '');
+    (funRunAvailable || (typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '')));
   if (showFinisherPhoto) {
     const finisherButton = document.createElement('button');
     finisherButton.type = 'button';
@@ -3689,10 +3701,10 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
-      if (pendingPersonalization && (!ALLOW_PENDING_PERSONALIZATION || (APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform))) {
+      if (pendingPersonalization && ((!ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) || (APP_FEATURES_ENABLED && hidePersonalizationOnAndroid && isAndroidPlatform))) {
         window.openRaceNotification(photo, 'results', 'in-progress'); return;
       }
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -4631,6 +4643,10 @@ for(const el of nodes){
 #finisher-editor input[type=file] {font-size:13px;padding:6px 8px;overflow:hidden}
 #finisher-editor input::file-selector-button {font:inherit;color:var(--text-primary,#F3F3F3);background:var(--surface-hover,#292929);border:1px solid var(--control-border,#484848);border-radius:8px;padding:8px;margin-right:8px;cursor:pointer}
 #finisher-editor .finisher-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#finisher-editor [data-fun-run-category] {grid-column:1/-1}
+#finisher-editor [data-fun-time-help] {font-size:11px;color:var(--text-secondary,#A8A8A8);line-height:1.4}
+#finisher-editor [name="funRunTime"][aria-invalid="true"] {border-color:#F87171}
+#finisher-editor [name="funRunPace"] {opacity:0.8;cursor:not-allowed;-webkit-text-fill-color:var(--text-primary,#F3F3F3)}
 #finisher-editor canvas {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px}
 #finisher-editor [data-photo-preview] {display:grid;gap:12px;min-width:0}
 #finisher-editor [data-photo-gallery] {display:grid;gap:16px;min-width:0}
@@ -4729,7 +4745,7 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-item h3 {font-size:12px;font-weight:700;overflow-wrap:anywhere;margin:0}
 #finisher-editor .finisher-photo-item [data-photo-image] {max-height:none;height:auto;object-fit:contain}
 #finisher-editor .finisher-photo-download {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900;text-align:center;background:#007aff;color:#fff;text-decoration:none}
-#finisher-editor select[name="resultsLayout"] {display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--control-border,#484848);border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;cursor:pointer;color-scheme:dark}
+#finisher-editor select[name="resultsLayout"], #finisher-editor select[name="funRunCategory"] {display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--control-border,#484848);border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;cursor:pointer;color-scheme:dark}
 #finisher-editor [data-compact-options] {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 #finisher-editor [data-compact-options] label {margin:0}
 #finisher-editor [data-compact-opacity] {grid-column:1/-1;width:100%;min-width:0;}
@@ -4911,6 +4927,9 @@ for(const el of nodes){
 <label data-dog-name hidden>Name of Dog<input name="dogName" maxlength="90" placeholder="Enter your dog’s name" disabled></label>
 <div class="finisher-fields">
 <label>Distance<input name="distance" placeholder="5KM" maxlength="20"></label>
+<label data-fun-run-category hidden>Race category *<select name="funRunCategory" disabled></select></label>
+<label data-fun-run-time hidden>Finish time (optional)<input name="funRunTime" type="text" placeholder="HH:MM:SS" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="fun-run-time-help" disabled><small id="fun-run-time-help" data-fun-time-help>HH:MM:SS or MM:SS</small></label>
+<label data-fun-run-pace hidden>Average pace<input name="funRunPace" type="text" placeholder="—" readonly disabled></label>
 <label>Chip time<input type="text" name="chip" placeholder="00:56:37" autocomplete="off" spellcheck="false"></label>
 <label>Gun time<input type="text" name="gun" placeholder="00:56:44" autocomplete="off" spellcheck="false"></label>
 <label data-pace>Average pace<input name="pace" placeholder="11:21/km" maxlength="16"></label>
@@ -4949,6 +4968,42 @@ for(const el of nodes){
  const dialog = document.getElementById('finisher-editor');
  const form = dialog.querySelector('form');
  const fields = form.elements;
+ let isFunRun = false;
+ const validFunRunCategory=()=>!isFunRun||!!fields.funRunCategory.value;
+ // Manual finish times are optional and never presented as official chip times.
+ function parseFunRunTime(value){
+   const raw=String(value||'').trim();
+   if(!raw)return null;
+   const match=raw.match(/^(\d{1,3}):(\d{2})(?::(\d{2}))?$/);
+   if(!match)return null;
+   const first=Number(match[1]),second=Number(match[2]),third=match[3]===undefined?null:Number(match[3]);
+   if(second>=60||(third!==null&&third>=60))return null;
+   const seconds=third===null?first*60+second:first*3600+second*60+third;
+   return seconds>0?seconds:null;
+ }
+ function funRunDistanceKm(value){
+   const match=String(value||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z])/i);
+   const km=match?Number(match[1].replace(',','.')):0;
+   return Number.isFinite(km)&&km>0?km:null;
+ }
+ function formatFunRunTime(seconds){
+   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+ }
+ function funRunTiming(){
+   if(!isFunRun)return null;
+   const seconds=parseFunRunTime(fields.funRunTime.value);
+   if(seconds===null)return null;
+   const km=funRunDistanceKm(fields.distance.value);
+   const pace=km?Math.round(seconds/km):null;
+   return {time:formatFunRunTime(seconds),pace:pace!==null&&Number.isFinite(pace)?String(Math.floor(pace/60)).padStart(2,'0')+':'+String(pace%60).padStart(2,'0')+'/km':''};
+ }
+ const validFunRunTime=()=>!isFunRun||!fields.funRunTime.value.trim()||parseFunRunTime(fields.funRunTime.value)!==null;
+ function syncFunRunTiming(){
+   const valid=validFunRunTime(),timing=funRunTiming();
+   fields.funRunPace.value=timing?.pace||'';
+   fields.funRunTime.setAttribute('aria-invalid',String(!valid));
+   form.querySelector('[data-fun-time-help]').textContent=valid?'HH:MM:SS or MM:SS':'Enter a valid finish time or leave blank.';
+ }
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
  const preview = form.querySelector('[data-photo-preview]');
@@ -5096,11 +5151,20 @@ for(const el of nodes){
    'compact-grid':{portrait:{x:54.5,y:61.3,width:40},landscape:{x:56.5,y:38,width:32}},
    'compact-horizontal':{portrait:{x:48.5,y:62.6,width:28},landscape:{x:38.6,y:64.3,width:32}}
  };
+ // Fun-run maps use fixed template anchors: center X/Y as percentages of the
+ // output photo (or left/bottom edges) and longest map dimension as a percentage of its shorter side.
+ // The route's aspect ratio is preserved; photo contents never change the preset.
+ const FUN_RUN_ROUTE_DEFAULTS={
+   'fun-bold':{portrait:{left:5.3,bottom:71.2,size:45.4},landscape:{left:5.3,bottom:71.2,size:45.4}},
+   'fun-minimal':{portrait:{x:49.25,y:77.38,size:45.86},landscape:{x:49.25,y:77.38,size:45.86}},
+   'fun-celebrate':{portrait:{x:51.13,y:66.3,size:37.6},landscape:{x:51.13,y:66.3,size:37.6}}
+ };
  const defaultRouteColor=()=>'orange';
  function mapEditing(){return !!gallery.querySelector('[data-adjust-results="1"][data-adjust-mode="map"]');}
  function resetMap(){const t=sectionTransform(ROUTE_SECTION);delete t.baseBounds;Object.assign(t,{x:0,y:0,z:1,angle:0});fields.includeRoute.checked=true;fields.routeColor.value=defaultRouteColor();fields.routeThickness.value='3';fields.routeOpacity.value='100';}
  function routeDistanceKey(value){
    const str=String(value||'').trim().toUpperCase();
+   if(isFunRun)return str.replace(/\s+/g,' ');
    const match=str.match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z]|MARATHON|RUN|DOG)/);
    if(match)return Number(match[1].replace(',','.'))+'KM';
    if(/^\d+(?:[.,]\d+)?$/.test(str))return Number(str.replace(',','.'))+'KM';
@@ -5254,6 +5318,62 @@ for(const el of nodes){
    const scale=Math.max(0,Math.min(w*preset.width/100/g.w,(w-x-pad)/g.w,(h-y-pad)/g.h));
    return {x:(x-pad)/w,y:(y-pad)/h,w:(g.w*scale+stroke)/w,h:(g.h*scale+stroke)/h,aspect:w/h};
  }
+ function fixedFunRunRouteBounds(w,h,stroke,preset){
+   const g=routeGeometry,extent=Math.min(w,h)*preset.size/100;
+   const scale=Math.max(0,extent-stroke)/Math.max(g.w,g.h);
+   const bw=g.w*scale+stroke,bh=g.h*scale+stroke;
+   // Distance Focus is anchored by the left and bottom edges,
+   // keeping the map above the name for both wide and tall route shapes.
+   const x=preset.left!=null?preset.left/100:preset.x/100-bw/(2*w);
+   const y=preset.bottom!=null?preset.bottom/100-bh/h:preset.y/100-bh/(2*h);
+   return {x,y,w:bw/w,h:bh/h,aspect:w/h};
+ }
+ // Fit each fun-run preset to its reserved text space without detecting
+ // the photo or changing the route aspect ratio. 7 px at a 400 px short
+ // edge scales proportionally for the full-resolution saved photo.
+ function fitFunRunRouteBounds(w,h,stroke,preset,layout,sections,credit){
+   const preferred=fixedFunRunRouteBounds(w,h,stroke,preset);
+   if(!sections?.[0])return preferred;
+   const gap=7*Math.min(w,h)/400/h;
+   const identity=sections[0],timing=sections[3],footer=sections[2];
+   const cropMargin=gap;
+   const boxes=[...sections.filter((b,i)=>b&&i!==ROUTE_SECTION),...(credit?[credit]:[])];
+   const heightBottom=b=>b.y+b.h;
+   const center=preferred.y+preferred.h/2;
+   const make=(lo,hi,align)=>{
+     const room=hi-lo;
+     if(room*h<=stroke)return null;
+     const g=routeGeometry;
+     const scale=Math.max(0,Math.min((preferred.w*w-stroke)/g.w,(preferred.h*h-stroke)/g.h,(room*h-stroke)/g.h));
+     const bw=(g.w*scale+stroke)/w,bh=(g.h*scale+stroke)/h;
+     const x=layout==='fun-bold'&&w>h?identity.x:preset.left!=null?preset.left/100:preset.x/100-bw/2;
+     const y=align==='bottom'?hi-bh:align==='top'?lo:Math.min(hi-bh,Math.max(lo,center-bh/2));
+     return {x,y,w:bw,h:bh,aspect:w/h};
+   };
+   if(layout==='fun-minimal'){
+     const lo=Math.max(heightBottom(identity),timing?heightBottom(timing):0)+gap;
+     const hi=(footer?.y??1)-gap;
+     const fit=make(lo,hi,'top');
+     if(fit)return fit;
+   }else{
+     // The map ends exactly one gap above the runner identity.
+     const fit=make(cropMargin,identity.y-gap,'bottom');
+     if(fit)return fit;
+   }
+   // Exceptional fallback when a template has no usable reserved space.
+   // Find its nearest unobstructed vertical slot without face detection.
+   const obstacles=boxes.filter(b=>b.x<preferred.x+preferred.w&&b.x+b.w>preferred.x)
+     .map(b=>[Math.max(cropMargin,b.y-gap),Math.min(1-cropMargin,heightBottom(b)+gap)])
+     .sort((a,b)=>a[0]-b[0]);
+   let cursor=cropMargin;
+   const candidates=[];
+   for(const [lo,hi] of [...obstacles,[1-cropMargin,1-cropMargin]]){
+     if(lo>cursor){const fit=make(cursor,lo,'center');if(fit)candidates.push(fit);}
+     cursor=Math.max(cursor,hi);
+   }
+   candidates.sort((a,b)=>Math.abs(b.h-a.h)>1e-9?b.h-a.h:Math.abs(a.y+a.h/2-center)-Math.abs(b.y+b.h/2-center));
+   return candidates[0]||preferred;
+ }
  function placeRaceRoute(original,faces,sections,overWatermark){
    const {x:preferredX,y:preferredY,w:originalW,h:originalH,aspect}=original,gap=.012;
    const marginX=.025*Math.min(1,1/aspect),marginY=.025*Math.min(1,aspect);
@@ -5297,9 +5417,11 @@ for(const el of nodes){
  function drawRaceRoute(ctx,w,h,mark,faces,placement,lockRoute=false){
    if(!fields.includeRoute.checked||!routeGeometry)return;
    const g=routeGeometry,t=sectionTransform(ROUTE_SECTION);
-   const preset=ROUTE_DEFAULTS[fields.resultsLayout.value][w>h?'landscape':'portrait'];
+   const orientation=w>h?'landscape':'portrait',layout=fields.resultsLayout.value;
+   const preset=ROUTE_DEFAULTS[layout]?.[orientation],funPreset=FUN_RUN_ROUTE_DEFAULTS[layout]?.[orientation];
    const stroke=Math.max(1,Math.min(w,h)*.0022*Number(fields.routeThickness.value)/3),pad=stroke/2;
    if(t.baseBounds)placement={bounds:t.baseBounds,clear:true};
+   else if(isFunRun&&funPreset)placement={bounds:fitFunRunRouteBounds(w,h,stroke,funPreset,layout,ctx.canvas._resultBounds,ctx.canvas._creditBounds),clear:true};
    else if(lockedRoutePlacement())placement=lockedRoutePlacement();
    else if(!placement){
      const original=originalRouteBounds(w,h,stroke,preset);
@@ -5308,7 +5430,7 @@ for(const el of nodes){
      placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
    }
    // Cache only the hydrated initial preview, after face and watermark loading.
-   if(lockRoute&&!lockedRoutePlacement()&&!t.baseBounds)automaticRoutePlacements.set(automaticRouteKey(),placement);
+   if(!isFunRun&&lockRoute&&!lockedRoutePlacement()&&!t.baseBounds)automaticRoutePlacements.set(automaticRouteKey(),placement);
    ctx.canvas._routePlacement=placement;
    const b=placement.bounds,x=b.x*w+pad,y=b.y*h+pad;
    const scale=Math.max(0,Math.min((b.w*w-stroke)/g.w,(b.h*h-stroke)/g.h));
@@ -5337,6 +5459,7 @@ for(const el of nodes){
  }
  function currentSectionNames(key=fields.resultsLayout.value){
    switch(key){
+     case 'fun-bold': case 'fun-minimal': case 'fun-celebrate': return ['Finisher and runner name','Distance or finisher title','Race name, location and date','Finish time and average pace'];
      case 'compact-grid': return ['Category and runner name','Statistics column A','Statistics column B','Race name, location and date'];
      case 'compact-horizontal': return ['Category and runner name','Section 1 statistics','Section 2 statistics','Section 3 statistics','Race name, location and date'];
      default: return ['Category and runner name','Race statistics','Race name, location and date'];
@@ -5361,6 +5484,19 @@ for(const el of nodes){
    ctx.translate(-x,-y);
  }
  function endResultSection(ctx){ctx.restore();}
+ // Both regular and fun-run layouts publish actual transformed element bounds
+ // to the same hint-placement engine; this also works after drag and resize.
+ function resultHintBounds(ctx,w,h,x,y,bw,bh){
+   const {a,d,e,f}=ctx.getTransform();
+   return {x:(a*x+e)/w,y:(d*y+f)/h,w:a*bw/w,h:d*bh/h};
+ }
+ function recordResultHint(ctx,w,h,i,stat,x,y,bw,bh){
+   if(!ctx.canvas.classList.contains('finisher-live-preview')||!ctx.canvas._hintStats||bw<=0||bh<=0)return;
+   ctx.canvas._hintStats.push({i,stat,box:resultHintBounds(ctx,w,h,x,y,bw,bh)});
+ }
+ function recordCategoryHint(ctx,w,h,x,y,bw,bh){
+   if(ctx.canvas.classList.contains('finisher-live-preview'))ctx.canvas._hintCategoryBounds=resultHintBounds(ctx,w,h,x,y,bw,bh);
+ }
  // Rotation is clockwise in screen coordinates; preserve the map centre.
  function normalizeMapAngle(a){return ((a%360)+360)%360;}
  function angleDelta(a,b){return normalizeMapAngle(b-a+180)-180;}
@@ -6477,31 +6613,31 @@ for(const el of nodes){
  function render(force=false){
    syncRaceRoute();
    if(!selectedPhotos.length||photoEditor.hidden)return;
-   const valid=validEmail()&&!!fields.runner.value.trim();
-   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.resultsLayout.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,...Object.values(fieldMap).map(name=>fields[name].value)]);
+   const valid=validEmail()&&!!fields.runner.value.trim()&&validFunRunCategory()&&validFunRunTime();
+   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.resultsLayout.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,isFunRun?fields.funRunTime.value:'',...Object.values(fieldMap).map(name=>fields[name].value)]);
    if(force!==true&&key===renderKey)return;
    renderKey=key;previewRevision++;clearTimeout(previewTimer);previewTimer=0;cancelPress();
    selectCachedWatermark();
    if(activeCrop){activeCrop.redraw?.();return;}
    // Never tear down the image or reload the original when editing values.
    setPreviewDirty(true);
-   if(photoCache?.image&&(!fields.includeRoute.checked||!routeGeometry||lockedRoutePlacement()||sectionTransform(ROUTE_SECTION).baseBounds)){
+   if(photoCache?.image&&(isFunRun||!fields.includeRoute.checked||!routeGeometry||lockedRoutePlacement()||sectionTransform(ROUTE_SECTION).baseBounds)){
      const image=photoCache.image;
      paintLive(image,markCache?.image||null);
    }
-   if(!valid){status.textContent='Enter your full name and valid email address to personalize the photo.';return;}
+   if(!valid){status.textContent=!validFunRunCategory()?'Select your race category to personalize the photo.':!validFunRunTime()?'Enter a valid finish time or leave the field blank.':'Enter your full name and valid email address to personalize the photo.';return;}
    status.textContent=photoCache?.image?'':'Preparing your photo…';
    if(!routeLoading&&!activeResultGesture&&!resultsEditing())previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
  }
  async function renderPhotos(){
    previewTimer=0;
-   if(renderRunning||routeLoading||activeCrop||activeResultGesture||resultsEditing()||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!fields.runner.value.trim())return;
+   if(renderRunning||routeLoading||activeCrop||activeResultGesture||resultsEditing()||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!fields.runner.value.trim()||!validFunRunCategory()||!validFunRunTime())return;
    renderRunning=true;
    const revision=previewRevision,file=selectedPhotos[0];
    const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture&&!resultsEditing();
    try{
      const image=await cachedPhoto(file);if(!stillCurrent())return;
-     const automaticMap=fields.includeRoute.checked&&routeGeometry&&!lockedRoutePlacement()&&!sectionTransform(ROUTE_SECTION).baseBounds;
+     const automaticMap=!isFunRun&&fields.includeRoute.checked&&routeGeometry&&!lockedRoutePlacement()&&!sectionTransform(ROUTE_SECTION).baseBounds;
      if(automaticMap&&!photoFaces.has(image))status.textContent='Positioning race map…';
      const [mark]=await Promise.all([
        getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision),
@@ -6526,7 +6662,7 @@ for(const el of nodes){
    }catch{if(stillCurrent()){appendPhotoError();status.textContent='Could not prepare your photo.';renderKey=null;}}
    finally{
      canvas.width=1;canvas.height=1;renderRunning=false;
-     if(!stillCurrent()&&!activeCrop&&!activeResultGesture&&!resultsEditing()&&selectedPhotos.length&&!photoEditor.hidden&&validEmail()&&fields.runner.value.trim()){
+     if(!stillCurrent()&&!activeCrop&&!activeResultGesture&&!resultsEditing()&&selectedPhotos.length&&!photoEditor.hidden&&validEmail()&&fields.runner.value.trim()&&validFunRunCategory()&&validFunRunTime()){
        clearTimeout(previewTimer);previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
      }
    }
@@ -6697,7 +6833,7 @@ for(const el of nodes){
  }
 
  let selectedDogCategory='', selectedDistance='';
- const isDogCategory = value => /dog/i.test(String(value||''));
+ const isDogCategory = value => /dog|fur/i.test(String(value||''));
  function syncDogField(){
    const distance=fields.distance.value.trim();
    const visible=isDogCategory(distance) || (distance===selectedDistance && isDogCategory(selectedDogCategory));
@@ -6951,8 +7087,7 @@ for(const el of nodes){
        if(stat.sub)line(stat.sub,x,yy+53*v,9,400,maxWidth);
        if(hintStats){
          const rowWidth=Math.max(13*v,Math.min(maxWidth||width,statWidth(stat)));
-         const {a,d,e,f}=ctx.getTransform();
-         hintStats.push({i:sectionIndex,stat:stat.raw,box:{x:(a*x+e)/w,y:(d*yy+f)/h,w:a*rowWidth/w,h:d*(stat.sub?56:43)*v/h}});
+         recordResultHint(ctx,w,h,sectionIndex,stat.raw,x,yy,rowWidth,(stat.sub?56:43)*v);
        }
        yy+=rowUnitsForStat(stat)*v;
      }
@@ -6963,10 +7098,7 @@ for(const el of nodes){
    beginResultSection(ctx,0,w,h,left,top,identityWidth,identityUnits*v-5*v);
    let y=top;
    const bw=Math.min(width,measure(badge,11,700)+30*v),bh=21*v;
-   if(hintStats){
-     const {a,d,e,f}=ctx.getTransform();
-     ctx.canvas._hintCategoryBounds={x:(a*left+e)/w,y:(d*y+f)/h,w:a*bw/w,h:d*bh/h};
-   }
+   if(hintStats)recordCategoryHint(ctx,w,h,left,y,bw,bh);
    ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();ctx.moveTo(left+bh/2,y);ctx.arcTo(left+bw,y,left+bw,y+bh,bh/2);ctx.arcTo(left+bw,y+bh,left,y+bh,bh/2);ctx.arcTo(left,y+bh,left,y,bh/2);ctx.arcTo(left,y,left+bw,y,bh/2);ctx.closePath();ctx.fill();
    compactIcon(ctx,'route',left+6*v,y+4*v,13*v,categoryTextColor);line(badge,left+23*v,y+14.5*v,11,700,bw-29*v,categoryTextColor);
    y+=26*v;
@@ -7010,6 +7142,127 @@ for(const el of nodes){
    if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);
    ctx.restore();
  }
+ function drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,layout,drawManualRoute){
+   const name=fields.runner.value.trim().toUpperCase(),category=fields.distance.value.trim().toUpperCase();
+   const dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
+   const petCategory=isDogCategory(category);
+   const bold=layout==='fun-bold',minimal=layout==='fun-minimal',centered=!bold;
+   const accent=categoryColor||DEFAULT_CATEGORY_COLOR,ink=categoryTextColor||DEFAULT_CATEGORY_TEXT_COLOR;
+   const color=compactTextColorValue(),dir=fields.compactGradientDirection.value,opacity=Number(fields.compactGradientOpacity.value)/100;
+   const creditOptions=footerOptions[landscape?'landscape':'portrait'];
+   const hasRaceName=footerOptions.showRaceName&&!!raceName,hasLocationDate=!!raceLocationDate;
+   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,centered&&creditOptions.position==='bottom-right'?'bottom-center':creditOptions.position,hasLocationDate,hasRaceName);
+   const timing=funRunTiming();
+   const v=Math.min(u,Math.max(.1,(ruleY-left)/(petCategory?205:185)));
+   const font=(size,weight=700,italic=false)=>`${italic?'italic ':''}${weight} ${size*v}px "Inter",Arial,sans-serif`;
+   const measure=(str,size,weight=700,italic=false)=>{ctx.font=font(size,weight,italic);return ctx.measureText(str).width;};
+   const text=(str,x,y,size,weight=700,limit=width,fill=color,align='left',italic=false)=>{
+     if(!str)return;ctx.save();ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.font=font(size,weight,italic);ctx.fillStyle=fill;ctx.fillText(str,x,y,Math.max(1,limit));ctx.restore();
+   };
+   if(dir!=='none'&&opacity>0){
+     const vectors={'bottom-top':[0,h,0,0],'top-bottom':[0,0,0,h],'left-right':[0,0,w,0],'right-left':[w,0,0,0]};
+     const g=ctx.createLinearGradient(...(vectors[dir]||vectors['bottom-top']));
+     let hex=compactPalette()[1];if(hex.length===4)hex='#'+[...hex.slice(1)].map(c=>c+c).join('');
+     const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
+     g.addColorStop(0,`rgba(${rgb},${opacity})`);g.addColorStop(1,`rgba(${rgb},0)`);
+     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   }
+   if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
+   // Manual map adjustments remain independent of the text layout.
+   const manualMap=!!sectionTransform(ROUTE_SECTION).baseBounds;
+   if(manualMap)drawManualRoute?.();
+   // Use the same target metadata as regular compact statistics, even when
+   // optional timing is blank. Coordinates are captured before restoring ctx.
+   const hintSection=(i,label)=>{
+     const b=ctx.canvas._resultBounds[i];
+     if(b)recordResultHint(ctx,w,h,i,label,b.x*w,b.y*h,b.w*w,b.h*h);
+   };
+   const pill=(label,x,y,max,align='left')=>{
+     const bh=22*v,bw=Math.min(max,Math.max(bh,measure(label,11,800)+20*v)),bx=align==='center'?x-bw/2:x;
+     ctx.save();ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(bx+bh/2,y);ctx.arcTo(bx+bw,y,bx+bw,y+bh,bh/2);ctx.arcTo(bx+bw,y+bh,bx,y+bh,bh/2);ctx.arcTo(bx,y+bh,bx,y,bh/2);ctx.arcTo(bx,y,bx+bw,y,bh/2);ctx.closePath();ctx.fill();ctx.restore();
+     text(label,bx+bw/2,y+15*v,11,800,bw-10*v,ink,'center');
+     recordCategoryHint(ctx,w,h,bx,y,bw,bh);
+   };
+   const align=centered?'center':'left',x=centered?w/2:left;
+   const bigLimit=bold?width*.64:width;
+   const baseTop=ruleY-(bold?104:minimal?117:91)*v;
+   const dogExtra=dog?19*v:0;
+   // Keep the identity at the reference layout position regardless of
+   // distance. The map fits the remaining slot, not the other way around.
+   const minimalMapTop=h*.78-Math.min(w,h)*.125;
+   const minimalTimingY=Math.min(ruleY-35*v,minimalMapTop-40*v);
+   const minimalIdentityBottom=(timing?minimalTimingY:minimalMapTop)-8*v;
+   const top=minimal?Math.min(baseTop-dogExtra,minimalIdentityBottom-51*v-dogExtra):
+     baseTop-(timing?37*v:0)-dogExtra;
+   const bodyTop=top+dogExtra;
+   const nameLimit=bold?width:width*.9;
+   const dogLimit=bold?bigLimit:nameLimit;
+   const dogWidth=dog?Math.min(dogLimit,measure(dog,12,600)+15*v):0;
+   const dogLine=(baseline)=>{
+     if(!dog)return;
+     const dx=centered?x-dogWidth/2:left;
+     drawPaw(ctx,dx,baseline-10*v,.60*v,color);
+     text(dog,dx+15*v,baseline,12,600,Math.max(1,dogWidth-15*v),color,'left');
+   };
+   if(bold){
+     const match=category.match(/^(\d+(?:[.,]\d+)?)\s*K(?:M)?(.*)$/i);
+     const distance=match?match[1]+'KM':category,sub=match?match[2].trim():'';
+     beginResultSection(ctx,0,w,h,left,top,Math.min(nameLimit,Math.max(measure(name,17,800),dogWidth)),23*v+dogExtra);
+     text(name,left,top+18*v,17,800,nameLimit);dogLine(top+35*v);hintSection(0,'RUNNER');endResultSection(ctx);
+     beginResultSection(ctx,1,w,h,left,bodyTop+25*v,Math.min(bigLimit,Math.max(measure(distance,39,800),measure(sub?sub+' · FINISHER':'FINISHER',12,700))),70*v);
+     text(distance,left,bodyTop+62*v,39,800,bigLimit,accent);
+     text(sub?sub+' · FINISHER':'FINISHER',left,bodyTop+82*v,12,700,bigLimit);
+     recordCategoryHint(ctx,w,h,left,bodyTop+25*v,Math.min(bigLimit,measure(distance,39,800)),44*v);
+     hintSection(1,'DISTANCE');endResultSection(ctx);
+   }else if(minimal){
+     const label=category+' FINISHER',bw=Math.min(width*.9,Math.max(measure(label,11,800)+20*v,measure(name,19,800),dogWidth));
+     beginResultSection(ctx,0,w,h,x-bw/2,top,bw,51*v+dogExtra);
+     pill(label,x,top,width*.9,align);text(name,x,top+46*v,19,800,nameLimit,color,align);dogLine(top+63*v);hintSection(0,'FINISHER');endResultSection(ctx);
+   }else{
+     const nw=Math.min(nameLimit,Math.max(measure(name,17,800),dogWidth));
+     beginResultSection(ctx,0,w,h,x-nw/2,top,nw,22*v+dogExtra);
+     text(name,x,top+17*v,17,800,nameLimit,color,align);dogLine(top+34*v);hintSection(0,'RUNNER');endResultSection(ctx);
+     const label=category,bw=Math.min(width*.9,Math.max(measure('FINISHER',34,800,true),measure(label,11,800)+20*v));
+     beginResultSection(ctx,1,w,h,x-bw/2,bodyTop+24*v,bw,63*v);
+     text('FINISHER',x,bodyTop+50*v,34,800,width,accent,align,true);pill(label,x,bodyTop+57*v,width*.9,align);hintSection(1,'FINISHER');endResultSection(ctx);
+   }
+   if(timing){
+     const ty=minimal?minimalTimingY:ruleY-35*v,tw=bold?bigLimit:Math.min(width*.9,240*v),tx=centered?x-tw/2:left;
+     const gap=12*v,columns=timing.pace?2:1,cell=(tw-gap*(columns-1))/columns;
+     beginResultSection(ctx,3,w,h,tx,ty,tw,32*v);
+     const timingHint=(label,value,cellStart)=>{
+       const bw=Math.min(cell,Math.max(measure(label,9,600),measure(value,17,800)));
+       recordResultHint(ctx,w,h,3,label,centered?cellStart+(cell-bw)/2:cellStart,ty,bw,32*v);
+     };
+     const timeX=centered?tx+cell/2:tx;
+     text('FINISH TIME',timeX,ty+9*v,9,600,cell,color,align);
+     text(timing.time,timeX,ty+27*v,17,800,cell,color,align);
+     timingHint('FINISH TIME',timing.time,tx);
+     if(timing.pace){
+       const paceX=centered?tx+cell+gap+cell/2:tx+cell+gap;
+       text('AVERAGE PACE',paceX,ty+9*v,9,600,cell,color,align);
+       text(timing.pace,paceX,ty+27*v,17,800,cell,color,align);
+       timingHint('AVERAGE PACE',timing.pace,tx+cell+gap);
+     }
+     endResultSection(ctx);
+   }
+   const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-14*v:eventY-10*v;
+   if(footerOptions.showDivider||hasRaceName||hasLocationDate){
+     beginResultSection(ctx,2,w,h,left,footerTop,width,Math.max(1,eventY-footerTop+4*v));
+     if(footerOptions.showDivider){ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));ctx.globalAlpha=1;}
+     if(hasRaceName)text(raceName.toUpperCase(),x,raceNameY,13,800,width,color,align);
+     if(hasLocationDate)text(raceLocationDate,x,eventY,8,400,inlineCredit&&!centered?width*.55:width,color,align);
+     endResultSection(ctx);
+   }
+   const credit='POWERED BY: PIXHERO APP',creditSize=7,creditWidth=Math.min(width*.44,measure(credit,creditSize,700));
+   const [vertical,alignment]=creditOptions.position.split('-');
+   const ca=centered&&creditOptions.position==='bottom-right'?'center':alignment;
+   let cx=ca==='left'?left:ca==='center'?w/2:w-left,cy=vertical==='top'?left+creditSize*v:vertical==='middle'?h/2+creditSize*v/2:creditY;
+   cx+=w*creditOptions.x/100;cy+=h*creditOptions.y/100;
+   ctx.save();ctx.textAlign=ca;text(credit,cx,cy,creditSize,700,creditWidth,color,ca);
+   ctx.font=font(creditSize,700);ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);ctx.restore();
+   if(!manualMap)drawManualRoute?.();
+ }
  function drawPhoto(picture,watermark,crop,target=canvas,placement=null,lockRoute=false) {
    if (!picture) return;
    const w = target.width, h = target.height, ctx = target.getContext('2d');
@@ -7018,7 +7271,7 @@ for(const el of nodes){
    if(availableWatermarkVersions.length)watermark=selectCachedWatermark(picture,crop);
    target._resultBounds=[];target._creditBounds=null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
    const hasRoute=fields.includeRoute.checked&&routeGeometry;
-   const manualRoute=hasRoute&&(sectionTransform(ROUTE_SECTION).baseBounds||lockedRoutePlacement());
+   const manualRoute=hasRoute&&(isFunRun||sectionTransform(ROUTE_SECTION).baseBounds||lockedRoutePlacement());
    // Always use the original unzoomed photo for the one-time automatic placement.
    const initialSource=hasRoute&&!manualRoute?cropSource(picture.naturalWidth,picture.naturalHeight,{x:.5,y:.5,zoom:1}):null;
    const drawRoute=hasRoute?()=>drawRaceRoute(ctx,w,h,watermark,initialSource?routeFaceBounds(picture,initialSource):[],placement,lockRoute):null;
@@ -7034,6 +7287,11 @@ for(const el of nodes){
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
+   if(isFunRun){
+     drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,fields.resultsLayout.value,manualRoute?drawRoute:null);
+     if(!manualRoute)drawRoute?.();
+     return;
+   }
    if(fields.resultsLayout.value!=='classic'){
      drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,fields.resultsLayout.value,manualRoute?drawRoute:null);
      if(!manualRoute)drawRoute?.();
@@ -7418,12 +7676,11 @@ function placement(value){
  fields.email.addEventListener('input',stopLookup);
  fields.lookupQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchResults();}});
  dialog.addEventListener('close',()=>{stopLookup();loadedRows=null;csvFile='';requireInitialName=false;fields.lookupQuery.required=false;});
- // Temporary desktop-only test access. Set to false to restore the download prompt.
- const ALLOW_DESKTOP_PERSONALIZATION_TEST = false;
+ // Temporary browser test access (desktop and mobile). Set to false to restore the download prompt.
+ const ALLOW_BROWSER_PERSONALIZATION_TEST = false;
  window.canAccessFinisherPersonalization = () => {
     const root = document.documentElement;
-    const desktopTestAccess = ALLOW_DESKTOP_PERSONALIZATION_TEST && root.dataset.pixheroDevice === 'desktop';
-    return root.classList.contains('pixhero-app-mode') || desktopTestAccess;
+    return root.classList.contains('pixhero-app-mode') || ALLOW_BROWSER_PERSONALIZATION_TEST;
  };
  window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
     if (!window.canAccessFinisherPersonalization()) {
@@ -7431,8 +7688,9 @@ function placement(value){
       return;
     }
    stopLookup();loadedRows=null;
-   csvFile=typeof resultsCsv==='string'?resultsCsv.trim():'';
-   requireInitialName=appearance.requireInitialName===true;
+   isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
+   csvFile=!isFunRun&&typeof resultsCsv==='string'?resultsCsv.trim():'';
+   requireInitialName=isFunRun||appearance.requireInitialName===true;
    editorSession++; submitting=false; collectedRaceEntries=new Map();
    lookup.hidden=false;
    lookup.querySelector('[data-query-label]').hidden=!csvFile&&!requireInitialName;
@@ -7447,16 +7705,17 @@ function placement(value){
    categoryColor=typeof appearance.categoryColor==='string' && appearance.categoryColor.trim() ? appearance.categoryColor.trim() : DEFAULT_CATEGORY_COLOR;
    categoryTextColor=resolveCategoryTextColor(appearance.categoryTextColor);
    cancelRouteLoad();routeFiles=routeMap(appearance.routeGpx);routeColors=routeMap(appearance.routeColors);routeColorOverride=appearance.routeColor;
-   fields.includeRoute.checked=true;fields.routeColor.value='orange';fields.routeThickness.value='3';fields.routeOpacity.value='100';
+   fields.includeRoute.checked=true;fields.routeColor.value=defaultRouteColor();fields.routeThickness.value='3';fields.routeOpacity.value='100';
    watermarkFiles={watermarkPortrait:appearance.watermarkPortrait,watermarkLandscape:appearance.watermarkLandscape,watermarkPortraitDark:appearance.watermarkPortraitDark,watermarkLandscapeDark:appearance.watermarkLandscapeDark,watermarkPortraitWhite:appearance.watermarkPortraitWhite,watermarkLandscapeWhite:appearance.watermarkLandscapeWhite};
    const sharedWatermarkPosition=normalizeWatermarkPosition(appearance.watermarkPosition)||'upper-right';
    watermarkPositions={portrait:normalizeWatermarkPosition(appearance.watermarkPositionPortrait)||sharedWatermarkPosition,landscape:normalizeWatermarkPosition(appearance.watermarkPositionLandscape)||sharedWatermarkPosition};
    const sharedWatermarkEdge=normalizeWatermarkEdge(appearance.watermarkToggleEdge)||'left';
    watermarkToggleEdges={portrait:normalizeWatermarkEdge(appearance.watermarkToggleEdgePortrait)||sharedWatermarkEdge,landscape:normalizeWatermarkEdge(appearance.watermarkToggleEdgeLandscape)||sharedWatermarkEdge};
    isAia2026=isAiaRace(name,date);
-   const threeColumnOption=fields.resultsLayout.querySelector('option[value="compact-horizontal"]');
-   if(isAia2026){threeColumnOption?.remove();}
-   else if(!threeColumnOption){fields.resultsLayout.add(new Option('Three Columns','compact-horizontal'));}
+   const layoutChoices=isFunRun
+     ? [['Distance Focus','fun-bold'],['Minimalist','fun-minimal'],['Finisher Focus','fun-celebrate']]
+     : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026?[['Three Columns','compact-horizontal']]:[])];
+   fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));
 
    isHelloKitty2026=isHelloKittyRace2026(name,date);
    resultsPositions={portrait:parseResultsPosition(appearance.resultsPositionPortrait),landscape:parseResultsPosition(appearance.resultsPositionLandscape)};
@@ -7470,9 +7729,20 @@ function placement(value){
    const queryLabel=lookup.querySelector('[data-query-label]');
    queryLabel.firstChild.textContent='Full name *';
    fields.lookupQuery.placeholder='Enter the full name you used upon registration';
-   configureFinisherFields(isAia2026?AIA_FIELDS:appearance.finisherFields);
+   configureFinisherFields(isFunRun?['distance']:isAia2026?AIA_FIELDS:appearance.finisherFields);
+   const funCategory=fields.funRunCategory;
+   funCategory.closest('label').hidden=!isFunRun;
+   funCategory.disabled=!isFunRun;funCategory.required=isFunRun;
+   fields.distance.closest('label').hidden=isFunRun||!fieldEnabled('distance');
+   const categories=Array.isArray(appearance.funRunCategories)?appearance.funRunCategories:Object.keys(appearance.routeGpx||{});
+   funCategory.replaceChildren(new Option('Select your race category',''),...Array.from(new Set(categories.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))).map(v=>new Option(v,v)));
+   funCategory.value='';if(isFunRun)fields.distance.value='';
+   for(const input of [fields.funRunTime,fields.funRunPace]){
+     input.value='';input.disabled=!isFunRun||input===fields.funRunPace;input.closest('label').hidden=!isFunRun;
+   }
+   syncFunRunTiming();
    selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
-   fields.resultsLayout.value='classic';lastResultsLayout='classic';resultTransforms={};syncCompactUi();
+   fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
    if(document.fonts){
      document.fonts.load('20px "Bebas Neue"').then(()=>{if(dialog.open)render(true);}).catch(()=>{});
      Promise.all([400,700,800].map(weight=>document.fonts.load(weight+' 20px "Inter"'))).then(()=>{if(dialog.open&&fields.resultsLayout.value!=='classic')render(true);}).catch(()=>{});
@@ -7489,7 +7759,7 @@ function placement(value){
  dialog.addEventListener('close',()=>{
    editorSession++; submitting=false; collectedRaceEntries=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
    cancelRouteLoad();routeFiles={};routeColors={};routeColorOverride='';
-   form.reset();lastResultsLayout=fields.resultsLayout.value;photoEditor.hidden=true;syncCompactUi();hideRecentSuggestions();
+   isFunRun=false;form.reset();lastResultsLayout=fields.resultsLayout.value;photoEditor.hidden=true;syncCompactUi();hideRecentSuggestions();
    selectedDogCategory=selectedDistance=''; syncDogField();
    resetWatermarkCache();
    status.textContent='';clearPreview();canvas.width=1;canvas.height=1;
@@ -7508,9 +7778,12 @@ function placement(value){
    if(e.target===fields.photo)return;
    if(e.target===fields.includeWatermark)syncWatermarkOption();
    if(e.target===fields.resultsLayout){resetOnLayoutChange();return;}
+   if(e.target===fields.funRunCategory&&isFunRun){fields.distance.value=fields.funRunCategory.value;selectedDogCategory=selectedDistance='';syncDogField();syncFunRunTiming();}
+   if(e.target===fields.funRunTime&&isFunRun)syncFunRunTiming();
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
    render();updateControls();
  });
+ fields.funRunCategory.addEventListener('change',()=>{if(isFunRun){fields.distance.value=fields.funRunCategory.value;syncDogField();syncFunRunTiming();render();}});
  fields.distance.addEventListener('change',()=>{syncDogField();render();});
  fields.rank.addEventListener('change',()=>render());
  fields.resultsLayout.addEventListener('change',resetOnLayoutChange);
