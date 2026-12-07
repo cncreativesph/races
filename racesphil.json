@@ -1,4 +1,31 @@
-[       {
+[         {
+    "name": "RUN 7-ELEVEN",
+    "distance": "42KM,32KM,21KM,16KM,10KM,7KM,5KM,3KM,711M",
+    "location": "Filinvest, Alabang",
+    "organizer": "7-ELEVEN",
+    "date": "February 6 to 7, 2027",
+    "website": "https://run711.com/register/manila#/",
+    "status": "Register"
+  },
+      {
+    "name": "RUN 7-ELEVEN",
+    "distance": "42KM,32KM,21KM,16KM,10KM,7KM,5KM,3KM,711M",
+    "location": "Citi di Mare, Cebu City",
+    "organizer": "7-ELEVEN",
+    "date": "February 7, 2027",
+    "website": "https://run711.com/register/cebu#/",
+    "status": "Register"
+  },
+          {
+    "name": "RUN 7-ELEVEN",
+    "distance": "42KM,32KM,21KM,16KM,10KM,5KM,3KM,711M",
+    "location": "Crocodile Park & Zoo, Davao City",
+    "organizer": "7-ELEVEN",
+    "date": "February 7, 2027",
+    "website": "https://run711.com/register/davao#/",
+    "status": "Register"
+  },
+    {
     "name": "BT21 RUN",
     "distance": "TBA",
     "location": "Mall of Asia",
@@ -863,15 +890,7 @@
     "website": "https://www.run711.com",
     "status": "Register"
   },
-      {
-    "name": "RUN 7-ELEVEN",
-    "distance": "42KM,32KM,21KM,16KM,10KM,7KM,5KM,3KM,711M",
-    "location": "Filinvest, Alabang, Davao, Cebu",
-    "organizer": "7-ELEVEN",
-    "date": "February 6 to 7, 2027",
-    "website": "https://www.run711.com",
-    "status": "Register"
-  },
+
   {
     "name": "PET EXPRESS DOGGIE RUN",
     "distance": "5KM,3KM,1.5KM",
