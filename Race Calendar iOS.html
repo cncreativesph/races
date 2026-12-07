@@ -1890,25 +1890,16 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
         }
 
 
-		function sortRacesByDateAndName(races) {
-			return races.sort((a, b) => {
-				const dateA = new Date(a.date);
-				const dateB = new Date(b.date);
-
-				// 1️⃣ Sort by event date
-				if (!isNaN(dateA) && !isNaN(dateB)) {
-					if (dateA.getTime() !== dateB.getTime()) {
-						return dateA - dateB;
-					}
-				}
-
-				// 2️⃣ If same date, sort alphabetically by race name
-				const nameA = (a.name || '').toLowerCase();
-				const nameB = (b.name || '').toLowerCase();
-
-				return nameA.localeCompare(nameB);
-			});
-		}
+        function sortRacesByDateAndName(races) {
+            const firstDates = new Map(races.map(r => [r, parseRaceDates(r.date)[0]]));
+            return races.sort((a, b) => {
+                const dateA = firstDates.get(a), dateB = firstDates.get(b);
+                if (dateA && dateB && +dateA !== +dateB) return dateA - dateB;
+                if (dateA && !dateB) return -1;
+                if (!dateA && dateB) return 1;
+                return (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase());
+            });
+        }
 
         // Load photo data specifically - used for search and refresh in photos view
         async function loadPhotoData() {
@@ -2077,13 +2068,8 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
             const years = new Set();
             const days = new Set();
 			
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            
-            // For calendar view, only show future months
-            const currentMonth = today.getMonth();
-            const currentYear = today.getFullYear();
-            
+            const today = raceToday();
+
             data.forEach(item => {
 			
 			// Process locations (Calendar view only)
@@ -2110,35 +2096,16 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
                     organizers.add(organizerFilterGroup(item.organizer));
                 }
                 
-                // Process dates
-                const dateStr = isPhotos ? item.dateP : item.date;
-                if (dateStr) {
-                    const date = new Date(dateStr);
-                    if (!isNaN(date.getTime())) {
-                        // For calendar view, only include future dates
-                        // For photos view, only include current and past dates
-                        const shouldInclude = isPhotos ? date <= today : date > today;
-                        
-                        if (shouldInclude) {
-                            // Month
-                            const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(date);
-                            
-                            // For calendar view, only show future months or months with future year races
-                            if (isPhotos || 
-                                date.getFullYear() > currentYear || 
-                                (date.getFullYear() === currentYear && date.getMonth() >= currentMonth)) {
-                                months.add(monthName);
-                            }
-                            
-                            // Year
-                            const year = date.getFullYear().toString();
-                            years.add(year);
-                            
-                            // Day
-                            const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(date);
-							days.add(dayName);
-                        }
-                    }
+                // Gather options from every scheduled day of eligible events.
+                const dates = parseRaceDates(isPhotos ? item.dateP : item.date);
+                if (isPhotos ? dates.some(d => d <= today) : raceIsUpcoming(dates, today)) {
+                    dates.forEach(date => {
+                        if (isPhotos && date > today) return;
+                        months.add(raceMonth(date));
+                        years.add(String(date.getUTCFullYear()));
+                        const weekday = raceWeekday(date);
+                        if (weekday === 'Saturday' || weekday === 'Sunday') days.add(weekday);
+                    });
                 }
             });
             
@@ -2541,26 +2508,146 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
             `;
         }
 
-        // Format date string
+        // Race dates are civil calendar days, not timestamps. UTC is used internally
+        // to avoid device timezone/DST shifts; "today" is always Philippine time.
+        const RACE_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const RACE_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const RACE_DAY_MS = 86400000;
+
+        function raceCivilDate(year, month, day) {
+            if (!Number.isInteger(year) || year < 1000 || year > 9999 ||
+                month < 0 || month > 11 || day < 1 || day > 31) return null;
+            const d = new Date(Date.UTC(year, month, day));
+            return d.getUTCFullYear() === year && d.getUTCMonth() === month &&
+                d.getUTCDate() === day ? d : null;
+        }
+
+        function raceToday(now = new Date()) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Manila', year: 'numeric', month: 'numeric', day: 'numeric'
+            }).formatToParts(now);
+            const part = type => Number(parts.find(p => p.type === type).value);
+            return raceCivilDate(part('year'), part('month') - 1, part('day'));
+        }
+
+        function raceDatePart(value) {
+            const match = value.trim().match(/^(?:([a-z]+)\.?\s+)?(\d{1,2})(?:\s*,?\s+(\d{4}))?$/i);
+            if (!match) return null;
+            let month = null;
+            if (match[1]) {
+                const name = match[1].toLowerCase();
+                month = RACE_MONTHS.findIndex(m => m.toLowerCase() === name ||
+                    m.slice(0, 3).toLowerCase() === name || (m === 'September' && name === 'sept'));
+                if (month < 0) return null;
+            }
+            return { month, day: Number(match[2]), year: match[3] ? Number(match[3]) : null };
+        }
+
+        function parseRaceDates(value) {
+            if (typeof value !== 'string' || !value.trim()) return [];
+            const raw = value.trim().replace(/\s+/g, ' ');
+            // Keep support for unambiguous ISO and existing US-style numeric dates.
+            let match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (match) {
+                const d = raceCivilDate(+match[1], +match[2] - 1, +match[3]);
+                return d ? [d] : [];
+            }
+            match = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+            if (match) {
+                const d = raceCivilDate(+match[3], +match[1] - 1, +match[2]);
+                return d ? [d] : [];
+            }
+            const single = raceDatePart(raw);
+            if (single && single.month !== null && single.year !== null) {
+                const d = raceCivilDate(single.year, single.month, single.day);
+                return d ? [d] : [];
+            }
+            const pair = raw.split(/\s*(\bto\b|\band\b|&|[-–—])\s*/i);
+            if (pair.length !== 3) return [];
+            const a = raceDatePart(pair[0]), b = raceDatePart(pair[2]);
+            if (!a || !b || a.month === null || (a.year === null && b.year === null)) return [];
+            b.month = b.month === null ? a.month : b.month;
+            if (a.year === null) a.year = b.year - (b.month < a.month ? 1 : 0);
+            if (b.year === null) b.year = a.year + (b.month < a.month ? 1 : 0);
+            const start = raceCivilDate(a.year, a.month, a.day);
+            const end = raceCivilDate(b.year, b.month, b.day);
+            if (!start || !end || end < start) return [];
+            if (/^(and|&)$/i.test(pair[1])) return +start === +end ? [start] : [start, end];
+            // Limit malformed ranges to avoid excessive work.
+            if (end - start > 3660 * RACE_DAY_MS) return [];
+            const dates = [];
+            for (let t = +start; t <= +end; t += RACE_DAY_MS) dates.push(new Date(t));
+            return dates;
+        }
+
+        function raceMonth(d) { return RACE_MONTHS[d.getUTCMonth()]; }
+        function raceWeekday(d) { return RACE_WEEKDAYS[d.getUTCDay()]; }
+        function raceFullDate(d) { return `${raceMonth(d)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; }
+
         function formatDate(dateStr) {
-			if (!dateStr) return '';
+            if (!dateStr) return '';
+            const dates = parseRaceDates(dateStr);
+            if (!dates.length) return dateStr;
+            const first = dates[0], last = dates[dates.length - 1];
+            if (dates.length === 1) return `${raceFullDate(first)} (${raceWeekday(first)})`;
+            const consecutive = (last - first) / RACE_DAY_MS === dates.length - 1;
+            const separator = consecutive ? '–' : ' & ';
+            const sameYear = first.getUTCFullYear() === last.getUTCFullYear();
+            const sameMonth = sameYear && first.getUTCMonth() === last.getUTCMonth();
+            const startLabel = sameYear ? `${raceMonth(first)} ${first.getUTCDate()}` : raceFullDate(first);
+            const endLabel = sameMonth ? `${last.getUTCDate()}, ${last.getUTCFullYear()}` : raceFullDate(last);
+            return `${startLabel}${separator}${endLabel} (${raceWeekday(first)}${separator}${raceWeekday(last)})`;
+        }
 
-			// Force a safe parse: "May 1, 2026" → "2026-05-01"
-			const parsed = dateStr.replace(/(\w+)\s(\d+),\s(\d+)/, '$1 $2 $3');
-			const date = new Date(parsed + ' 00:00:00');
+        function raceIsUpcoming(dates, today) {
+            if (!dates.length) return false;
+            // Preserve existing single-day behavior; multi-day events stay through the last day.
+            return dates.length === 1 ? dates[0] > today : dates[dates.length - 1] >= today;
+        }
 
-			if (isNaN(date.getTime())) return dateStr;
+        function matchesRaceDate(dateStr, query, dates = parseRaceDates(dateStr)) {
+            const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+            if (!q) return false;
+            // Do not treat November 1 as November 12, or a gap between explicit dates as a race day.
+            const contains = value => {
+                const s = String(value).toLowerCase();
+                let index = s.indexOf(q);
+                while (index >= 0) {
+                    const after = s.charAt(index + q.length);
+                    const before = s.charAt(index - 1);
+                    if ((!/\d$/.test(q) || !/\d/.test(after)) &&
+                        (!/^\d/.test(q) || !/\d/.test(before))) return true;
+                    index = s.indexOf(q, index + 1);
+                }
+                return false;
+            };
+            if (typeof dateStr === 'string' && (contains(dateStr) || contains(formatDate(dateStr)))) return true;
+            return dates.some(d => {
+                const month = raceMonth(d), shortMonth = month.slice(0, 3);
+                const m = d.getUTCMonth() + 1, day = d.getUTCDate(), y = d.getUTCFullYear();
+                const yy = String(y).slice(-2), mm = String(m).padStart(2, '0'), dd = String(day).padStart(2, '0');
+                const labels = [raceFullDate(d), month, shortMonth, raceWeekday(d),
+                    `${month} ${day}`, `${month} ${day} ${y}`, `${shortMonth} ${day}`,
+                    `${shortMonth} ${day}, ${y}`, `${shortMonth} ${day} ${y}`, String(y), yy,
+                    `${y}-${mm}-${dd}`];
+                for (const [a,b] of [[m,day],[day,m],[mm,dd],[dd,mm]]) {
+                    for (const sep of ['/','-']) {
+                        labels.push(`${a}${sep}${b}`, `${a}${sep}${b}${sep}${y}`, `${a}${sep}${b}${sep}${yy}`);
+                    }
+                }
+                return labels.some(contains);
+            });
+        }
 
-			const formattedDate = date.toLocaleDateString('en-US', {
-				year: 'numeric',
-				month: 'long',
-				day: 'numeric'
-			});
-
-			const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
-
-			return `${formattedDate} (${dayName})`;
-		}
+        function raceMatchesDateFilters(dates, filters) {
+            const months = filters.month || [], years = filters.year || [], days = filters.day || [];
+            if (!months.length && !years.length && !days.length) return true;
+            // All selected date criteria must match the same scheduled day.
+            return dates.some(d =>
+                (!months.length || months.includes(raceMonth(d))) &&
+                (!years.length || years.includes(String(d.getUTCFullYear()))) &&
+                (!days.length || days.includes(raceWeekday(d))));
+        }
 
         // Exact distance/category colors. No substring matching.
         // Keep familiar colors where possible, but separate easily confused distances.
@@ -2697,8 +2784,7 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
   const isPhotosView = state.view === 'photos';
 
   // ✅ calendar view: suggestions should come from FUTURE races only
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = raceToday();
 
   const baseData = isPhotosView ? state.photos : state.races;
 
@@ -2709,12 +2795,7 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
 
   const dataForSuggestions = isPhotosView
     ? baseData
-    : baseData.filter(item => {
-        const d = item?.date ? new Date(item.date) : null;
-        if (!d || isNaN(d.getTime())) return false;
-        d.setHours(0, 0, 0, 0);
-        return d > today; // ✅ future only (same rule as your calendar list)
-      });
+    : baseData.filter(item => raceIsUpcoming(parseRaceDates(item.date), today));
 
   const LOCATION_GROUP_SUGGESTIONS = [
     "NCR",
@@ -2767,31 +2848,18 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
       });
     }
 
-    if (date) {
-      const itemDate = new Date(date);
-      if (!isNaN(itemDate.getTime())) {
-        const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(itemDate);
-        const shortMonthName = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(itemDate);
-        const weekdayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(itemDate);
-
-        const day = itemDate.getDate();
-        const year = itemDate.getFullYear();
-        const formattedDate = `${monthName} ${day}, ${year}`;
-
-        if (
-          monthName.toLowerCase().includes(searchTerm) ||
-          shortMonthName.toLowerCase().includes(searchTerm) ||
-          formattedDate.toLowerCase().includes(searchTerm) ||
-          weekdayName.toLowerCase().includes(searchTerm) ||
-          String(year).includes(searchTerm)
-        ) {
-          suggestions.add(formattedDate);
-          suggestions.add(monthName);
-          suggestions.add(String(year));
-          suggestions.add(weekdayName);
-        }
+    parseRaceDates(date).forEach(d => {
+      const formatted = raceFullDate(d);
+      const month = raceMonth(d);
+      const year = String(d.getUTCFullYear());
+      const weekday = raceWeekday(d);
+      if (matchesRaceDate(formatted, searchTerm, [d])) {
+        suggestions.add(formatted);
+        suggestions.add(month);
+        suggestions.add(year);
+        suggestions.add(weekday);
       }
-    }
+    });
   });
 
   const limitedSuggestions = Array.from(suggestions).slice(0, 5);
@@ -3178,22 +3246,8 @@ function normalizeDistanceLabel(raw) {
 function renderRaces() {
             const filteredRaces = filterData(state.races, false);
 			
-            // ✅ ADD THIS LINE HERE
-			filteredRaces.sort((a, b) => {
-				const dateA = new Date(a.date);
-				const dateB = new Date(b.date);
+            sortRacesByDateAndName(filteredRaces);
 
-				// 1️⃣ Event Date (ascending)
-				if (!isNaN(dateA) && !isNaN(dateB) && dateA.getTime() !== dateB.getTime()) {
-					return dateA - dateB;
-				}
-
-				// 2️⃣ Alphabetical by race name
-				const nameA = (a.name || '').toLowerCase();
-				const nameB = (b.name || '').toLowerCase();
-				return nameA.localeCompare(nameB);
-			});
-            
             const perPage = state.pagination.perPage;
             const totalItems = filteredRaces.length;
             const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
@@ -3422,7 +3476,7 @@ detailsSection.appendChild(raceTitleRow);
                     return (
                         (photo.nameP && photo.nameP.toLowerCase().includes(searchLower)) ||
                         (photo.locationP && photo.locationP.toLowerCase().includes(searchLower)) ||
-                        (photo.dateP && formatDate(photo.dateP).toLowerCase().includes(searchLower)) ||
+                        (photo.dateP && matchesRaceDate(photo.dateP, searchLower)) ||
                         (photo.distanceP && photo.distanceP.toLowerCase().includes(searchLower)) ||
                         (photo.listOfPhotogs && photo.listOfPhotogs.some(p => p.toLowerCase().includes(searchLower)))
                     );
@@ -3601,9 +3655,8 @@ detailsSection.appendChild(raceTitleRow);
                 return data;
             }
             
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            
+            const today = raceToday();
+
 return data.filter(item => {
     const name = item.name;
     const date = item.date;
@@ -3617,23 +3670,11 @@ return data.filter(item => {
         return false;
     }
 
-    // Date filter - only show future dates for races
-                if (date) {
-					const itemDate = new Date(date);
-					if (!isNaN(itemDate.getTime())) {
-						itemDate.setHours(0, 0, 0, 0);
-						if (itemDate <= today) return false;  // ✅ blocks past AND today
-					}
-				}
-				
-				if (state.filters.year && state.filters.year.length > 0 && date) {
-				  const itemDate = new Date(date);
-				  if (!isNaN(itemDate.getTime())) {
-					const y = itemDate.getFullYear().toString();
-					if (!state.filters.year.includes(y)) return false;
-				  }
-				}
-                
+    // Preserve undated/TBA cards, but apply date filters only to real scheduled days.
+    const raceDates = parseRaceDates(date);
+    if (raceDates.length && !raceIsUpcoming(raceDates, today)) return false;
+    if (!raceMatchesDateFilters(raceDates, state.filters)) return false;
+
 				// Location filter
 			if (state.filters.location.length > 0) {
 			  const normLoc = normalizeLocation(item.location || item.locationP || "");
@@ -3648,12 +3689,6 @@ return data.filter(item => {
                 if (state.searchTerm) {
                     const searchLower = state.searchTerm.toLowerCase();
 					
-					const dayName = (date && !isNaN(new Date(date).getTime()))
-					  ? new Intl.DateTimeFormat('en-US', { weekday: 'long' })
-						  .format(new Date(date))
-						  .toLowerCase()
-					  : '';
-							  
                     const rawSearch = state.searchTerm.trim();
 					const looksLikeDistance = /^\d+(?:\.\d+)?\s*(km|k|m)?(\s|$)/i.test(rawSearch);
 
@@ -3694,81 +3729,9 @@ return data.filter(item => {
 							.trim();
 						  return tNorm.includes(searchTextNorm);
 						});
-					  })() ||
+                      })();
 
-					  (dayName && dayName.includes(searchLower));
-
-                    
-                    // Check for date matches in various formats
-                    let matchesDate = false;
-                    if (date) {
-                        const itemDate = new Date(date);
-                        if (!isNaN(itemDate.getTime())) {
-                            // Format the date in various ways to match against search
-                            const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 
-                                              'july', 'august', 'september', 'october', 'november', 'december'];
-                            const shortMonthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 
-                                                   'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-
-                            
-                            const month = itemDate.getMonth();
-                            const day = itemDate.getDate();
-                            const year = itemDate.getFullYear();
-                            const shortYear = year % 100;
-                            
-                            // Various date formats
-                            const dateFormats = [
-                                `${monthNames[month]} ${day}`,
-                                `${shortMonthNames[month]} ${day}`,
-                                `${month + 1}/${day}`,
-                                `${month + 1}-${day}`,
-                                `${month + 1}/${day}/${year}`,
-                                `${month + 1}/${day}/${shortYear}`,
-                                `${month + 1}-${day}-${year}`,
-                                `${month + 1}-${day}-${shortYear}`,
-                                `${day}/${month + 1}`,
-                                `${day}-${month + 1}`,
-                                `${day}/${month + 1}/${year}`,
-                                `${day}/${month + 1}/${shortYear}`,
-                                `${day}-${month + 1}-${year}`,
-                                `${day}-${month + 1}-${shortYear}`,
-                                `${monthNames[month]} ${day}, ${year}`,
-                                `${shortMonthNames[month]} ${day} ${year}`
-                            ];
-                            
-                            // Add padding variations
-                            const paddedMonth = (month + 1).toString().padStart(2, '0');
-                            const paddedDay = day.toString().padStart(2, '0');
-                            
-                            dateFormats.push(
-                                `${paddedMonth}/${paddedDay}`,
-                                `${paddedMonth}-${paddedDay}`,
-                                `${paddedMonth}/${paddedDay}/${year}`,
-                                `${paddedMonth}/${paddedDay}/${shortYear}`,
-                                `${paddedMonth}-${paddedDay}-${year}`,
-                                `${paddedMonth}-${paddedDay}-${shortYear}`
-                            );
-							
-                            dateFormats.push(
-								`${year}`,
-								`${shortYear}`
-							);
-                            matchesDate = dateFormats.some(format =>
-							format.toLowerCase().includes(searchLower)
-							);
-							
-							// Allow searching by just the year (e.g., "2026")
-							if (`${year}`.includes(searchLower) || `${shortYear}` === searchLower) {
-							matchesDate = true;
-							}
-                            
-                            // Also check if search is just the month name
-                            if (monthNames[month].includes(searchLower) || shortMonthNames[month].includes(searchLower)) {
-                                matchesDate = true;
-                            }
-                        }
-                    }
-                    
+                    const matchesDate = matchesRaceDate(date, searchLower, raceDates);
                     if (!matchesSearch && !matchesDate) return false;
                 }
 
@@ -3793,40 +3756,6 @@ return data.filter(item => {
                 if (state.filters.organizer.length > 0) {
                     if (!state.filters.organizer.includes(organizerFilterGroup(organizer))) {
                         return false;
-                    }
-                }
-                
-                // Month filter
-                if (state.filters.month.length > 0 && date) {
-                    const itemDate = new Date(date);
-                    if (!isNaN(itemDate.getTime())) {
-                        const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(itemDate);
-                        if (!state.filters.month.includes(monthName)) {
-                            return false;
-                        }
-                    }
-                }
-                
-                // Year filter
-                if (state.filters.year.length > 0 && date) {
-                    const itemDate = new Date(date);
-                    if (!isNaN(itemDate.getTime())) {
-                        const year = itemDate.getFullYear().toString();
-                        if (!state.filters.year.includes(year)) {
-                            return false;
-                        }
-                    }
-                }
-                
-                // Day filter
-                if (state.filters.day.length > 0 && date) {
-                    const itemDate = new Date(date);
-                    if (!isNaN(itemDate.getTime())) {
-                        const day = itemDate.getDay();
-                        const dayName = day === 6 ? 'Saturday' : day === 0 ? 'Sunday' : '';
-                        if (!state.filters.day.includes(dayName)) {
-                            return false;
-                        }
                     }
                 }
                 
