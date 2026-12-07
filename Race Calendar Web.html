@@ -2591,7 +2591,7 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
             const first = dates[0], last = dates[dates.length - 1];
             if (dates.length === 1) return `${raceFullDate(first)} (${raceWeekday(first)})`;
             const consecutive = (last - first) / RACE_DAY_MS === dates.length - 1;
-            const separator = consecutive ? '–' : ' & ';
+            const separator = consecutive ? ' to ' : ' & ';
             const sameYear = first.getUTCFullYear() === last.getUTCFullYear();
             const sameMonth = sameYear && first.getUTCMonth() === last.getUTCMonth();
             const startLabel = sameYear ? `${raceMonth(first)} ${first.getUTCDate()}` : raceFullDate(first);
