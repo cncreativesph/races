@@ -7137,8 +7137,8 @@ for(const el of nodes){
    const m=text.match(/^(\d+(?:[.,]\d+)?)\s*(?:k(?:ms?)?|kilometers?)?(?:\s+(?:half|full) marathon)?$/i);
    return m?Number(m[1].replace(',','.'))+' km':text;
  }
- function drawScorePanel(ctx,w,h,left,ruleY,values,shown,layout){
-   const card=layout==='finisher-card', pw=w*(card?.35:.65), scale=pw/(card?260:340);
+ function drawScorePanel(ctx,w,h,left,ruleY,values,shown,layout,landscape){
+   const card=layout==='finisher-card', pw=w*(card?.35:.65)*(landscape?.90:(card?1.15:1)), scale=pw/(card?260:340);
    const distance=fieldEnabled('distance')?scoreDistance(values.distance):'';
    const chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const pace=fieldEnabled('averagePace')?String(values.averagePace||'').trim():'';
@@ -7149,7 +7149,7 @@ for(const el of nodes){
    recordResultHint(ctx,w,h,0,'RESULTS PANEL',x,y,pw,ph);
    ctx.translate(x,y);ctx.scale(scale,scale);
    const W=card?260:340,H=card?163:65;
-   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,8);else ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,8);else ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='rgba(0,0,0,0.70)';ctx.fillRect(0,0,W,H);
    const text=(value,x,y,size,max,color='#fff',bold=false)=>{if(!value)return;ctx.font=`${bold?700:400} ${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color;ctx.fillText(String(value),x,y,Math.max(1,max));};
    if(card){
      ctx.fillStyle=panelBadgeColor;ctx.fillRect(0,0,116,24);
@@ -7240,7 +7240,7 @@ for(const el of nodes){
    };
    if(layout==='performance-bar'||layout==='finisher-card'){
      v=u;
-     drawScorePanel(ctx,w,h,left,ruleY,values,shown,layout);
+     drawScorePanel(ctx,w,h,left,ruleY,values,shown,layout,landscape);
    }else{
    const identityWidth=Math.min(width,Math.max(measure(badge,11,700)+30*v,measure(name,17,800)+(isAia2026?34*v:0),dog?measure(dog,12,700)+17*v:0));
 
@@ -7906,7 +7906,7 @@ function placement(value){
    isAia2026=isAiaRace(name,date);
    const layoutChoices=isFunRun
      ? [['Distance Focus','fun-bold'],['Minimalist','fun-minimal'],['Finisher Focus','fun-celebrate']]
-     : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026 && resolveFinisherFields(appearance.finisherFields,isRunrio).filter(key=>key!=='distance' && key!=='ageGroup').length>=5?[['Three Columns','compact-horizontal']]:[]),...(!isAia2026?[['Performance Bar','performance-bar'],['Finisher Card','finisher-card']]:[])];
+     : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026 && resolveFinisherFields(appearance.finisherFields,isRunrio).filter(key=>key!=='distance' && key!=='ageGroup').length>=5?[['Three Columns','compact-horizontal']]:[]),...(!isAia2026?[['Finisher Card','finisher-card'],['Performance Bar','performance-bar']]:[])];
    fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));
 
    isHelloKitty2026=isHelloKittyRace2026(name,date);
