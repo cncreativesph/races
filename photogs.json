@@ -1,5 +1,39 @@
 [
   {
+    "nameP": "The Gift of Running",
+    "locationP": "",
+    "dateP": "December 6, 2026",
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/the-gift-of-running-2026#/",
+    "resultsCsv": "2026 The Gift of Running.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#167AA6",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Space Run",
+    "locationP": "",
+    "dateP": "December 6, 2026",
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/space-run-2026#/",
+    "resultsCsv": "2026 Space Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#007EAC",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "HI-PRECISION RUN FOR YOUR LIFE",
     "locationP": "Filinvest, Alabang",
     "dateP": "November 8, 2026",
@@ -2333,7 +2367,13 @@
     "poweredByOffsetYLandscape": 7,
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
+    "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q",
+    "routeGpx": {
+      "10KM": "2026 Run BGC 10KM.gpx",
+      "1KM Dog": "2026 Run BGC 1KM Dog.gpx",
+      "5KM": "2026 Run BGC 5KM.gpx",
+      "16KM": "2026 Run BGC 16KM.gpx"
+    }
   },
   {
     "nameP": "HELLO KITTY RUN",
