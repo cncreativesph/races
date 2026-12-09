@@ -3798,7 +3798,7 @@ if (photographersNote) {
       if (pendingPersonalization && !ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) {
         window.openRaceNotification(photo, 'results', 'in-progress'); return;
       }
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape, footerTextAlignLandscape: photo.footerTextAlignLandscape, poweredByAlignRaceNameTopPortrait: photo.poweredByAlignRaceNameTopPortrait, elementsOffsetYPortrait: photo.elementsOffsetYPortrait, elementsOffsetYLandscape: photo.elementsOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -5527,6 +5527,9 @@ for(const el of nodes){
    else if(lockedRoutePlacement())placement=lockedRoutePlacement();
    else if(!placement){
      const original=originalRouteBounds(w,h,stroke,preset);
+     // Shift the initial route anchor only; preserve manual and cached placements.
+     const lift=elementsOffsets[orientation]/100;
+     if(lift)original.y=Math.max(0,Math.min(1-original.h,original.y+lift));
      const sections=ctx.canvas._resultBounds.flatMap((b,i)=>b&&i!==ROUTE_SECTION?[transformedBounds(b,sectionTransform(i))]:[]);
      if(ctx.canvas._creditBounds)sections.push(ctx.canvas._creditBounds);
      placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
@@ -6890,6 +6893,7 @@ for(const el of nodes){
  let panelBadgeColor = '#FF0000';
  let categoryColor = DEFAULT_CATEGORY_COLOR, categoryTextColor = DEFAULT_CATEGORY_TEXT_COLOR, watermarkFiles = {};
  let resultsPositions = {portrait:null, landscape:null};
+ let elementsOffsets = {portrait:0, landscape:0};
  let resultsScales = {portrait:100, landscape:100};
  const fieldMap = Object.freeze({distance:'distance',chipTime:'chip',gunTime:'gun',averagePace:'pace',overallRank:'rank',genderPlace:'genderPlace',ageGroupPlace:'agePlace',ageGroup:'ageGroup'});
  const defaultFields = runrio => runrio
@@ -7077,20 +7081,29 @@ for(const el of nodes){
    const offset=value=>parseResultsPosition(value)??0;
    return {showRaceName:appearance.showRaceName!==false,showDate:appearance.showDate!==false,
      showLocation:appearance.showLocation!==false,showDivider:appearance.showDivider!==false,
-     portrait:{position:position(appearance.poweredByPositionPortrait),x:offset(appearance.poweredByOffsetXPortrait),y:offset(appearance.poweredByOffsetYPortrait)},
-     landscape:{position:position(appearance.poweredByPositionLandscape),x:offset(appearance.poweredByOffsetXLandscape),y:offset(appearance.poweredByOffsetYLandscape)}};
+     portrait:{textAlign:'left',alignRaceNameTop:appearance.poweredByAlignRaceNameTopPortrait===true,position:position(appearance.poweredByPositionPortrait),x:offset(appearance.poweredByOffsetXPortrait),y:offset(appearance.poweredByOffsetYPortrait)},
+     landscape:{textAlign:appearance.footerTextAlignLandscape==='center'?'center':'left',alignRaceNameTop:false,position:position(appearance.poweredByPositionLandscape),x:offset(appearance.poweredByOffsetXLandscape),y:offset(appearance.poweredByOffsetYLandscape)}};
  }
- function footerLayout(bottom,u,options,creditPosition,hasLocationDate,hasRaceName){
+ function footerLayout(bottom,u,options,creditPosition,hasLocationDate,hasRaceName,alignRaceNameTop=false){
    const baseY=bottom-11*u;
    const inFooter=creditPosition.startsWith('bottom-');
-   const inlineCredit=inFooter && creditPosition==='bottom-right' && hasLocationDate;
-   const separateCredit=inFooter && hasLocationDate && !inlineCredit;
+   const inlineCredit=inFooter && creditPosition==='bottom-right' && hasLocationDate && !alignRaceNameTop;
+   const separateCredit=inFooter && hasLocationDate && !inlineCredit && !alignRaceNameTop;
    const eventY=baseY-(separateCredit?13*u:0);
    const hasSmallRow=hasLocationDate || inFooter;
    const raceNameY=hasSmallRow?eventY-13*u:baseY;
    const firstRow=hasRaceName?raceNameY:hasSmallRow?eventY:null;
    const ruleY=firstRow===null?baseY+(options.showDivider?-7:7)*u:firstRow-(hasRaceName?19:12)*u+(options.showDivider?0:5*u);
    return {eventY,raceNameY,ruleY,creditY:baseY,inlineCredit};
+ }
+ // Align visible glyph tops rather than the baselines of different font sizes.
+ function footerCreditTopBaseline(ctx,name,nameFont,credit,creditFont,raceNameY,nameSize,creditSize){
+   ctx.save();ctx.textBaseline='alphabetic';ctx.font=nameFont;
+   const nameAscent=ctx.measureText(name).actualBoundingBoxAscent;
+   ctx.font=creditFont;
+   const creditAscent=ctx.measureText(credit).actualBoundingBoxAscent;
+   ctx.restore();
+   return raceNameY-(Number.isFinite(nameAscent)?nameAscent:nameSize*.75)+(Number.isFinite(creditAscent)?creditAscent:creditSize*.75);
  }
  // Lucide icon paths (24x24), rendered directly into the canvas without a CDN.
  // Copyright (c) 2026 Lucide Icons and Contributors. ISC License.
@@ -7171,7 +7184,9 @@ for(const el of nodes){
    const all=[...(chip?[['CHIP TIME',chip,'']]:[]),...shown];
    const stats=all.map(([label,value,sub])=>({raw:label,label:label.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),value,sub,icon:iconNames[label]}));
    const creditOptions=footerOptions[landscape?'landscape':'portrait'],hasRaceName=footerOptions.showRaceName&&!!raceName,hasLocationDate=!!raceLocationDate;
-   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,creditOptions.position,hasLocationDate,hasRaceName);
+   const alignRaceNameTop=creditOptions.alignRaceNameTop&&hasRaceName&&creditOptions.position==='bottom-right';
+   const centerFooter=creditOptions.textAlign==='center';
+   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,creditOptions.position,hasLocationDate,hasRaceName,alignRaceNameTop);
    const compactTextColor=compactTextColorValue();
    const dividerColor=compactTextColor;
    let v=u;
@@ -7273,18 +7288,20 @@ for(const el of nodes){
    }
    }
    const footerSectionIndex=layout==='compact-grid'?3:layout==='compact-horizontal'?4:2;
-   const credit='POWERED BY: PIXHERO APP',creditSize=8,creditWidth=Math.min(measure(credit,creditSize,700),inlineCredit?width*.44:width);
+   const credit='POWERED BY: PIXHERO APP',creditSize=8,creditWidth=Math.min(measure(credit,creditSize,700),(inlineCredit||alignRaceNameTop)?width*.44:width);
+   const raceNameLimit=alignRaceNameTop?Math.max(1,width-creditWidth-12*v):width;
    const eventWidth=inlineCredit?Math.max(1,width-creditWidth-12*v):width;
    const segments=[...(raceLocation?[['pin',raceLocation]]:[]),...(raceDate?[['calendar',raceDate]]:[])];
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-14*v:eventY-10*v;
-   const footerWidth=footerOptions.showDivider?width:Math.max(hasRaceName?Math.min(width,measure(raceName,13,800)):0,segments.length?Math.min(eventWidth,segments.reduce((sum,[,text])=>sum+measure(text,8,400)+19*v,0)):0);
+   const footerWidth=footerOptions.showDivider||centerFooter||alignRaceNameTop?width:Math.max(hasRaceName?Math.min(width,measure(raceName,13,800)):0,segments.length?Math.min(eventWidth,segments.reduce((sum,[,text])=>sum+measure(text,8,400)+19*v,0)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||segments.length;
    if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*v-footerTop));
    if(footerOptions.showDivider){ctx.fillStyle=dividerColor;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));}
-   if(hasRaceName)line(raceName,left,raceNameY,13,800,width);
-   if(segments.length){const fixed=segments.length*13*v+(segments.length-1)*6*v,total=segments.reduce((sum,[,text])=>sum+measure(text,8,400),0),available=Math.max(1,eventWidth-fixed);let x=left;segments.forEach(([icon,text])=>{const tw=Math.min(measure(text,8,400),available*measure(text,8,400)/Math.max(1,total));compactIcon(ctx,icon,x,eventY-8*v,9*v,compactTextColor);line(text,x+13*v,eventY,8,400,tw);x+=13*v+tw+6*v;});}
+   if(hasRaceName){ctx.save();if(centerFooter)ctx.textAlign='center';line(raceName,centerFooter?w/2:left,raceNameY,13,800,raceNameLimit);ctx.restore();}
+   if(segments.length){const fixed=segments.length*13*v+(segments.length-1)*6*v,total=segments.reduce((sum,[,text])=>sum+measure(text,8,400),0),available=Math.max(1,eventWidth-fixed);let x=centerFooter?(w-Math.min(eventWidth,fixed+Math.min(total,available)))/2:left;segments.forEach(([icon,text])=>{const tw=Math.min(measure(text,8,400),available*measure(text,8,400)/Math.max(1,total));compactIcon(ctx,icon,x,eventY-8*v,9*v,compactTextColor);line(text,x+13*v,eventY,8,400,tw);x+=13*v+tw+6*v;});}
    if(hasFooter)endResultSection(ctx);
    const [vertical,align]=creditOptions.position.split('-');let cx=align==='left'?left:align==='center'?w/2:w-left,cy=vertical==='top'?left+creditSize*v:vertical==='middle'?h/2+creditSize*v/2:creditY;
+   if(alignRaceNameTop)cy=footerCreditTopBaseline(ctx,raceName,font(13,800),credit,font(creditSize,700),raceNameY,13*v,creditSize*v);
    cx+=w*creditOptions.x/100;cy+=h*creditOptions.y/100;
    if(creditOptions.x!==0){const before=align==='left'?0:align==='center'?creditWidth/2:creditWidth;cx=Math.max(before,Math.min(w-creditWidth+before,cx));}if(creditOptions.y!==0)cy=Math.max(creditSize*v,Math.min(h-2*v,cy));
    ctx.save();ctx.textAlign=align;
@@ -7434,7 +7451,7 @@ for(const el of nodes){
    // are independent. Stats reflow within the same width as the original layout.
    const left=24*baseU, baseBottom=h-(landscape?18:32)*baseU, width=w-2*left;
    const positionedBottom=resultsOverlayBottom(w,h,landscape,baseBottom,watermark,fields.includeWatermark.checked,resultsPositions,isHelloKitty2026);
-   const bottom=positionedBottom+11*(u-baseU);
+   const bottom=positionedBottom+11*(u-baseU)+h*elementsOffsets[landscape?'landscape':'portrait']/100;
    const values=Object.fromEntries(Object.entries(fieldMap).map(([key,inputName])=>[key,fields[inputName].value]));
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
@@ -7454,7 +7471,9 @@ for(const el of nodes){
    const creditOptions=footerOptions[landscape?'landscape':'portrait'];
    const hasRaceName=footerOptions.showRaceName && !!raceName;
    const hasLocationDate=!!raceLocationDate;
-   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,creditOptions.position,hasLocationDate,hasRaceName);
+   const alignRaceNameTop=creditOptions.alignRaceNameTop&&hasRaceName&&creditOptions.position==='bottom-right';
+   const centerFooter=creditOptions.textAlign==='center';
+   const {eventY,raceNameY,ruleY,creditY,inlineCredit}=footerLayout(bottom,u,footerOptions,creditOptions.position,hasLocationDate,hasRaceName,alignRaceNameTop);
    const groupRow=shown.some(([, ,group])=>group?.trim());
    const statsValueY=ruleY-(groupRow?19:7)*u;
    const statsLabelY=statsValueY-19*u;
@@ -7562,19 +7581,24 @@ for(const el of nodes){
    if(hasStats)endResultSection(ctx);
    const credit='POWERED BY: PIXHERO APP', creditSize=10;
    ctx.font=font(creditSize);
-   const creditWidth=Math.min(ctx.measureText(credit).width,inlineCredit?width*.44:width);
+   const creditWidth=Math.min(ctx.measureText(credit).width,(inlineCredit||alignRaceNameTop)?width*.44:width);
+   const raceNameLimit=alignRaceNameTop?Math.max(1,width-creditWidth-12*u):width;
    const eventWidth=inlineCredit?Math.max(1,width-creditWidth-12*u):width;
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-19*u:eventY-11*u;
-   const footerWidth=footerOptions.showDivider?width:Math.max(hasRaceName?Math.min(width,textWidth(raceName,19)):0,hasLocationDate?Math.min(eventWidth,textWidth(raceLocationDate,10)):0);
+   const footerWidth=footerOptions.showDivider||centerFooter||alignRaceNameTop?width:Math.max(hasRaceName?Math.min(width,textWidth(raceName,19)):0,hasLocationDate?Math.min(eventWidth,textWidth(raceLocationDate,10)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||hasLocationDate;
    if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*u-footerTop));
    if(footerOptions.showDivider){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(left,ruleY,width,Math.max(1,u));}
-   if(hasRaceName) line(raceName,left,raceNameY,19,width);
-   if(hasLocationDate) line(raceLocationDate,left,eventY,10,eventWidth);
+   ctx.save();
+   if(centerFooter)ctx.textAlign='center';
+   if(hasRaceName) line(raceName,centerFooter?w/2:left,raceNameY,19,raceNameLimit);
+   if(hasLocationDate) line(raceLocationDate,centerFooter?w/2:left,eventY,10,eventWidth);
+   ctx.restore();
    if(hasFooter)endResultSection(ctx);
    const [vertical,align]=creditOptions.position.split('-');
    let creditX=align==='left'?left:align==='center'?w/2:w-left;
    let creditBaseline=vertical==='top'?left+creditSize*u:vertical==='middle'?h/2+creditSize*u/2:creditY;
+   if(alignRaceNameTop)creditBaseline=footerCreditTopBaseline(ctx,raceName,font(19),credit,font(creditSize),raceNameY,19*u,creditSize*u);
    // Optional fine positioning, relative to the chosen anchor, in photo percentages.
    creditX+=w*creditOptions.x/100;
    creditBaseline+=h*creditOptions.y/100;
@@ -7912,6 +7936,7 @@ function placement(value){
    isHelloKitty2026=isHelloKittyRace2026(name,date);
    resultsPositions={portrait:parseResultsPosition(appearance.resultsPositionPortrait),landscape:parseResultsPosition(appearance.resultsPositionLandscape)};
    resultsScales={portrait:parseResultsScale(appearance.resultsScalePortrait),landscape:parseResultsScale(appearance.resultsScaleLandscape)};
+   elementsOffsets={portrait:parseResultsPosition(appearance.elementsOffsetYPortrait)??0,landscape:parseResultsPosition(appearance.elementsOffsetYLandscape)??0};
    footerOptions=resolveFooterOptions(appearance);
    if(fields.compactTextColor)fields.compactTextColor.value='white';
    if(fields.compactGradientDirection)fields.compactGradientDirection.value='bottom-top';
