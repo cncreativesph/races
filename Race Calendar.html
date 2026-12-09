@@ -1445,9 +1445,8 @@ html.mobile-compact .search-bar { height: 50px; }
 html.mobile-compact #searchInput { font-size: 16px !important; }
 html.mobile-compact #searchInput::placeholder { font-size: 10.5px; }
 html.mobile-compact .favorites-control,
-html.mobile-compact #filtersContainer,
+html.mobile-compact #filtersContainer .filter-section,
 html.mobile-compact #raceList,
-html.mobile-compact #refreshButton,
 html.mobile-compact #toggleFiltersButton { zoom: .8; }
 html.mobile-compact #stickyFooterBar { padding: 5.6px 7.2px 7.2px; border-radius: 19.2px; }
 html.mobile-compact #stickyFooterBarInner { zoom: .8; }
@@ -1462,6 +1461,30 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
+<style id="pixhero-larger-refresh-button">
+/* The footer already scales to 80%; avoid scaling Refresh twice. */
+html.mobile-compact #stickyFooterBarInner #refreshButton {
+  zoom: 1; min-width: 94px; height: 50px; min-height: 50px;
+  padding: 0 10px; font-size: 14px; gap: 5px;
+}
+html.mobile-compact #stickyFooterBarInner #refreshButton svg {
+  width: 19px; height: 19px;
+}
+</style>
+<style id="pixhero-larger-pagination-buttons">
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button {
+  height: 50px; min-height: 50px; min-width: 38px;
+  padding: 0 5px; font-size: 14px; gap: 3px;
+}
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:first-child,
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:last-child { min-width: 50px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button svg { width: 16px; height: 16px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 13px; }
+</style>
+<style id="pixhero-compact-search-suggestions">
+html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
+</style>
+
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
