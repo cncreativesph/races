@@ -7685,6 +7685,31 @@ function placement(value){
    lookupVersion++;request?.abort();request=null;matchedCollection=null;updateControls();
    matches.replaceChildren();feedback.textContent='';
  }
+ // Regular race pace fallback; keep supplied CSV pace and manual edits intact.
+ function regularRaceDistanceKm(value){
+   const raw=String(value||'').trim();
+   const match=raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z])/i);
+   if(match){const km=Number(match[1].replace(',','.'));return km===21?21.0975:km===42?42.195:km>0?km:null;}
+   // MyRunTime Pinoy Fitness wave labels omit the distance.
+   if(/\bPinoy Fitness\b/i.test(raceName)&&/^(?:SUB1\s+(?:Elite|Competitor)|SUB2(?::30)?|Open Wave)$/i.test(raw)){
+     if(/\b10K(?:M)?\b/i.test(raceName))return 10;
+     if(/\b21K(?:M)?\b/i.test(raceName))return 21.0975;
+   }
+   return null;
+ }
+ function calculatedRacePace(distance,chip,gun){
+   const km=regularRaceDistanceKm(distance);
+   const seconds=parseFunRunTime(chip)??parseFunRunTime(gun);
+   if(!km||seconds===null)return '';
+   const pace=Math.round(seconds/km);
+   return pace>0&&Number.isFinite(pace)?String(Math.floor(pace/60)).padStart(2,'0')+':'+String(pace%60).padStart(2,'0')+'/km':'';
+ }
+ let autoRacePace=true;
+ function syncRegularRacePace(){
+   if(!isFunRun&&fieldEnabled('averagePace')&&autoRacePace){
+     fields.pace.value=calculatedRacePace(fields.distance.value,fields.chip.value,fields.gun.value);
+   }
+ }
  function fillResult(row){
    fields.runner.value=row.runner||'';
    if(isAia2026){fields.countryCode.value=row.representing||'';fields.aiaGender.value=row.aiaGender||'';aiaFlag(fields.countryCode.value);}
@@ -7692,6 +7717,8 @@ function placement(value){
      const inputName=fieldMap[key];
      fields[inputName].value=['chip','gun'].includes(inputName)?rawRaceTime(row[inputName]):['rank','genderPlace','agePlace'].includes(inputName)?placement(row[inputName]):(row[inputName]||'');
    }
+   autoRacePace=!String(row.pace||'').trim();
+   if(autoRacePace&&!isFunRun&&fieldEnabled('averagePace'))fields.pace.value=calculatedRacePace(row.distance,row.chip,row.gun);
    selectedDogCategory=row.resultCategory||row.distance||'';
    selectedDistance=fields.distance.value.trim();
    syncDogField();
@@ -7785,7 +7812,7 @@ function placement(value){
       window.openFinisherAppPrompt();
       return;
     }
-   stopLookup();loadedRows=null;
+   stopLookup();loadedRows=null;autoRacePace=true;
    isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
    csvFile=!isFunRun&&typeof resultsCsv==='string'?resultsCsv.trim():'';
    requireInitialName=true;
@@ -7878,6 +7905,8 @@ function placement(value){
    if(e.target===fields.resultsLayout){resetOnLayoutChange();return;}
    if(e.target===fields.funRunCategory&&isFunRun){fields.distance.value=fields.funRunCategory.value;selectedDogCategory=selectedDistance='';syncDogField();syncFunRunTiming();}
    if(e.target===fields.funRunTime&&isFunRun)syncFunRunTiming();
+   if(!isFunRun&&e.target===fields.pace)autoRacePace=false;
+   if(!isFunRun&&[fields.distance,fields.chip,fields.gun].includes(e.target))syncRegularRacePace();
    if(e.target===fields.distance){selectedDogCategory=selectedDistance='';syncDogField();}
    render();updateControls();
  });
