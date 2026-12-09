@@ -5080,7 +5080,7 @@ for(const el of nodes){
    return seconds>0?seconds:null;
  }
  function funRunDistanceKm(value){
-   const match=String(value||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z])/i);
+   const match=String(value||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:KILOMETERS?|KM|K)(?=$|[^A-Z])/i);
    const km=match?Number(match[1].replace(',','.')):0;
    return Number.isFinite(km)&&km>0?km:null;
  }
@@ -5263,7 +5263,7 @@ for(const el of nodes){
  function routeDistanceKey(value){
    const str=String(value||'').trim().toUpperCase();
    if(isFunRun)return str.replace(/\s+/g,' ');
-   const match=str.match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z]|MARATHON|RUN|DOG)/);
+   const match=str.match(/^(\d+(?:[.,]\d+)?)\s*(?:KILOMETERS?|KM|K)(?=$|[^A-Z]|MARATHON|RUN|DOG)/);
    if(match)return Number(match[1].replace(',','.'))+'KM';
    if(/^\d+(?:[.,]\d+)?$/.test(str))return Number(str.replace(',','.'))+'KM';
    if(/^(?:FULL MARATHON|MARATHON)$/.test(str))return '42KM';
@@ -6896,7 +6896,7 @@ for(const el of nodes){
    const key=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/2026$/,'');
    return key==='aiarocknrollmanila' && /\b2026\b/.test(String(date||''));
  }
- function aiaDistance(value){const m=String(value||'').trim().match(/^(42|21)(?:\.\d+)?\s*k(?:m)?$/i);return m?m[1]:'';}
+ function aiaDistance(value){const m=String(value||'').trim().match(/^(42|21)(?:\.\d+)?\s*(?:k(?:m)?(?:\s+(?:half|full) marathon)?|kilometers?)?$/i);return m?m[1]:'';}
  function aiaRank(value){const m=String(value||'').trim().match(/^(\d[\d,]*)(?:st|nd|rd|th)?(?:\s*(?:of|\/)\s*[\d,]+)?$/i);return m?m[1].replace(/,/g,''):'';}
  function aiaCombined(value){const m=String(value||'').trim().match(/^(.*?)\s*\(\s*([\d,]+)\s*\)\s*$/);return m?{label:m[1].trim(),rank:aiaRank(m[2])}:{label:'',rank:aiaRank(value)};}
  function aiaStats(values,gender){
@@ -7010,8 +7010,17 @@ for(const el of nodes){
    const rank=match?Number(match[1]):0;
    return rank===1?'CHAMPION':rank===2?'1ST RUNNER-UP':rank===3?'2ND RUNNER-UP':'FINISHER';
  }
+ function normalizeNumericCategory(value){
+   const text=String(value??'').trim();
+   if(!/^\d+(?:[.,]\d+)?$/.test(text))return text;
+   const km=Number(text.replace(',','.'));
+   if(!Number.isFinite(km)||km<=0)return text;
+   if(km===21)return '21KM Half Marathon';
+   if(km===42)return '42KM Full Marathon';
+   return km+' Kilometer'+(km===1?'':'s');
+ }
  function formatBadgeDistance(value) {
-   const text=String(value||'').trim().toUpperCase();
+   const text=normalizeNumericCategory(value).toUpperCase();
    if (!text) return '';
    if (/(^|\b)42\s*K?M(\b|$)/i.test(text)) return '42KM FULL MARATHON';
    if (/(^|\b)21\s*K?M(\b|$)/i.test(text)) return '21KM HALF MARATHON';
@@ -7687,8 +7696,8 @@ function placement(value){
  }
  // Regular race pace fallback; keep supplied CSV pace and manual edits intact.
  function regularRaceDistanceKm(value){
-   const raw=String(value||'').trim();
-   const match=raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:KM|K)(?=$|[^A-Z])/i);
+   const raw=normalizeNumericCategory(value);
+   const match=raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:KILOMETERS?|KM|K)(?=$|[^A-Z])/i);
    if(match){const km=Number(match[1].replace(',','.'));return km===21?21.0975:km===42?42.195:km>0?km:null;}
    // MyRunTime Pinoy Fitness wave labels omit the distance.
    if(/\bPinoy Fitness\b/i.test(raceName)&&/^(?:SUB1\s+(?:Elite|Competitor)|SUB2(?::30)?|Open Wave)$/i.test(raw)){
@@ -7717,6 +7726,7 @@ function placement(value){
      const inputName=fieldMap[key];
      fields[inputName].value=['chip','gun'].includes(inputName)?rawRaceTime(row[inputName]):['rank','genderPlace','agePlace'].includes(inputName)?placement(row[inputName]):(row[inputName]||'');
    }
+   if(!isFunRun)fields.distance.value=normalizeNumericCategory(fields.distance.value);
    autoRacePace=!String(row.pace||'').trim();
    if(autoRacePace&&!isFunRun&&fieldEnabled('averagePace'))fields.pace.value=calculatedRacePace(row.distance,row.chip,row.gun);
    selectedDogCategory=row.resultCategory||row.distance||'';
@@ -7911,7 +7921,7 @@ function placement(value){
    render();updateControls();
  });
  fields.funRunCategory.addEventListener('change',()=>{if(isFunRun){fields.distance.value=fields.funRunCategory.value;syncDogField();syncFunRunTiming();render();}});
- fields.distance.addEventListener('change',()=>{syncDogField();render();});
+ fields.distance.addEventListener('change',()=>{if(!isFunRun){fields.distance.value=normalizeNumericCategory(fields.distance.value);syncRegularRacePace();}syncDogField();render();});
  fields.rank.addEventListener('change',()=>render());
  fields.resultsLayout.addEventListener('change',resetOnLayoutChange);
  fields.compactTextColor?.addEventListener('change',()=>{syncCompactUi();render();});
