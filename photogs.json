@@ -119,7 +119,9 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#293889",
-    "categoryTextColor": "#EBEDF9"
+    "categoryTextColor": "#EBEDF9",
+    "watermarkLandscape": "2026 PCSO Landscape.png",
+    "watermarkPortrait": "2026 PCSO Portrait.png"
   },
   {
     "nameP": "PUMA Manila Half Marathon",
@@ -148,7 +150,9 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#BDD8EB",
-    "categoryTextColor": "#161717"
+    "categoryTextColor": "#161717",
+    "watermarkPortrait": "2026 PUMA Manila Portrait.png",
+    "watermarkLandscape": "2026 PUMA Manila Landscape.png"
   },
   {
     "nameP": "JCO Run Philippines",
