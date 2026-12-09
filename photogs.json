@@ -27,7 +27,9 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#058F61",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "watermarkLandscape": "2026 Hi-Precision Landscape.png",
+    "watermarkPortrait": "2026 Hi-Precision Portrait.png"
   },
   {
     "nameP": "Lactacyd Women's Run PH",
