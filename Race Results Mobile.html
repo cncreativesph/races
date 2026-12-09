@@ -4687,7 +4687,7 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-item.watermark-toggle-outside .finisher-preview-frame {margin-top:29px;}
 
 #finisher-editor .finisher-preview-frame > .finisher-photo-hints {position:absolute;inset:0;grid-area:auto;z-index:11;width:100%;height:100%;overflow:hidden;pointer-events:none}
-#finisher-editor.finisher-hints-paused .finisher-photo-hints {visibility:hidden}
+#finisher-editor.finisher-hints-paused .finisher-photo-hints, #finisher-editor.finisher-hints-paused .finisher-watermark-toggle {visibility:hidden}
 /* Compact, rotating-gradient hints anchored beside their elements. */
 #finisher-editor .finisher-photo-hint {
   --hint-accent:#b69aff;--hint-bright:#eee3ff;
@@ -6539,7 +6539,7 @@ for(const el of nodes){
    const spacing=document.createElementNS('http://www.w3.org/2000/svg','svg');spacing.setAttribute('class','finisher-spacing-guides');spacing.setAttribute('aria-hidden','true');spacing.setAttribute('focusable','false');
    const angleHint=document.createElement('div');angleHint.className='finisher-angle-hint';angleHint.hidden=true;angleHint.setAttribute('aria-hidden','true');
    const watermarkToggle=document.createElement('button');watermarkToggle.type='button';watermarkToggle.className='finisher-watermark-toggle';watermarkToggle.hidden=true;
-   watermarkToggle.textContent='Change logo';
+   watermarkToggle.innerHTML='<span class="finisher-hint-ring" aria-hidden="true"></span><span class="finisher-hint-content">Click Here to Change Logo</span>'; 
    watermarkToggle.addEventListener('click',e=>{e.stopPropagation();if(!canToggleWatermark())return;fields.watermarkVersion.value=selectedWatermarkVersion==='dark'?'white':'dark';render(true);});
    item._watermarkToggle=watermarkToggle;
    frame.append(image,live,...guideV,...guideH,spacing,angleHint);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
@@ -6562,7 +6562,7 @@ for(const el of nodes){
      customizeMap.hidden=adjusting||cropping||!hasRoute;
      adjust.hidden=adjusting||cropping;
      saveHint.hidden=!iosDevice||cropping||adjusting;
-     hints.hidden=!adjusting;
+     hints.hidden=cropping;
      adjustResults.hidden=!compact&&!adjusting;
      for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
@@ -6595,17 +6595,32 @@ for(const el of nodes){
    resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},(_,i)=>i===ROUTE_SECTION?sectionTransform(i):({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
-   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,watermarkToggle,frame);if(iosDevice)item.append(saveHint);
+   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};frame.append(watermarkToggle);item.append(adjust);if(iosDevice)item.append(saveHint);item.append(frame);
    if(!iosDevice){
      const link=document.createElement('a');
      link.className='finisher-photo-download';
      link.download=photoFilename(index,total);
      link.textContent='DOWNLOAD';
      link.addEventListener('click',event=>{
-       if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){
-         event.preventDefault();
-         return;
-       }
+       if(activeCrop||resultsEditing()) {event.preventDefault();return;}
+       if(androidDevice&&(previewDirty||!link.hasAttribute('href'))){
+         // Export the current adjustments synchronously within the download tap.
+         // Never download the previous revision while the background export runs.
+         const source=photoCache?.image;
+         if(!source||!validEmail()||!fields.runner.value.trim()||!validFunRunCategory()||!validFunRunTime()) {event.preventDefault();return;}
+         const output=document.createElement('canvas');
+         try{
+           const g=cropGeometry(source.naturalWidth,source.naturalHeight);
+           output.width=g.outputWidth;output.height=g.outputHeight;
+           const mark=selectCachedWatermark();
+           const placement=item.querySelector('.finisher-live-preview')._routePlacement;
+           drawPhoto(source,mark,cropPositions[index],output,placement);
+           const jpeg=output.toDataURL('image/jpeg',.94);
+           if(!jpeg.startsWith('data:image/jpeg;base64,'))throw Error('JPEG encoding failed');
+           link.href=jpeg;
+         }catch(error){event.preventDefault();status.textContent='Could not prepare your photo. Please try again.';return;}
+         finally{output.width=1;output.height=1;}
+       }else if(previewDirty||!link.hasAttribute('href')){event.preventDefault();return;}
        void collectAfterSave();
      });
      item.append(link);
@@ -6614,7 +6629,7 @@ for(const el of nodes){
  }
  function setPreviewDirty(dirty){
    previewDirty=dirty;
-   for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty));
+   for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty&&!androidDevice));
  }
  function paintLive(image,mark,index=0,lockRoute=false){
    const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
@@ -6630,7 +6645,7 @@ for(const el of nodes){
    const live=item.querySelector('.finisher-live-preview');
    const oldUrls=previewUrls;previewUrls=blob?[src]:[];
    // Keep the live canvas visible until the finished JPEG is decoded.
-   image.src=src;image.hidden=item.dataset.adjustResults==='1';
+   image.src=androidDevice&&blob?currentJpeg():src;image.hidden=item.dataset.adjustResults==='1';
    try{if(typeof image.decode==='function')await image.decode();else if(!image.complete)await new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});});}
    finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
    if(!stillCurrent())return;
@@ -6713,7 +6728,23 @@ for(const el of nodes){
  }
  function positionWatermarkToggle(item){
    const button=item._watermarkToggle;
-   if(button)button.hidden=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
+   if(!button)return;
+   button.hidden=!canToggleWatermark()||!selectedWatermarkVersion||!!activeCrop;
+   if(button.hidden)return;
+   const frame=button.parentElement,w=frame.clientWidth,h=frame.clientHeight;
+   if(!w||!h)return;
+   const orientation=w>h?'landscape':'portrait',position=watermarkPositions[orientation],edge=watermarkToggleEdges[orientation];
+   button.dataset.version=selectedWatermarkVersion;
+   const mark=availableWatermarkVersions.find(e=>e.version===selectedWatermarkVersion)?.image;
+   const logo=renderedWatermarkLogo(mark,w,h,position)||{x:position==='upper-left'?w*.04:w*.76,y:h*.04,w:w*.20,h:h*.09};
+   const bw=button.offsetWidth,bh=button.offsetHeight,gap=5;
+   let x=logo.x+(logo.w-bw)/2,y=logo.y+(logo.h-bh)/2;
+   if(edge==='left')x=logo.x-bw-gap;
+   if(edge==='right')x=logo.x+logo.w+gap;
+   if(edge==='top')y=logo.y-bh-gap;
+   if(edge==='bottom')y=logo.y+logo.h+gap;
+   button.style.left=Math.max(4,Math.min(w-bw-4,x))+'px';
+   button.style.top=Math.max(4,Math.min(h-bh-4,y))+'px';
  }
 
  const status = form.querySelector('[data-save-status]');
