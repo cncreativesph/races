@@ -25,7 +25,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#058F61",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Lactacyd Women's Run PH",
@@ -49,7 +51,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FAD1C7",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "PCSO Charity Run",
@@ -77,7 +81,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#293889",
+    "categoryTextColor": "#EBEDF9"
   },
   {
     "nameP": "PUMA Manila Half Marathon",
@@ -104,7 +110,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#BDD8EB",
+    "categoryTextColor": "#161717"
   },
   {
     "nameP": "JCO Run Philippines",
@@ -131,7 +139,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FDE558",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Sunnies Run",
@@ -158,7 +168,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#305F54",
+    "categoryTextColor": "#F7F7F7"
   },
   {
     "nameP": "Disney Run Philippines",
@@ -184,7 +196,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1763A6",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "One Piece Run",
@@ -210,7 +224,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#965517",
+    "categoryTextColor": "#F8E8D8"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -236,7 +252,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FF8400",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 3",
@@ -262,7 +280,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2C7703",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Spider-Man Web Warriors Run",
@@ -288,7 +308,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#004A80",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Decathlon Run",
@@ -314,7 +336,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#3643BA",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Mercury Suki Dash",
@@ -340,7 +364,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#D1102D",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Great UP Run",
@@ -366,7 +392,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#8C1837",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -394,7 +422,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#02BB4C",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "EastWest Dream Run",
@@ -420,7 +450,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#4E2682",
+    "categoryTextColor": "#E4D7F4"
   },
   {
     "nameP": "MILO Marathon Walk, Run, & Roll",
@@ -437,7 +469,9 @@
     "finisherFields": [
       "distance"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#08A13B",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "HOKA Midnight Run Asia",
@@ -464,7 +498,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#C3FF00",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "REV Tri-City Half Marathon",
@@ -491,7 +527,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F07256",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "REV Tri-City Half Marathon",
@@ -517,7 +555,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F07256",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Pride Run",
@@ -543,7 +583,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#C4BAF7",
+    "categoryTextColor": "#00030A"
   },
   {
     "nameP": "Galaxy Manila Marathon",
@@ -577,7 +619,9 @@
       "10KM": "2026 Galaxy Manila Marathon 10KM.gpx",
       "21KM": "2026 Galaxy Manila Marathon 21KM.gpx",
       "42KM": "2026 Galaxy Manila Marathon 42KM.gpx"
-    }
+    },
+    "categoryColor": "#0E406C",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "SpongeBob Run",
@@ -601,7 +645,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FED716",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Sparkle Run",
@@ -625,7 +671,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#00B0F0",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 2",
@@ -650,7 +698,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2C7703",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Panasonic Run",
@@ -676,7 +726,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#DFE9FB",
+    "categoryTextColor": "#364563"
   },
   {
     "nameP": "Star Wars Night Run",
@@ -706,7 +758,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#000000",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Southstar Drug Run for Wellness",
@@ -730,7 +784,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#003BA8",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "QuakerFit Run",
@@ -758,7 +814,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FFAA00",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "TECNO CAMON 50 Series Earth Day Run",
@@ -796,7 +854,9 @@
       "10KM": "2026 TECNO CAMON 50 Series Earth Day Run 10KM.gpx",
       "5KM": "2026 TECNO CAMON 50 Series Earth Day Run 5KM.gpx",
       "1KM Dog": "2026 TECNO CAMON 50 Series Earth Day Run 1KM Dog.gpx"
-    }
+    },
+    "categoryColor": "#172F40",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -828,7 +888,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FF1AD5",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -854,7 +916,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#0048FF",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "GCASH Run",
@@ -884,7 +948,9 @@
       "averagePace",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#0066FF",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "National MILO Marathon - Pasay Leg",
@@ -914,7 +980,9 @@
       "averagePace",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#099F3B",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "FCC Women's Run PH",
@@ -943,7 +1011,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#D05DD0",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "SANTE BARLEY TRILOGY RUN ASIA - LEG 1",
@@ -971,7 +1041,9 @@
       "genderPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2C7703",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "AYALA PHILIPPINE MARATHON",
@@ -1001,7 +1073,9 @@
       "genderPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#3145A0",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "DORAEMON RUN",
@@ -1029,7 +1103,9 @@
       "averagePace",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#0077B8",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "HOME CREDIT TAKBO PARA SA LIFE",
@@ -1056,7 +1132,9 @@
       "overallRank",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2AD3EA",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "AYALA TACBO",
@@ -1085,7 +1163,9 @@
       "overallRank",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#0533FF",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "DAILYFIX POWER RUN",
@@ -1116,7 +1196,9 @@
       "overallRank",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#9CC93B",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "TZU CHI CHARITY RUN",
@@ -1131,7 +1213,9 @@
       "overallRank",
       "genderPlace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#11644F",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "GALAXY EARTH DAY RUN",
@@ -1159,7 +1243,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FEC006",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "ANGEL'S BURGER Great UP RUN",
@@ -1191,7 +1277,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#014623",
+    "categoryTextColor": "#FAFFFE"
   },
   {
     "nameP": "ARMYNAVY RUN",
@@ -1223,7 +1311,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#33705A",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "QC Eco Run",
@@ -1246,7 +1336,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1E6696",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Sagisag Half Marathon",
@@ -1267,7 +1359,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#7A070D",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Zeus Olympus Run",
@@ -1288,7 +1382,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FCB503",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "IRUNPH Agri Run",
@@ -1309,7 +1405,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#205C2F",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Bulacan Marathon",
@@ -1330,7 +1428,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#030639",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Angat Bayanihan Run",
@@ -1351,7 +1451,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FE069C",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Takbo para sa Kalikasan - Water Run",
@@ -1372,7 +1474,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#022447",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Takbo para sa Kalikasan - Fire Run",
@@ -1390,7 +1494,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F80302",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Kik’s Fun Run",
@@ -1411,7 +1517,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#020102",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "I Am a Patriot: Takbo Para sa Bayan",
@@ -1432,7 +1540,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#000048",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Wilcon 10-Miler Run",
@@ -1453,7 +1563,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1B5B41",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Just One Fun Run",
@@ -1478,7 +1590,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#DBC4EC",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Popeye Run Manila",
@@ -1499,7 +1613,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#017EAC",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Hades Olympus Run",
@@ -1520,7 +1636,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FC0100",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Poseidon Olympus Run",
@@ -1541,7 +1659,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#00AABC",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "IRUNPH Sub60 10K Edition",
@@ -1556,7 +1676,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F19D20",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Flight Run",
@@ -1571,7 +1693,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1735B9",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Smoke10 Half Marathon",
@@ -1586,7 +1710,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#5D0002",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "IRUN Bulacan",
@@ -1601,7 +1727,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#DDC174",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "SM2SM Run",
@@ -1616,7 +1744,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#4C5CBE",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "HeartBeat Run: Stride to the Beat of Hope",
@@ -1631,7 +1761,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FF0020",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Pet Express: Doggie Run",
@@ -1646,7 +1778,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1E4D66",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
@@ -1673,7 +1807,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#EC202B",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "ISUZU Bulacan Half Marathon",
@@ -1688,7 +1824,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#1D4D8A",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Cavite Half Marathon",
@@ -1703,7 +1841,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#BE2110",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Clark Ultramarathon",
@@ -1718,7 +1858,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F87322",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "CEBU MARATHON",
@@ -1751,7 +1893,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#EC2128",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "CAPAS MARATHON",
@@ -1766,7 +1910,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#222222",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "ATHENA OLYMPUS RUN",
@@ -1791,7 +1937,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2C0442",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - EARTH RUN",
@@ -1810,7 +1958,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#07340D",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
@@ -1829,7 +1979,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#F80302",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "MX3 Run for Life",
@@ -1846,7 +1998,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#5C2F8A",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - Air run",
@@ -1863,7 +2017,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#4D008C",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "IRUNPH - LEG 2",
@@ -1880,7 +2036,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#19232C",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
@@ -1905,7 +2063,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#234D80",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
@@ -1930,7 +2090,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#EC202B",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "National MILO Marathon - Finals",
@@ -2403,7 +2565,21 @@
       "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-cnc",
       "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu"
+    "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu",
+    "categoryColor": "#E75427",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 Singlife One Clark International Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "Disney Run Race Pack Collection",
@@ -2452,7 +2628,21 @@
     "photogsURL": [
       "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-clark-cn"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg"
+    "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg",
+    "categoryColor": "#0039D6",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 PUMA Clark City Half Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "Colorfest ACER Electric AI Night Run",
@@ -2472,7 +2662,21 @@
     "nameP": "PUMA Philippine Half Marathon",
     "locationP": "SM City Iloilo",
     "dateP": "July 12, 2026",
-    "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4"
+    "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4",
+    "categoryColor": "#E32678",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 PUMA Philippine Half Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "Singlife Cebu International Marathon",
@@ -2484,7 +2688,21 @@
     "photogsURL": [
       "https://findmyshots.com/events/singlife-cebu-international-marathon-2026?organization=smoothfinishphotography"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5"
+    "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5",
+    "categoryColor": "#29498E",
+    "categoryTextColor": "#F0F2FA",
+    "resultsCsv": "2026 Singlife Cebu International Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "Galaxy Manila Marathon - Kit Claiming",
