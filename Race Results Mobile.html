@@ -4744,6 +4744,7 @@ for(const el of nodes){
 #finisher-editor .finisher-recent .recent-clear {justify-self:end;width:auto;min-height:26px;padding:4px 10px;font-size:10px;color:var(--text-secondary,#A8A8A8);opacity:.85;}
 #finisher-editor [data-compact-options] select {width:100%;min-height:44px;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;color-scheme:dark;}
 #finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin:0;width:100%}
+#finisher-editor .finisher-photo-item > .finisher-watermark-toggle {justify-self:start;padding:6px 12px;border:1px solid var(--control-border);border-radius:10px;}
 #finisher-editor .finisher-save-hint {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8);margin:12px 0 0;}
 #finisher-editor .finisher-result-controls button {flex:1 1 0;min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font-weight:700}
 #finisher-editor .finisher-results-adjust {background:#5A3D9A;color:#FFFFFF;border-color:#5A3D9A}
@@ -6525,10 +6526,10 @@ for(const el of nodes){
    const spacing=document.createElementNS('http://www.w3.org/2000/svg','svg');spacing.setAttribute('class','finisher-spacing-guides');spacing.setAttribute('aria-hidden','true');spacing.setAttribute('focusable','false');
    const angleHint=document.createElement('div');angleHint.className='finisher-angle-hint';angleHint.hidden=true;angleHint.setAttribute('aria-hidden','true');
    const watermarkToggle=document.createElement('button');watermarkToggle.type='button';watermarkToggle.className='finisher-watermark-toggle';watermarkToggle.hidden=true;
-   watermarkToggle.innerHTML='<span>Click Here to Change Logo</span><span class="finisher-hint-ring" aria-hidden="true"></span>';
+   watermarkToggle.textContent='Change logo';
    watermarkToggle.addEventListener('click',e=>{e.stopPropagation();if(!canToggleWatermark())return;fields.watermarkVersion.value=selectedWatermarkVersion==='dark'?'white':'dark';render(true);});
    item._watermarkToggle=watermarkToggle;
-   frame.append(image,live,...guideV,...guideH,spacing,angleHint,watermarkToggle);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
+   frame.append(image,live,...guideV,...guideH,spacing,angleHint);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
    setupResultGestures(frame,live,item);
    const hints=document.createElement('div');hints.className='finisher-photo-hints';
    hints.setAttribute('aria-hidden','true');frame.append(hints);
@@ -6538,7 +6539,7 @@ for(const el of nodes){
    const customizeMap=document.createElement('button');customizeMap.type='button';customizeMap.className='finisher-map-open';customizeMap.textContent='Customize Map';
    const resetResults=document.createElement('button');resetResults.type='button';resetResults.className='finisher-results-reset';resetResults.textContent='Reset Elements';
    const multi=document.createElement('button');multi.type='button';multi.className='finisher-results-multi';multi.textContent='Select Multiple Elements';multi.setAttribute('aria-pressed','false');
-   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Long-press the photo to save it.';
+   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Press and hold the photo to save it';
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
      const compact=isCompactLayout(),adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
@@ -6547,7 +6548,8 @@ for(const el of nodes){
      controls.classList.toggle('is-adjusting',adjusting);controls.classList.toggle('is-map-adjusting',mapOnly);
      customizeMap.hidden=adjusting||cropping||!hasRoute;
      adjust.hidden=adjusting||cropping;
-     saveHint.hidden=cropping||adjusting||!iosDevice;
+     saveHint.hidden=!iosDevice||cropping||adjusting;
+     hints.hidden=!adjusting;
      adjustResults.hidden=!compact&&!adjusting;
      for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
@@ -6580,19 +6582,21 @@ for(const el of nodes){
    resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},(_,i)=>i===ROUTE_SECTION?sectionTransform(i):({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
-   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
-   const link=document.createElement('a');
-   link.className='finisher-photo-download';
-   link.download=photoFilename(index,total);
-   link.textContent='DOWNLOAD';
-   link.addEventListener('click',event=>{
-     if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){
-       event.preventDefault();
-       return;
-     }
-     void collectAfterSave();
-   });
-   item.append(link);
+   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,watermarkToggle,frame);if(iosDevice)item.append(saveHint);
+   if(!iosDevice){
+     const link=document.createElement('a');
+     link.className='finisher-photo-download';
+     link.download=photoFilename(index,total);
+     link.textContent='DOWNLOAD';
+     link.addEventListener('click',event=>{
+       if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){
+         event.preventDefault();
+         return;
+       }
+       void collectAfterSave();
+     });
+     item.append(link);
+   }
    gallery.append(item);preview.hidden=false;item._syncResultControls();return item;
  }
  function setPreviewDirty(dirty){
@@ -6694,44 +6698,9 @@ for(const el of nodes){
    watermarkOption.hidden=!watermarkAvailable;
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>positionWatermarkToggle(item,item.querySelector('.finisher-live-preview')));
  }
- function positionWatermarkToggle(item,live){
+ function positionWatermarkToggle(item){
    const button=item._watermarkToggle;
-   if(!button||!live)return;
-   const shouldHide=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
-   if(button.hidden!==shouldHide)button.hidden=shouldHide;
-   if(button.hidden){item.classList.remove('watermark-toggle-outside');return;}
-   const dark=selectedWatermarkVersion==='dark';
-   const version=dark?'dark':'white';
-   if(button.dataset.version!==version)button.dataset.version=version;
-   button.setAttribute('aria-label','Switch watermark to '+(dark?'White':'Dark'));
-   button.title='Switch watermark to '+(dark?'White':'Dark');
-   const file=selectedPhotos[Number(item.dataset.photoIndex)||0];
-   const previous=item._watermarkTogglePlacement;
-   // Reuse the anchor for the life of this upload. Changes to the watermark,
-   // crop, result layout, map, hints or text must never run edge detection again.
-   if(previous?.file===file&&file)return;
-   // Wait until the first real photo has been drawn, not the default canvas.
-   if(!file||!live._resultBounds){button.hidden=true;return;}
-   const rect=live.parentElement.getBoundingClientRect(),w=rect.width,h=live.width?w*live.height/live.width:0;
-   if(!w||!h||!live.width||!live.height){button.hidden=true;return;}
-   const orientation=live.width>live.height?'landscape':'portrait';
-   const position=watermarkPositions[orientation],edge=watermarkToggleEdges[orientation];
-   // Both colors use one shared logo footprint.
-   const pair=availableWatermarkVersions.filter(entry=>entry.image&&(entry.version==='dark'||entry.version==='white'));
-   const bounds=pair.map(entry=>renderedWatermarkLogo(entry.image,w,h,position)).filter(Boolean);
-   const box=bounds.length?{x:Math.min(...bounds.map(b=>b.x)),y:Math.min(...bounds.map(b=>b.y)),w:Math.max(...bounds.map(b=>b.x+b.w))-Math.min(...bounds.map(b=>b.x)),h:Math.max(...bounds.map(b=>b.y+b.h))-Math.min(...bounds.map(b=>b.y))}:{x:position==='upper-left'?w*.05:w*.72,y:h*.04,w:w*.23,h:h*.14};
-   const bw=button.offsetWidth||130,bh=button.offsetHeight||21,gap=5,pad=4;
-   // Store the anchor as percentages of the photo. CSS preserves the centered
-   // edge and keeps the button in the preview if the viewport changes size,
-   // without rerunning logo detection or changing the cached anchor.
-   const cx=box.x+box.w/2,cy=box.y+box.h/2;
-   const anchors={left:[box.x,cy,-bw-gap,-bh/2],right:[box.x+box.w,cy,gap,-bh/2],top:[cx,box.y,-bw/2,-bh-gap],bottom:[cx,box.y+box.h,-bw/2,gap]};
-   const [x,y,dx,dy]=anchors[edge]||anchors.left;
-   const axis=(fraction,offset,size)=>`clamp(${pad}px, calc(${Number((fraction*100).toFixed(6))}% ${offset<0?'-':'+'} ${Math.abs(offset)}px), max(${pad}px, calc(100% - ${size+pad}px)))`;
-   const left=axis(x/w,dx,bw),top=axis(y/h,dy,bh);
-   item.classList.remove('watermark-toggle-outside');
-   button.style.left=left;button.style.top=top;
-   item._watermarkTogglePlacement={file,left,top};
+   if(button)button.hidden=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
  }
 
  const status = form.querySelector('[data-save-status]');
@@ -7710,7 +7679,7 @@ function placement(value){
    stopLookup();loadedRows=null;
    isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
    csvFile=!isFunRun&&typeof resultsCsv==='string'?resultsCsv.trim():'';
-   requireInitialName=isFunRun||appearance.requireInitialName===true;
+   requireInitialName=true;
    editorSession++; submitting=false; collectedRaceEntries=new Map();
    lookup.hidden=false;
    lookup.querySelector('[data-query-label]').hidden=!csvFile&&!requireInitialName;
@@ -7866,6 +7835,16 @@ function placement(value){
   box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
 }
+/* Entry and pending results share a content-sized dialog. */
+#finisher-editor, #race-notification-editor[data-kind="results"] {
+  inset:0; margin:auto; width:calc(100% - 8px); max-width:none;
+  height:fit-content; max-height:calc(100% - 16px);
+  border-radius:16px; box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+#finisher-editor:has([data-photo-editor]:not([hidden])) {
+  inset-inline:8px; width:auto; height:auto; max-height:none; margin:0;
+}
 #race-notification-editor::backdrop {background:rgba(0,0,0,.72)}
 #race-notification-editor *, #race-notification-editor input, #race-notification-editor button {font-family:'Poppins',sans-serif}
 #race-notification-editor form {display:grid;gap:16px;padding:0 16px 20px}
@@ -7969,6 +7948,7 @@ function placement(value){
       window.openFinisherAppPrompt();
       return;
     }
+    dialog.dataset.kind=kind;
     session++;busy=false;completed=false;name.disabled=email.disabled=false;form.reset();message('');
     const raceName=String(photo.nameP||'Race').trim();
     const raceDate=String(photo.dateP||'').trim();
