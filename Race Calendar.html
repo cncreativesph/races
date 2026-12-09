@@ -1040,14 +1040,14 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 <!-- iOS / iPadOS compact display: 90% of the original interface size. -->
 <style id="pixhero-ios-compact">
   html.ios-compact {
-    zoom: 0.9;
+    zoom: 1;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
   /* Match Results' 16px input as closely as possible while keeping the
      effective iOS size above the usual 16px focus-zoom threshold. */
   html.ios-compact #searchInput {
-    font-size: 18px;
+    font-size: 16px;
   }
 </style>
 
@@ -1081,13 +1081,13 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   /* Never change the input font size on focus. iOS may auto-zoom if the
      effective font size is below 16px at the moment the field is tapped. */
   #searchInput { font-size: 16px; }
-  html.ios-compact #searchInput { font-size: 18px !important; }
+  html.ios-compact #searchInput { font-size: 16px !important; }
   #searchInput::placeholder {
     font-size: 12.5px;
     line-height: normal;
   }
-  /* Keep the visible hint at 13px on iOS despite 90% CSS zoom. */
-  html.ios-compact #searchInput::placeholder { font-size: 14.444444px; }
+  /* Keep the visible hint at 13px on iOS. */
+  html.ios-compact #searchInput::placeholder { font-size: 13px; }
 </style>
 
 <style id="pixhero-stacked-floating-footer">
@@ -1100,8 +1100,8 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   @media (max-width: 768px), (pointer: coarse) {
     :root { --native-nav-clearance: 10px; --native-nav-content-reserve: 90px; }
   }
-  /* Document padding is expressed in Calendar's 90%-zoom layout units. */
-  html.ios-compact { --native-nav-clearance: 27.777778px; --native-nav-content-reserve: 100px; }
+  /* Document padding uses unscaled viewport pixels. */
+  html.ios-compact { --native-nav-clearance: 25px; --native-nav-content-reserve: 90px; }
   body.pb-20 {
     padding-bottom: calc(max(var(--native-nav-clearance), var(--native-nav-content-reserve, 12px)) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 18px);
   }
@@ -1235,12 +1235,12 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   }
 </style>
 <style id="pixhero-match-calendar-pagination">
-  /* Keep the entire Calendar footer at the same 90% iOS zoom as the document. */
+  /* Keep the footer container unscaled for accurate drag coordinates. */
   #paginationContainer { align-items: center; }
   #paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
   html.ios-compact #stickyFooterBar {
     zoom: 1;
-    --footer-local-clearance: 27.777778px;
+    --footer-local-clearance: 25px;
   }
 </style>
 <style id="pixhero-draggable-pagination">
@@ -1436,6 +1436,23 @@ html:not(.pixhero-app-mode) #pixheroBrowserNav { position:fixed; bottom:0; left:
 #pixheroBrowserNav a[aria-current="page"]::after { content:""; width:30px; height:3px; border-radius:4px; background:#60a5fa; margin-top:4px; }
 </style>
 <style>html:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; } html.ios-compact:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; }</style>
+<style id="pixhero-ios-individual-compact">
+/* Compact individual sections only; never scale the search input or its ancestors. */
+html.ios-compact .header { padding: 18px 14.4px; margin: 7.2px 10.8px 0; border-radius: 21.6px; }
+html.ios-compact .header h1 { font-size: 18px; line-height: 1.4; }
+html.ios-compact .search-bar { height: 50px; }
+html.ios-compact #searchInput { font-size: 16px !important; }
+html.ios-compact #searchInput::placeholder { font-size: 13px; }
+html.ios-compact .favorites-control,
+html.ios-compact #filtersContainer,
+html.ios-compact #raceList,
+html.ios-compact #refreshButton,
+html.ios-compact #toggleFiltersButton { zoom: .9; }
+html.ios-compact #stickyFooterBar { padding: 6.3px 8.1px 8.1px; border-radius: 21.6px; }
+html.ios-compact #stickyFooterBarInner { zoom: .9; }
+html.ios-compact #paginationDragHandle { height: 24.3px; }
+html.ios-compact #paginationDragHandle .drag-label { font-size: 9.9px; }
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -4092,8 +4109,8 @@ updateFavoritesControl();
   const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
   const ios = root.classList.contains('ios-compact');
-  const documentScale = ios ? 0.9 : 1;
-  const footerScale = documentScale;
+  const documentScale = 1;
+  const footerScale = 1;
   const storageKey = ios ? 'pixhero.calendar.pagination.clearance.v7' : 'pixhero.calendar.pagination.clearance.v5';
   const browserNav = !root.classList.contains('pixhero-app-mode');
   const minimumOffset = () => browserNav ? Math.ceil(108 * documentScale) : (ios ? 25 : (mobile.matches ? 10 : 12));
