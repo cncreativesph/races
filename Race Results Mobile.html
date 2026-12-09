@@ -1499,6 +1499,14 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
   }
 }
 </style>
+<style id="pixhero-browser-bottom-nav">
+#pixheroBrowserNav { display:none; }
+html:not(.pixhero-app-mode) #pixheroBrowserNav { position:fixed; bottom:0; left:0; right:0; z-index:1050; display:flex; height:calc(98px + env(safe-area-inset-bottom, 0px)); padding:8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background:#101010; border-radius:22px 22px 0 0; box-shadow:0 -4px 16px #0003; }
+#pixheroBrowserNav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:5px; color:#a8a8a8; text-decoration:none; font-size:14px; line-height:1.3; text-align:center; }
+#pixheroBrowserNav svg { width:29px; height:29px; }
+#pixheroBrowserNav a[aria-current="page"] { color:#60a5fa; font-weight:700; }
+#pixheroBrowserNav a[aria-current="page"]::after { content:""; width:30px; height:3px; border-radius:4px; background:#60a5fa; margin-top:4px; }
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -4217,9 +4225,10 @@ window.addEventListener('pageshow', () => {
   const compact = root.classList.contains('mobile-compact');
   const documentScale = compact ? 0.9 : 1;
   const footerScale = documentScale;
-  const storageKey = compact ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
-  const minimumOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
-  const defaultOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
+  const storageKey = (compact ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5') + (root.classList.contains('pixhero-app-mode') ? '' : '.browser');
+  const browserNav = !root.classList.contains('pixhero-app-mode');
+  const minimumOffset = () => browserNav ? Math.ceil(108 * documentScale) : (compact ? 25 : (mobile.matches ? 10 : 12));
+  const defaultOffset = minimumOffset;
   let preferred = defaultOffset();
   try {
     const saved = localStorage.getItem(storageKey);
@@ -7990,4 +7999,8 @@ function placement(value){
 })();
 </script>
 
+<nav id="pixheroBrowserNav" aria-label="PixHero navigation">
+<a href="#" aria-current="page" onclick="event.preventDefault();window.scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="3.5" r="2" fill="currentColor" stroke="none"/><path d="m8 10 3-4 4 2 2 4 4 1M13 8l-3 7 5 3-2 4M10 15l-4 3H2"/></svg><span>Race Results &amp; Photos</span></a>
+<a href="https://cncreatives.com/calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1m4 0h1"/></svg><span>Upcoming Races</span></a>
+</nav>
 </body></html>
