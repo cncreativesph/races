@@ -2599,6 +2599,7 @@ function showNavLoader(){
   // Get photographer class
   function getPhotographerClass(photographer) {
   const name = photographer.toLowerCase();
+  if (name.trim().replace(/\s+/g, ' ') === 'official photographers') return 'photographer-official-status';
   if (name === 'race day photos') return 'photographer-race-day';
   if (name === 'race kit claiming photos') return 'photographer-race-kit';
   if (name.includes('cn creatives')) return 'photographer-cn';
