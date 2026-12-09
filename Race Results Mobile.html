@@ -1177,6 +1177,7 @@ opacity: 1;
 :root { --native-nav-clearance: 10px; --native-nav-content-reserve: 90px; }
 }
 html.mobile-compact { --native-nav-clearance: 25px; --native-nav-content-reserve: 100px; }
+html.mobile-compact[data-pixhero-device="android"].pixhero-app-mode { --native-nav-clearance: 10px; }
 body.pb-20 {
 padding-bottom: calc(max(var(--native-nav-clearance), var(--native-nav-content-reserve, 12px)) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 18px);
 }
@@ -1268,6 +1269,7 @@ font-size: 11px; gap: 2px; white-space: nowrap;
     zoom: 1;
     --footer-local-clearance: 25px;
   }
+  html.mobile-compact[data-pixhero-device="android"].pixhero-app-mode #stickyFooterBar { --footer-local-clearance: 10px; }
 </style>
 
 <style id="pixhero-draggable-pagination">
@@ -4272,7 +4274,7 @@ window.addEventListener('pageshow', () => {
   const footerScale = documentScale;
   const storageKey = (compact ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5') + (root.classList.contains('pixhero-app-mode') ? '' : '.browser');
   const browserNav = !root.classList.contains('pixhero-app-mode');
-  const minimumOffset = () => browserNav ? Math.ceil(108 * documentScale) : (compact ? 25 : (mobile.matches ? 10 : 12));
+  const minimumOffset = () => browserNav ? Math.ceil(108 * documentScale) : (root.dataset.pixheroDevice === 'android' ? 10 : (compact ? 25 : (mobile.matches ? 10 : 12)));
   const defaultOffset = minimumOffset;
   let preferred = defaultOffset();
   try {
@@ -4818,7 +4820,6 @@ for(const el of nodes){
 #finisher-editor .finisher-recent {display:grid;gap:0;margin-top:-2px;padding:2px 0;min-width:0;}
 #finisher-editor .finisher-recent button {display:block;width:100%;min-height:32px;padding:6px 10px;text-align:left;font-size:12px;font-weight:400;line-height:1.4;overflow-wrap:anywhere;background:transparent;color:var(--text-secondary,#B8B8B8);border:0;border-radius:6px;}
 #finisher-editor .finisher-recent button:hover,#finisher-editor .finisher-recent button:focus-visible {background:rgba(255,255,255,.06);color:var(--text-primary,#F3F3F3);}
-#finisher-editor .finisher-recent .recent-clear {justify-self:end;width:auto;min-height:26px;padding:4px 10px;font-size:10px;color:var(--text-secondary,#A8A8A8);opacity:.85;}
 #finisher-editor [data-compact-options] select {width:100%;min-height:44px;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;color-scheme:dark;}
 #finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin:0;width:100%}
 #finisher-editor .finisher-photo-item > .finisher-watermark-toggle {justify-self:start;padding:6px 12px;border:1px solid var(--control-border);border-radius:10px;}
@@ -7736,7 +7737,7 @@ function placement(value){
    finally{if(version===lookupVersion){request=null;photoEditor.hidden=false;updateControls();}}
  }
  // Keep a short history of committed inputs only, in this browser's local storage.
- const RECENT_KEY='pixhero.finisher.recent.v1',RECENT_LIMIT=6;
+ const RECENT_KEY='pixhero.finisher.recent.v1',RECENT_LIMIT=4;
  let recentCache={names:[],emails:[]};
  try{const data=JSON.parse(localStorage.getItem(RECENT_KEY)||'{}');for(const k of ['names','emails'])if(Array.isArray(data[k]))recentCache[k]=data[k].filter(v=>typeof v==='string').slice(0,RECENT_LIMIT);}catch{}
  function saveRecent(){try{localStorage.setItem(RECENT_KEY,JSON.stringify(recentCache));}catch{/* Storage may be blocked in an embedded browser. Session history still works. */}}
@@ -7754,10 +7755,10 @@ function placement(value){
      // Show a short list only for the active input; never repeat the exact value.
      if(document.activeElement!==input||!recentCache[key].length)return;
      const query=input.value.trim().toLowerCase();
-     const matches=recentCache[key].filter(v=>v.toLowerCase()!==query&&(!query||v.toLowerCase().includes(query))).sort((a,b)=>Number(b.toLowerCase().startsWith(query))-Number(a.toLowerCase().startsWith(query))).slice(0,3);
+     const matches=recentCache[key].filter(v=>v.toLowerCase()!==query&&(!query||v.toLowerCase().includes(query))).sort((a,b)=>Number(b.toLowerCase().startsWith(query))-Number(a.toLowerCase().startsWith(query))).slice(0,RECENT_LIMIT);
      if(!matches.length)return;
      for(const value of matches){const btn=document.createElement('button');btn.type='button';btn.textContent=value;btn.addEventListener('pointerdown',e=>e.preventDefault());btn.onclick=()=>{input.value=value;rememberRecent(input,key);hideRecentSuggestions();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));hideRecentSuggestions();};panel.append(btn);}
-     const clear=document.createElement('button');clear.type='button';clear.className='recent-clear';clear.textContent='Clear history';clear.setAttribute('aria-label','Clear saved '+(key==='names'?'names':'emails')+' on this device');clear.addEventListener('pointerdown',e=>e.preventDefault());clear.onclick=()=>{recentCache[key]=[];saveRecent();hideRecentSuggestions();};panel.append(clear);panel.hidden=false;
+     panel.hidden=false;
    }
    input.addEventListener('focus',show);input.addEventListener('input',show);
    input.addEventListener('change',()=>rememberRecent(input,key));
