@@ -3239,7 +3239,12 @@
       "https://photos.phrunningoverload.com/galleries/2025ManilaMarathonPRO",
       "https://photos.arsportsph.com/galleries/2025ManilaMarathonAR"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4"
+    "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4",
+    "routeGpx": {
+      "5KM": "2025 Galaxy Manila Marathon 5KM.gpx",
+      "10KM": "2025 Galaxy Manila Marathon 10KM.gpx",
+      "21KM": "2025 Galaxy Manila Marathon 21KM.gpx"
+    }
   },
   {
     "nameP": "RUNRIO PRIDE RUN",
