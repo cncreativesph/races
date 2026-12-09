@@ -4625,9 +4625,9 @@ for(const el of nodes){
 .photo-results-action .finisher-trigger:active {filter:brightness(.94)}
 #finisher-editor {
   --finisher-hint-bg:rgba(0,0,0,.7); --finisher-hint-text:#fff;
-  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
-  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
-  padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
+  position:fixed; inset:0; margin:0; width:auto; height:auto;
+  max-width:none; max-height:none; overflow:auto; overscroll-behavior:contain;
+  padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); border:0; border-radius:0;
   background:var(--card-bg,#181818); color:var(--text-primary,#F3F3F3);
   box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
@@ -6549,7 +6549,7 @@ for(const el of nodes){
      adjust.hidden=adjusting||cropping;
      saveHint.hidden=cropping||adjusting||!iosDevice;
      adjustResults.hidden=!compact&&!adjusting;
-     for(const el of item.querySelectorAll('.finisher-photo-download,[data-preview-share]'))el.hidden=adjusting||cropping;
+     for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
      resetResults.hidden=!adjusting;resetResults.textContent=mapOnly?'Reset Map':'Reset Elements';
      if(!adjusting||mapOnly){item._multiMode=false;item._selectedSections.clear();}
@@ -6581,22 +6581,23 @@ for(const el of nodes){
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
    adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
-   if(!iosDevice){
-     const link=document.createElement('a');link.className='finisher-photo-download';
-     link.download=photoFilename(index,total);link.textContent='SAVE FINISHER PHOTO';
-     link.addEventListener('click',e=>{if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){e.preventDefault();return;}void collectAfterSave();});item.append(link);
-     if(androidDevice&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
-       const share=document.createElement('button');share.type='button';share.textContent='Share / Save photo';share.dataset.previewShare='';
-       share.onclick=()=>{if(previewDirty||activeCrop||resultsEditing()||!item.jpegBlob)return;try{const file=new File([item.jpegBlob],photoFilename(index,total),{type:'image/jpeg'});if(!navigator.canShare({files:[file]}))throw Error('Sharing unavailable');navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='Sharing is unavailable.';});void collectAfterSave();}catch{status.textContent='Sharing is unavailable.';}};
-       item.append(share);
+   const link=document.createElement('a');
+   link.className='finisher-photo-download';
+   link.download=photoFilename(index,total);
+   link.textContent='DOWNLOAD';
+   link.addEventListener('click',event=>{
+     if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){
+       event.preventDefault();
+       return;
      }
-   }
+     void collectAfterSave();
+   });
+   item.append(link);
    gallery.append(item);preview.hidden=false;item._syncResultControls();return item;
  }
  function setPreviewDirty(dirty){
    previewDirty=dirty;
    for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty));
-   for(const button of gallery.querySelectorAll('[data-preview-share]'))button.disabled=dirty;
  }
  function paintLive(image,mark,index=0,lockRoute=false){
    const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
@@ -6617,7 +6618,6 @@ for(const el of nodes){
    finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
    if(!stillCurrent())return;
    if(!image.naturalWidth)throw Error('JPEG preview failed');
-   item.jpegBlob=blob;
    const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
    const editing=item.dataset.adjustResults==='1';image.hidden=editing;live.hidden=!editing;setPreviewDirty(editing);
    positionWatermarkToggle(item,live);
