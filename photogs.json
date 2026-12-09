@@ -571,7 +571,13 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "routeGpx": {
+      "5KM": "2026 Galaxy Manila Marathon 5KM.gpx",
+      "10KM": "2026 Galaxy Manila Marathon 10KM.gpx",
+      "21KM": "2026 Galaxy Manila Marathon 21KM.gpx",
+      "42KM": "2026 Galaxy Manila Marathon 42KM.gpx"
+    }
   },
   {
     "nameP": "SpongeBob Run",
@@ -784,7 +790,13 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "routeGpx": {
+      "21KM": "2026 TECNO CAMON 50 Series Earth Day Run 21KM.gpx",
+      "10KM": "2026 TECNO CAMON 50 Series Earth Day Run 10KM.gpx",
+      "5KM": "2026 TECNO CAMON 50 Series Earth Day Run 5KM.gpx",
+      "1KM Dog": "2026 TECNO CAMON 50 Series Earth Day Run 1KM Dog.gpx"
+    }
   },
   {
     "nameP": "Rexona 10 Miler Series",
