@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/cncreativesph/races/main/Logos/PixHero.png">
+    <meta name="viewport" content="width=480">
 	<meta name="referrer" content="no-referrer">
     <script data-cfasync="false">
       (function () {
@@ -17,7 +18,7 @@
         var appMode = (isIOS || isAndroid) && (explicitApp || iosWebView || androidWebView);
         document.documentElement.classList.toggle('pixhero-app-mode', appMode);
         document.documentElement.dataset.pixheroDevice = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
-        if (isIOS) document.documentElement.classList.add('ios-compact');
+        if (isIOS || isAndroid) document.documentElement.classList.add('mobile-compact');
       })();
     </script>
     <!-- Opening media switches: set either to true to restore it later. -->
@@ -989,17 +990,18 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 
 </style>
 
-<!-- iOS / iPadOS display: 100% of the original interface size. -->
-<style id="pixhero-ios-compact">
-html.ios-compact {
-zoom: 1;
--webkit-text-size-adjust: 100%;
-text-size-adjust: 100%;
-}
-
-html.ios-compact #searchInput {
-font-size: 16px;
-}
+<!-- iOS / iPadOS and Android compact display: 90% of the original interface size. -->
+<style id="pixhero-mobile-compact">
+  html.mobile-compact {
+    zoom: 0.9;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Match Results' 16px input as closely as possible while keeping the
+     effective iOS size above the usual 16px focus-zoom threshold. */
+  html.mobile-compact #searchInput {
+    font-size: 18px;
+  }
 </style>
 
 
@@ -1017,27 +1019,28 @@ overflow: visible;
 
 <!-- Vertically center search text and placeholder in the existing search bar. -->
 <style id="pixhero-search-alignment">
-.search-input-wrap {
-display: flex;
-align-items: center;
-min-width: 0;
-}
-#searchInput {
-display: block;
-height: 100%;
-min-width: 0;
-padding: 0 32px 0 5px;
-line-height: normal;
-}
-
-#searchInput:placeholder-shown:not(:focus),
-html.ios-compact #searchInput:placeholder-shown:not(:focus) {
-font-size: 14px;
-}
-#searchInput::placeholder {
-font-size: 14px;
-line-height: normal;
-}
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  #searchInput {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    padding: 0 32px 0 5px;
+    line-height: normal;
+  }
+  /* Never change the input font size on focus. iOS may auto-zoom if the
+     effective font size is below 16px at the moment the field is tapped. */
+  #searchInput { font-size: 16px; }
+  html.mobile-compact #searchInput { font-size: 18px !important; }
+  #searchInput::placeholder {
+    font-size: 12.5px;
+    line-height: normal;
+  }
+  /* Keep the visible hint at 13px on iOS despite 90% CSS zoom. */
+  html.mobile-compact #searchInput::placeholder { font-size: 14.444444px; }
 </style>
 
 <style id="pixhero-results-theme">
@@ -1169,7 +1172,7 @@ opacity: 1;
 @media (max-width: 768px), (pointer: coarse) {
 :root { --native-nav-clearance: 10px; --native-nav-content-reserve: 90px; }
 }
-html.ios-compact { --native-nav-clearance: 25px; --native-nav-content-reserve: 90px; }
+html.mobile-compact { --native-nav-clearance: 27.777778px; --native-nav-content-reserve: 100px; }
 body.pb-20 {
 padding-bottom: calc(max(var(--native-nav-clearance), var(--native-nav-content-reserve, 12px)) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 18px);
 }
@@ -1254,13 +1257,13 @@ font-size: 11px; gap: 2px; white-space: nowrap;
 </style>
 
 <style id="pixhero-match-calendar-pagination">
-
-#paginationContainer { align-items: center; }
-#paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
-html.ios-compact #stickyFooterBar {
-zoom: 1;
---footer-local-clearance: 25px;
-}
+  /* Keep the entire Calendar footer at the same 90% iOS zoom as the document. */
+  #paginationContainer { align-items: center; }
+  #paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
+  html.mobile-compact #stickyFooterBar {
+    zoom: 1;
+    --footer-local-clearance: 27.777778px;
+  }
 </style>
 
 <style id="pixhero-draggable-pagination">
@@ -1798,7 +1801,7 @@ function showNavLoader(){
   const filtersContainer = document.getElementById('filtersContainer');
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
   // Set to true when Android personalization is ready for release.
-  const ALLOW_ANDROID_PERSONALIZATION = false;
+  const ALLOW_ANDROID_PERSONALIZATION = true;
   function isAndroidPersonalizationRestricted() {
     const root = document.documentElement;
     return !ALLOW_ANDROID_PERSONALIZATION &&
@@ -2598,6 +2601,7 @@ function showNavLoader(){
   // Get photographer class
   function getPhotographerClass(photographer) {
   const name = photographer.toLowerCase();
+  if (name.trim().replace(/\s+/g, ' ') === 'official photographers') return 'photographer-official-status';
   if (name === 'race day photos') return 'photographer-race-day';
   if (name === 'race kit claiming photos') return 'photographer-race-kit';
   if (name.includes('cn creatives')) return 'photographer-cn';
@@ -3677,7 +3681,7 @@ if (photographersNote) {
   resultsAction.appendChild(resultsButton);
   }
   // Display the same eligible personalization buttons on all platforms.
-  // The access gate shows the coming-soon prompt for Android app users.
+  // Race availability controls the action shown when personalization is pending.
   const pendingPersonalization = String(photo.personalizationStatus || '').trim().toLowerCase() === 'in-progress';
   const isDesktopBrowserTest = !APP_FEATURES_ENABLED &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') &&
@@ -4210,11 +4214,12 @@ window.addEventListener('pageshow', () => {
   const inner = document.getElementById('stickyFooterBarInner');
   const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
-  const ios = root.classList.contains('ios-compact');
-  const scale = 1;
-  const storageKey = ios ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
-  const minimumOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
-  const defaultOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
+  const compact = root.classList.contains('mobile-compact');
+  const documentScale = compact ? 0.9 : 1;
+  const footerScale = documentScale;
+  const storageKey = compact ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
+  const minimumOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
+  const defaultOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
   let preferred = defaultOffset();
   try {
     const saved = localStorage.getItem(storageKey);
@@ -4226,7 +4231,7 @@ window.addEventListener('pageshow', () => {
     const rect = bar.getBoundingClientRect();
     const viewport = window.innerHeight;
     const local = parseFloat(bar.style.getPropertyValue('--footer-local-clearance') || getComputedStyle(bar).getPropertyValue('--footer-local-clearance') || getComputedStyle(root).getPropertyValue('--native-nav-clearance')) || 0;
-    const safe = Math.max(0, viewport - rect.bottom - local);
+    const safe = Math.max(0, viewport - rect.bottom - local * footerScale);
     const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const min = minimumOffset(); // Keep clear of the native bottom navigation.
     const max = Math.max(min, Math.floor(viewport - headerBottom - rect.height - safe - 16));
@@ -4235,14 +4240,14 @@ window.addEventListener('pageshow', () => {
   function apply(value, limits = bounds(), moving = false) {
     const { min, max } = limits;
     applied = Math.round(Math.min(max, Math.max(min, value)));
-    bar.style.setProperty('--footer-local-clearance', (applied / scale) + 'px');
+    bar.style.setProperty('--footer-local-clearance', (applied / footerScale) + 'px');
     if (moving) return; // Commit page padding only after the gesture ends.
-    root.style.setProperty('--native-nav-clearance', applied + 'px');
+    root.style.setProperty('--native-nav-clearance', (applied / documentScale) + 'px');
     handle.setAttribute('aria-valuemin', min);
     handle.setAttribute('aria-valuemax', max);
     handle.setAttribute('aria-valuenow', applied);
     handle.setAttribute('aria-valuetext', applied + ' pixels from bottom');
-    root.style.setProperty('--pagination-height', Math.ceil(bar.getBoundingClientRect().height) + 'px');
+    root.style.setProperty('--pagination-height', Math.ceil(bar.getBoundingClientRect().height / documentScale) + 'px');
   }
   function save() {
     try { localStorage.setItem(storageKey, String(preferred)); } catch (_) {}
@@ -4620,9 +4625,9 @@ for(const el of nodes){
 .photo-results-action .finisher-trigger:active {filter:brightness(.94)}
 #finisher-editor {
   --finisher-hint-bg:rgba(0,0,0,.7); --finisher-hint-text:#fff;
-  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
-  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
-  padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
+  position:fixed; inset:0; margin:0; width:auto; height:auto;
+  max-width:none; max-height:none; overflow:auto; overscroll-behavior:contain;
+  padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); border:0; border-radius:0;
   background:var(--card-bg,#181818); color:var(--text-primary,#F3F3F3);
   box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
@@ -4739,6 +4744,7 @@ for(const el of nodes){
 #finisher-editor .finisher-recent .recent-clear {justify-self:end;width:auto;min-height:26px;padding:4px 10px;font-size:10px;color:var(--text-secondary,#A8A8A8);opacity:.85;}
 #finisher-editor [data-compact-options] select {width:100%;min-height:44px;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;color-scheme:dark;}
 #finisher-editor .finisher-result-controls {display:flex;gap:8px;flex-wrap:wrap;margin:0;width:100%}
+#finisher-editor .finisher-photo-item > .finisher-watermark-toggle {justify-self:start;padding:6px 12px;border:1px solid var(--control-border);border-radius:10px;}
 #finisher-editor .finisher-save-hint {font-size:12px;line-height:1.5;text-align:center;color:var(--text-secondary,#A8A8A8);margin:12px 0 0;}
 #finisher-editor .finisher-result-controls button {flex:1 1 0;min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font-weight:700}
 #finisher-editor .finisher-results-adjust {background:#5A3D9A;color:#FFFFFF;border-color:#5A3D9A}
@@ -6520,10 +6526,10 @@ for(const el of nodes){
    const spacing=document.createElementNS('http://www.w3.org/2000/svg','svg');spacing.setAttribute('class','finisher-spacing-guides');spacing.setAttribute('aria-hidden','true');spacing.setAttribute('focusable','false');
    const angleHint=document.createElement('div');angleHint.className='finisher-angle-hint';angleHint.hidden=true;angleHint.setAttribute('aria-hidden','true');
    const watermarkToggle=document.createElement('button');watermarkToggle.type='button';watermarkToggle.className='finisher-watermark-toggle';watermarkToggle.hidden=true;
-   watermarkToggle.innerHTML='<span>Click Here to Change Logo</span><span class="finisher-hint-ring" aria-hidden="true"></span>';
+   watermarkToggle.textContent='Change logo';
    watermarkToggle.addEventListener('click',e=>{e.stopPropagation();if(!canToggleWatermark())return;fields.watermarkVersion.value=selectedWatermarkVersion==='dark'?'white':'dark';render(true);});
    item._watermarkToggle=watermarkToggle;
-   frame.append(image,live,...guideV,...guideH,spacing,angleHint,watermarkToggle);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
+   frame.append(image,live,...guideV,...guideH,spacing,angleHint);item._guides={v:guideV,h:guideH};item._spacingGuides=spacing;item._angleHint=angleHint;
    setupResultGestures(frame,live,item);
    const hints=document.createElement('div');hints.className='finisher-photo-hints';
    hints.setAttribute('aria-hidden','true');frame.append(hints);
@@ -6533,7 +6539,7 @@ for(const el of nodes){
    const customizeMap=document.createElement('button');customizeMap.type='button';customizeMap.className='finisher-map-open';customizeMap.textContent='Customize Map';
    const resetResults=document.createElement('button');resetResults.type='button';resetResults.className='finisher-results-reset';resetResults.textContent='Reset Elements';
    const multi=document.createElement('button');multi.type='button';multi.className='finisher-results-multi';multi.textContent='Select Multiple Elements';multi.setAttribute('aria-pressed','false');
-   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Long-press the photo to save it.';
+   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Press and hold the photo to save it';
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
      const compact=isCompactLayout(),adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
@@ -6542,9 +6548,10 @@ for(const el of nodes){
      controls.classList.toggle('is-adjusting',adjusting);controls.classList.toggle('is-map-adjusting',mapOnly);
      customizeMap.hidden=adjusting||cropping||!hasRoute;
      adjust.hidden=adjusting||cropping;
-     saveHint.hidden=cropping||adjusting||!iosDevice;
+     saveHint.hidden=!iosDevice||cropping||adjusting;
+     hints.hidden=!adjusting;
      adjustResults.hidden=!compact&&!adjusting;
-     for(const el of item.querySelectorAll('.finisher-photo-download,[data-preview-share]'))el.hidden=adjusting||cropping;
+     for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
      resetResults.hidden=!adjusting;resetResults.textContent=mapOnly?'Reset Map':'Reset Elements';
      if(!adjusting||mapOnly){item._multiMode=false;item._selectedSections.clear();}
@@ -6575,23 +6582,26 @@ for(const el of nodes){
    resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},(_,i)=>i===ROUTE_SECTION?sectionTransform(i):({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
-   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,saveHint,frame);
+   adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};item.append(adjust,watermarkToggle,frame);if(iosDevice)item.append(saveHint);
    if(!iosDevice){
-     const link=document.createElement('a');link.className='finisher-photo-download';
-     link.download=photoFilename(index,total);link.textContent='SAVE FINISHER PHOTO';
-     link.addEventListener('click',e=>{if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){e.preventDefault();return;}void collectAfterSave();});item.append(link);
-     if(androidDevice&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function'){
-       const share=document.createElement('button');share.type='button';share.textContent='Share / Save photo';share.dataset.previewShare='';
-       share.onclick=()=>{if(previewDirty||activeCrop||resultsEditing()||!item.jpegBlob)return;try{const file=new File([item.jpegBlob],photoFilename(index,total),{type:'image/jpeg'});if(!navigator.canShare({files:[file]}))throw Error('Sharing unavailable');navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='Sharing is unavailable.';});void collectAfterSave();}catch{status.textContent='Sharing is unavailable.';}};
-       item.append(share);
-     }
+     const link=document.createElement('a');
+     link.className='finisher-photo-download';
+     link.download=photoFilename(index,total);
+     link.textContent='DOWNLOAD';
+     link.addEventListener('click',event=>{
+       if(previewDirty||activeCrop||resultsEditing()||!link.hasAttribute('href')){
+         event.preventDefault();
+         return;
+       }
+       void collectAfterSave();
+     });
+     item.append(link);
    }
    gallery.append(item);preview.hidden=false;item._syncResultControls();return item;
  }
  function setPreviewDirty(dirty){
    previewDirty=dirty;
    for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty));
-   for(const button of gallery.querySelectorAll('[data-preview-share]'))button.disabled=dirty;
  }
  function paintLive(image,mark,index=0,lockRoute=false){
    const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
@@ -6612,7 +6622,6 @@ for(const el of nodes){
    finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
    if(!stillCurrent())return;
    if(!image.naturalWidth)throw Error('JPEG preview failed');
-   item.jpegBlob=blob;
    const link=item.querySelector('.finisher-photo-download');if(link)link.href=src;
    const editing=item.dataset.adjustResults==='1';image.hidden=editing;live.hidden=!editing;setPreviewDirty(editing);
    positionWatermarkToggle(item,live);
@@ -6689,44 +6698,9 @@ for(const el of nodes){
    watermarkOption.hidden=!watermarkAvailable;
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>positionWatermarkToggle(item,item.querySelector('.finisher-live-preview')));
  }
- function positionWatermarkToggle(item,live){
+ function positionWatermarkToggle(item){
    const button=item._watermarkToggle;
-   if(!button||!live)return;
-   const shouldHide=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
-   if(button.hidden!==shouldHide)button.hidden=shouldHide;
-   if(button.hidden){item.classList.remove('watermark-toggle-outside');return;}
-   const dark=selectedWatermarkVersion==='dark';
-   const version=dark?'dark':'white';
-   if(button.dataset.version!==version)button.dataset.version=version;
-   button.setAttribute('aria-label','Switch watermark to '+(dark?'White':'Dark'));
-   button.title='Switch watermark to '+(dark?'White':'Dark');
-   const file=selectedPhotos[Number(item.dataset.photoIndex)||0];
-   const previous=item._watermarkTogglePlacement;
-   // Reuse the anchor for the life of this upload. Changes to the watermark,
-   // crop, result layout, map, hints or text must never run edge detection again.
-   if(previous?.file===file&&file)return;
-   // Wait until the first real photo has been drawn, not the default canvas.
-   if(!file||!live._resultBounds){button.hidden=true;return;}
-   const rect=live.parentElement.getBoundingClientRect(),w=rect.width,h=live.width?w*live.height/live.width:0;
-   if(!w||!h||!live.width||!live.height){button.hidden=true;return;}
-   const orientation=live.width>live.height?'landscape':'portrait';
-   const position=watermarkPositions[orientation],edge=watermarkToggleEdges[orientation];
-   // Both colors use one shared logo footprint.
-   const pair=availableWatermarkVersions.filter(entry=>entry.image&&(entry.version==='dark'||entry.version==='white'));
-   const bounds=pair.map(entry=>renderedWatermarkLogo(entry.image,w,h,position)).filter(Boolean);
-   const box=bounds.length?{x:Math.min(...bounds.map(b=>b.x)),y:Math.min(...bounds.map(b=>b.y)),w:Math.max(...bounds.map(b=>b.x+b.w))-Math.min(...bounds.map(b=>b.x)),h:Math.max(...bounds.map(b=>b.y+b.h))-Math.min(...bounds.map(b=>b.y))}:{x:position==='upper-left'?w*.05:w*.72,y:h*.04,w:w*.23,h:h*.14};
-   const bw=button.offsetWidth||130,bh=button.offsetHeight||21,gap=5,pad=4;
-   // Store the anchor as percentages of the photo. CSS preserves the centered
-   // edge and keeps the button in the preview if the viewport changes size,
-   // without rerunning logo detection or changing the cached anchor.
-   const cx=box.x+box.w/2,cy=box.y+box.h/2;
-   const anchors={left:[box.x,cy,-bw-gap,-bh/2],right:[box.x+box.w,cy,gap,-bh/2],top:[cx,box.y,-bw/2,-bh-gap],bottom:[cx,box.y+box.h,-bw/2,gap]};
-   const [x,y,dx,dy]=anchors[edge]||anchors.left;
-   const axis=(fraction,offset,size)=>`clamp(${pad}px, calc(${Number((fraction*100).toFixed(6))}% ${offset<0?'-':'+'} ${Math.abs(offset)}px), max(${pad}px, calc(100% - ${size+pad}px)))`;
-   const left=axis(x/w,dx,bw),top=axis(y/h,dy,bh);
-   item.classList.remove('watermark-toggle-outside');
-   button.style.left=left;button.style.top=top;
-   item._watermarkTogglePlacement={file,left,top};
+   if(button)button.hidden=!canToggleWatermark()||!selectedWatermarkVersion||item.dataset.adjustResults==='1'||!!activeCrop;
  }
 
  const status = form.querySelector('[data-save-status]');
@@ -7705,7 +7679,7 @@ function placement(value){
    stopLookup();loadedRows=null;
    isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
    csvFile=!isFunRun&&typeof resultsCsv==='string'?resultsCsv.trim():'';
-   requireInitialName=isFunRun||appearance.requireInitialName===true;
+   requireInitialName=true;
    editorSession++; submitting=false; collectedRaceEntries=new Map();
    lookup.hidden=false;
    lookup.querySelector('[data-query-label]').hidden=!csvFile&&!requireInitialName;
@@ -7861,6 +7835,16 @@ function placement(value){
   box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
 }
+/* Entry and pending results share a content-sized dialog. */
+#finisher-editor, #race-notification-editor[data-kind="results"] {
+  inset:0; margin:auto; width:calc(100% - 8px); max-width:none;
+  height:fit-content; max-height:calc(100% - 16px);
+  border-radius:16px; box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+#finisher-editor:has([data-photo-editor]:not([hidden])) {
+  inset-inline:8px; width:auto; height:auto; max-height:none; margin:0;
+}
 #race-notification-editor::backdrop {background:rgba(0,0,0,.72)}
 #race-notification-editor *, #race-notification-editor input, #race-notification-editor button {font-family:'Poppins',sans-serif}
 #race-notification-editor form {display:grid;gap:16px;padding:0 16px 20px}
@@ -7964,6 +7948,7 @@ function placement(value){
       window.openFinisherAppPrompt();
       return;
     }
+    dialog.dataset.kind=kind;
     session++;busy=false;completed=false;name.disabled=email.disabled=false;form.reset();message('');
     const raceName=String(photo.nameP||'Race').trim();
     const raceDate=String(photo.dateP||'').trim();
