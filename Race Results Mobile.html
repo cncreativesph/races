@@ -5232,7 +5232,9 @@ for(const el of nodes){
    syncCompactUi();render(true);return true;
  }
  const ROUTE_SECTION=5;
- const MAX_RESULT_SECTIONS=6;
+ const MAX_RESULT_SECTIONS=16;
+ const FIXED_FOOTER=6;
+ const statSection=label=>({"CHIP TIME":7,"GUN TIME":8,"OVERALL PACE":9,"OVERALL PLACE":10,"GENDER PLACE":11,"AGE GROUP PLACE":12,"FINISH TIME":13,"AVERAGE PACE":14}[label] ?? 15);
  const ROUTE_BASE='https://raw.githubusercontent.com/cncreativesph/races/main/Routes/';
  const routeOptions=form.querySelector('[data-route-options]'),routeSettings=form.querySelector('[data-route-settings]'),routeStatus=form.querySelector('[data-route-status]');
  const routePalette={white:'#FFFFFF',black:'#000000',orange:'#FC4C02',yellow:'#FFFF00',cyan:'#00D5FF',pink:'#FF0066',gold:'#FFD700',mint:'#98FF98',lavender:'#B794F4',red:'#DC143C',blue:'#4169E1'};
@@ -5433,7 +5435,7 @@ for(const el of nodes){
    const preferred=fixedFunRunRouteBounds(w,h,stroke,preset);
    if(!sections?.[0])return preferred;
    const gap=7*Math.min(w,h)/400/h;
-   const identity=sections[0],timing=sections[3],footer=sections[2];
+   const identity=sections[0],timing=sections[13],footer=sections[FIXED_FOOTER];
    const cropMargin=gap;
    const boxes=[...sections.filter((b,i)=>b&&i!==ROUTE_SECTION),...(credit?[credit]:[])];
    const heightBottom=b=>b.y+b.h;
@@ -5449,7 +5451,7 @@ for(const el of nodes){
      return {x,y,w:bw,h:bh,aspect:w/h};
    };
    if(layout==='fun-minimal'){
-     const lo=Math.max(heightBottom(identity),timing?heightBottom(timing):0)+gap;
+     const lo=Math.max(heightBottom(identity),timing?heightBottom(timing):0,sections[14]?heightBottom(sections[14]):0)+gap;
      const hi=(footer?.y??1)-gap;
      const fit=make(lo,hi,'top');
      if(fit)return fit;
@@ -5574,7 +5576,7 @@ for(const el of nodes){
    return ensureTransformsForLayout()[i];
  }
  function beginResultSection(ctx,i,w,h,x,y,bw,bh){
-   const t=sectionTransform(i),b={x:x/w,y:y/h,w:Math.max(1,bw)/w,h:Math.max(1,bh)/h};
+   const t=i===FIXED_FOOTER?{x:0,y:0,z:1}:sectionTransform(i),b={x:x/w,y:y/h,w:Math.max(1,bw)/w,h:Math.max(1,bh)/h};
    if(i===ROUTE_SECTION)b.aspect=w/h;
    if(ctx.canvas._resultBounds)ctx.canvas._resultBounds[i]=b;
    ctx.save();ctx.translate(x+t.x*w,y+t.y*h);ctx.scale(t.z,t.z);
@@ -6139,12 +6141,12 @@ for(const el of nodes){
  function syncResultTargets(item,live){
    const bounds=live._resultBounds||[],names=currentSectionNames();
    const adjusting=item.dataset.adjustResults==='1',mapOnly=item.dataset.adjustMode==='map';
-   const movableIndices=adjusting?bounds.map((b,i)=>b&&(!mapOnly||i===ROUTE_SECTION)&& (i!==ROUTE_SECTION||fields.includeRoute.checked)?i:null).filter(i=>i!==null):[];
+   const movableIndices=adjusting?bounds.map((b,i)=>b&&i!==FIXED_FOOTER&&(!mapOnly||i===ROUTE_SECTION)&& (i!==ROUTE_SECTION||fields.includeRoute.checked)?i:null).filter(i=>i!==null):[];
    if(mapOnly)item._activeHandleSection=ROUTE_SECTION;
    else if(!item._chooseInitialHintSection&&!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
    const rect=live.parentElement.getBoundingClientRect();
    item.querySelectorAll('[data-result-section]').forEach(el=>{
-     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===ROUTE_SECTION?'Race map':names[i]||('Section '+(i+1));
+     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===ROUTE_SECTION?'Race map':(live._hintStats||[]).find(x=>x.i===i)?.stat||({0:'Runner name',1:'Category / finisher',4:'Dog name'}[i])||names[i]||('Element '+(i+1));
      const selected=adjusting&&item._multiMode&&item._selectedSections.has(i);el.classList.toggle('is-selected',selected);el.setAttribute('aria-label',name+(i===ROUTE_SECTION?': drag, pinch or twist to rotate':': drag or pinch')+(selected?' (selected)':''));
      const movable=movableIndices.includes(i),active=movable&&i===item._activeHandleSection;el.hidden=!movable;el.classList.toggle('is-handle-active',active);
      const move=item._moveHandles?.[i],rotate=i===ROUTE_SECTION?item._mapRotateHandle:null;
@@ -7184,33 +7186,36 @@ for(const el of nodes){
      if(!list.length)return {width:0,height:0};
      const sectionHeight=blockHeightUnits(list)*v;
      const sectionWidth=Math.min(maxWidth||width,Math.max(listWidthUnits(list),26*v));
-     beginResultSection(ctx,sectionIndex,w,h,x,y,sectionWidth,sectionHeight);
+
      let yy=y;
      for(const stat of list){
+       const id=statSection(stat.raw),rowWidth=Math.max(13*v,Math.min(maxWidth||width,statWidth(stat)));
+       beginResultSection(ctx,id,w,h,x,yy,rowWidth,(stat.sub?56:43)*v);
        compactIcon(ctx,stat.icon,x,yy,13*v,compactTextColor);
        line(stat.label,x,yy+23*v,10,400,maxWidth);
        line(stat.value,x,yy+40*v,16,800,maxWidth);
        if(stat.sub)line(stat.sub,x,yy+53*v,9,400,maxWidth);
        if(hintStats){
          const rowWidth=Math.max(13*v,Math.min(maxWidth||width,statWidth(stat)));
-         recordResultHint(ctx,w,h,sectionIndex,stat.raw,x,yy,rowWidth,(stat.sub?56:43)*v);
+         recordResultHint(ctx,w,h,id,stat.raw,x,yy,rowWidth,(stat.sub?56:43)*v);
        }
+       endResultSection(ctx);
        yy+=rowUnitsForStat(stat)*v;
      }
-     endResultSection(ctx);
      return {width:sectionWidth,height:sectionHeight};
    };
    const identityWidth=Math.min(width,Math.max(measure(badge,11,700)+30*v,measure(name,17,800)+(isAia2026?34*v:0),dog?measure(dog,12,700)+17*v:0));
-   beginResultSection(ctx,0,w,h,left,top,identityWidth,identityUnits*v-5*v);
+
    let y=top;
    const bw=Math.min(width,measure(badge,11,700)+30*v),bh=21*v;
+   beginResultSection(ctx,1,w,h,left,y,bw,bh);
    if(hintStats)recordCategoryHint(ctx,w,h,left,y,bw,bh);
    ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();ctx.moveTo(left+bh/2,y);ctx.arcTo(left+bw,y,left+bw,y+bh,bh/2);ctx.arcTo(left+bw,y+bh,left,y+bh,bh/2);ctx.arcTo(left,y+bh,left,y,bh/2);ctx.arcTo(left,y,left+bw,y,bh/2);ctx.closePath();ctx.fill();
    compactIcon(ctx,'route',left+6*v,y+4*v,13*v,categoryTextColor);line(badge,left+23*v,y+14.5*v,11,700,bw-29*v,categoryTextColor);
-   y+=26*v;
-   if(name){let nx=left;if(isAia2026&&aiaCountryCode(fields.countryCode.value)){const flag=aiaFlag(fields.countryCode.value),fh=14*v;if(flag){const fw=Math.min(28*v,fh*flag.naturalWidth/flag.naturalHeight);ctx.drawImage(flag,left,y+2*v,fw,fh);nx+=fw+5*v;}else{const code=aiaCountryCode(fields.countryCode.value);line(code,left,y+15*v,10,700);nx+=measure(code,10,700)+5*v;}}line(name,nx,y+17*v,17,800,width-(nx-left));y+=30*v;}
-   if(dog){drawPaw(ctx,left,y+1*v,.65*v,compactTextColor);line(dog,left+17*v,y+13*v,12,700,width-17*v);y+=23*v;}
    endResultSection(ctx);
+   y+=26*v;
+   if(name){beginResultSection(ctx,0,w,h,left,y,Math.min(width,measure(name,17,800)+34*v),23*v);let nx=left;if(isAia2026&&aiaCountryCode(fields.countryCode.value)){const flag=aiaFlag(fields.countryCode.value),fh=14*v;if(flag){const fw=Math.min(28*v,fh*flag.naturalWidth/flag.naturalHeight);ctx.drawImage(flag,left,y+2*v,fw,fh);nx+=fw+5*v;}else{const code=aiaCountryCode(fields.countryCode.value);line(code,left,y+15*v,10,700);nx+=measure(code,10,700)+5*v;}}line(name,nx,y+17*v,17,800,width-(nx-left));endResultSection(ctx);y+=30*v;}
+   if(dog){beginResultSection(ctx,4,w,h,left,y,Math.min(width,measure(dog,12,700)+17*v),19*v);drawPaw(ctx,left,y+1*v,.65*v,compactTextColor);line(dog,left+17*v,y+13*v,12,700,width-17*v);endResultSection(ctx);y+=23*v;}
    if(layout==='compact-grid'){
      const groupA=stats.filter(s=>(isAia2026?['CHIP TIME','GUN TIME','OVERALL PLACE']:['CHIP TIME','OVERALL PACE','GENDER PLACE']).includes(s.raw));
      const groupB=stats.filter(s=>(isAia2026?['GENDER PLACE','AGE GROUP PLACE']:['GUN TIME','OVERALL PLACE','AGE GROUP PLACE']).includes(s.raw));
@@ -7235,7 +7240,7 @@ for(const el of nodes){
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-14*v:eventY-10*v;
    const footerWidth=footerOptions.showDivider?width:Math.max(hasRaceName?Math.min(width,measure(raceName,13,800)):0,segments.length?Math.min(eventWidth,segments.reduce((sum,[,text])=>sum+measure(text,8,400)+19*v,0)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||segments.length;
-   if(hasFooter)beginResultSection(ctx,footerSectionIndex,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*v-footerTop));
+   if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*v-footerTop));
    if(footerOptions.showDivider){ctx.fillStyle=dividerColor;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));}
    if(hasRaceName)line(raceName,left,raceNameY,13,800,width);
    if(segments.length){const fixed=segments.length*13*v+(segments.length-1)*6*v,total=segments.reduce((sum,[,text])=>sum+measure(text,8,400),0),available=Math.max(1,eventWidth-fixed);let x=left;segments.forEach(([icon,text])=>{const tw=Math.min(measure(text,8,400),available*measure(text,8,400)/Math.max(1,total));compactIcon(ctx,icon,x,eventY-8*v,9*v,compactTextColor);line(text,x+13*v,eventY,8,400,tw);x+=13*v+tw+6*v;});}
@@ -7335,26 +7340,28 @@ for(const el of nodes){
    if(timing){
      const ty=minimal?minimalTimingY:ruleY-35*v,tw=bold?bigLimit:Math.min(width*.9,240*v),tx=centered?x-tw/2:left;
      const gap=12*v,columns=timing.pace?2:1,cell=(tw-gap*(columns-1))/columns;
-     beginResultSection(ctx,3,w,h,tx,ty,tw,32*v);
+     beginResultSection(ctx,13,w,h,tx,ty,cell,32*v);
      const timingHint=(label,value,cellStart)=>{
        const bw=Math.min(cell,Math.max(measure(label,9,600),measure(value,17,800)));
-       recordResultHint(ctx,w,h,3,label,centered?cellStart+(cell-bw)/2:cellStart,ty,bw,32*v);
+       recordResultHint(ctx,w,h,statSection(label),label,centered?cellStart+(cell-bw)/2:cellStart,ty,bw,32*v);
      };
      const timeX=centered?tx+cell/2:tx;
      text('FINISH TIME',timeX,ty+9*v,9,600,cell,color,align);
      text(timing.time,timeX,ty+27*v,17,800,cell,color,align);
      timingHint('FINISH TIME',timing.time,tx);
+     endResultSection(ctx);
      if(timing.pace){
+       beginResultSection(ctx,14,w,h,tx+cell+gap,ty,cell,32*v);
        const paceX=centered?tx+cell+gap+cell/2:tx+cell+gap;
        text('AVERAGE PACE',paceX,ty+9*v,9,600,cell,color,align);
        text(timing.pace,paceX,ty+27*v,17,800,cell,color,align);
        timingHint('AVERAGE PACE',timing.pace,tx+cell+gap);
+       endResultSection(ctx);
      }
-     endResultSection(ctx);
    }
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-14*v:eventY-10*v;
    if(footerOptions.showDivider||hasRaceName||hasLocationDate){
-     beginResultSection(ctx,2,w,h,left,footerTop,width,Math.max(1,eventY-footerTop+4*v));
+     beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,width,Math.max(1,eventY-footerTop+4*v));
      if(footerOptions.showDivider){ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));ctx.globalAlpha=1;}
      if(hasRaceName)text(raceName.toUpperCase(),x,raceNameY,13,800,width,color,align);
      if(hasLocationDate)text(raceLocationDate,x,eventY,8,400,inlineCredit&&!centered?width*.55:width,color,align);
@@ -7521,7 +7528,7 @@ for(const el of nodes){
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-19*u:eventY-11*u;
    const footerWidth=footerOptions.showDivider?width:Math.max(hasRaceName?Math.min(width,textWidth(raceName,19)):0,hasLocationDate?Math.min(eventWidth,textWidth(raceLocationDate,10)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||hasLocationDate;
-   if(hasFooter)beginResultSection(ctx,2,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*u-footerTop));
+   if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*u-footerTop));
    if(footerOptions.showDivider){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(left,ruleY,width,Math.max(1,u));}
    if(hasRaceName) line(raceName,left,raceNameY,19,width);
    if(hasLocationDate) line(raceLocationDate,left,eventY,10,eventWidth);
@@ -7652,6 +7659,16 @@ function parseRaceCsv(text,aia=false) {
     const row={};
     for(const field of Object.keys(aliases))row[field]=parsed.cells[map[field]]||'';
     row.resultCategory=parsed.cells[map.resultCategory]||'';
+    // Correct extreme imported timing discrepancies before displaying results.
+    const gunSeconds=parseFunRunTime(row.gun), chipSeconds=parseFunRunTime(row.chip);
+    if(gunSeconds!==null&&chipSeconds!==null){
+      const higher=Math.max(gunSeconds,chipSeconds), lower=Math.min(gunSeconds,chipSeconds);
+      if(lower<300&&lower<higher*0.1){
+        const corrected=gunSeconds>=chipSeconds?row.gun:row.chip;
+        row.gun=row.chip=corrected;
+        row.pace=''; // Recalculate pace from the corrected timing.
+      }
+    }
     if(!row.runner)row.runner=[row.first,row.last].filter(Boolean).join(' ');
     if(aia){
       const bibMatch=row.runner.match(/\s*\(\s*#\s*(\d+)\s*\)\s*$/);
