@@ -1455,8 +1455,10 @@ html.mobile-compact #paginationDragHandle { height: 21.6px; }
 html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
 </style>
 <style id="pixhero-conditional-sticky-filters">
+  html.pixhero-app-mode #pixhero-sticky-top { display: flow-root; position: sticky; top: 0; z-index: 1000; background: var(--background); }
+  html.pixhero-app-mode #pixhero-sticky-top > .header { position: relative; top: auto; }
   #stickyCollapsedFilters:empty { display: none; }
-  #stickyCollapsedFilters { display: flex; justify-content: center; padding-top: 6px; }
+  #stickyCollapsedFilters { display: flex; justify-content: center; padding: 6px 0 4px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
@@ -1525,7 +1527,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
 			<div class="search-input-wrap">
-            <input type="text" id="searchInput" enterkeyhint="search" placeholder="Search race name, location, organizer, month, year…" class="w-full bg-transparent outline-none text-base text-black">
+            <input type="text" id="searchInput" enterkeyhint="search" placeholder="Search race name, location, organizer, month…" class="w-full bg-transparent outline-none text-base text-black">
 				<span id="searchInlineError" class="search-inline-error hidden">
 				  Type at least 3 characters
 				</span>
@@ -1558,8 +1560,8 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
             </div>
         </div>
 
-        <div id="stickyCollapsedFilters"></div>
     </div>
+    <div id="stickyCollapsedFilters"></div>
   </div>
 
     <div class="flex justify-between items-center px-4 py-2">
@@ -4124,7 +4126,7 @@ updateFavoritesControl();
   const root = document.documentElement;
   const handle = document.getElementById('paginationDragHandle');
   const inner = document.getElementById('stickyFooterBarInner');
-  const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
+  const header = document.getElementById('pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
   const ios = root.classList.contains('ios-compact');
   const documentScale = 1;
