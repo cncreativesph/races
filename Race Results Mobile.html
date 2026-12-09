@@ -1520,7 +1520,6 @@ html.mobile-compact #searchInput { font-size: 16px !important; }
 html.mobile-compact #searchInput::placeholder { font-size: 10.5px; }
 html.mobile-compact #filtersContainer .filter-section,
 html.mobile-compact #raceList,
-html.mobile-compact #refreshButton,
 html.mobile-compact #toggleFiltersButton { zoom: .8; }
 html.mobile-compact #stickyFooterBar { padding: 5.6px 7.2px 7.2px; border-radius: 19.2px; }
 html.mobile-compact #stickyFooterBarInner { zoom: .8; }
@@ -1533,6 +1532,26 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #stickyCollapsedFilters { display: flex; justify-content: center; padding: 6px 0 4px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
+</style>
+<style id="pixhero-larger-refresh-button">
+/* The footer already scales to 80%; avoid scaling Refresh twice. */
+html.mobile-compact #stickyFooterBarInner #refreshButton {
+  zoom: 1; min-width: 94px; height: 50px; min-height: 50px;
+  padding: 0 10px; font-size: 14px; gap: 5px;
+}
+html.mobile-compact #stickyFooterBarInner #refreshButton svg {
+  width: 19px; height: 19px;
+}
+</style>
+<style id="pixhero-larger-pagination-buttons">
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button {
+  height: 50px; min-height: 50px; min-width: 38px;
+  padding: 0 5px; font-size: 14px; gap: 3px;
+}
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:first-child,
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:last-child { min-width: 50px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button svg { width: 16px; height: 16px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 13px; }
 </style>
 </head>
 <body class="pb-20">
@@ -8059,7 +8078,7 @@ function placement(value){
 <a href="https://cncreatives.com/calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1m4 0h1"/></svg><span>Upcoming Races</span></a>
 </nav>
 <style id="pixhero-results-compact-forms">
-html.mobile-compact :is(#finisher-editor,#race-notification-editor) :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=number],input[type=tel],input[type=url],input[type=password],textarea) {font-size:12.8px!important; min-height:50px!important; height:50px; line-height:1.4;}
+html.mobile-compact :is(#finisher-editor,#race-notification-editor) :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=number],input[type=tel],input[type=url],input[type=password],textarea) {font-size:16px!important; min-height:50px!important; height:50px; line-height:1.4;}
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) input::placeholder {font-size:10.5px!important;}
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) h2 {font-size:13.6px;}
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) label {font-size:10.4px;gap:5px;}
@@ -8067,7 +8086,7 @@ html.mobile-compact :is(#finisher-editor,#race-notification-editor) [data-event]
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) form {gap:13px;}
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) [data-lookup] {gap:10px;padding:10px;}
 html.mobile-compact :is(#finisher-editor,#race-notification-editor) :is([data-find],[data-matches] button) {font-size:10.4px;}
-html.mobile-compact #searchInput {font-size:12.8px!important; height:100%; }
+html.mobile-compact #searchInput {font-size:16px!important; height:100%; }
 html.mobile-compact #searchInput::placeholder {font-size:10.5px!important;}
 html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
 </style>
