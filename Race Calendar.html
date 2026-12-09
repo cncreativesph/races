@@ -1740,6 +1740,16 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
         }
     }
 		
+        // Persist only the Show/Hide All Filters preference, not selected chips.
+        const FILTER_VISIBILITY_KEY = 'pixhero.calendar.filtersVisible';
+        function readFilterVisibility() {
+            try { return localStorage.getItem(FILTER_VISIBILITY_KEY) !== 'false'; }
+            catch (_) { return true; }
+        }
+        function saveFilterVisibility(visible) {
+            try { localStorage.setItem(FILTER_VISIBILITY_KEY, String(visible)); }
+            catch (_) { /* Keep the current in-memory preference if storage is unavailable. */ }
+        }
         // State management
         const state = {
             view: 'calendar', // 'photos' or 'calendar'
@@ -1754,7 +1764,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
                 day: []
             },
             searchTerm: '',
-            filtersVisible: true,
+            filtersVisible: readFilterVisibility(),
             expandedFilters: {
 				location: true,
                 distance: false,
@@ -4102,6 +4112,7 @@ updateFavoritesControl();
         // Toggle all filters
         toggleFiltersButton.addEventListener('click', () => {
             state.filtersVisible = !state.filtersVisible;
+            saveFilterVisibility(state.filtersVisible);
             updateFilterVisibility();
         });
 
@@ -4114,7 +4125,8 @@ updateFavoritesControl();
             });
         });
 
-        // Initialize
+        // Initialize: restore visibility before fetching races.
+        updateFilterVisibility();
         loadData();
     </script>
 
