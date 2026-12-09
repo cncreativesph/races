@@ -791,7 +791,11 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#003BA8",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+      "5KM": "2026 Southstar Drug Run for Wellness 5KM.gpx",
+      "10KM": "2026 Southstar Drug Run for Wellness 10KM.gpx"
+    }
   },
   {
     "nameP": "QuakerFit Run",
