@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en"><head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/cncreativesph/races/main/Logos/PixHero.png">
@@ -990,17 +990,18 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 
 </style>
 
-<!-- iOS / iPadOS display: 100% of the original interface size. -->
+<!-- iOS / iPadOS compact display: 90% of the original interface size. -->
 <style id="pixhero-ios-compact">
-html.ios-compact {
-zoom: 1;
--webkit-text-size-adjust: 100%;
-text-size-adjust: 100%;
-}
-
-html.ios-compact #searchInput {
-font-size: 16px;
-}
+  html.ios-compact {
+    zoom: 0.9;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Match Results' 16px input as closely as possible while keeping the
+     effective iOS size above the usual 16px focus-zoom threshold. */
+  html.ios-compact #searchInput {
+    font-size: 18px;
+  }
 </style>
 
 
@@ -1018,27 +1019,28 @@ overflow: visible;
 
 <!-- Vertically center search text and placeholder in the existing search bar. -->
 <style id="pixhero-search-alignment">
-.search-input-wrap {
-display: flex;
-align-items: center;
-min-width: 0;
-}
-#searchInput {
-display: block;
-height: 100%;
-min-width: 0;
-padding: 0 32px 0 5px;
-line-height: normal;
-}
-
-#searchInput:placeholder-shown:not(:focus),
-html.ios-compact #searchInput:placeholder-shown:not(:focus) {
-font-size: 14px;
-}
-#searchInput::placeholder {
-font-size: 14px;
-line-height: normal;
-}
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  #searchInput {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    padding: 0 32px 0 5px;
+    line-height: normal;
+  }
+  /* Never change the input font size on focus. iOS may auto-zoom if the
+     effective font size is below 16px at the moment the field is tapped. */
+  #searchInput { font-size: 16px; }
+  html.ios-compact #searchInput { font-size: 18px !important; }
+  #searchInput::placeholder {
+    font-size: 12.5px;
+    line-height: normal;
+  }
+  /* Keep the visible hint at 13px on iOS despite 90% CSS zoom. */
+  html.ios-compact #searchInput::placeholder { font-size: 14.444444px; }
 </style>
 
 <style id="pixhero-results-theme">
@@ -1170,7 +1172,7 @@ opacity: 1;
 @media (max-width: 768px), (pointer: coarse) {
 :root { --native-nav-clearance: 10px; --native-nav-content-reserve: 90px; }
 }
-html.ios-compact { --native-nav-clearance: 25px; --native-nav-content-reserve: 90px; }
+html.ios-compact { --native-nav-clearance: 27.777778px; --native-nav-content-reserve: 100px; }
 body.pb-20 {
 padding-bottom: calc(max(var(--native-nav-clearance), var(--native-nav-content-reserve, 12px)) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 18px);
 }
@@ -1255,13 +1257,13 @@ font-size: 11px; gap: 2px; white-space: nowrap;
 </style>
 
 <style id="pixhero-match-calendar-pagination">
-
-#paginationContainer { align-items: center; }
-#paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
-html.ios-compact #stickyFooterBar {
-zoom: 1;
---footer-local-clearance: 25px;
-}
+  /* Keep the entire Calendar footer at the same 90% iOS zoom as the document. */
+  #paginationContainer { align-items: center; }
+  #paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
+  html.ios-compact #stickyFooterBar {
+    zoom: 1;
+    --footer-local-clearance: 27.777778px;
+  }
 </style>
 
 <style id="pixhero-draggable-pagination">
@@ -4213,7 +4215,8 @@ window.addEventListener('pageshow', () => {
   const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
   const ios = root.classList.contains('ios-compact');
-  const scale = 1;
+  const documentScale = ios ? 0.9 : 1;
+  const footerScale = documentScale;
   const storageKey = ios ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
   const minimumOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
   const defaultOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
@@ -4228,7 +4231,7 @@ window.addEventListener('pageshow', () => {
     const rect = bar.getBoundingClientRect();
     const viewport = window.innerHeight;
     const local = parseFloat(bar.style.getPropertyValue('--footer-local-clearance') || getComputedStyle(bar).getPropertyValue('--footer-local-clearance') || getComputedStyle(root).getPropertyValue('--native-nav-clearance')) || 0;
-    const safe = Math.max(0, viewport - rect.bottom - local);
+    const safe = Math.max(0, viewport - rect.bottom - local * footerScale);
     const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
     const min = minimumOffset(); // Keep clear of the native bottom navigation.
     const max = Math.max(min, Math.floor(viewport - headerBottom - rect.height - safe - 16));
@@ -4237,14 +4240,14 @@ window.addEventListener('pageshow', () => {
   function apply(value, limits = bounds(), moving = false) {
     const { min, max } = limits;
     applied = Math.round(Math.min(max, Math.max(min, value)));
-    bar.style.setProperty('--footer-local-clearance', (applied / scale) + 'px');
+    bar.style.setProperty('--footer-local-clearance', (applied / footerScale) + 'px');
     if (moving) return; // Commit page padding only after the gesture ends.
-    root.style.setProperty('--native-nav-clearance', applied + 'px');
+    root.style.setProperty('--native-nav-clearance', (applied / documentScale) + 'px');
     handle.setAttribute('aria-valuemin', min);
     handle.setAttribute('aria-valuemax', max);
     handle.setAttribute('aria-valuenow', applied);
     handle.setAttribute('aria-valuetext', applied + ' pixels from bottom');
-    root.style.setProperty('--pagination-height', Math.ceil(bar.getBoundingClientRect().height) + 'px');
+    root.style.setProperty('--pagination-height', Math.ceil(bar.getBoundingClientRect().height / documentScale) + 'px');
   }
   function save() {
     try { localStorage.setItem(storageKey, String(preferred)); } catch (_) {}
