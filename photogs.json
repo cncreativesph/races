@@ -1,5 +1,676 @@
 [
-          {
+  {
+    "nameP": "QC Eco Run",
+    "locationP": "Quezon City Hall, Quezon City",
+    "dateP": "November 29, 2026",
+    "listOfPhotogs": [
+      "Running Photographers"
+    ],
+    "photogsURL": [
+      "https://qcecorun.myruntime.com/photos/qc-eco-run-2026/running-photographers"
+    ],
+    "notesP": "",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://qcecorun.myruntime.com/results/qc-eco-run-2026#/",
+    "resultsCsv": "2026 QC Eco Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Sagisag Half Marathon",
+    "locationP": "Mall of Asia",
+    "dateP": "September 19, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/",
+    "resultsCsv": "2026 Sagisag Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Zeus Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "August 23, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/",
+    "resultsCsv": "2026 Zeus Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "IRUNPH Agri Run",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "August 23, 2026",
+    "listOfPhotogs": [
+      ""
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026",
+    "resultsCsv": "2026 IRUNPH Agri Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Bulacan Marathon",
+    "locationP": "Pulilan, Bulacan",
+    "dateP": "August 9, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/bulacan-marathon"
+    ],
+    "resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/",
+    "resultsCsv": "2026 Bulacan Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Angat Bayanihan Run",
+    "locationP": "Ayala, Makati",
+    "dateP": "July 19, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/angat-bayanihan-run-2026"
+    ],
+    "resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/",
+    "resultsCsv": "2026 Angat Bayanihan Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Takbo para sa Kalikasan - Water Run",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "July 26, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/",
+    "resultsCsv": "2026 Takbo para sa Kalikasan - Water Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Takbo para sa Kalikasan - Fire Run",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "May 24, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/",
+    "resultsCsv": "2026 Takbo para sa Kalikasan - Fire Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Kik’s Fun Run",
+    "locationP": "Mall of Asia",
+    "dateP": "August 1, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/",
+    "resultsCsv": "2026 Kik’s Fun Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "I Am a Patriot: Takbo Para sa Bayan",
+    "locationP": "Mall of Asia",
+    "dateP": "July 25, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/",
+    "resultsCsv": "2026 I Am a Patriot Takbo Para sa Bayan.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Wilcon 10-Miler Run",
+    "locationP": "Parqal, Paranaque",
+    "dateP": "June 21, 2026",
+    "listOfPhotogs": [
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
+    ],
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026",
+    "resultsCsv": "2026 Wilcon 10-Miler Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Just One Fun Run",
+    "locationP": "Vermosa, Cavite",
+    "dateP": "June 20, 2026",
+    "listOfPhotogs": [
+      "CN Creatives",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/just-one-fun-run",
+      "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
+      "https://photos.genuinesole.com/galleries/just-one-fun-run"
+    ],
+    "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/",
+    "resultsCsv": "2026 Just One Fun Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Popeye Run Manila",
+    "locationP": "CCP Complex, Pasay City",
+    "dateP": "May 9, 2026",
+    "listOfPhotogs": [
+      "Run Zion"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
+    ],
+    "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/",
+    "resultsCsv": "2026 Popeye Run Manila.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Hades Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "April 5, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026",
+    "resultsCsv": "2026 Hades Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Poseidon Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "May 23, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/",
+    "resultsCsv": "2026 Poseidon Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "IRUNPH Sub60 10K Edition",
+    "locationP": "UP Diliman",
+    "dateP": "March 29, 2026",
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/",
+    "resultsCsv": "2026 IRUNPH Sub60 10K Edition.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Flight Run",
+    "locationP": "Mall of Asia",
+    "dateP": "March 21, 2026",
+    "resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026",
+    "resultsCsv": "2026 Flight Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Smoke10 Half Marathon",
+    "locationP": "Clark, Pampanga",
+    "dateP": "March 15, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026",
+    "resultsCsv": "2026 Smoke10 Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "IRUN Bulacan",
+    "locationP": "Malolos, Bulacan",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/",
+    "resultsCsv": "2026 IRUN Bulacan.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "SM2SM Run",
+    "locationP": "SM Seaside City Cebu",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/",
+    "resultsCsv": "2026 SM2SM Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "HeartBeat Run: Stride to the Beat of Hope",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/",
+    "resultsCsv": "2026 HeartBeat Run Stride to the Beat of Hope.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Pet Express: Doggie Run",
+    "locationP": "Mall of Asia",
+    "dateP": "March 7, 2026",
+    "resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/",
+    "resultsCsv": "2026 Pet Express Doggie Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
+    "locationP": "Vermosa, Cavite",
+    "dateP": "March 7, 2026",
+    "listOfPhotogs": [
+      "CN Creatives",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
+      "https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
+      "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026",
+    "resultsCsv": "2026 Pinoy Fitness SUB1 10K Sunset Challenge.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "ISUZU Bulacan Half Marathon",
+    "locationP": "Waltermart Plaridel, Bulacan",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://teammalofit.myruntime.com/results/bhm2026",
+    "resultsCsv": "2026 ISUZU Bulacan Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Cavite Half Marathon",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026",
+    "resultsCsv": "2026 Cavite Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "Clark Ultramarathon",
+    "locationP": "Clark, Pampanga",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026",
+    "resultsCsv": "2026 Clark Ultramarathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "CEBU MARATHON",
+    "locationP": "SM Seaside City Cebu - CCLEX",
+    "dateP": "January 11, 2026",
+    "listOfPhotogs": [
+      "Paksit Photos",
+      "Pitik Idols Cebu",
+      "Stefners Photography",
+      "CieB Media",
+      "Nomad Photography",
+      "JM Shutter",
+      "Fotopedia"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/cebumarathon2026-paksitphotos",
+      "https://findmyshots.com/s/cebumarathon2026-pitikidolscebu",
+      "https://findmyshots.com/s/cebumarathon2026-stefnersphotography",
+      "https://findmyshots.com/s/cebumarathon2026-ciebmedia",
+      "https://findmyshots.com/s/cebumarathon2026-nomadphotography",
+      "https://findmyshots.com/s/cebumarathon2026-jmshutter",
+      "https://findmyshots.com/s/cebumarathon2026-fotopedia"
+    ],
+    "resultsURL": "https://cebumarathon.myruntime.com/results/cebu-marathon-2026",
+    "resultsCsv": "2026 CEBU MARATHON.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "CAPAS MARATHON",
+    "locationP": "New Clark City, Tarlac",
+    "dateP": "December 14, 2025",
+    "resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025",
+    "resultsCsv": "2025 CAPAS MARATHON.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "ATHENA OLYMPUS RUN",
+    "locationP": "Mall of Asia",
+    "dateP": "January 4, 2026",
+    "listOfPhotogs": [
+      "Running Photographers",
+      "Bicolano Runner",
+      "Run Zion"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runningphotographers",
+      "https://www.facebook.com/bicolanorunner",
+      "https://www.facebook.com/paulzion1492"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/athena-olympus-run-2026",
+    "resultsCsv": "2026 ATHENA OLYMPUS RUN.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "TAKBO PARA SA KALIKASAN - EARTH RUN",
+    "locationP": "Quirino Grandstand",
+    "dateP": "December 14, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/earth-run-2025",
+    "resultsCsv": "2025 TAKBO PARA SA KALIKASAN - EARTH RUN.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
+    "locationP": "Quirino Grandstand",
+    "dateP": "May 24, 2026",
+    "listOfPhotogs": [],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026",
+    "resultsCsv": "2026 TAKBO PARA SA KALIKASAN - FIRE RUN.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "MX3 Run for Life",
+    "locationP": "Mall of Asia",
+    "dateP": "November 23, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025",
+    "resultsCsv": "2025 MX3 Run for Life.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "TAKBO PARA SA KALIKASAN - Air run",
+    "locationP": "Mall of Asia",
+    "dateP": "November 16, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025",
+    "resultsCsv": "2025 TAKBO PARA SA KALIKASAN - Air run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "IRUNPH - LEG 2",
+    "locationP": "UP DILIMAN",
+    "dateP": "November 9, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2",
+    "resultsCsv": "2025 IRUNPH - LEG 2.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "May 25, 2025",
+    "listOfPhotogs": [
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025PF21K",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025",
+    "resultsCsv": "2025 PINOY FITNESS 21K SUNSET CHALLENgE.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
+    "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "March 8, 2025",
+    "listOfPhotogs": [
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025pfsub1",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025",
+    "resultsCsv": "2025 PINOY FITNESS SUB1 10K CHALLENgE.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
     "nameP": "National MILO Marathon - Finals",
     "locationP": "Clark Parade Grounds, Pampanga",
     "dateP": "December 6, 2026",
@@ -23,75 +694,74 @@
     "resultsCsv": "",
     "categoryColor": "#078230",
     "categoryTextColor": "#FFFFFF",
-"routeGpx": {
-  "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
-  "5KM": "2026 MILO National Marathon Finals 5KM.gpx",
-  "10KM": "2026 MILO National Marathon Finals 10KM.gpx",
-  "21KM": "2026 MILO National Marathon Finals 21KM.gpx",
-  "42KM": "2026 MILO National Marathon Finals 42KM.gpx"
-},
+    "routeGpx": {
+      "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
+      "5KM": "2026 MILO National Marathon Finals 5KM.gpx",
+      "10KM": "2026 MILO National Marathon Finals 10KM.gpx",
+      "21KM": "2026 MILO National Marathon Finals 21KM.gpx",
+      "42KM": "2026 MILO National Marathon Finals 42KM.gpx"
+    },
     "watermarkPosition": "upper-left",
-"watermarkToggleEdge": "Right",
-"watermarkPortraitDark": "2026 Milo Portrait.png",
-"watermarkLandscapeDark": "2026 Milo Landscape.png",
-"watermarkPortraitWhite": "",
-"watermarkLandscapeWhite": "",
- "personalizationStatus": "in-progress",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Milo Portrait.png",
+    "watermarkLandscapeDark": "2026 Milo Landscape.png",
+    "watermarkPortraitWhite": "",
+    "watermarkLandscapeWhite": "",
+    "personalizationStatus": "in-progress",
     "photoStatus": "available",
     "notesP": "Photos are now available. You can now download your race photos. Personalization is pending.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx"
   },
-    {
+  {
     "nameP": "McDonald's Stripes Run",
     "locationP": "Mall of Asia",
     "dateP": "December 6, 2026",
     "listOfPhotogs": [
       "Humble Runner",
-              "Genuine Sole"
+      "Genuine Sole"
     ],
     "photogsURL": [
       "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-humblerunner",
-              "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole"
+      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole"
     ],
     "finisherFields": [
       "distance"
-
     ],
     "organizer": "RUNRIO",
     "resultsCsv": "",
     "categoryColor": "#FDB815",
     "categoryTextColor": "#572438",
-"routeGpx": {
-  "1KM": "2026 Stripes Run 1KM.gpx",
-  "1KM Duo Stripes": "2026 Stripes Run 1KM Duo Stripes.gpx",
-  "1KM Fur Stripes": "2026 Stripes Run 1KM Fur Stripes.gpx",
-  "3KM": "2026 Stripes Run 3KM.gpx",
-  "3KM Family Stripes": "2026 Stripes Run 3KM Family Stripes.gpx",
-  "5KM": "2026 Stripes Run 5KM.gpx",
-  "10KM": "2026 Stripes Run 10KM.gpx",
-  "15KM": "2026 Stripes Run 15KM.gpx"
-},
-"watermarkPosition": "upper-left",
-"watermarkToggleEdge": "Right",
-"watermarkPortraitDark": "2026 Mcdo Portrait.png",
-"watermarkLandscapeDark": "2026 Mcdo Landscape.png",
-"watermarkPortraitWhite": "",
-"watermarkLandscapeWhite": "",
-"personalizationMode": "fun-run",
-"personalizationStatus": "available",
-"photoStatus": "available",
-"notesP": "You can now download and personalize your race photos",
-"resultsStatus": "No Result",
-"resultsURL": ""
+    "routeGpx": {
+      "1KM": "2026 Stripes Run 1KM.gpx",
+      "1KM Duo Stripes": "2026 Stripes Run 1KM Duo Stripes.gpx",
+      "1KM Fur Stripes": "2026 Stripes Run 1KM Fur Stripes.gpx",
+      "3KM": "2026 Stripes Run 3KM.gpx",
+      "3KM Family Stripes": "2026 Stripes Run 3KM Family Stripes.gpx",
+      "5KM": "2026 Stripes Run 5KM.gpx",
+      "10KM": "2026 Stripes Run 10KM.gpx",
+      "15KM": "2026 Stripes Run 15KM.gpx"
+    },
+    "watermarkPosition": "upper-left",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Mcdo Portrait.png",
+    "watermarkLandscapeDark": "2026 Mcdo Landscape.png",
+    "watermarkPortraitWhite": "",
+    "watermarkLandscapeWhite": "",
+    "personalizationMode": "fun-run",
+    "personalizationStatus": "available",
+    "photoStatus": "available",
+    "notesP": "You can now download and personalize your race photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
   },
-      {
+  {
     "nameP": "Xiaomi Pop Run",
     "locationP": "Parqal, Paranaque",
     "dateP": "December 5, 2026",
     "listOfPhotogs": [
       "Humble Runner",
-          "Genuine Sole"
+      "Genuine Sole"
     ],
     "photogsURL": [
       "https://findmyshots.com/s/xiaomi-pop-run-humblerunner",
@@ -112,35 +782,20 @@
     "categoryColor": "#DF72B9",
     "categoryTextColor": "#FFFFFF",
     "routeGpx": {
-  "5KM": "2026 Xiaomi POP Run 5KM.gpx",
-  "10KM": "2026 Xiaomi POP Run 10KM.gpx"
+      "5KM": "2026 Xiaomi POP Run 5KM.gpx",
+      "10KM": "2026 Xiaomi POP Run 10KM.gpx"
     },
     "watermarkPosition": "upper-left",
-"watermarkToggleEdge": "Right",
-"watermarkPortraitDark": "2026 Xiaomi Portrait Black.png",
-"watermarkLandscapeDark": "2026 Xiaomi Landscape Black.png",
-"watermarkPortraitWhite": "2026 Xiaomi Portrait White.png",
-"watermarkLandscapeWhite": "2026 Xiaomi Landscape White.png",
- "personalizationStatus": "available",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Xiaomi Portrait Black.png",
+    "watermarkLandscapeDark": "2026 Xiaomi Landscape Black.png",
+    "watermarkPortraitWhite": "2026 Xiaomi Portrait White.png",
+    "watermarkLandscapeWhite": "2026 Xiaomi Landscape White.png",
+    "personalizationStatus": "available",
     "photoStatus": "Available",
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/p9pewxgquhvbd5zt"
-  },
-    {
-    "nameP": "QC Eco Run",
-    "locationP": "Quezon City Hall, Quezon City",
-    "dateP": "November 29, 2026",
-    "listOfPhotogs": [
-      "Running Photographers"
-    ],
-    "photogsURL": [
-      "https://qcecorun.myruntime.com/photos/qc-eco-run-2026/running-photographers"
-    ],
-   
-    "notesP": "",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://qcecorun.myruntime.com/results/qc-eco-run-2026#/"
   },
   {
     "nameP": "AIA Rock ‘n’ Roll Manila",
@@ -152,7 +807,7 @@
     "photogsURL": [
       "https://www.sportograf.com/en/event/20089"
     ],
-        "finisherFields": [
+    "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
@@ -167,9 +822,9 @@
     "watermarkPortrait": "2026 RockNRoll Portrait.png",
     "watermarkLandscape": "2026 RockNRoll Landscape.png",
     "routeGpx": {
-    "21KM": "2026 AIA Rock n Roll Manila 21KM.gpx",
-    "42KM": "2026 AIA Rock n Roll Manila 42KM.gpx"
-},
+      "21KM": "2026 AIA Rock n Roll Manila 21KM.gpx",
+      "42KM": "2026 AIA Rock n Roll Manila 42KM.gpx"
+    },
     "notesP": "",
     "resultsStatus": "Pending",
     "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
@@ -239,10 +894,10 @@
     "showDate": false,
     "showLocation": false,
     "showDivider": false,
-"poweredByPositionPortrait": "bottom-center",
-"poweredByPositionLandscape": "bottom-center",
-     "poweredByOffsetXLandscape": 0,
-     "poweredByOffsetYLandscape": 7,
+    "poweredByPositionPortrait": "bottom-center",
+    "poweredByPositionLandscape": "bottom-center",
+    "poweredByOffsetXLandscape": 0,
+    "poweredByOffsetYLandscape": 7,
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q"
@@ -277,11 +932,11 @@
       "ageGroup"
     ],
     "routeGpx": {
-    "10KM": "2026 Hello Kitty Run 10KM.gpx",
-    "5KM": "2026 Hello Kitty Run 5KM.gpx",
-           "3KM": "2026 Hello Kitty Run 3KM.gpx",
-          "1KM": "2026 Hello Kitty Run 1KM.gpx"
-},
+      "10KM": "2026 Hello Kitty Run 10KM.gpx",
+      "5KM": "2026 Hello Kitty Run 5KM.gpx",
+      "3KM": "2026 Hello Kitty Run 3KM.gpx",
+      "1KM": "2026 Hello Kitty Run 1KM.gpx"
+    },
     "notesP": "Use bib number or facial recognition, whichever displays more photos",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
@@ -329,10 +984,10 @@
     "watermarkPortrait": "2026 TRA Finals Portrait.png",
     "watermarkLandscape": "2026 TRA Finals Landscape.png",
     "routeGpx": {
-    "21KM": "2026 TRA Finals 21KM.gpx",
-    "10KM": "2026 TRA Finals 10KM.gpx",
-    "42KM": "2026 TRA Finals 42KM.gpx"
-},
+      "21KM": "2026 TRA Finals 21KM.gpx",
+      "10KM": "2026 TRA Finals 10KM.gpx",
+      "42KM": "2026 TRA Finals 42KM.gpx"
+    },
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
@@ -366,9 +1021,9 @@
     "watermarkPortrait": "RUNRIO Portrait.png",
     "watermarkLandscape": "RUNRIO Landscape.png",
     "routeGpx": {
-    "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx",
-    "5KM": "2026 HOKA CLARK MIDNIGHT RUN 5KM.gpx"
-},
+      "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx",
+      "5KM": "2026 HOKA CLARK MIDNIGHT RUN 5KM.gpx"
+    },
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
@@ -383,7 +1038,7 @@
     "photogsURL": [
       "https://findmyshots.com/s/run-ortigas-2026-humblerunner"
     ],
-        "finisherFields": [
+    "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
@@ -620,18 +1275,6 @@
     ]
   },
   {
-    "nameP": "Sagisag Half Marathon",
-    "locationP": "Mall of Asia",
-    "dateP": "September 19, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/"
-  },
-  {
     "nameP": "The Music Run Manila",
     "locationP": "Mall of Asia",
     "dateP": "September 13, 2026",
@@ -754,30 +1397,6 @@
     "resultsURL": "https://results.raceroster.com/v3/events/fc965ueh5umbs9y9"
   },
   {
-    "nameP": "Zeus Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "August 23, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/"
-  },
-  {
-    "nameP": "IRUNPH Agri Run",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "August 23, 2026",
-    "listOfPhotogs": [
-      ""
-    ],
-    "photogsURL": [
-      ""
-    ],
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026"
-  },
-  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "UP Diliman",
     "dateP": "August 16, 2026",
@@ -792,75 +1411,6 @@
       "https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-genuinesol"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/wey5tabdnmdhz4s4"
-  },
-  {
-    "nameP": "Bulacan Marathon",
-    "locationP": "Pulilan, Bulacan",
-    "dateP": "August 9, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/bulacan-marathon"
-    ],
-    "resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/"
-  },
-  {
-    "nameP": "Angat Bayanihan Run",
-    "locationP": "Ayala, Makati",
-    "dateP": "July 19, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/angat-bayanihan-run-2026"
-    ],
-    "resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/"
-  },
-  {
-    "nameP": "Takbo para sa Kalikasan - Water Run",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "July 26, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/"
-  },
-  {
-    "nameP": "Takbo para sa Kalikasan - Fire Run",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "May 24, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/"
-  },
-  {
-    "nameP": "Kik’s Fun Run",
-    "locationP": "Mall of Asia",
-    "dateP": "August 1, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/"
-  },
-  {
-    "nameP": "I Am a Patriot: Takbo Para sa Bayan",
-    "locationP": "Mall of Asia",
-    "dateP": "July 25, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/"
   },
   {
     "nameP": "Colorfest ACER Electric AI Night Run",
@@ -967,18 +1517,6 @@
     "resultsURL": "https://results.raceroster.com/v3/events/phx6heb9et3yrdgj"
   },
   {
-    "nameP": "Wilcon 10-Miler Run",
-    "locationP": "Parqal, Paranaque",
-    "dateP": "June 21, 2026",
-    "listOfPhotogs": [
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
-    ],
-    "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026"
-  },
-  {
     "nameP": "Pride Run",
     "locationP": "Mall of Asia",
     "dateP": "June 21, 2026",
@@ -991,22 +1529,6 @@
       "https://findmyshots.com/s/priderun2026-genuinesole"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/jc3agsvvqd45zmzy"
-  },
-  {
-    "nameP": "Just One Fun Run",
-    "locationP": "Vermosa, Cavite",
-    "dateP": "June 20, 2026",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/just-one-fun-run",
-      "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
-      "https://photos.genuinesole.com/galleries/just-one-fun-run"
-    ],
-    "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/"
   },
   {
     "nameP": "Galaxy Manila Marathon",
@@ -1120,18 +1642,6 @@
     "resultsURL": "https://results.raceroster.com/v3/events/mq2bd3akce6nereg"
   },
   {
-    "nameP": "Popeye Run Manila",
-    "locationP": "CCP Complex, Pasay City",
-    "dateP": "May 9, 2026",
-    "listOfPhotogs": [
-      "Run Zion"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
-    ],
-    "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/"
-  },
-  {
     "nameP": "Star Wars Night Run",
     "locationP": "Mall of Asia",
     "dateP": "May 3, 2026",
@@ -1218,40 +1728,10 @@
     "resultsStatus": "No Result"
   },
   {
-    "nameP": "Hades Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "April 5, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026"
-  },
-  {
-    "nameP": "Poseidon Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "May 23, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/"
-  },
-  {
     "nameP": "ALL WOMEN’S RUN ASIA: SHINE HALF MARATHON",
     "locationP": "Filinvest, Alabang",
     "dateP": "March 29, 2026",
     "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
-  },
-  {
-    "nameP": "IRUNPH Sub60 10K Edition",
-    "locationP": "UP Diliman",
-    "dateP": "March 29, 2026",
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -1306,60 +1786,6 @@
       "https://photos.humblerunnerphoto.com/galleries/gcash-run"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/9rx5zpgbsxqc2qrc"
-  },
-  {
-    "nameP": "Flight Run",
-    "locationP": "Mall of Asia",
-    "dateP": "March 21, 2026",
-    "resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026"
-  },
-  {
-    "nameP": "Smoke10 Half Marathon",
-    "locationP": "Clark, Pampanga",
-    "dateP": "March 15, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026"
-  },
-  {
-    "nameP": "IRUN Bulacan",
-    "locationP": "Malolos, Bulacan",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/"
-  },
-  {
-    "nameP": "SM2SM Run",
-    "locationP": "SM Seaside City Cebu",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/"
-  },
-  {
-    "nameP": "HeartBeat Run: Stride to the Beat of Hope",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/"
-  },
-  {
-    "nameP": "Pet Express: Doggie Run",
-    "locationP": "Mall of Asia",
-    "dateP": "March 7, 2026",
-    "resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/"
-  },
-  {
-    "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
-    "locationP": "Vermosa, Cavite",
-    "dateP": "March 7, 2026",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
-      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
-      "https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
-      "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026"
   },
   {
     "nameP": "TCS CLARK ANIMO INTERNATIONAL MARATHON",
@@ -1442,24 +1868,6 @@
       "https://photos.arsportsph.com/galleries/ayala-philippine-marathon"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/yywbs6fd4yux5q3e"
-  },
-  {
-    "nameP": "ISUZU Bulacan Half Marathon",
-    "locationP": "Waltermart Plaridel, Bulacan",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://teammalofit.myruntime.com/results/bhm2026"
-  },
-  {
-    "nameP": "Cavite Half Marathon",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026"
-  },
-  {
-    "nameP": "Clark Ultramarathon",
-    "locationP": "Clark, Pampanga",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026"
   },
   {
     "nameP": "DORAEMON RUN",
@@ -1558,56 +1966,10 @@
     "resultsURL": "https://results.raceroster.com/v3/events/jzazkp5aguh3hdrd"
   },
   {
-    "nameP": "CEBU MARATHON",
-    "locationP": "SM Seaside City Cebu - CCLEX",
-    "dateP": "January 11, 2026",
-    "listOfPhotogs": [
-      "Paksit Photos",
-      "Pitik Idols Cebu",
-      "Stefners Photography",
-      "CieB Media",
-      "Nomad Photography",
-      "JM Shutter",
-      "Fotopedia"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/cebumarathon2026-paksitphotos",
-      "https://findmyshots.com/s/cebumarathon2026-pitikidolscebu",
-      "https://findmyshots.com/s/cebumarathon2026-stefnersphotography",
-      "https://findmyshots.com/s/cebumarathon2026-ciebmedia",
-      "https://findmyshots.com/s/cebumarathon2026-nomadphotography",
-      "https://findmyshots.com/s/cebumarathon2026-jmshutter",
-      "https://findmyshots.com/s/cebumarathon2026-fotopedia"
-    ],
-    "resultsURL": "https://cebumarathon.myruntime.com/results/cebu-marathon-2026"
-  },
-  {
-    "nameP": "CAPAS MARATHON",
-    "locationP": "New Clark City, Tarlac",
-    "dateP": "December 14, 2025",
-    "resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025"
-  },
-  {
     "nameP": "TZU CHI CHARITY RUN",
     "locationP": "Bridgetowne, Pasig City",
     "dateP": "February 8, 2026",
     "resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936"
-  },
-  {
-    "nameP": "ATHENA OLYMPUS RUN",
-    "locationP": "Mall of Asia",
-    "dateP": "January 4, 2026",
-    "listOfPhotogs": [
-      "Running Photographers",
-      "Bicolano Runner",
-      "Run Zion"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runningphotographers",
-      "https://www.facebook.com/bicolanorunner",
-      "https://www.facebook.com/paulzion1492"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/athena-olympus-run-2026"
   },
   {
     "nameP": "PUMA CLARK CITY HALF MARATHON",
@@ -1640,26 +2002,6 @@
       "https://findmyshots.com/events/bc18c9b3-1803-4b6f-b897-4cdc559da6da?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/zhm9kmgzbme7ueyh"
-  },
-  {
-    "nameP": "TAKBO PARA SA KALIKASAN - EARTH RUN",
-    "locationP": "Quirino Grandstand",
-    "dateP": "December 14, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [
-      ""
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/earth-run-2025"
-  },
-  {
-    "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
-    "locationP": "Quirino Grandstand",
-    "dateP": "May 24, 2026",
-    "listOfPhotogs": [],
-    "photogsURL": [
-      ""
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026"
   },
   {
     "nameP": "McDonald's Stripes Run",
@@ -1828,14 +2170,6 @@
       "https://photos.cncreatives.com/galleries/manny-pacquiao-half-marathon-2025"
     ],
     "resultsURL": "https://mannypacquiaorun.com/results"
-  },
-  {
-    "nameP": "MX3 Run for Life",
-    "locationP": "Mall of Asia",
-    "dateP": "November 23, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 6",
@@ -2262,22 +2596,6 @@
     "resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s"
   },
   {
-    "nameP": "TAKBO PARA SA KALIKASAN - Air run",
-    "locationP": "Mall of Asia",
-    "dateP": "November 16, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025"
-  },
-  {
-    "nameP": "IRUNPH - LEG 2",
-    "locationP": "UP DILIMAN",
-    "dateP": "November 9, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2"
-  },
-  {
     "nameP": "HUAWEI Active Rings Run",
     "locationP": "Mall of Asia",
     "dateP": "November 8, 2025",
@@ -2324,38 +2642,6 @@
       "https://photos.humblerunnerphoto.com/galleries/jco-run-philippines"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/weh4nq7jm67b4c4a"
-  },
-  {
-    "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "May 25, 2025",
-    "listOfPhotogs": [
-      "Genuine Sole",
-      "CN Creatives",
-      "Pinoy Fitness"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
-      "https://photos.cncreatives.com/galleries/2025PF21K",
-      "https://photos.pinoyfitness.com/pages/events"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025"
-  },
-  {
-    "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "March 8, 2025",
-    "listOfPhotogs": [
-      "Genuine Sole",
-      "CN Creatives",
-      "Pinoy Fitness"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
-      "https://photos.cncreatives.com/galleries/2025pfsub1",
-      "https://photos.pinoyfitness.com/pages/events"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025"
   },
   {
     "nameP": "PINOY FITNESS PF MAMAW RUN",
