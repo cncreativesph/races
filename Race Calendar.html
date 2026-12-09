@@ -22,6 +22,7 @@
           if (favicon) favicon.href = 'https://raw.githubusercontent.com/cncreativesph/races/main/Logos/CN%20without%20text.png';
         }
         document.documentElement.dataset.pixheroDevice = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
+        if (isIOS || isAndroid) document.documentElement.classList.add('mobile-compact');
         if (isIOS) document.documentElement.classList.add('ios-compact');
       })();
     </script>
@@ -1037,16 +1038,16 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 
 </style>
 
-<!-- iOS / iPadOS compact display: 90% of the original interface size. -->
+<!-- iOS / Android compact display: individual sections at 80%, search unscaled. -->
 <style id="pixhero-ios-compact">
-  html.ios-compact {
+  html.mobile-compact {
     zoom: 1;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
   /* Match Results' 16px input as closely as possible while keeping the
      effective iOS size above the usual 16px focus-zoom threshold. */
-  html.ios-compact #searchInput {
+  html.mobile-compact #searchInput {
     font-size: 16px;
   }
 </style>
@@ -1081,13 +1082,13 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
   /* Never change the input font size on focus. iOS may auto-zoom if the
      effective font size is below 16px at the moment the field is tapped. */
   #searchInput { font-size: 16px; }
-  html.ios-compact #searchInput { font-size: 16px !important; }
+  html.mobile-compact #searchInput { font-size: 16px !important; }
   #searchInput::placeholder {
     font-size: 12.5px;
     line-height: normal;
   }
   /* Keep the visible hint at 13px on iOS. */
-  html.ios-compact #searchInput::placeholder { font-size: 13px; }
+  html.mobile-compact #searchInput::placeholder { font-size: 13px; }
 </style>
 
 <style id="pixhero-stacked-floating-footer">
@@ -1438,20 +1439,26 @@ html:not(.pixhero-app-mode) #pixheroBrowserNav { position:fixed; bottom:0; left:
 <style>html:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; } html.ios-compact:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; }</style>
 <style id="pixhero-ios-individual-compact">
 /* Compact individual sections only; never scale the search input or its ancestors. */
-html.ios-compact .header { padding: 16px 12.8px; margin: 6.4px 9.6px 0; border-radius: 19.2px; }
-html.ios-compact .header h1 { font-size: 16px; line-height: 1.4; }
-html.ios-compact .search-bar { height: 50px; }
-html.ios-compact #searchInput { font-size: 16px !important; }
-html.ios-compact #searchInput::placeholder { font-size: 13px; }
-html.ios-compact .favorites-control,
-html.ios-compact #filtersContainer,
-html.ios-compact #raceList,
-html.ios-compact #refreshButton,
-html.ios-compact #toggleFiltersButton { zoom: .8; }
-html.ios-compact #stickyFooterBar { padding: 5.6px 7.2px 7.2px; border-radius: 19.2px; }
-html.ios-compact #stickyFooterBarInner { zoom: .8; }
-html.ios-compact #paginationDragHandle { height: 21.6px; }
-html.ios-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
+html.mobile-compact .header { padding: 16px 12.8px; margin: 6.4px 9.6px 0; border-radius: 19.2px; }
+html.mobile-compact .header h1 { font-size: 16px; line-height: 1.4; }
+html.mobile-compact .search-bar { height: 50px; }
+html.mobile-compact #searchInput { font-size: 16px !important; }
+html.mobile-compact #searchInput::placeholder { font-size: 13px; }
+html.mobile-compact .favorites-control,
+html.mobile-compact #filtersContainer,
+html.mobile-compact #raceList,
+html.mobile-compact #refreshButton,
+html.mobile-compact #toggleFiltersButton { zoom: .8; }
+html.mobile-compact #stickyFooterBar { padding: 5.6px 7.2px 7.2px; border-radius: 19.2px; }
+html.mobile-compact #stickyFooterBarInner { zoom: .8; }
+html.mobile-compact #paginationDragHandle { height: 21.6px; }
+html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
+</style>
+<style id="pixhero-conditional-sticky-filters">
+  #stickyCollapsedFilters:empty { display: none; }
+  #stickyCollapsedFilters { display: flex; justify-content: center; padding-top: 6px; }
+  #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
+  html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
 </head>
 <body class="pb-20">
@@ -1551,6 +1558,7 @@ html.ios-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
             </div>
         </div>
 
+        <div id="stickyCollapsedFilters"></div>
     </div>
   </div>
 
@@ -1661,7 +1669,8 @@ html.ios-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
         </div>
         
         <!-- Toggle All Filters -->
-        <div class="flex justify-center items-center mt-2 mb-1">
+        <div id="filterToggleHome"></div>
+        <div id="filterToggleRow" class="flex justify-center items-center mt-2 mb-1">
             <button id="toggleFiltersButton" class="text-xs bg-blue-500 text-white px-3 py-1 rounded-full flex items-center">
                 <span>Hide All Filters</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2531,6 +2540,15 @@ html.ios-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
                     header.querySelector('svg')?.classList.toggle('rotate-180', !expanded);
                 }
             });
+            const toggleRow = document.getElementById('filterToggleRow');
+            const toggleHome = document.getElementById('filterToggleHome');
+            const stickySlot = document.getElementById('stickyCollapsedFilters');
+            if (state.filtersVisible) {
+                if (toggleRow.previousElementSibling !== toggleHome) toggleHome.after(toggleRow);
+            } else if (toggleRow.parentElement !== stickySlot) {
+                stickySlot.appendChild(toggleRow);
+            }
+            toggleFiltersButton.setAttribute('aria-expanded', String(state.filtersVisible));
             toggleFiltersButton.innerHTML = `
                 <span>${state.filtersVisible ? 'Hide All Filters' : 'Show All Filters'}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
