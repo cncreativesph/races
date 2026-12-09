@@ -121,7 +121,15 @@
     "categoryColor": "#293889",
     "categoryTextColor": "#EBEDF9",
     "watermarkLandscape": "2026 PCSO Landscape.png",
-    "watermarkPortrait": "2026 PCSO Portrait.png"
+    "watermarkPortrait": "2026 PCSO Portrait.png",
+    "showRaceName": false,
+    "showLocation": false,
+    "showDate": false,
+    "showDivider": true,
+    "poweredByPositionPortrait": "bottom-center",
+    "poweredByPositionLandscape": "bottom-center",
+    "elementsOffsetYPortrait": -3,
+    "elementsOffsetYLandscape": -3
   },
   {
     "nameP": "PUMA Manila Half Marathon",
@@ -152,7 +160,13 @@
     "categoryColor": "#BDD8EB",
     "categoryTextColor": "#161717",
     "watermarkPortrait": "2026 PUMA Manila Portrait.png",
-    "watermarkLandscape": "2026 PUMA Manila Landscape.png"
+    "watermarkLandscape": "2026 PUMA Manila Landscape.png",
+    "poweredByPositionPortrait": "bottom-right",
+    "poweredByAlignRaceNameTopPortrait": true,
+    "footerTextAlignLandscape": "center",
+    "poweredByPositionLandscape": "bottom-center",
+    "elementsOffsetYPortrait": -3,
+    "elementsOffsetYLandscape": -3
   },
   {
     "nameP": "JCO Run Philippines",
