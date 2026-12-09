@@ -1848,37 +1848,35 @@ function showNavLoader(){
 		  refreshButton.classList.add('sticky-refresh-btn');
 		}
 
-  async function fetchData(url) {
-  try {
-  const response = await fetch(url);
-  if (!response.ok) {
-  throw new Error(`HTTP error! Status: ${response.status}`);
+  // Retry read-only data requests, with a bounded timeout and shared in-flight requests.
+  const pixheroPendingData = new Map();
+  function fetchData(url) {
+    if (pixheroPendingData.has(url)) return pixheroPendingData.get(url);
+    const pending = (async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const response = await fetch(url, {signal: controller.signal, cache: 'no-cache'});
+          if (!response.ok) throw new Error('Data unavailable');
+          const data = await response.json();
+          if (!Array.isArray(data)) throw new Error('Invalid data');
+          return data;
+        } catch (error) {
+          console.warn('PixHero data request failed, attempt', attempt + 1);
+        } finally { clearTimeout(timer); }
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+      }
+      throw new Error('Unable to load data');
+    })().finally(() => pixheroPendingData.delete(url));
+    pixheroPendingData.set(url, pending);
+    return pending;
   }
-  
-  const text = await response.text();
-  try {
-  const data = JSON.parse(text);
-  // Check if data is an array
-  if (!Array.isArray(data)) {
-  console.error('Data is not an array:', data);
-  throw new Error('Invalid data format: expected an array');
-  }
-  return data;
-  } catch (parseError) {
-  console.error('JSON Parse Error:', parseError);
-  console.error('Raw response:', text.substring(0, 200) + '...'); // Log first 200 chars
-  throw new Error(`Invalid JSON format: ${parseError.message}`);
-  }
-  } catch (error) {
-  console.error('Fetch Error:', error);
-  throw error;
-  }
-  }
-
-
+  let pixheroLoadVersion = 0;
 
   // Load data based on current view
   async function loadData() {
+  const version = ++pixheroLoadVersion;
   try {
   raceList.innerHTML = `
 					
@@ -1903,27 +1901,29 @@ function showNavLoader(){
   if (state.view === 'photos') {
   try {
   const data = await fetchData('https://raw.githubusercontent.com/cncreativesph/races/main/photogs.json');
+  if (version !== pixheroLoadVersion) return;
   state.photos = data;
 						if (APP_FEATURES_ENABLED) setupFilters(data, true);
   filtersContainer.style.display = APP_FEATURES_ENABLED ? 'block' : 'none';
   renderPhotos();
   } catch (error) {
-  showError(`Failed to load photo data: ${error.message}`);
+  if (version === pixheroLoadVersion) showError();
   }
   } else {
   try {
   const data = await fetchData('https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json');
+  if (version !== pixheroLoadVersion) return;
   state.races = data;
   renderRaces();
   if (APP_FEATURES_ENABLED) setupFilters(data, false);
   filtersContainer.style.display = APP_FEATURES_ENABLED ? 'block' : 'none';
   } catch (error) {
-  showError(`Failed to load race data: ${error.message}`);
+  if (version === pixheroLoadVersion) showError();
   }
   }
   } catch (error) {
   console.error('Error loading data:', error);
-  showError(`An error occurred while loading data: ${error.message}`);
+  if (version === pixheroLoadVersion) showError();
   }
   }
 
@@ -1950,6 +1950,7 @@ function showNavLoader(){
 
   // Load photo data specifically - used for search and refresh in photos view
   async function loadPhotoData() {
+  const version = ++pixheroLoadVersion;
   try {
   raceList.innerHTML = `
   <div class="skeleton h-24 w-full mb-3"></div>
@@ -1959,33 +1960,34 @@ function showNavLoader(){
   `;
   
   const data = await fetchData('https://raw.githubusercontent.com/cncreativesph/races/main/photogs.json');
+  if (version !== pixheroLoadVersion) return;
   state.photos = data;
   renderPhotos();
   } catch (error) {
-  showError(`Failed to load photo data: ${error.message}`);
+  if (version === pixheroLoadVersion) showError();
   }
   }
 
-  function showError(message) {
+  function showError() {
   raceList.innerHTML = `
 				
   <div class="p-4 text-center">
   <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-red-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
-  <p class="text-gray-700">${message}</p>
-  <button id="retryButton" class="mt-3 bg-blue-500 text-white px-4 py-2 rounded-lg">Retry</button>
+  <p class="text-gray-700">Unable to load data. Please try again.</p>
+  <button id="retryButton" class="mt-3 bg-blue-500 text-white px-4 py-2 rounded-lg">TRY AGAIN</button>
   </div>
   `;
   
   document.getElementById('retryButton').addEventListener('click', () => {
-  if (state.view === 'photos') {
-  loadPhotoData();
-  } else {
   loadData();
-  }
   });
   }
+
+  window.addEventListener('online', () => {
+    if (document.getElementById('retryButton')) loadData();
+  });
 
   // Normalize organizer names
   function normalizeOrganizerName(name) {
@@ -7668,7 +7670,7 @@ function placement(value){
        btn.textContent=[row.runner,row.bib?'Bib '+row.bib:'',row.distance,row.chip].filter(Boolean).join(' · ');
        btn.onclick=()=>fillResult(row);matches.appendChild(btn);
      });
-   }catch(error){if(version===lookupVersion)feedback.textContent=error.message+' You can still enter results manually.';}
+   }catch(error){if(version===lookupVersion)feedback.textContent='Unable to load results. Please try again or enter your results manually.';}
    finally{if(version===lookupVersion){request=null;photoEditor.hidden=false;updateControls();}}
  }
  // Keep a short history of committed inputs only, in this browser's local storage.
