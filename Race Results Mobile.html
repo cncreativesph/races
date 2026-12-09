@@ -1536,22 +1536,22 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
 <style id="pixhero-larger-refresh-button">
 /* The footer already scales to 80%; avoid scaling Refresh twice. */
 html.mobile-compact #stickyFooterBarInner #refreshButton {
-  zoom: 1; min-width: 94px; height: 50px; min-height: 50px;
-  padding: 0 10px; font-size: 14px; gap: 5px;
+  zoom: 1; min-width: 88px; height: 46px; min-height: 46px;
+  padding: 0 9px; font-size: 13px; gap: 5px;
 }
 html.mobile-compact #stickyFooterBarInner #refreshButton svg {
-  width: 19px; height: 19px;
+  width: 18px; height: 18px;
 }
 </style>
 <style id="pixhero-larger-pagination-buttons">
 html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button {
-  height: 50px; min-height: 50px; min-width: 38px;
-  padding: 0 5px; font-size: 14px; gap: 3px;
+  height: 46px; min-height: 46px; min-width: 35px;
+  padding: 0 5px; font-size: 13px; gap: 3px;
 }
 html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:first-child,
-html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:last-child { min-width: 50px; }
-html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button svg { width: 16px; height: 16px; }
-html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 13px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button:last-child { min-width: 46px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button svg { width: 15px; height: 15px; }
+html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 12px; }
 </style>
 </head>
 <body class="pb-20">
@@ -2837,6 +2837,7 @@ function showNavLoader(){
   // Render races
   
   function setCalendarPage(p) {
+    document.dispatchEvent(new Event('pixhero:page-navigation'));
 		  state.pagination.page = p;
 
 		  // ✅ works for both tabs
@@ -2932,6 +2933,7 @@ function showNavLoader(){
   }
 		
 		function setPhotosPage(p) {
+    document.dispatchEvent(new Event('pixhero:page-navigation'));
   state.pagination.page = p;
   renderPhotos();
   // scroll to top pagination (safe even if sticky)
@@ -4395,12 +4397,26 @@ window.addEventListener('pageshow', () => {
   const scrollThreshold = 10;
   // A refresh replaces the list with short loading placeholders. Keep the
   // footer visible during the resulting scroll clamp and layout changes.
+  let pageGraceUntil = 0;
+  let reappearTimer = 0;
   let refreshCount = 0;
   let refreshGraceUntil = 0;
   function keepPaginationVisible() {
+    clearTimeout(reappearTimer);
+    reappearTimer = 0;
     lastScroll = scrollPosition();
     accumulated = 0;
     bar.classList.remove('is-scroll-hidden');
+  }
+  document.addEventListener('pixhero:page-navigation', () => {
+    pageGraceUntil = performance.now() + 2000;
+    keepPaginationVisible();
+  });
+  // A real user gesture cancels the programmatic scroll protection.
+  for (const event of ['touchstart', 'wheel']) {
+    window.addEventListener(event, (e) => {
+      if (!bar.contains(e.target)) pageGraceUntil = 0;
+    }, { passive: true });
   }
   document.addEventListener('pixhero:refresh-start', () => {
     refreshCount++;
@@ -4417,9 +4433,8 @@ window.addEventListener('pageshow', () => {
     const current = scrollPosition();
     const delta = current - lastScroll;
     lastScroll = current;
-    if (drag || refreshCount > 0 || performance.now() < refreshGraceUntil) {
-      accumulated = 0;
-      bar.classList.remove('is-scroll-hidden');
+    if (drag || refreshCount > 0 || performance.now() < Math.max(refreshGraceUntil, pageGraceUntil)) {
+      keepPaginationVisible();
       return;
     }
     if (!delta) return;
@@ -4427,14 +4442,24 @@ window.addEventListener('pageshow', () => {
     accumulated += delta;
     if (Math.abs(accumulated) < scrollThreshold) return;
     // Up toward older scroll positions: hide. Down the page: show.
-    bar.classList.toggle('is-scroll-hidden', accumulated < 0);
+    if (accumulated < 0) {
+      if (!bar.classList.contains('is-scroll-hidden')) {
+        bar.classList.add('is-scroll-hidden');
+        clearTimeout(reappearTimer);
+        reappearTimer = setTimeout(() => {
+          keepPaginationVisible();
+        }, 3000);
+      }
+    } else {
+      keepPaginationVisible();
+    }
     accumulated = 0;
   }
   window.addEventListener('scroll', () => {
     if (!scrollFrame) scrollFrame = requestAnimationFrame(updateVisibility);
   }, { passive: true });
   window.addEventListener('resize', () => { lastScroll = scrollPosition(); accumulated = 0; });
-  bar.addEventListener('focusin', () => bar.classList.remove('is-scroll-hidden'));
+  bar.addEventListener('focusin', keepPaginationVisible);
 })();
 </script>
 
