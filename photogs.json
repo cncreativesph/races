@@ -863,7 +863,9 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#FFAA00",
-    "categoryTextColor": "#000000"
+    "categoryTextColor": "#000000",
+    "watermarkLandscape": "2026 Quaker Landscape.png",
+    "watermarkPortrait": "2026 Quaker Portrait.png"
   },
   {
     "nameP": "TECNO CAMON 50 Series Earth Day Run",
