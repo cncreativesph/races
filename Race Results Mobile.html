@@ -2,7 +2,7 @@
 <html lang="en"><head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/cncreativesph/races/main/Logos/PixHero.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=480">
 	<meta name="referrer" content="no-referrer">
     <script data-cfasync="false">
       (function () {
@@ -18,7 +18,7 @@
         var appMode = (isIOS || isAndroid) && (explicitApp || iosWebView || androidWebView);
         document.documentElement.classList.toggle('pixhero-app-mode', appMode);
         document.documentElement.dataset.pixheroDevice = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
-        if (isIOS) document.documentElement.classList.add('ios-compact');
+        if (isIOS || isAndroid) document.documentElement.classList.add('mobile-compact');
       })();
     </script>
     <!-- Opening media switches: set either to true to restore it later. -->
@@ -990,16 +990,16 @@ button:focus-visible, .filter-chip:focus-visible { outline: 2px solid #BDBDBD; o
 
 </style>
 
-<!-- iOS / iPadOS compact display: 90% of the original interface size. -->
-<style id="pixhero-ios-compact">
-  html.ios-compact {
+<!-- iOS / iPadOS and Android compact display: 90% of the original interface size. -->
+<style id="pixhero-mobile-compact">
+  html.mobile-compact {
     zoom: 0.9;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
   /* Match Results' 16px input as closely as possible while keeping the
      effective iOS size above the usual 16px focus-zoom threshold. */
-  html.ios-compact #searchInput {
+  html.mobile-compact #searchInput {
     font-size: 18px;
   }
 </style>
@@ -1034,13 +1034,13 @@ overflow: visible;
   /* Never change the input font size on focus. iOS may auto-zoom if the
      effective font size is below 16px at the moment the field is tapped. */
   #searchInput { font-size: 16px; }
-  html.ios-compact #searchInput { font-size: 18px !important; }
+  html.mobile-compact #searchInput { font-size: 18px !important; }
   #searchInput::placeholder {
     font-size: 12.5px;
     line-height: normal;
   }
   /* Keep the visible hint at 13px on iOS despite 90% CSS zoom. */
-  html.ios-compact #searchInput::placeholder { font-size: 14.444444px; }
+  html.mobile-compact #searchInput::placeholder { font-size: 14.444444px; }
 </style>
 
 <style id="pixhero-results-theme">
@@ -1172,7 +1172,7 @@ opacity: 1;
 @media (max-width: 768px), (pointer: coarse) {
 :root { --native-nav-clearance: 10px; --native-nav-content-reserve: 90px; }
 }
-html.ios-compact { --native-nav-clearance: 27.777778px; --native-nav-content-reserve: 100px; }
+html.mobile-compact { --native-nav-clearance: 27.777778px; --native-nav-content-reserve: 100px; }
 body.pb-20 {
 padding-bottom: calc(max(var(--native-nav-clearance), var(--native-nav-content-reserve, 12px)) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 18px);
 }
@@ -1260,7 +1260,7 @@ font-size: 11px; gap: 2px; white-space: nowrap;
   /* Keep the entire Calendar footer at the same 90% iOS zoom as the document. */
   #paginationContainer { align-items: center; }
   #paginationContainer .pagination-empty { min-width: 0; overflow-wrap: anywhere; }
-  html.ios-compact #stickyFooterBar {
+  html.mobile-compact #stickyFooterBar {
     zoom: 1;
     --footer-local-clearance: 27.777778px;
   }
@@ -1801,7 +1801,7 @@ function showNavLoader(){
   const filtersContainer = document.getElementById('filtersContainer');
   const APP_FEATURES_ENABLED = document.documentElement.classList.contains('pixhero-app-mode');
   // Set to true when Android personalization is ready for release.
-  const ALLOW_ANDROID_PERSONALIZATION = false;
+  const ALLOW_ANDROID_PERSONALIZATION = true;
   function isAndroidPersonalizationRestricted() {
     const root = document.documentElement;
     return !ALLOW_ANDROID_PERSONALIZATION &&
@@ -3681,7 +3681,7 @@ if (photographersNote) {
   resultsAction.appendChild(resultsButton);
   }
   // Display the same eligible personalization buttons on all platforms.
-  // The access gate shows the coming-soon prompt for Android app users.
+  // Race availability controls the action shown when personalization is pending.
   const pendingPersonalization = String(photo.personalizationStatus || '').trim().toLowerCase() === 'in-progress';
   const isDesktopBrowserTest = !APP_FEATURES_ENABLED &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') &&
@@ -4214,12 +4214,12 @@ window.addEventListener('pageshow', () => {
   const inner = document.getElementById('stickyFooterBarInner');
   const header = document.querySelector(root.classList.contains('pixhero-app-mode') ? '.header' : '#pixhero-sticky-top');
   const mobile = window.matchMedia('(max-width: 768px), (pointer: coarse)');
-  const ios = root.classList.contains('ios-compact');
-  const documentScale = ios ? 0.9 : 1;
+  const compact = root.classList.contains('mobile-compact');
+  const documentScale = compact ? 0.9 : 1;
   const footerScale = documentScale;
-  const storageKey = ios ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
-  const minimumOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
-  const defaultOffset = () => ios ? 25 : (mobile.matches ? 10 : 12);
+  const storageKey = compact ? 'pixhero.results.pagination.clearance.v6' : 'pixhero.results.pagination.clearance.v5';
+  const minimumOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
+  const defaultOffset = () => compact ? 25 : (mobile.matches ? 10 : 12);
   let preferred = defaultOffset();
   try {
     const saved = localStorage.getItem(storageKey);
