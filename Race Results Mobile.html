@@ -8569,6 +8569,7 @@ d.addEventListener('close',()=>{session++;aborter?.abort();reset();photo=null;})
 lookup.onsubmit=async e=>{e.preventDefault();if(!lookup.reportValidity())return;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback('Finding your official result…');q('[data-matches]').replaceChildren();q('[data-find]').disabled=true;
 try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}void window.pixheroCertificateResults.collect({full_name:lookup.elements.name.value.trim(),email:lookup.elements.email.value.trim(),race_name:[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  '),category:valid.length===1?valid[0].distance:''}).catch(()=>{});
 cfg=await (await fetchAsset(photo.certificate,signal)).json();if(!validConfig(cfg))throw Error('Certificate layout is invalid.');artwork=await loadArtwork(cfg.artwork,signal);if(!cfg.artworkPlacement&&(artwork.naturalWidth!==cfg.width||artwork.naturalHeight!==cfg.height))throw Error('Certificate artwork dimensions do not match its layout.');foreground=cfg.foreground?await loadArtwork(cfg.foreground,signal):null;if(foreground&&(foreground.naturalWidth!==cfg.width||foreground.naturalHeight!==cfg.height))throw Error('Certificate foreground dimensions do not match.');if(Array.isArray(cfg.fontFiles)){for(const f of cfg.fontFiles){const bytes=await (await fetchAsset(f.file,signal)).arrayBuffer();const face=new FontFace(cfg.fontFamily,bytes,{weight:String(f.weight||400)});document.fonts.add(await face.load());}}else if(document.fonts){await document.fonts.load('400 37px '+(cfg.fontFamily||'Arial')).catch(()=>{});await document.fonts.load('700 37px '+(cfg.fontFamily||'Arial')).catch(()=>{});}if(tick!==session)return;
+autoPositionCertificatePhotos(cfg,artwork);
 if(valid.length===1){selectRow(valid[0]);return;}showLookupFields(false);resultFeedback('Select your official result.');for(const r of valid){const b=document.createElement('button');b.type='button';b.textContent=[r.runner,r.distance,r.chip,r.bib?'Bib '+r.bib:''].filter(Boolean).join(' · ');b.onclick=()=>selectRow(r);q('[data-matches]').append(b);}
 }catch(err){if(tick===session)resultFeedback(err.message||'Unable to load the certificate. Please try again.');}finally{if(tick===session)q('[data-find]').disabled=false;}};
 function ensurePreviewSize(){const scale=Math.min(1,PREVIEW_EDGE/Math.min(cfg.width,cfg.height),1400/Math.max(cfg.width,cfg.height));const w=Math.max(1,Math.round(cfg.width*scale)),h=Math.max(1,Math.round(cfg.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
@@ -8578,6 +8579,37 @@ function photoGroupBounds(config){
   const g=config.photoGroup||{};
   const left=clamp(Number.isFinite(g.left)?g.left:0,0,.95),top=clamp(Number.isFinite(g.top)?g.top:0,0,.95);
   return {left,top,right:clamp(Number.isFinite(g.right)?g.right:1,left+.05,1),bottom:clamp(Number.isFinite(g.bottom)?g.bottom:1,top+.05,1)};
+}
+// Analyze small artwork samples once, before any runner photos are placed.
+function artworkSideScore(data,w,h,left,right,top,bottom){
+ let sum=0,n=0;
+ for(let y=Math.max(1,Math.ceil(top*h));y<Math.min(h-1,Math.floor(bottom*h));y++){
+  for(let x=Math.max(1,Math.ceil(left*w));x<Math.min(w-1,Math.floor(right*w));x++){
+   const i=(y*w+x)*4;let edge=0;
+   for(let c=0;c<3;c++)edge+=Math.abs(data[i+c]-data[i+4+c])+Math.abs(data[i+c]-data[i+w*4+c]);
+   sum+=Math.min(1,Math.max(0,(edge-24)/180));n++;
+  }
+ }
+ return sum/Math.max(1,n);
+}
+function autoPositionCertificatePhotos(config,img){
+ const g=photoGroupBounds(config);let side=config.photoSide;
+ if(side!=='left'&&side!=='right'){
+  const sample=document.createElement('canvas');sample.width=192;sample.height=Math.max(1,Math.round(192*config.height/config.width));
+  try{
+   const ctx=sample.getContext('2d',{willReadFrequently:true});ctx.scale(sample.width/config.width,sample.height/config.height);
+   const p=config.artworkPlacement||{x:0,y:0,width:config.width,height:config.height};
+   ctx.fillStyle=config.artworkBackgroundColor||'#fff';ctx.fillRect(0,0,config.width,config.height);ctx.drawImage(img,p.x,p.y,p.width,p.height);
+   const {data}=ctx.getImageData(0,0,sample.width,sample.height);
+   const l=artworkSideScore(data,sample.width,sample.height,.04,.44,.24,.88),r=artworkSideScore(data,sample.width,sample.height,.56,.96,.24,.88);
+   side=r>l*1.35&&r-l>.025?'left':'right';
+  }catch(e){side='right';}finally{sample.width=sample.height=1;}
+ }
+ const currentlyLeft=(g.left+g.right)/2<.5;
+ if((side==='left')!==currentlyLeft){
+  config.photoGroup={...g,left:1-g.right,right:1-g.left};
+  config.photos=Object.fromEntries(Object.entries(config.photos).map(([k,v])=>[k,{...v,x:1-v.x}]));
+ }
 }
 function fitLayer(config,k,cut){
   const a=config.photos[k],g=photoGroupBounds(config),W=config.width,H=config.height;
