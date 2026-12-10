@@ -4839,6 +4839,12 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-item [data-photo-image] {max-height:none;height:auto;object-fit:contain}
 #finisher-editor .finisher-photo-download {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900;text-align:center;background:#007aff;color:#fff;text-decoration:none}
 #finisher-editor select[name="resultsLayout"], #finisher-editor select[name="funRunCategory"] {display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--control-border,#484848);border-radius:10px;background:#202020;color:#fff;font:inherit;font-size:14px;cursor:pointer;color-scheme:dark}
+/* Results Layout: reuse the same animated perimeter as the photo hints. */
+#finisher-editor .finisher-layout-field {
+  --hint-accent:#b69aff;--hint-bright:#eee3ff;
+  position:relative;display:block;min-width:0;width:100%;border-radius:10px;
+}
+#finisher-editor .finisher-layout-field > .finisher-hint-ring {z-index:1;pointer-events:none;}
 #finisher-editor [data-compact-options] {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 #finisher-editor [data-compact-options] label {margin:0}
 #finisher-editor [data-compact-opacity] {grid-column:1/-1;width:100%;min-width:0;}
@@ -5040,7 +5046,7 @@ for(const el of nodes){
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
 <input type="hidden" name="watermarkVersion" value="auto">
 <label class="finisher-watermark-option" data-route-toggle hidden><span>Include race map</span><input type="checkbox" name="includeRoute" checked></label>
-<label>Results Layout<select name="resultsLayout"><option value="classic">Classic</option><option value="compact-stack">Vertical Stack</option><option value="compact-grid">Two Columns</option><option value="compact-horizontal">Three Columns</option></select></label>
+<label>Results Layout<span class="finisher-layout-field"><select name="resultsLayout"><option value="classic">Classic</option><option value="compact-stack">Vertical Stack</option><option value="compact-grid">Two Columns</option><option value="compact-horizontal">Three Columns</option></select><span class="finisher-hint-ring" aria-hidden="true"></span></span></label>
 <div class="finisher-fields" data-compact-options hidden>
 <label>Compact text color<select name="compactTextColor"><option value="white" selected>White</option><option value="black">Black</option><option value="category">Event Color</option><option value="yellow">Neon Yellow</option><option value="cyan">Cyan</option><option value="pink">Pink</option><option value="orange">Orange</option><option value="gold">Gold</option><option value="mint">Mint Green</option><option value="lavender">Lavender</option><option value="red">Crimson Red</option><option value="blue">Royal Blue</option></select></label>
 <label>Gradient orientation<select name="compactGradientDirection"><option value="none">None</option><option value="top-bottom">Top to Bottom</option><option value="bottom-top" selected>Bottom to Top</option><option value="left-right">Left to Right</option><option value="right-left">Right to Left</option></select></label>
