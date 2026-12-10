@@ -1,0 +1,111 @@
+/* Original section: pixhero-kitty-animation-style */
+
+#pixheroKittyPopup {
+position: fixed; top: 50%; left: 50%; z-index: 2147483000;
+width: 96vw; max-width: 580px;
+-webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+display: flex; flex-direction: column; align-items: center; gap: 4px;
+margin: 0; padding: 0; border: 0; background: transparent;
+pointer-events: none; user-select: none; -webkit-user-select: none;
+-webkit-animation: pixheroKittyEntrance 5.5s both;
+animation: pixheroKittyEntrance 5.5s both;
+}
+#pixheroKittyPopup picture {
+display: block; width: min(435px, 72vw, 78vh); aspect-ratio: 862 / 333;
+pointer-events: none;
+}
+#pixheroKittyPopup img {
+display: block; width: 100%; height: 100%; object-fit: contain;
+pointer-events: none;
+}
+#pixheroKittyPopup .kitty-photo-hint {
+display: flex; flex-direction: column; align-items: center; gap: 6px;
+width: 100%; padding: 0 6px; text-align: center;
+font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 900;
+line-height: 1.5; color: #F3F3F3;
+text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 2px #000;
+background: transparent;
+-webkit-animation: pixheroHintFloat 1.9s ease-in-out infinite;
+animation: pixheroHintFloat 1.9s ease-in-out infinite;
+}
+#pixheroKittyPopup .kitty-photo-hint .hint-button-row {
+display: flex; align-items: center; justify-content: center;
+width: 100%; max-width: 100%; gap: 0;
+flex-wrap: nowrap; margin-top: 2px;
+}
+#pixheroKittyPopup .kitty-photo-hint .photographer-button {
+display: inline-flex; align-items: center; justify-content: center;
+margin: 0 6px; box-sizing: border-box; text-shadow: none;
+min-width: 0; flex: 0 1 auto;
+cursor: default; pointer-events: none; filter: none;
+-webkit-animation: pixheroButtonPulse 1.4s ease-in-out infinite;
+animation: pixheroButtonPulse 1.4s ease-in-out infinite;
+}
+#pixheroKittyPopup .kitty-photo-hint .kitty-arrow {
+display: inline-block !important;
+flex: 0 0 34px; width: 34px; min-width: 34px; height: 34px;
+position: relative; opacity: 1; visibility: visible;
+-webkit-transform-origin: center; transform-origin: center;
+-webkit-animation: pixheroArrowBounce 1s ease-in-out infinite;
+animation: pixheroArrowBounce 1s ease-in-out infinite;
+}
+#pixheroKittyPopup .kitty-photo-hint .kitty-arrow img {
+display: block !important; width: 34px !important; height: 34px !important;
+max-width: none; object-fit: contain; opacity: 1; visibility: visible;
+}
+#pixheroKittyPopup .kitty-photo-hint .kitty-arrow.right {
+-webkit-animation-name: pixheroArrowBounceRight;
+animation-name: pixheroArrowBounceRight;
+}
+#pixheroKittyPopup, #pixheroKittyPopup * { pointer-events: none !important; }
+@-webkit-keyframes pixheroHintFloat {
+0%,100% { -webkit-transform: translateY(0); }
+50% { -webkit-transform: translateY(-3px); }
+}
+@keyframes pixheroHintFloat {
+0%,100% { transform: translateY(0); }
+50% { transform: translateY(-3px); }
+}
+@-webkit-keyframes pixheroButtonPulse {
+0%,100% { -webkit-transform: scale(1); }
+50% { -webkit-transform: scale(1.04); }
+}
+@keyframes pixheroButtonPulse {
+0%,100% { transform: scale(1); }
+50% { transform: scale(1.04); }
+}
+@-webkit-keyframes pixheroArrowBounce {
+0%,100% { -webkit-transform: translateX(0) scale(1); opacity: .94; }
+50% { -webkit-transform: translateX(4px) scale(1.1); opacity: 1; }
+}
+@keyframes pixheroArrowBounce {
+0%,100% { transform: translateX(0) scale(1); opacity: .94; }
+50% { transform: translateX(4px) scale(1.1); opacity: 1; }
+}
+@-webkit-keyframes pixheroArrowBounceRight {
+0%,100% { -webkit-transform: translateX(0) scale(1); opacity: .94; }
+50% { -webkit-transform: translateX(-4px) scale(1.1); opacity: 1; }
+}
+@keyframes pixheroArrowBounceRight {
+0%,100% { transform: translateX(0) scale(1); opacity: .94; }
+50% { transform: translateX(-4px) scale(1.1); opacity: 1; }
+}
+@-webkit-keyframes pixheroKittyEntrance {
+0% { opacity: 0; -webkit-transform: translate(-50%, -38%) scale(.65); }
+10% { opacity: 1; -webkit-transform: translate(-50%, -50%) scale(1.03); }
+16%, 85% { opacity: 1; -webkit-transform: translate(-50%, -50%) scale(1); }
+100% { opacity: 0; -webkit-transform: translate(-50%, -60%) scale(.86); }
+}
+@keyframes pixheroKittyEntrance {
+0% { opacity: 0; transform: translate(-50%, -38%) scale(.65); }
+10% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+16%, 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+100% { opacity: 0; transform: translate(-50%, -60%) scale(.86); }
+}
+@media (prefers-reduced-motion: reduce) {
+#pixheroKittyPopup { -webkit-animation: none; animation: none; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+#pixheroKittyPopup .kitty-photo-hint,
+#pixheroKittyPopup .kitty-photo-hint .photographer-button,
+#pixheroKittyPopup .kitty-photo-hint .kitty-arrow,
+#pixheroKittyPopup .kitty-photo-hint .kitty-arrow.right { -webkit-animation: none; animation: none; }
+}
