@@ -8462,7 +8462,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #certificate-editor [data-matches]{display:grid;gap:6px}
 #certificate-editor .cert-shot{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center}
 #certificate-editor .cert-shot svg{width:48px;height:48px;padding:7px;background:#ffffff08;border:1px solid #ffffff13;border-radius:11px;color:#c4b5fd;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#certificate-editor .cert-frame{position:relative;width:100%;line-height:0;overflow:hidden;border-radius:8px}
+#certificate-editor .cert-frame{position:relative;width:100%;aspect-ratio:var(--cert-frame-ratio, 4 / 3);min-height:0;line-height:0;overflow:hidden;border-radius:8px}
+#certificate-editor .cert-frame > canvas,#certificate-editor .cert-frame > [data-export]{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#certificate-editor .cert-frame > [data-export]{z-index:1}
+#certificate-editor [data-general].cert-save-status-space{display:block!important;min-height:18px}
 #certificate-editor .cert-guide{position:absolute;z-index:3;pointer-events:none;background:#7ee7ff;box-shadow:0 0 3px #072a3b;opacity:.95}
 #certificate-editor .cert-guide-v{top:0;bottom:0;width:1px;transform:translateX(-.5px)}
 #certificate-editor .cert-guide-h{left:0;right:0;height:1px;transform:translateY(-.5px)}
@@ -8476,7 +8479,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:reduce){#certificate-editor .cert-hint:before{animation:none}}
 
 #certificate-editor [data-edit]{position:relative;background:#007F78;color:#fff;border-color:#007F78;isolation:isolate}
-#certificate-editor [data-reset]{background:#EAB308;color:#111827;border-color:#EAB308;flex:1}
+#certificate-editor [data-reset]{position:relative;isolation:isolate;background:#EAB308;color:#111827;border-color:#EAB308;flex:1}
 #certificate-editor [data-apply]{background:#007AFF;color:#fff;border-color:#007AFF;flex:2}
 #certificate-editor [data-optimize]{display:grid;gap:6px}#certificate-editor [data-optimize][hidden]{display:none!important}#certificate-editor [data-photo-layout]{border-color:#B91C5C}
 #certificate-editor .cert-hint{isolation:isolate;z-index:4;white-space:pre-line;pointer-events:none}
@@ -8587,11 +8590,11 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div class="cert-card"><strong data-runner></strong><label>Certificate style<select data-mode><option value="standard">Original E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select></label></div>
 <div data-photos class="cert-stack">
 <div class="cert-card" data-shot="main">
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Full body, head to shoes. Keep the entire runner in the frame, from head to shoes. Natural running poses and finish line tapes are allowed.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a full-body finish line photo with your head and shoes clearly visible.</small></div></div>
 <input type="file" accept="image/*" data-file="main" aria-label="Upload finish line photo" hidden><button type="button" data-choose="main">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="main" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="background" hidden>
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait photo recommended. Use a half-body or close-up portrait for a soft, enlarged background.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Use a half-body or three-quarter-body photo. Full-body photos are not accepted.</small></div></div>
 <input type="file" accept="image/*" data-file="background" disabled aria-label="Upload background photo" hidden><button type="button" data-choose="background">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="background" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="action" hidden>
@@ -8599,7 +8602,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <input type="file" accept="image/*" data-file="action" disabled aria-label="Upload action photo" hidden><button type="button" data-choose="action">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="action" hidden>Remove photo</button>
 </div></div>
 <label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="3">Neon Edge</option><option value="4">Halftone Print</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="9">Particle Dispersion</option><option value="10">Double Exposure</option><option value="11">Abstract Exposure</option></select></label>
-<button type="button" data-reset hidden>Auto Settings</button>
+<button type="button" data-reset hidden>Auto Settings<span class="cert-ring" aria-hidden="true"></span></button>
 <button type="button" data-pixel-open hidden>Photo Eraser</button>
 <div data-pixel-panel hidden class="cert-stack">
 <div class="cert-row cert-pixel-actions"><button type="button" data-pixel-cancel>Cancel</button><button type="button" class="cert-primary" data-pixel-apply>Apply Changes</button></div>
@@ -8607,7 +8610,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div class="cert-pixel-brush"><div class="cert-pixel-modes" role="group" aria-label="Brush mode"><button type="button" data-pixel-erase aria-pressed="true">Erase</button><button type="button" data-pixel-restore aria-pressed="false">Restore</button></div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label></div>
 <div class="cert-hint cert-pixel-hint" data-pixel-hint>Brush to erase or restore pixels<br>Pinch to zoom in or out<span class="cert-ring" aria-hidden="true"></span></div>
 <div class="cert-pixel-zone"><div class="cert-pixel-tools"><button type="button" data-pixel-undo>Undo</button><button type="button" data-pixel-redo>Redo</button><button type="button" data-pixel-reset>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div></div><small data-pixel-status role="status"></small></div>
-<button type="button" data-edit hidden>Edit the Photo<span class="cert-ring" aria-hidden="true"></span></button>
+<button type="button" data-edit hidden>Edit the Photo</button>
 <div data-adjust class="cert-stack" hidden>
 
 <div class="cert-row"><button type="button" class="cert-primary" data-apply>Apply Adjustments</button></div><label>Opacity <span data-opacity-label></span><input type="range" min="5" max="100" value="100" data-opacity></label></div>
@@ -8656,7 +8659,7 @@ function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image(
 function validArtworkPlacement(p){return !!p&&['x','y','width','height'].every(k=>Number.isFinite(p[k]))&&p.width>0&&p.height>0;}
 function validConfig(c){return c&&Number.isInteger(c.width)&&Number.isInteger(c.height)&&c.width>=100&&c.height>=100&&c.width*c.height<=16000000&&typeof c.artwork==='string'&&Array.isArray(c.text)&&c.text.length>0&&c.text.every(t=>Number.isFinite(t.x)&&Number.isFinite(t.y)&&t.size>0&&t.size<300)&&c.photos?.main&&c.photos?.background&&c.photos?.action&&(!c.artworkPlacement||validArtworkPlacement(c.artworkPlacement));}
 q('[data-download]').addEventListener('click',e=>{if(ios||editing||busy||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
-function clearExport(){if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;}
+function clearExport(){if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').style.visibility='';q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;q('[data-save-hint]').style.visibility='';status.classList.remove('cert-save-status-space');}
 function resultFeedback(message='',copy=''){
   const el=q('[data-feedback]');
   el.dataset.state=copy?'no-results':'';
@@ -8684,7 +8687,7 @@ cfg=await (await fetchAsset(photo.certificate,signal)).json();if(!validConfig(cf
 autoPositionCertificatePhotos(cfg,artwork);
 if(valid.length===1){selectRow(valid[0]);return;}showLookupFields(false);resultFeedback('Select your official result.');for(const r of valid){const b=document.createElement('button');b.type='button';b.textContent=[r.runner,r.distance,r.chip,r.bib?'Bib '+r.bib:''].filter(Boolean).join(' · ');b.onclick=()=>selectRow(r);q('[data-matches]').append(b);}
 }catch(err){if(tick===session)resultFeedback(err.message||'Unable to load the certificate. Please try again.');}finally{if(tick===session){lookupBusy=false;updateCertificateLookup();}}};
-function ensurePreviewSize(){const scale=Math.min(1,PREVIEW_EDGE/Math.min(cfg.width,cfg.height),1400/Math.max(cfg.width,cfg.height));const w=Math.max(1,Math.round(cfg.width*scale)),h=Math.max(1,Math.round(cfg.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+function ensurePreviewSize(){q('[data-frame]').style.setProperty('--cert-frame-ratio',cfg.width+' / '+cfg.height);const scale=Math.min(1,PREVIEW_EDGE/Math.min(cfg.width,cfg.height),1400/Math.max(cfg.width,cfg.height));const w=Math.max(1,Math.round(cfg.width*scale)),h=Math.max(1,Math.round(cfg.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
 function selectRow(r){closePixel();resumePositionEditing=false;certRoute=null;row=Object.freeze({...r});releaseUnusedCuts(layers,{});layers={};editing=false;hintDismissed=false;ensurePreviewSize();lookup.hidden=true;editor.hidden=false;q('[data-runner]').textContent=[r.runner,r.distance,r.chip].filter(Boolean).join(' · ');resultFeedback();q('[data-matches]').replaceChildren();sync();void loadCertRoute();}
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
 function photoGroupBounds(config){
@@ -8733,7 +8736,7 @@ function layerDefaults(k,cut){const l=fitLayer(cfg,k,cut);if(k==='action'&&layer
 function ensureBackgroundSize(){const m=layers.main,bg=layers.background||layers.duplicate;if(!m||!bg)return;const min=1.30*m.cut.height*m.scale/bg.cut.height;if(bg.scale<min)bg.scale=min;}
 function visibleLayers(){if(q('[data-mode]').value==='standard'||!layers.main)return [];const list=[];if(layers.background)list.push(['background',layers.background]);if(layers.action)list.push(['action',layers.action]);list.push(['main',layers.main]);return list;}
 function sync(){const personalized=q('[data-mode]').value==='personalized';if(personalized&&pixelDrafts){return;}hideGuides();q('[data-mode]').disabled=busy;q('[data-photos]').hidden=!personalized;for(const k of slots){q('[data-shot="'+k+'"]').hidden=k==='background'?!layers.main:k==='action'?!layers.background:false;const card=q('[data-shot="'+k+'"]'),accepted=!!layers[k],processing=uploadJob?.slot===k;const allowed=(k==='main'||!!layers.main)&&(k!=='action'||!!layers.background);q('[data-file="'+k+'"]').disabled=!allowed;const choose=card.querySelector('[data-choose]');choose.disabled=!allowed;choose.hidden=accepted&&!processing;card.querySelector('small').hidden=accepted&&!processing;card.querySelector('.cert-shot br').hidden=accepted&&!processing;q('[data-remove="'+k+'"]').hidden=!accepted&&!processing;q('[data-remove="'+k+'"]').disabled=false;}const list=visibleLayers();if(personalized&&!(active==='route'&&routeLayer)&&!list.some(([k])=>k===active))active=list.length?list[list.length-1][0]:'main';q('[data-pixel-open]').hidden=true;if(selectedLayer()){q('[data-opacity]').value=Math.round(selectedLayer().opacity*100);q('[data-opacity-label]').textContent=q('[data-opacity]').value+'%';}
-const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){ensurePreviewSize();draw();if(!editing)exportImage();}else releaseCanvas(canvas);}
+const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){ensurePreviewSize();draw();if(!editing){reserveSaveSpace();exportImage();}}else releaseCanvas(canvas);}
 function distance(v){const s=String(v||'').trim();const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(?:K(?:M(?:S)?)?|KILOMETERS?)?$/i);return m?m[1].replace(',','.')+'KM':s;}
 function displayTime(v){const s=String(v||'').trim();return /^00:\d{2}:\d{2}$/.test(s)?s.slice(3):s;}
 function textValue(t){if(t.field==='ageGroup'&&!row.agePlace)return '';if(t.field==='agePlace'&&!row.agePlace)return '';if(t.requires&&!row[t.requires])return '';let v=t.field?row[t.field]:t.text;if(t.field==='distance')v=distance(v);if(['chip','gun'].includes(t.field))v=displayTime(v);return String(v??'').trim()?String(t.prefix||'')+String(v)+String(t.suffix||''):'';}
@@ -8869,6 +8872,14 @@ function draw(target=canvas){
   finishDraw(frame);
   if(target===canvas&&editing&&selectedLayer()){const l=selectedLayer(),ctx=target.getContext('2d'),sx=target.width/cfg.width,sy=target.height/cfg.height,w=l.cut.width*l.scale,h=l.cut.height*l.scale;ctx.save();ctx.setTransform(sx,0,0,sy,0,0);ctx.translate(l.x*cfg.width,l.y*cfg.height);ctx.rotate(l.rotation);const u=cfg.width/Math.max(1,canvas.getBoundingClientRect().width);ctx.strokeStyle='#c4b5fd';ctx.lineWidth=1.5*u;ctx.setLineDash([5*u,3*u]);ctx.strokeRect(-w/2,-h/2,w,h);ctx.setLineDash([]);ctx.fillStyle='#181818';ctx.beginPath();ctx.arc(0,0,13*u,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*u;for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-8*u);ctx.moveTo(-3*u,-5*u);ctx.lineTo(0,-8*u);ctx.lineTo(3*u,-5*u);ctx.stroke();ctx.restore();}ctx.restore();}
 }
+function reserveSaveSpace(){
+ const hint=q('[data-save-hint]'),link=q('[data-download]');status.classList.add('cert-save-status-space');
+ if(ios){hint.hidden=false;hint.style.visibility='hidden';}
+ else{link.hidden=false;link.style.visibility='hidden';}
+}
+function restorePreviewAfterError(message){
+ clearExport();reserveSaveSpace();canvas.hidden=false;status.textContent=message;try{ensurePreviewSize();draw();}catch{}
+}
 function exportImage(){
   const generation=exportGeneration, version=session;
   const current=()=>generation===exportGeneration&&version===session&&d.open&&!editing&&!busy&&(!pixelDrafts||q('[data-mode]').value==='standard');
@@ -8899,10 +8910,17 @@ function exportImage(){
       const link=q('[data-download]');link.href=src;link.download='PixHero-E-Certificate-'+row.runner.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.png';
       // iOS holds on the original-resolution image. Android uses a small live
       // preview and the identical DOWNLOAD link, avoiding a second decoded 20 MP image.
-      if(ios){out.onload=()=>{if(current()&&out.src===src){canvas.hidden=true;releaseCanvas(canvas);}out.onload=null;};out.onerror=()=>{if(current()){clearExport();canvas.hidden=false;status.textContent='Could not open the full-resolution certificate. Please try again.';}out.onerror=null;};out.src=src;out.hidden=false;canvas.hidden=true;}else{out.hidden=true;canvas.hidden=false;}
-      link.hidden=ios;q('[data-save-hint]').hidden=!ios;status.textContent='';
+      if(ios){
+        // Keep the small canvas visible until the replacement has actually decoded.
+        const onReady=()=>{if(!current()||out.src!==src)return;out.onload=out.onerror=null;out.hidden=false;canvas.hidden=true;releaseCanvas(canvas);q('[data-save-hint]').style.visibility='';status.textContent='';};
+        out.onload=onReady;
+        out.onerror=()=>{if(current())restorePreviewAfterError('Could not open the full-resolution certificate. Please try again.');};
+        out.src=src;if(out.complete&&out.naturalWidth>0)onReady();
+      }else{
+        out.hidden=true;canvas.hidden=false;link.hidden=false;link.style.visibility='';status.textContent='';
+      }
     }catch(error){
-      if(current()){clearExport();canvas.hidden=false;status.textContent='Could not create the 4,000 px full-resolution certificate. Please try again.';try{draw();}catch{}}
+      if(current())restorePreviewAfterError('Could not create the 4,000 px full-resolution certificate. Please try again.');
     }finally{releaseCanvas(output);}
   }).catch(()=>{});
 }
@@ -8932,31 +8950,38 @@ function fullBody(points){
  // Reject confidently predicted limbs well outside the frame, not low-confidence hidden joints.
  return ![0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32].some(i=>{const p=points[i];return p&&(p.visibility??1)>.55&&(p.presence??1)>.55&&!inside(p);});
 }
-// Preserve a connected, strongly colored finish ribbon near the runner's hands/waist.
-// Conservative color/shape heuristic: do not retain arbitrary background objects.
-function preserveFinishTape(source,values,mw,mh,pose){
- const c=document.createElement('canvas');c.width=mw;c.height=mh;
- const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,mw,mh);
- const rgb=ctx.getImageData(0,0,mw,mh).data;releaseCanvas(c);
- const out=new Float32Array(values),seen=new Uint8Array(mw*mh);
- const hips=[pose[23],pose[24]], shoulders=[pose[11],pose[12]];
- if([...hips,...shoulders].some(p=>!p||!Number.isFinite(p.y)))return out;
- const sy=(shoulders[0].y+shoulders[1].y)/2,hy=(hips[0].y+hips[1].y)/2,torso=Math.max(.06,Math.abs(hy-sy));
- const hands=[pose[15],pose[16],pose[19],pose[20]].filter(p=>p&&Number.isFinite(p.x)&&(p.visibility??1)>.25);
- const lo=Math.max(0,Math.floor((Math.min(hy,...hands.map(p=>p.y))-.30*torso)*mh)),hi=Math.min(mh-1,Math.ceil((Math.max(hy,...hands.map(p=>p.y))+.30*torso)*mh));
- const hue=i=>{const r=rgb[i*4],g=rgb[i*4+1],b=rgb[i*4+2],max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(max<75||d<48||d/max<.48)return -1;return ((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)+6)%6;};
- const near=(a,b)=>Math.min(Math.abs(a-b),6-Math.abs(a-b))<.40;
- for(let y=lo;y<=hi;y++)for(let x=0;x<mw;x++){
-  const start=y*mw+x,h=hue(start);if(seen[start]||values[start]>.55||h<0)continue;
-  const q=[start];seen[start]=1;let minX=x,maxX=x,minY=y,maxY=y,touch=0,hand=false;
-  for(let k=0;k<q.length;k++){const i=q[k],xx=i%mw,yy=Math.floor(i/mw);minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);
-   if(hands.some(p=>Math.hypot(xx/mw-p.x,yy/mh-p.y)<.065))hand=true;
-   for(const [nx,ny] of [[xx-1,yy],[xx+1,yy],[xx,yy-1],[xx,yy+1]]){if(nx<0||nx>=mw||ny<lo||ny>hi)continue;const j=ny*mw+nx;if(values[j]>.55){touch++;continue;}const hh=hue(j);if(!seen[j]&&hh>=0&&near(h,hh)){seen[j]=1;q.push(j);}}
-  }
-  const bw=maxX-minX+1,bh=maxY-minY+1;
-  if(touch>=3&&bw>=mw*.045&&bw>=bh*1.65&&bh<=mh*.15&&q.length>=bw*bh*.22&&(hand||Math.abs((minY+maxY)/2/mh-hy)<torso*.38))for(const i of q)out[i]=Math.max(out[i],.96);
- }
- return out;
+// Background photos must show the head and torso, cropped at the waist or legs.
+function portraitPoseScore(points){
+ const shoulders=[points[11],points[12]].filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+ const head=[0,2,5,7,8].map(i=>points[i]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>.2);
+ if(!shoulders.length||!head.length)return 0;
+ const sx=shoulders.reduce((n,p)=>n+p.x,0)/shoulders.length,sy=shoulders.reduce((n,p)=>n+p.y,0)/shoulders.length;
+ const hy=head.reduce((n,p)=>n+p.y,0)/head.length,span=Math.max(.02,sy-hy);
+ return span*Math.max(.20,1-Math.abs(sx-.5))*shoulders.reduce((n,p)=>n+(p.visibility??1),0)/shoulders.length;
+}
+function backgroundPortrait(points,values,mw,mh){
+ const visible=(p,min=.20)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=min&&(p.presence??1)>=min&&p.x>=-.02&&p.x<=1.02&&p.y>=-.02&&p.y<=1.02;
+ const head=[0,2,5,7,8].map(i=>points[i]).filter(p=>visible(p));
+ const shoulders=[points[11],points[12]].filter(p=>visible(p));
+ if(!head.length||!shoulders.length)return false;
+ // Reject full-body shots, even when the runner has bent knees or one leg is hidden.
+ if(fullBody(points))return false;
+ const supported=p=>{if(!visible(p,.30))return false;const x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;
+  const r=Math.max(2,Math.round(Math.min(mw,mh)*.022));for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);return best>.45;};
+ const footL=[27,29,31].some(i=>supported(points[i])),footR=[28,30,32].some(i=>supported(points[i]));
+ // A visible foot is inconsistent with a waist- or knee-length crop.
+ if(footL||footR)return false;
+ const avgY=ps=>ps.reduce((sum,p)=>sum+p.y,0)/ps.length,sy=avgY(shoulders),hy=avgY(head);
+ if(sy<=hy||1-sy<Math.max(.10,(sy-hy)*.85))return false;
+ // The pose model may predict hips outside the photo; permit a crop at the waist.
+ const hips=[points[23],points[24]].filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.18&&p.x<=1.18&&p.y>sy+.035&&p.y<=1.20);
+ if(!hips.length)return false;
+ const hipY=avgY(hips);if(1-sy<.74*(hipY-sy))return false;
+ // A true cropped portrait continues to the lower frame edge rather than ending
+ // above it. Allow soft masks and a few pixels of padding at the bottom.
+ let lower=0,edge=0;const start=Math.max(0,Math.floor(mh*.94)),near=Math.max(0,Math.floor(mh*.975));
+ for(let y=start;y<mh;y++)for(let x=0;x<mw;x++)if(values[y*mw+x]>.40){lower++;if(y>=near)edge++;}
+ return lower>=Math.max(3,mw*(mh-start)*.018)&&edge>=Math.max(2,mw*(mh-near)*.012);
 }
 async function cutout(image,strict,job){
 let model,source,mc,c,preview,res,accepted=false;
@@ -8969,9 +8994,10 @@ try{
   const w=image.naturalWidth,h=image.naturalHeight,ratio=Math.min(1,960/Math.max(w,h));
   source=document.createElement('canvas');source.width=Math.max(1,Math.round(w*ratio));source.height=Math.max(1,Math.round(h*ratio));
   const sctx=source.getContext('2d');sctx.drawImage(image,0,0,source.width,source.height);
-  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled)throw e;try{model=await getModel();}catch{throw Error('Photo analysis could not load. Check your connection and try again.');}await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(source);}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
+  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled)throw e;try{model=await getModel();}catch{throw Error('Photo analysis could not load. Check your connection and try again.');}await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(source);}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?portraitPoseScore(p):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
 if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
-if(job.slot==='main'||job.slot==='action'){values=preserveFinishTape(source,values,mw,mh,poses[chosen]);await yieldUI();if(job.cancelled)throw Error('Cancelled');}
+if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh))throw Error('Half-body or three-quarter-body photo required. Please choose a portrait cropped at the waist or knees, with no shoes visible.');
+// Use only the human segmentation mask. Never add finish ribbons or other objects.
 let x0=mw,y0=mh,x1=-1,y1=-1,count=0;mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mctx=mc.getContext('2d'), pixels=mctx.createImageData(mw,mh);for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const i=y*mw+x,v=values[i];if(v>.55){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;}pixels.data[i*4+3]=Math.round(255*Math.max(0,Math.min(1,(v-.28)/.48)));}if(count<mw*mh*.015||count>mw*mh*.94||x1<=x0||y1<=y0)throw Error('Could not remove the background cleanly. Please choose another photo.');
 mctx.putImageData(pixels,0,0);
 await yieldUI();if(job.cancelled)throw Error('Cancelled');
@@ -9034,7 +9060,26 @@ function optimizePhotos(initial=false){
  let best=samples.map(a=>a[0]),bestScore=score(best);for(let pass=0;pass<3;pass++)for(let i=0;i<best.length;i++)for(const v of samples[i]){const trial=best.slice();trial[i]=v;const c=score(trial);if(c<bestScore){best=trial;bestScore=c;}}
  entries.forEach(([k],i)=>layers[k]=best[i]);if(!initial)sync();
 }
-q('[data-photo-layout]').onchange=()=>{effectVariant=Number(q('[data-photo-layout]').value);optimizePhotos();};
+function refreshPhotoLayout(){
+ const frame=q('[data-frame]');if(frame.hidden)return;
+ const bounds=()=>{const dialog=d.getBoundingClientRect(),header=d.querySelector('header').getBoundingClientRect();return {top:Math.max(dialog.top,header.bottom),bottom:dialog.bottom};};
+ const before=frame.getBoundingClientRect(),viewport=bounds();
+ const visible=Math.max(0,Math.min(before.bottom,viewport.bottom)-Math.max(before.top,viewport.top));
+ const available=Math.max(1,viewport.bottom-viewport.top);
+ // Preserve the viewer's position if the preview is already substantially visible.
+ const keep=visible>=Math.min(before.height,available)*.55,offset=before.top-viewport.top;
+ if(ios||window.matchMedia?.('(pointer: coarse)').matches){document.activeElement?.blur?.();}
+ optimizePhotos(true);sync();
+ const version=session,generation=exportGeneration;
+ requestAnimationFrame(()=>{
+  if(version!==session||generation!==exportGeneration||!d.open||frame.hidden)return;
+  const now=frame.getBoundingClientRect(),v=bounds(),height=v.bottom-v.top;
+  // Otherwise reveal the preview without moving focus or scrolling the underlying page.
+  const target=keep?v.top+offset:now.height<=height-12?v.bottom-now.height-8:v.top+6;
+  d.scrollTop+=now.top-target;
+ });
+}
+q('[data-photo-layout]').onchange=()=>{effectVariant=Number(q('[data-photo-layout]').value);refreshPhotoLayout();};
 let previewHold=0,previewRestore=0,previewStart=null,previewQualified=false;
 function stopPreviewHold(){clearTimeout(previewHold);previewStart=null;if(!previewQualified)return;previewQualified=false;clearTimeout(previewRestore);previewRestore=setTimeout(()=>{if(d.open&&!editing&&!q('[data-edit]').hidden)q('[data-hint]').hidden=false;},2000);}
 function startPreviewHold(x,y){if(editing)return;stopPreviewHold();previewStart=[x,y];previewHold=setTimeout(()=>{if(!editing&&d.open){previewQualified=true;clearTimeout(previewRestore);q('[data-hint]').hidden=true;}},1000);}
@@ -9046,7 +9091,7 @@ for(const ev of ['touchend','touchcancel'])previewFrame.addEventListener(ev,stop
 previewFrame.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startPreviewHold(e.clientX,e.clientY);});
 previewFrame.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')movePreviewHold(e.clientX,e.clientY);});
 for(const ev of ['pointerup','pointercancel','pointerleave'])previewFrame.addEventListener(ev,e=>{if(e.pointerType!=='touch')stopPreviewHold();});
-q('[data-edit]').onclick=()=>{editing=true;hintDismissed=false;sync();};q('[data-apply]').onclick=()=>{editing=false;sync();};q('[data-reset]').onclick=()=>{optimizePhotos(true);sync();};
+q('[data-edit]').onclick=()=>{editing=true;hintDismissed=false;sync();};q('[data-apply]').onclick=()=>{editing=false;sync();};q('[data-reset]').onclick=refreshPhotoLayout;
 function hideGuides(){q('[data-guide-x]').hidden=true;q('[data-guide-y]').hidden=true;}
 function showGuide(axis,value){const el=q('[data-guide-'+axis+']');el.hidden=value==null;if(value!=null)el.style[axis==='x'?'left':'top']=(value*100)+'%';}
 function layerHalfExtents(l,W,H){
