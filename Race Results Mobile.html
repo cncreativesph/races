@@ -1555,7 +1555,8 @@ html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-butto
 html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-button svg { width: 15px; height: 15px; }
 html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 12px; }
 </style>
-<style>#certificate-editor [data-pixel-open]{background:#b54708;color:white;border:0}#certificate-editor .cert-pixel-zone{position:relative;min-width:0}#certificate-editor .cert-pixel-tools{position:absolute;top:6px;left:6px;z-index:2;display:flex;gap:4px}#certificate-editor .cert-pixel-tools button{width:auto;min-height:0;padding:6px 9px;font-size:12px;background:#222d;color:white}#certificate-editor [data-pixel-scroll]{overflow:auto;max-height:55vh;background:repeating-conic-gradient(#333 0% 25%,#555 0% 50%) 0 0/20px 20px;border-radius:8px}#certificate-editor [data-pixel-canvas]{display:block;width:100%;max-width:none;height:auto;touch-action:none}#certificate-editor [hidden]{display:none!important}</style></head>
+<style>#certificate-editor [data-pixel-open]{background:#b54708;color:white;border:0}#certificate-editor .cert-pixel-zone{position:relative;min-width:0}#certificate-editor .cert-pixel-tools{position:absolute;top:6px;left:6px;z-index:2;display:flex;gap:4px}#certificate-editor .cert-pixel-tools button{width:auto;min-height:0;padding:6px 9px;font-size:12px;background:#222d;color:white}#certificate-editor [data-pixel-scroll]{overflow:auto;max-height:55vh;background:repeating-conic-gradient(#333 0% 25%,#555 0% 50%) 0 0/20px 20px;border-radius:8px}#certificate-editor [data-pixel-canvas]{display:block;width:100%;max-width:none;height:auto;touch-action:none}#certificate-editor [hidden]{display:none!important}</style><style>html[data-pixhero-device="ios"] .finisher-photo-download {display:none!important;}</style>
+</head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
     <!-- PixHero App Promo Section (Yellow) -->
@@ -6688,7 +6689,7 @@ function pixHeroEnhanceCutout(image,scale){
      saveHint.hidden=!iosDevice||cropping||adjusting;
      hints.hidden=cropping;
      adjustResults.hidden=!compact&&!adjusting;
-     for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=adjusting||cropping;
+     for(const el of item.querySelectorAll('.finisher-photo-download'))el.hidden=iosDevice||adjusting||cropping;
      if(adjusting){image.hidden=true;live.hidden=false;}
      resetResults.hidden=!adjusting;resetResults.textContent=mapOnly?'Reset Map':'Reset Elements';
      if(!adjusting||mapOnly){item._multiMode=false;item._selectedSections.clear();}
@@ -6720,7 +6721,7 @@ function pixHeroEnhanceCutout(image,scale){
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
    adjust.textContent='Adjust Photo Position';adjust.onclick=()=>{void openCropEditor(index,item,image,adjust);};frame.append(watermarkToggle);item.append(adjust);if(iosDevice)item.append(saveHint);item.append(frame);
-   {
+   if(!iosDevice){
      const link=document.createElement('a');
      link.className='finisher-photo-download';
      link.download=photoFilename(index,total);
@@ -6883,7 +6884,7 @@ function pixHeroEnhanceCutout(image,scale){
  const ua=navigator.userAgent||'';
  const iosDevice=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const androidDevice=/Android/i.test(ua);
- // iOS supports a PNG download link plus long-press fallback.
+ // iOS saves using long press only.
  function resultsEditing(){return !!gallery.querySelector('[data-adjust-results="1"]');}
  function syncCompactUi(){
    const compact=isCompactLayout();
@@ -8635,7 +8636,7 @@ async function loadArtwork(name,signal){const r=await fetchAsset(name,signal), u
 function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Could not open image'));i.src=src;});}
 function validArtworkPlacement(p){return !!p&&['x','y','width','height'].every(k=>Number.isFinite(p[k]))&&p.width>0&&p.height>0;}
 function validConfig(c){return c&&Number.isInteger(c.width)&&Number.isInteger(c.height)&&c.width>=100&&c.height>=100&&c.width*c.height<=16000000&&typeof c.artwork==='string'&&Array.isArray(c.text)&&c.text.length>0&&c.text.every(t=>Number.isFinite(t.x)&&Number.isFinite(t.y)&&t.size>0&&t.size<300)&&c.photos?.main&&c.photos?.background&&c.photos?.action&&(!c.artworkPlacement||validArtworkPlacement(c.artworkPlacement));}
-q('[data-download]').addEventListener('click',e=>{if(editing||busy||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
+q('[data-download]').addEventListener('click',e=>{if(ios||editing||busy||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
 function clearExport(){if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;}
 function resultFeedback(message='',copy=''){
   const el=q('[data-feedback]');
@@ -9090,7 +9091,7 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
   const button=document.createElement('button');button.type='button';button.className='clear-search-btn pixhero-text-clear';button.textContent='×';button.setAttribute('aria-label','Clear '+(input.getAttribute('aria-label')||input.name||'text field'));
   input.before(wrap);wrap.append(input,button);entries.set(input,button);sync(input,button);
   button.addEventListener('pointerdown',e=>e.preventDefault());
-  button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(input.disabled||input.readOnly)return;input.value='';input.focus({preventScroll:true});input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));window.pixheroIdentityHistory?.hide();sync(input,button);});
+  button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(input.disabled||input.readOnly)return;window.pixheroIdentityHistory?.hide();input.value='';input.focus({preventScroll:true});input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));sync(input,button);});
   input.addEventListener('input',()=>sync(input,button));input.addEventListener('change',()=>sync(input,button));
  }
  function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches?.(selector))attach(root);root.querySelectorAll?.(selector).forEach(attach);}
