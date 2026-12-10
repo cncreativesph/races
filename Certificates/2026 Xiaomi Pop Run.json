@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Xiaomi Pop Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      152,
+      154,
+      870,
+      240
+    ],
+    [
+      2930,
+      160,
+      220,
+      220
+    ],
+    [
+      940,
+      2200,
+      1430,
+      246
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.73,
+      "y": 0.49,
+      "height": 0.74,
+      "maxWidth": 0.38,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.82,
+      "y": 0.4,
+      "height": 0.76,
+      "maxWidth": 0.42,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.88,
+      "y": 0.61,
+      "height": 0.5,
+      "maxWidth": 0.26,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1688.267698,
+      "y": 761.97525,
+      "size": 76,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1688.267698,
+      "y": 944.37525,
+      "size": 76,
+      "weight": 700,
+      "field": "runner",
+      "maxWidth": 3031.4111104779863
+    },
+    {
+      "x": 1688.267698,
+      "y": 1126.77525,
+      "size": 76,
+      "text": "has completed the "
+    },
+    {
+      "x": 1688.267698,
+      "y": 1217.97525,
+      "size": 76,
+      "field": "distance",
+      "prefix": "XIAOMI POP RUN 2026 - ",
+      "maxWidth": 3031.4111104779863
+    },
+    {
+      "x": 1688.267698,
+      "y": 1400.37525,
+      "size": 76,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1688.267698,
+      "y": 1491.57525,
+      "size": 76,
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1688.267698,
+      "y": 1582.77525,
+      "size": 76,
+      "text": "Chip Time"
+    },
+    {
+      "x": 629.586376,
+      "y": 1762.793538,
+      "size": 73,
+      "field": "rank",
+      "maxWidth": 734.4610204149246
+    },
+    {
+      "x": 629.586376,
+      "y": 1850.583344,
+      "size": 73,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1304.53759,
+      "y": 1762.793538,
+      "size": 73,
+      "field": "gun",
+      "maxWidth": 540.7618524908113
+    },
+    {
+      "x": 1304.53759,
+      "y": 1850.583344,
+      "size": 73,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1958.648624,
+      "y": 1763.735335,
+      "size": 74,
+      "field": "genderPlace",
+      "maxWidth": 706.123725125927
+    },
+    {
+      "x": 1958.648624,
+      "y": 1850.583344,
+      "size": 73,
+      "text": "Gender Place"
+    },
+    {
+      "x": 2734.117651,
+      "y": 1762.793538,
+      "size": 73,
+      "field": "agePlace",
+      "maxWidth": 748.7977567736963
+    },
+    {
+      "x": 2734.117651,
+      "y": 1850.583344,
+      "size": 73,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2734.117651,
+      "y": 1938.183344,
+      "size": 73,
+      "field": "ageGroup",
+      "maxWidth": 684.7867093020158
+    }
+  ],
+  "photoGroup": {
+    "left": 0.53,
+    "top": 0.1,
+    "right": 0.97,
+    "bottom": 0.86
+  },
+  "artworkPlacement": {
+    "x": 0,
+    "y": -10.3448275862,
+    "width": 3300,
+    "height": 2560
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
