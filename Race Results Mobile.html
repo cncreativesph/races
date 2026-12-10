@@ -8594,14 +8594,14 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <input type="file" accept="image/*" data-file="main" aria-label="Upload finish line photo" hidden><button type="button" data-choose="main">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="main" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="background" hidden>
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Use a half-body or three-quarter-body photo. Full-body photos are not accepted.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Use a half-body or three-quarter-body photo. Longer portraits are automatically cropped above the knees. Full-body photos are not accepted.</small></div></div>
 <input type="file" accept="image/*" data-file="background" disabled aria-label="Upload background photo" hidden><button type="button" data-choose="background">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="background" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="action" hidden>
 <div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21" cy="6" r="3"/><path d="m20 11-6 7 7 4-1 6M14 18l-4 7-5 1m14-14 5 5 4-2M18 12l-6-2-4 5M4 8h6M2 19h5"/></svg><div><strong>3. UPLOAD ACTION PHOTO (OPTIONAL)</strong><br><small>Full or three-quarter body running pose for a layered sports-poster effect.</small></div></div>
 <input type="file" accept="image/*" data-file="action" disabled aria-label="Upload action photo" hidden><button type="button" data-choose="action">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="action" hidden>Remove photo</button>
 </div></div>
-<label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="3">Neon Edge</option><option value="4">Halftone Print</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="9">Particle Dispersion</option><option value="10">Double Exposure</option><option value="11">Abstract Exposure</option></select></label>
+<label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="3">Neon Edge</option><option value="4">Halftone Print</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="9">Particle Dispersion</option><option value="10">Double Exposure</option><option value="11">Abstract Exposure</option><option value="12">Right Fade Blend</option><option value="13">Left Fade Blend</option></select></label>
 <button type="button" data-reset hidden>Auto Settings<span class="cert-ring" aria-hidden="true"></span></button>
 <button type="button" data-pixel-open hidden>Photo Eraser</button>
 <div data-pixel-panel hidden class="cert-stack">
@@ -8814,11 +8814,90 @@ function selectedLayer(){return active==='route'?routeLayer:layers[active];}
 let effectVariant=9;
 function effectColor(l){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');const ax=clamp(l.x,0,.999)*artwork.width,ay=clamp(l.y,0,.999)*artwork.height;x.drawImage(artwork,ax,ay,1,1,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return `rgb(${Math.round(130+d[0]*.49)},${Math.round(130+d[1]*.49)},${Math.round(130+d[2]*.49)})`;}catch{return '#ffffff';}}
 // Creative treatments use a bounded transparent raster, preserving the cutout alpha.
-const creativeStyles=['Cinematic','Graphic novel','Duotone','Neon edge','Halftone print',null,'Vintage poster','Monochrome editorial','Drifter motion','Particle dispersion','Double exposure','Abstract exposure'];
+const creativeStyles=['Cinematic','Graphic novel','Duotone','Neon edge','Halftone print',null,'Vintage poster','Monochrome editorial','Drifter motion','Particle dispersion','Double exposure','Abstract exposure','Right Fade Blend','Left Fade Blend'];
 const creativeCache=new WeakMap();
+// True photo-colored dispersion: carve the right half of each visible silhouette
+// row into irregular, mixed-size chips and send those same colors outward.
+// The normalized sample keeps fragment generation consistent in preview/export.
+function buildDispersion(source){
+ const maxEdge=520,ratio=Math.min(1,maxEdge/Math.max(source.width,source.height));
+ const sample=document.createElement('canvas');sample.width=Math.max(1,Math.round(source.width*ratio));sample.height=Math.max(1,Math.round(source.height*ratio));
+ const W=sample.width,H=sample.height,x=sample.getContext('2d',{willReadFrequently:true});x.drawImage(source,0,0,W,H);
+ const pixels=x.getImageData(0,0,W,H).data,mask=x.createImageData(W,H),md=mask.data;
+ for(let i=0;i<md.length;i+=4)md[i+3]=255;
+ // Estimate the local body boundary, so even a narrower head, arm or leg
+ // disperses on its right side; the intact left side remains recognizable.
+ const left=new Int32Array(H),right=new Int32Array(H),mid=new Float32Array(H);
+ for(let y=0;y<H;y++){let a=W,b=-1;for(let j=0;j<W;j++)if(pixels[(y*W+j)*4+3]>=64){a=Math.min(a,j);b=j;}left[y]=a;right[y]=b;mid[y]=b>=a?a+(b-a)*.48:W;}
+ const random=(a,b,k)=>{const n=Math.sin(a*127.1+b*311.7+k*74.7+12.98)*43758.5453;return n-Math.floor(n);};
+ const fragments=[];
+ function tile(tx,ty,tw,th){
+  const x1=Math.min(W,tx+tw),y1=Math.min(H,ty+th);
+  let n=0,t=0,valid=0,rr=0,gg=0,bb=0,alpha=0,cx=0,cy=0,pick=null,pickScore=-1;
+  for(let y=ty;y<y1;y++)for(let px=tx;px<x1;px++){
+   const i=(y*W+px)*4,a=pixels[i+3];if(a<48)continue;valid++;
+   if(px<mid[y]||right[y]<left[y])continue;
+   const f=(px-mid[y])/Math.max(1,right[y]-mid[y]),weight=a/255;
+   n++;t+=f;alpha+=weight;cx+=px*weight;cy+=y*weight;rr+=pixels[i]*weight;gg+=pixels[i+1]*weight;bb+=pixels[i+2]*weight;
+   const score=random(px,y,4);if(a>130&&score>pickScore){pickScore=score;pick=[pixels[i],pixels[i+1],pixels[i+2]];}
+  }
+  if(!n||!alpha||n/valid<.28)return;
+  const f=Math.max(0,Math.min(1,t/n)),r=random(tx,ty,1);
+  // More erosion toward the outside edge, at every height, not just below the face.
+  if(r>.20+.80*Math.pow(f,.60)&&f<.88)return;
+  for(let y=ty;y<y1;y++)for(let px=tx;px<x1;px++)if(px>=mid[y])md[(y*W+px)*4+3]=0;
+  const col=pick||[Math.round(rr/alpha),Math.round(gg/alpha),Math.round(bb/alpha)];
+  const avg=[Math.round(rr/alpha),Math.round(gg/alpha),Math.round(bb/alpha)];
+  const X=cx/alpha/W-.5,Y=cy/alpha/H-.5;
+  const size=Math.max(.003,Math.sqrt(n)/W),r2=random(tx,ty,2),r3=random(tx,ty,3);
+  // Large pieces stay closer to the runner. Fine dust travels farther.
+  const distance=.018+(.10+.46*f)*(.22+.78*r2)*(size>.035?.65:1);
+  fragments.push({x:X+distance,y:Y+(r3-.5)*(.025+.11*f),size:size*(.80+.45*r),aspect:.55+random(tx,ty,5)*.8,angle:(random(tx,ty,6)-.5)*Math.PI,color:col,alpha:.72+.28*random(tx,ty,7),shape:random(tx,ty,8)});
+  // Secondary fine chips have the same locally sampled skin/clothing colors.
+  // Their spread grows to the right while retaining their original body height.
+  const dust=size>.025?3:size>.013?2:1;
+  for(let j=0;j<dust;j++){
+   const a=random(tx,ty,11+j*5),b=random(tx,ty,12+j*5),c=random(tx,ty,13+j*5);
+   fragments.push({x:X+.13+(.18+.84*f)*(.25+.75*a),y:Y+(b-.5)*(.045+.20*f),size:.0025+.012*c*c,aspect:.65+.7*b,angle:a*Math.PI,color:j%2?avg:col,alpha:.38+.57*(1-a*.55),shape:c});
+  }
+ }
+ // Uneven subdivision: a mix of large fragments, medium chunks and tiny chips.
+ const step=Math.max(5,Math.round(W*.072));
+ for(let ty=0;ty<H;ty+=step)for(let tx=0;tx<W;tx+=step){
+  const r=random(tx,ty,9),parts=r<.24?1:r<.58?2:r<.85?3:4;
+  for(let iy=0;iy<parts;iy++)for(let ix=0;ix<parts;ix++){
+   const a=tx+Math.floor(ix*step/parts),b=ty+Math.floor(iy*step/parts),tw=Math.floor((ix+1)*step/parts)-Math.floor(ix*step/parts),th=Math.floor((iy+1)*step/parts)-Math.floor(iy*step/parts);
+   if(a<W&&b<H&&tw&&th)tile(a,b,tw,th);
+  }
+ }
+ // Preserve full source detail in the intact body. Only the alpha mask is low-res.
+ const body=document.createElement('canvas');body.width=source.width;body.height=source.height;const ctx=body.getContext('2d');ctx.drawImage(source,0,0);
+ x.putImageData(mask,0,0);ctx.globalCompositeOperation='destination-in';ctx.imageSmoothingEnabled=true;ctx.drawImage(sample,0,0,body.width,body.height);ctx.globalCompositeOperation='source-over';
+ releaseCanvas(sample);
+ // Bound work on mobile, retaining fragments from top to bottom.
+ const limit=1200,list=fragments.length<=limit?fragments:fragments.filter((_,i)=>Math.floor((i+1)*limit/fragments.length)>Math.floor(i*limit/fragments.length));
+ return {canvas:body,fragments:list};
+}
+function drawDispersionParticles(ctx,fragments,w,h,opacity){
+ if(!fragments?.length)return;
+ ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
+ for(const p of fragments){
+  const size=p.size*w,px=p.x*w,py=p.y*h;if(size<=0)continue;
+  ctx.save();ctx.translate(px,py);ctx.rotate(p.angle);ctx.globalAlpha=opacity*p.alpha;
+  ctx.fillStyle='rgb('+p.color.join(',')+')';
+  // Broken polygons and a sprinkling of round dust; no generic template color.
+  ctx.beginPath();
+  if(p.shape<.19&&p.size<.018)ctx.ellipse(0,0,size*.50,size*p.aspect*.43,0,0,Math.PI*2);
+  else{ctx.moveTo(-size*.53,-size*p.aspect*.21);ctx.lineTo(-size*.13,-size*p.aspect*.53);ctx.lineTo(size*.48,-size*p.aspect*.36);ctx.lineTo(size*.55,size*p.aspect*.16);ctx.lineTo(size*.08,size*p.aspect*.51);ctx.lineTo(-size*.43,size*p.aspect*.36);ctx.closePath();}
+  ctx.fill();ctx.restore();
+ }
+ ctx.restore();
+}
+
 function creativeRaster(source,variant,back){
- if(variant===0||(!back&&variant>=8))return source;
+ if(variant===0||variant===12||variant===13||(!back&&variant>=8))return source;
  const key=variant+':'+back;let cache=creativeCache.get(source);if(cache?.key===key)return cache.canvas;
+ if(variant===9&&back){const dispersion=buildDispersion(source);if(cache)releaseCanvas(cache.canvas);creativeCache.set(source,{key,...dispersion});return dispersion.canvas;}
  const c=document.createElement('canvas'),ratio=Math.min(1,((source.width>1600||source.height>1600)?Math.max(source.width,source.height):1600)/Math.max(source.width,source.height));c.width=Math.max(1,Math.round(source.width*ratio));c.height=Math.max(1,Math.round(source.height*ratio));const x=c.getContext('2d',{willReadFrequently:true});
  x.drawImage(source,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data,W=c.width;
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],b=d[i+2],v=(.299*r+.587*g+.114*b)/255;let R=r,G=g,B=b;
@@ -8830,12 +8909,31 @@ function creativeRaster(source,variant,back){
  if(variant===6){R=45+210*v;G=28+185*v;B=18+145*v;R=Math.round(R/32)*32;G=Math.round(G/32)*32;B=Math.round(B/32)*32;}
  if(variant===7){R=G=B=Math.max(0,Math.min(255,(v-.5)*300+128));}
  if(variant===8){R=40+215*v;G=35+130*v;B=110+120*(1-v);}
- if(variant===9){const px=(i/4)%W,py=Math.floor(i/4/W),cell=Math.max(3,Math.round(W/100)),hash=Math.sin(Math.floor(px/cell)*127.1+Math.floor(py/cell)*311.7)*43758.5453;const noise=hash-Math.floor(hash);if(px/W>.40&&py/c.height>.25&&noise<(px/W-.40)*1.6)d[i+3]*=.08;}
+
  if(variant===11){R=35+220*v;G=25+170*v;B=80+150*v;}
  const mix=back?1:.78;d[i]=r*(1-mix)+R*mix;d[i+1]=g*(1-mix)+G*mix;d[i+2]=b*(1-mix)+B*mix;}
  x.putImageData(im,0,0);
  if(back&&(variant===10||variant===11)){x.globalCompositeOperation='source-atop';x.globalAlpha=.65;x.drawImage(artwork,0,0,c.width,c.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';}
  if(cache)releaseCanvas(cache.canvas);creativeCache.set(source,{key,canvas:c});return c;
+}
+function blendDirection(variant){return variant===12?1:variant===13?-1:0;}
+function applyBackgroundFade(ctx,w,h,ww,hh,variant){
+ ctx.save();ctx.globalCompositeOperation='destination-in';
+ const bottom=ctx.createLinearGradient(0,h*.08,0,h*.5);
+ bottom.addColorStop(0,'#fff');bottom.addColorStop(1,'transparent');
+ ctx.fillStyle=bottom;ctx.fillRect(-ww/2-2,-hh/2-2,ww+4,hh+4);
+ const dir=blendDirection(variant);
+ if(dir){
+  // Fade across the selected side of the portrait, not the whole certificate.
+  // Preserve the head and opposite side. Leave room for the full-body runner.
+  const side=ctx.createLinearGradient(-dir*w*.12,0,dir*w*.50,0);
+  side.addColorStop(0,'rgba(255,255,255,1)');
+  side.addColorStop(.40,'rgba(255,255,255,.78)');
+  side.addColorStop(.72,'rgba(255,255,255,.27)');
+  side.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=side;ctx.fillRect(-ww/2-2,-hh/2-2,ww+4,hh+4);
+ }
+ ctx.restore();
 }
 function drawLayer(frame,k,l,source){
  const back=k==='background'||k==='duplicate',w=l.cut.width*l.scale,h=l.cut.height*l.scale;
@@ -8844,7 +8942,7 @@ function drawLayer(frame,k,l,source){
  const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(ww*r));c.height=Math.max(1,Math.ceil(hh*r));
  const x=c.getContext('2d');x.setTransform(r,0,0,r,c.width/2,c.height/2);
  try{drawLayerEffects({ctx:x,sx:r,sy:r},k,{...l,x:0,y:0,rotation:0,opacity:1},source);
- if(back){x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,h*.08,0,h*.5);g.addColorStop(0,'#fff');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(-ww/2-2,-hh/2-2,ww+4,hh+4);}
+ if(back)applyBackgroundFade(x,w,h,ww,hh,effectVariant);
  const ctx=frame.ctx;ctx.save();ctx.translate(l.x*cfg.width,l.y*cfg.height);ctx.rotate(l.rotation);ctx.globalAlpha=l.opacity;ctx.drawImage(c,-c.width/r/2,-c.height/r/2,c.width/r,c.height/r);ctx.restore();}finally{releaseCanvas(c);}
 }
 function drawLayerEffects(frame,k,l,source){
@@ -8852,7 +8950,7 @@ function drawLayerEffects(frame,k,l,source){
  try{const w=l.cut.width*l.scale,h=l.cut.height*l.scale,u=Math.min(sx,sy),back=k==='background'||k==='duplicate',v=effectVariant,accent=effectColor(l);ctx.translate(l.x*cfg.width,l.y*cfg.height);ctx.rotate(l.rotation);ctx.globalAlpha=l.opacity;
  let styled=source;try{styled=creativeRaster(source,v,back);}catch{}
  if(back&&v===8){ctx.save();for(let i=12;i>=1;i--){ctx.globalAlpha=l.opacity*.065*(1-i/15);ctx.drawImage(styled,-w/2+w*i*.025,-h/2,w,h);}ctx.restore();}
- if(back&&v===9){ctx.save();for(let i=0;i<420;i++){const n=Math.sin(i*127.1)*43758.5453,f=n-Math.floor(n),m=Math.sin(i*311.7)*43758.5453,j=m-Math.floor(m),px=w*(.10+f*1.65),py=h*(j*1.20-.55),z=w*(.003+.009*(1-f));ctx.globalAlpha=l.opacity*(1-f)*.6;ctx.fillStyle=accent;ctx.fillRect(px,py,z,z);}ctx.restore();}
+ if(back&&v===9)drawDispersionParticles(ctx,creativeCache.get(source)?.fragments,w,h,l.opacity);
  if(back){ctx.globalAlpha=l.opacity;ctx.shadowColor=accent;ctx.shadowBlur=(v===3?65:28)*u;}
  else{ctx.save();ctx.globalAlpha=l.opacity*(v===3?.65:.3);ctx.shadowColor=v===3?'#6df5ff':accent;ctx.shadowBlur=(v===3?65:30)*u;ctx.drawImage(styled,-w/2,-h/2,w,h);ctx.restore();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=18*u;ctx.shadowOffsetY=8*sy;}
  if(v===5&&!back){ctx.save();ctx.globalAlpha=l.opacity*.17;ctx.drawImage(styled,-w/2-w*.045,-h/2,w,h);ctx.drawImage(styled,-w/2+w*.045,-h/2,w,h);ctx.restore();}
@@ -8950,38 +9048,107 @@ function fullBody(points){
  // Reject confidently predicted limbs well outside the frame, not low-confidence hidden joints.
  return ![0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32].some(i=>{const p=points[i];return p&&(p.visibility??1)>.55&&(p.presence??1)>.55&&!inside(p);});
 }
-// Background photos must show the head and torso, cropped at the waist or legs.
-function portraitPoseScore(points){
+// Rank the dominant person using their own segmentation mask rather than
+// preferring a fully visible face. A hand or phone can partially cover the face.
+function portraitPoseScore(points,mask){
+ let area=0,cx=0;const w=mask?.width,h=mask?.height;
+ if(w&&h){const values=mask.getAsFloat32Array(),step=Math.max(1,Math.floor(Math.min(w,h)/72));for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const a=values[y*w+x];if(a>.42){area+=a;cx+=a*x/w;}}}
+ const sampledArea=area&&w&&h?area*Math.pow(Math.max(1,Math.floor(Math.min(w,h)/72)),2)/(w*h):0;
+ const center=area?cx/area:.5;
  const shoulders=[points[11],points[12]].filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
- const head=[0,2,5,7,8].map(i=>points[i]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>.2);
- if(!shoulders.length||!head.length)return 0;
- const sx=shoulders.reduce((n,p)=>n+p.x,0)/shoulders.length,sy=shoulders.reduce((n,p)=>n+p.y,0)/shoulders.length;
- const hy=head.reduce((n,p)=>n+p.y,0)/head.length,span=Math.max(.02,sy-hy);
- return span*Math.max(.20,1-Math.abs(sx-.5))*shoulders.reduce((n,p)=>n+(p.visibility??1),0)/shoulders.length;
+ const heads=[0,1,2,3,4,5,6,7,8,9,10].map(i=>points[i]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+ const span=shoulders.length&&heads.length?Math.max(0,shoulders.reduce((n,p)=>n+p.y,0)/shoulders.length-heads.reduce((n,p)=>n+p.y,0)/heads.length):0;
+ return sampledArea*(1-.40*Math.abs(center-.5))+.18*span;
 }
+// Accept head-to-waist, head-to-thigh, head-to-knee and below-knee crops.
+// Prefer positive image evidence of a crop over guesses about off-frame feet.
 function backgroundPortrait(points,values,mw,mh){
- const visible=(p,min=.20)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=min&&(p.presence??1)>=min&&p.x>=-.02&&p.x<=1.02&&p.y>=-.02&&p.y<=1.02;
- const head=[0,2,5,7,8].map(i=>points[i]).filter(p=>visible(p));
- const shoulders=[points[11],points[12]].filter(p=>visible(p));
+ const inFrame=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.025&&p.x<=1.025&&p.y>=-.025&&p.y<=1.025;
+ const confident=(p,min)=>inFrame(p)&&(p.visibility??1)>=min&&(p.presence??1)>=min;
+ const supported=(p,threshold=.30,radius=.025)=>{
+  if(!inFrame(p))return false;
+  const x=Math.max(0,Math.min(mw-1,Math.round(p.x*(mw-1)))),y=Math.max(0,Math.min(mh-1,Math.round(p.y*(mh-1))));
+  const r=Math.max(2,Math.round(Math.min(mw,mh)*radius));let best=0;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);
+  return best>=threshold;
+ };
+ const usable=p=>inFrame(p)&&(confident(p,.12)||supported(p,.30,.045));
+ const head=[0,1,2,3,4,5,6,7,8,9,10].map(i=>points[i]).filter(usable);
+ const shoulders=[points[11],points[12]].filter(usable);
  if(!head.length||!shoulders.length)return false;
- // Reject full-body shots, even when the runner has bent knees or one leg is hidden.
- if(fullBody(points))return false;
- const supported=p=>{if(!visible(p,.30))return false;const x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;
-  const r=Math.max(2,Math.round(Math.min(mw,mh)*.022));for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);return best>.45;};
- const footL=[27,29,31].some(i=>supported(points[i])),footR=[28,30,32].some(i=>supported(points[i]));
- // A visible foot is inconsistent with a waist- or knee-length crop.
- if(footL||footR)return false;
  const avgY=ps=>ps.reduce((sum,p)=>sum+p.y,0)/ps.length,sy=avgY(shoulders),hy=avgY(head);
- if(sy<=hy||1-sy<Math.max(.10,(sy-hy)*.85))return false;
- // The pose model may predict hips outside the photo; permit a crop at the waist.
- const hips=[points[23],points[24]].filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.18&&p.x<=1.18&&p.y>sy+.035&&p.y<=1.20);
- if(!hips.length)return false;
- const hipY=avgY(hips);if(1-sy<.74*(hipY-sy))return false;
- // A true cropped portrait continues to the lower frame edge rather than ending
- // above it. Allow soft masks and a few pixels of padding at the bottom.
- let lower=0,edge=0;const start=Math.max(0,Math.floor(mh*.94)),near=Math.max(0,Math.floor(mh*.975));
- for(let y=start;y<mh;y++)for(let x=0;x<mw;x++)if(values[y*mw+x]>.40){lower++;if(y>=near)edge++;}
- return lower>=Math.max(3,mw*(mh-start)*.018)&&edge>=Math.max(2,mw*(mh-near)*.012);
+ if(sy<=hy||1-sy<Math.max(.105,(sy-hy)*.72))return false;
+ const hips=[points[23],points[24]].filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.25&&p.x<=1.25&&p.y>sy+.035&&p.y<=1.40);
+ if(hips.length&&1-sy<.58*(avgY(hips)-sy))return false;
+ if(!hips.length&&1-sy<Math.max(.17,(sy-hy)*1.18))return false;
+ // A segmented figure cut off by the bottom edge is strong evidence of a
+ // partial-body photo, even if the model hallucinated feet inside the image.
+ // Soft/dark lower clothing may fade out slightly before the actual edge.
+ let last=-1,lowerRows=0,nearRows=0;
+ for(let y=Math.max(0,Math.floor(mh*.86));y<mh;y++){
+  let width=0;for(let x=0;x<mw;x++)if(values[y*mw+x]>.26)width++;
+  if(width>=Math.max(2,Math.ceil(mw*.012))){last=y;if(y>=mh*.90)lowerRows++;if(y>=mh*.955)nearRows++;}
+ }
+ const lowerEdge=last/(Math.max(1,mh-1)),reachesEdge=nearRows>=Math.max(1,Math.floor(mh*.012));
+ const predictedPastEdge=[27,28,29,30,31,32].some(i=>{const p=points[i];return p&&Number.isFinite(p.y)&&p.y>1.005;});
+ const cropEvidence=reachesEdge||(lowerEdge>=.925&&lowerRows>=Math.max(2,Math.floor(mh*.025))&&predictedPastEdge);
+ if(!cropEvidence)return false;
+ // Only reliable, supported foot landmarks well inside the frame are a veto.
+ // Never veto based on one uncertain or extrapolated ankle near the crop line.
+ const realFoot=(ankle,heel,toe)=>{
+  const a=points[ankle],h=points[heel],t=points[toe];
+  if(!confident(a,.52)||!supported(a,.42,.018)||a.y>.955)return false;
+  const tips=[h,t].filter(p=>confident(p,.52)&&supported(p,.42,.018)&&p.y<.965);
+  if(!tips.length)return false;
+  return tips.some(p=>Math.hypot(p.x-a.x,p.y-a.y)>.008&&Math.hypot(p.x-a.x,p.y-a.y)<.20);
+ };
+ const left=realFoot(27,29,31),right=realFoot(28,30,32);
+ if(left&&right)return false;
+ // Tight full-body framing: high-confidence paired heels and toes still veto.
+ // Preserve real cropped calves by ignoring feet estimated right at the border.
+ const definiteFoot=(ankle,heel,toe)=>[ankle,heel,toe].every(i=>confident(points[i],.82)&&supported(points[i],.48,.012))&&points[ankle].y<.91&&Math.max(points[heel].y,points[toe].y)<.99&&Math.hypot(points[toe].x-points[heel].x,points[toe].y-points[heel].y)>.012;
+ if(definiteFoot(27,29,31)&&definiteFoot(28,30,32))return false;
+ return true;
+}
+// For background portraits only: limit a longer crop to just above the knees.
+// Coordinates remain in the original upload's normalized image space.
+function backgroundCropBottom(points,values,mw,mh){
+ const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+ const inX=p=>finite(p)&&p.x>=-.025&&p.x<=1.025;
+ const confidence=p=>Math.min(p.visibility??1,p.presence??1);
+ const reliable=(p,min=.20)=>inX(p)&&confidence(p)>=min;
+ const avgY=ps=>ps.reduce((n,p)=>n+p.y,0)/ps.length;
+ const shoulders=[points[11],points[12]].filter(p=>reliable(p,.15)&&p.y>=0&&p.y<=1.05);
+ const hips=[points[23],points[24]].filter(p=>reliable(p,.15)&&p.y>=0&&p.y<=1.10);
+ const sy=shoulders.length?avgY(shoulders):null,hy=hips.length?avgY(hips):null;
+ if(hy!==null&&hy>=.94)return 1; // A waist-length upload is already short enough.
+ const torso=sy!==null&&hy!==null&&hy>sy+.06?hy-sy:null;
+ const supported=p=>{
+  if(!inX(p)||p.y<0||p.y>=1)return false;
+  const x=Math.round(Math.max(0,Math.min(1,p.x))*(mw-1)),y=Math.round(p.y*(mh-1)),r=Math.max(2,Math.round(Math.min(mw,mh)*.03));
+  let best=0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);
+  return best>=.32;
+ };
+ const knees=[points[25],points[26]].filter(p=>reliable(p,.18)&&p.y>=0&&p.y<1&&supported(p)&&(!torso||hy===null||p.y>hy+torso*.15));
+ if(knees.length){
+  // Use the higher knee to avoid leaving a visible knee in a staggered running pose.
+  const knee=Math.min(...knees.map(p=>p.y));
+  const gap=hy===null?0.12:Math.max(.05,knee-hy);
+  const margin=Math.max(.012,Math.min(.035,gap*.10));
+  return Math.max(hy===null?.20:Math.min(.98,hy+.02),Math.min(1,knee-margin));
+ }
+ // If knees really are outside the image, preserve the existing shorter crop.
+ const predicted=[points[25],points[26]].filter(p=>inX(p)&&p.y>=1.005);
+ if(predicted.length&&predicted.length===[points[25],points[26]].filter(inX).length)return 1;
+ // A low-confidence landmark may be hidden by dark sportswear. Use a conservative
+ // above-knee estimate only when both torso and a substantial lower body are visible.
+ if(torso&&hy!==null&&1-hy>torso*.67&&hips.some(p=>confidence(p)>=.35)){
+  const estimate=hy+torso*.59;
+  const plausible=[points[25],points[26]].filter(p=>inX(p)&&p.y>hy+torso*.30&&p.y<1&&supported(p));
+  const guessed=plausible.length?Math.min(...plausible.map(p=>p.y))-Math.max(.012,Math.min(.035,torso*.065)):estimate;
+  return Math.max(hy+.02,Math.min(1,estimate,guessed));
+ }
+ return 1;
 }
 async function cutout(image,strict,job){
 let model,source,mc,c,preview,res,accepted=false;
@@ -8994,14 +9161,18 @@ try{
   const w=image.naturalWidth,h=image.naturalHeight,ratio=Math.min(1,960/Math.max(w,h));
   source=document.createElement('canvas');source.width=Math.max(1,Math.round(w*ratio));source.height=Math.max(1,Math.round(h*ratio));
   const sctx=source.getContext('2d');sctx.drawImage(image,0,0,source.width,source.height);
-  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled)throw e;try{model=await getModel();}catch{throw Error('Photo analysis could not load. Check your connection and try again.');}await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(source);}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?portraitPoseScore(p):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
+  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled)throw e;try{model=await getModel();}catch{throw Error('Photo analysis could not load. Check your connection and try again.');}await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(source);}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?(masks[i]?portraitPoseScore(p,masks[i]):-1):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
 if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
-if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh))throw Error('Half-body or three-quarter-body photo required. Please choose a portrait cropped at the waist or knees, with no shoes visible.');
+if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh))throw Error('Please use a half-body or three-quarter-body photo, cropped anywhere from the waist to below the knees, without showing the entire body.');
+// Validate the entire original image first; a full-body image cannot bypass
+// validation by having its legs automatically cropped.
+const cropBottom=job.slot==='background'?backgroundCropBottom(poses[chosen],values,mw,mh):1;
+const maskBottom=Math.min(mh,Math.max(1,Math.ceil(cropBottom*mh)));
 // Use only the human segmentation mask. Never add finish ribbons or other objects.
-let x0=mw,y0=mh,x1=-1,y1=-1,count=0;mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mctx=mc.getContext('2d'), pixels=mctx.createImageData(mw,mh);for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const i=y*mw+x,v=values[i];if(v>.55){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;}pixels.data[i*4+3]=Math.round(255*Math.max(0,Math.min(1,(v-.28)/.48)));}if(count<mw*mh*.015||count>mw*mh*.94||x1<=x0||y1<=y0)throw Error('Could not remove the background cleanly. Please choose another photo.');
+let x0=mw,y0=mh,x1=-1,y1=-1,count=0;mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mctx=mc.getContext('2d'), pixels=mctx.createImageData(mw,mh);for(let y=0;y<maskBottom;y++)for(let x=0;x<mw;x++){const i=y*mw+x,v=values[i];if(v>.55){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;}pixels.data[i*4+3]=Math.round(255*Math.max(0,Math.min(1,(v-.28)/.48)));}if(count<mw*mh*.015||count>mw*mh*.94||x1<=x0||y1<=y0)throw Error('Could not remove the background cleanly. Please choose another photo.');
 mctx.putImageData(pixels,0,0);
 await yieldUI();if(job.cancelled)throw Error('Cancelled');
-const pad=4/ratio,left=Math.max(0,Math.floor(x0/mw*w-pad)),top=Math.max(0,Math.floor(y0/mh*h-pad)),right=Math.min(w,Math.ceil((x1+1)/mw*w+pad)),bottom=Math.min(h,Math.ceil((y1+1)/mh*h+pad));
+const pad=4/ratio,left=Math.max(0,Math.floor(x0/mw*w-pad)),top=Math.max(0,Math.floor(y0/mh*h-pad)),right=Math.min(w,Math.ceil((x1+1)/mw*w+pad)),bottom=Math.min(h,Math.floor(cropBottom*h),Math.ceil((y1+1)/mh*h+pad));
 const cw=right-left,ch=bottom-top,detailScale=Math.min(1,4000/Math.max(cw,ch),Math.sqrt(8000000/(cw*ch)));
 c=document.createElement('canvas');c.width=Math.max(1,Math.round(cw*detailScale));c.height=Math.max(1,Math.round(ch*detailScale));
 const cc=c.getContext('2d');cc.imageSmoothingEnabled=true;cc.imageSmoothingQuality='high';cc.drawImage(image,left,top,cw,ch,0,0,c.width,c.height);
@@ -9052,11 +9223,34 @@ function optimizePhotos(initial=false){
  const face=l=>{const r=rect(l),f=l.cut.face||{x:.5,y:.14,rx:.15,ry:.09};return {x:r.x+(f.x-f.rx)*r.w,y:r.y+(f.y-f.ry)*r.h,w:2*f.rx*r.w,h:2*f.ry*r.h};};
  const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
  const targets=entries.map(([k,l])=>{const back=k==='background',main=k==='main',h=back?backHeight:main?mainHeight:actionHeight;return {...l,rotation:0,scale:h*H/l.cut.height,x:targetX(back?bx:main?mx:ax),y:back?g.top+h/2+.025*gh:g.bottom-h/2-(main?0:.025*gh),opacity:back?.5:main?1:.95};});
+ const dir=blendDirection(effectVariant),mainIndex=entries.findIndex(([k])=>k==='main'),backIndex=entries.findIndex(([k])=>k==='background'),actionIndex=entries.findIndex(([k])=>k==='action');
+ if(dir&&mainIndex>=0&&backIndex>=0){
+  const main=targets[mainIndex],back=targets[backIndex];
+  const fitX=(l,v)=>{const w=rect(l).w;return w>=gw?(g.left+g.right)/2:clamp(v,g.left+w/2,g.right-w/2);};
+  // Right/left are absolute, regardless of which side of the template holds the photos.
+  back.x=fitX(back,(g.left+g.right)/2-dir*.10*gw);
+  const gap=Math.min(.32*rect(back).w,.39*gw);
+  main.x=fitX(main,back.x+dir*gap);
+  if(dir*(main.x-back.x)<gap*.65)back.x=fitX(back,main.x-dir*gap);
+  if(actionIndex>=0){const a=targets[actionIndex];a.x=fitX(a,main.x-dir*.10*gw);}
+ }
  // Measure the actual rendered text, not the entire text container.
  const ctx=canvas.getContext('2d'), textRects=[];
  ctx.save();for(const t of cfg.text){const v=textValue(t);if(!v)continue;ctx.font=(t.weight||400)+' '+t.size+'px '+(t.font||cfg.fontFamily||'Arial');let m=ctx.measureText(v),size=t.size;if(t.maxWidth&&m.width>t.maxWidth){size*=t.maxWidth/m.width;ctx.font=(t.weight||400)+' '+size+'px '+(t.font||cfg.fontFamily||'Arial');m=ctx.measureText(v);}const align=t.align||'center',x=t.x-(align==='center'?m.width/2:['right','end'].includes(align)?m.width:0),pad=size*.12;textRects.push({x:(x-pad)/W,y:(t.y-(m.actualBoundingBoxAscent||size*.8)-pad)/H,w:(m.width+2*pad)/W,h:((m.actualBoundingBoxAscent||size*.8)+(m.actualBoundingBoxDescent||size*.2)+2*pad)/H});}ctx.restore();
  const samples=targets.map((l,i)=>{const out=[];for(const factor of (entries[i][0]==='background'?[1,1.08,1.16]:[1,.92,.84]))for(const dx of [0,-.08,.08,-.16,.16,-.24,.24])for(const dy of [0,-.06,.06,-.12,.12]){const v={...l,scale:l.scale*factor,x:l.x+dx*gw,y:l.y+dy*gh},r=rect(v);v.x=r.w>gw?(g.left+g.right)/2:clamp(v.x,g.left+r.w/2,g.right-r.w/2);v.y=r.h>gh?(g.top+g.bottom)/2:clamp(v.y,g.top+r.h/2,g.bottom-r.h/2);out.push(v);}return out;});
- function score(ls){let cost=0;const main=ls[entries.findIndex(([k])=>k==='main')],back=ls[entries.findIndex(([k])=>k==='background')],action=ls[entries.findIndex(([k])=>k==='action')];if(main&&back&&rect(back).h<1.30*rect(main).h)return 1e6;if(main&&action&&rect(action).h<.72*rect(main).h)return 1e6;for(let i=0;i<ls.length;i++){const a=ls[i],ar=rect(a),af=face(a),t=targets[i],body={...ar,h:ar.h*.72},legs={...ar,y:ar.y+ar.h*.72,h:ar.h*.28};cost+=2*Math.hypot((a.x-t.x)/gw,(a.y-t.y)/gh)+4*Math.abs(1-a.scale/t.scale);for(const tr of textRects){const area=Math.max(1e-8,tr.w*tr.h);cost+=85*overlap(af,tr)/area+18*overlap(body,tr)/area+1.5*overlap(legs,tr)/area;}for(let j=i+1;j<ls.length;j++){const b=ls[j],br=rect(b),bf=face(b);cost+=80*overlap(af,bf)/Math.max(1e-8,Math.min(af.w*af.h,bf.w*bf.h));cost+=3*overlap(af,br)/Math.max(1e-8,af.w*af.h);const gap=Math.hypot(Math.max(0,ar.x-br.x-br.w,br.x-ar.x-ar.w)/gw,Math.max(0,ar.y-br.y-br.h,br.y-ar.y-ar.h)/gh);cost+=22*gap;}}return cost;}
+ function score(ls){let cost=0;const main=ls[entries.findIndex(([k])=>k==='main')],back=ls[entries.findIndex(([k])=>k==='background')],action=ls[entries.findIndex(([k])=>k==='action')];if(main&&back&&rect(back).h<1.30*rect(main).h)return 1e6;if(main&&action&&rect(action).h<.72*rect(main).h)return 1e6;
+ if(dir&&main&&back){
+  const bw=rect(back).w,mw=rect(main).w,delta=dir*(main.x-back.x),desired=Math.min(.32*bw,.39*gw);
+  // Prefer the center of the full-body runner inside the faded region. Preserve
+  // overlap instead of separating the pair or reversing the selected direction.
+  cost+=85*Math.abs(delta-desired)/Math.max(.001,gw);
+  if(delta<=0)cost+=900+900*Math.abs(delta)/Math.max(.001,gw);
+  const minGap=Math.min(.16*bw,.18*gw);
+  if(delta<minGap)cost+=350*(minGap-delta)/Math.max(.001,gw);
+  const overlapLimit=(bw+mw)/2;
+  if(delta>overlapLimit)cost+=400*(delta-overlapLimit)/Math.max(.001,gw);
+ }
+ for(let i=0;i<ls.length;i++){const a=ls[i],ar=rect(a),af=face(a),t=targets[i],body={...ar,h:ar.h*.72},legs={...ar,y:ar.y+ar.h*.72,h:ar.h*.28};cost+=2*Math.hypot((a.x-t.x)/gw,(a.y-t.y)/gh)+4*Math.abs(1-a.scale/t.scale);for(const tr of textRects){const area=Math.max(1e-8,tr.w*tr.h);cost+=85*overlap(af,tr)/area+18*overlap(body,tr)/area+1.5*overlap(legs,tr)/area;}for(let j=i+1;j<ls.length;j++){const b=ls[j],br=rect(b),bf=face(b);cost+=80*overlap(af,bf)/Math.max(1e-8,Math.min(af.w*af.h,bf.w*bf.h));cost+=3*overlap(af,br)/Math.max(1e-8,af.w*af.h);const gap=Math.hypot(Math.max(0,ar.x-br.x-br.w,br.x-ar.x-ar.w)/gw,Math.max(0,ar.y-br.y-br.h,br.y-ar.y-ar.h)/gh);cost+=22*gap;}}return cost;}
  let best=samples.map(a=>a[0]),bestScore=score(best);for(let pass=0;pass<3;pass++)for(let i=0;i<best.length;i++)for(const v of samples[i]){const trial=best.slice();trial[i]=v;const c=score(trial);if(c<bestScore){best=trial;bestScore=c;}}
  entries.forEach(([k],i)=>layers[k]=best[i]);if(!initial)sync();
 }
