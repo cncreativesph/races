@@ -166,7 +166,12 @@
     "footerTextAlignLandscape": "center",
     "poweredByPositionLandscape": "bottom-center",
     "elementsOffsetYPortrait": -3,
-    "elementsOffsetYLandscape": -3
+    "elementsOffsetYLandscape": -3,
+    "routeGpx": {
+      "5KM": "2026 PUMA Manila Half Marathon 5KM.gpx",
+      "10KM": "2026 PUMA Manila Half Marathon 10KM.gpx",
+      "21KM": "2026 PUMA Manila Half Marathon 21KM.gpx"
+    }
   },
   {
     "nameP": "JCO Run Philippines",
