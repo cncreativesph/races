@@ -8636,18 +8636,88 @@ const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 // Keep only low-resolution bitmaps live during editing. High-resolution cutouts
 // are compressed, and all large canvas/model operations are serialized.
 const PREVIEW_EDGE=900, CUTOUT_PREVIEW_EDGE=1000;
+const certificateMobile=ios||/Android|Mobile/i.test(navigator.userAgent);
+const uploadLimits={edge:certificateMobile?3600:4000,pixels:certificateMobile?6000000:8000000,nativePixels:certificateMobile?40000000:65000000,fallbackPixels:certificateMobile?24000000:40000000};
+let exportTimer=null;
 let exportGeneration=0, heavyQueue=Promise.resolve(), certificateDownloadUrl=null;
 function queueHeavyTask(task){const run=heavyQueue.then(task,task);heavyQueue=run.catch(()=>{});return run;}
 function releaseCanvas(c){if(c){c.width=1;c.height=1;}}
 function releaseUnusedCuts(oldLayers,newLayers){
   const live=new Set(Object.values(newLayers).map(l=>l.cut));
-  for(const cut of new Set(Object.values(oldLayers).map(l=>l.cut)))if(!live.has(cut)){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;}
+  for(const cut of new Set(Object.values(oldLayers).map(l=>l.cut)))if(!live.has(cut)){const cached=creativeCache.get(cut.preview);if(cached)releaseCanvas(cached.canvas);creativeCache.delete(cut.preview);releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;}
 }
-function canvasBlob(c,type,quality){return new Promise((resolve,reject)=>{if(!c.toBlob){reject(Error('Image export is unavailable on this device.'));return;}c.toBlob(b=>b&&b.size&&b.type===type?resolve(b):reject(Error('Could not encode image.')),type,quality);});}
+function canvasBlob(c,type,quality){return new Promise((resolve,reject)=>{if(!c.toBlob){reject(Error('Image export is unavailable on this device.'));return;}let done=false;const timer=setTimeout(()=>{done=true;reject(Error('Image processing took too long. Please try a smaller photo.'));},45000);try{c.toBlob(b=>{if(done)return;done=true;clearTimeout(timer);b&&b.size&&b.type===type?resolve(b):reject(Error('Could not encode image.'));},type,quality);}catch(e){done=true;clearTimeout(timer);reject(e);}});}
+function boundedAsync(task,ms,message,job,dispose=()=>{},onCancel=()=>{}){
+ return new Promise((resolve,reject)=>{
+  let done=false,timer;const finish=(error,value)=>{if(done){if(value)try{dispose(value);}catch{}return;}done=true;clearTimeout(timer);if(job?.stop===cancel)job.stop=null;if(error){try{onCancel();}catch{}reject(error);}else resolve(value);};
+  const cancel=()=>finish(Error('Cancelled'));
+  if(job?.cancelled){cancel();return;}if(job)job.stop=cancel;
+  timer=setTimeout(()=>{const e=Error(message);e.timedOut=true;finish(e);},ms);
+  Promise.resolve().then(()=>{if(done)return;return task();}).then(value=>finish(null,value),error=>finish(error));
+ });
+}
+function imageHeaderSize(buffer){
+ const a=new Uint8Array(buffer),v=new DataView(buffer);
+ if(a.length<12)return null;
+ const tag=(i,n)=>String.fromCharCode(...a.subarray(i,i+n));
+ if(a[0]===137&&tag(1,3)==='PNG'&&a.length>=24)return {width:v.getUint32(16),height:v.getUint32(20),orientation:1};
+ if(tag(0,4)==='RIFF'&&tag(8,4)==='WEBP'){
+  if(tag(12,4)==='VP8X'&&a.length>=30)return {width:1+a[24]+(a[25]<<8)+(a[26]<<16),height:1+a[27]+(a[28]<<8)+(a[29]<<16),orientation:1};
+  if(tag(12,4)==='VP8L'&&a.length>=25&&a[20]===47){const bits=v.getUint32(21,true);return {width:(bits&16383)+1,height:((bits>>>14)&16383)+1,orientation:1};}
+  if(tag(12,4)==='VP8 '&&a.length>=30&&a[23]===157&&a[24]===1&&a[25]===42)return {width:v.getUint16(26,true)&16383,height:v.getUint16(28,true)&16383,orientation:1};
+ }
+ if(a[0]!==255||a[1]!==216)return null;
+ let pos=2,orientation=1;
+ while(pos+4<=a.length){
+  if(a[pos++]!==255)break;while(a[pos]===255)pos++;const m=a[pos++];
+  if(m===216||m===1||(m>=208&&m<=215))continue;
+  if(m===218||m===217||pos+2>a.length)break;
+  const len=v.getUint16(pos);if(len<2||pos+len>a.length)break;
+  if(m===225&&len>=16&&tag(pos+2,6)==='Exif\0\0'){
+   try{const t=pos+8,le=v.getUint16(t)===0x4949;if(v.getUint16(t+2,le)===42){const d=t+v.getUint32(t+4,le);if(d+2<=pos+len){const count=Math.min(512,v.getUint16(d,le));for(let j=0;j<count;j++){const e=d+2+12*j;if(e+12>pos+len)break;if(v.getUint16(e,le)===274){orientation=v.getUint16(e+8,le);break;}}}}}catch{}
+  }
+  if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(m)&&len>=8){
+   const h=v.getUint16(pos+3),w=v.getUint16(pos+5);return {width:orientation>=5&&orientation<=8?h:w,height:orientation>=5&&orientation<=8?w:h,orientation};
+  }pos+=len;
+ }return null;
+}
+function boundedImageSize(w,h){
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w*h>uploadLimits.nativePixels)throw Error('This photo is too large for your device. Please upload a smaller copy.');
+ const ratio=Math.min(1,uploadLimits.edge/Math.max(w,h),Math.sqrt(uploadLimits.pixels/(w*h)));
+ return {width:Math.max(1,Math.floor(w*ratio)),height:Math.max(1,Math.floor(h*ratio))};
+}
+function sourceSize(image){return {width:image.naturalWidth||image.width,height:image.naturalHeight||image.height};}
+function safeUploadImage(image,release){
+ const {width:w,height:h}=sourceSize(image);let size;
+ try{size=boundedImageSize(w,h);}catch(e){release();throw e;}
+ if(size.width===w&&size.height===h)return {image,release};
+ let c;try{c=document.createElement('canvas');c.width=size.width;c.height=size.height;const x=c.getContext('2d');if(!x)throw Error('Not enough memory to open this photo. Please choose a smaller copy.');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(image,0,0,c.width,c.height);}catch(e){releaseCanvas(c);throw e;}finally{release();}
+ return {image:c,release:()=>releaseCanvas(c)};
+}
+async function loadUploadImage(file,job){
+ const header=imageHeaderSize(await boundedAsync(()=>file.slice(0,1024*1024).arrayBuffer(),10000,'Could not read photo. Please try another file.',job));
+ const size=header?boundedImageSize(header.width,header.height):null;
+ if(!header&&file.size>12*1024*1024)throw Error('Please upload a smaller JPEG, PNG or WebP photo.');
+ if(typeof createImageBitmap==='function'){
+  try{
+   const bitmap=await boundedAsync(()=>createImageBitmap(file,size?{imageOrientation:'from-image',resizeWidth:size.width,resizeHeight:size.height,resizeQuality:'high'}:{imageOrientation:'from-image'}),20000,'Photo decoding took too long. Please choose a smaller copy.',job,b=>b.close());
+   return safeUploadImage(bitmap,()=>bitmap.close());
+  }catch(e){if(job.cancelled||e.timedOut)throw e;}
+ }
+ // Older WebViews may not support resized bitmap decoding. Avoid ever opening
+ // a known extremely large full-resolution image in that fallback.
+ if(header&&header.width*header.height>uploadLimits.fallbackPixels)throw Error('This photo is too large for this device. Please upload a smaller copy.');
+ const url=URL.createObjectURL(file),img=new Image();let released=false;
+ const release=()=>{if(released)return;released=true;img.onload=img.onerror=null;img.removeAttribute('src');URL.revokeObjectURL(url);};
+ try{
+  const image=await boundedAsync(()=>new Promise((resolve,reject)=>{img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Could not open photo. Please choose another file.'));img.src=url;}),20000,'Photo decoding took too long. Please choose a smaller copy.',job,release,release);
+  return safeUploadImage(image,release);
+ }catch(e){release();throw e;}
+}
 function blobDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Could not prepare download'));r.readAsDataURL(blob);});}
 async function openCutout(cut){
   if(!cut.blob)throw Error('Photo is no longer available');
-  if(typeof createImageBitmap==='function'){try{const image=await createImageBitmap(cut.blob);return {image,release:()=>image.close()};}catch{}}
+  if(typeof createImageBitmap==='function'){try{const image=await boundedAsync(()=>createImageBitmap(cut.blob),20000,'Could not open photo in time.',null,b=>b.close());return {image,release:()=>image.close()};}catch(e){if(e.timedOut)throw e;}}
   const url=URL.createObjectURL(cut.blob);
   try{const image=await loadImage(url);return {image,release:()=>{image.removeAttribute('src');URL.revokeObjectURL(url);}};}catch(e){URL.revokeObjectURL(url);throw e;}
 }
@@ -8655,11 +8725,11 @@ async function openCutout(cut){
 function assetPath(name){if(typeof name!=='string'||!name.trim()||name.split('/').some(s=>!s||s==='.'||s==='..')||/[:\\?#]/.test(name))throw Error('Invalid certificate asset name');return name.split('/').map(encodeURIComponent).join('/');}
 async function fetchAsset(name,signal){const path=assetPath(name);for(const base of [repo,backup]){try{const r=await fetch(base+path,{signal,cache:'no-store'});if(r.ok)return r;}catch(e){if(signal?.aborted)throw e;}}throw Error('Missing certificate asset: '+name);}
 async function loadArtwork(name,signal){const r=await fetchAsset(name,signal), url=URL.createObjectURL(await r.blob());try{return await loadImage(url);}finally{URL.revokeObjectURL(url);}}
-function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Could not open image'));i.src=src;});}
+function loadImage(src){const i=new Image();const release=()=>{i.onload=i.onerror=null;i.removeAttribute('src');};return boundedAsync(()=>new Promise((resolve,reject)=>{i.onload=()=>{i.onload=i.onerror=null;resolve(i);};i.onerror=()=>reject(Error('Could not open image'));i.src=src;}),20000,'Image loading took too long. Please try again.',null,release,release);}
 function validArtworkPlacement(p){return !!p&&['x','y','width','height'].every(k=>Number.isFinite(p[k]))&&p.width>0&&p.height>0;}
 function validConfig(c){return c&&Number.isInteger(c.width)&&Number.isInteger(c.height)&&c.width>=100&&c.height>=100&&c.width*c.height<=16000000&&typeof c.artwork==='string'&&Array.isArray(c.text)&&c.text.length>0&&c.text.every(t=>Number.isFinite(t.x)&&Number.isFinite(t.y)&&t.size>0&&t.size<300)&&c.photos?.main&&c.photos?.background&&c.photos?.action&&(!c.artworkPlacement||validArtworkPlacement(c.artworkPlacement));}
 q('[data-download]').addEventListener('click',e=>{if(ios||editing||busy||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
-function clearExport(){if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').style.visibility='';q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;q('[data-save-hint]').style.visibility='';status.classList.remove('cert-save-status-space');}
+function clearExport(){clearTimeout(exportTimer);exportTimer=null;if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').style.visibility='';q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;q('[data-save-hint]').style.visibility='';status.classList.remove('cert-save-status-space');}
 function resultFeedback(message='',copy=''){
   const el=q('[data-feedback]');
   el.dataset.state=copy?'no-results':'';
@@ -8736,7 +8806,7 @@ function layerDefaults(k,cut){const l=fitLayer(cfg,k,cut);if(k==='action'&&layer
 function ensureBackgroundSize(){const m=layers.main,bg=layers.background||layers.duplicate;if(!m||!bg)return;const min=1.30*m.cut.height*m.scale/bg.cut.height;if(bg.scale<min)bg.scale=min;}
 function visibleLayers(){if(q('[data-mode]').value==='standard'||!layers.main)return [];const list=[];if(layers.background)list.push(['background',layers.background]);if(layers.action)list.push(['action',layers.action]);list.push(['main',layers.main]);return list;}
 function sync(){const personalized=q('[data-mode]').value==='personalized';if(personalized&&pixelDrafts){return;}hideGuides();q('[data-mode]').disabled=busy;q('[data-photos]').hidden=!personalized;for(const k of slots){q('[data-shot="'+k+'"]').hidden=k==='background'?!layers.main:k==='action'?!layers.background:false;const card=q('[data-shot="'+k+'"]'),accepted=!!layers[k],processing=uploadJob?.slot===k;const allowed=(k==='main'||!!layers.main)&&(k!=='action'||!!layers.background);q('[data-file="'+k+'"]').disabled=!allowed;const choose=card.querySelector('[data-choose]');choose.disabled=!allowed;choose.hidden=accepted&&!processing;card.querySelector('small').hidden=accepted&&!processing;card.querySelector('.cert-shot br').hidden=accepted&&!processing;q('[data-remove="'+k+'"]').hidden=!accepted&&!processing;q('[data-remove="'+k+'"]').disabled=false;}const list=visibleLayers();if(personalized&&!(active==='route'&&routeLayer)&&!list.some(([k])=>k===active))active=list.length?list[list.length-1][0]:'main';q('[data-pixel-open]').hidden=true;if(selectedLayer()){q('[data-opacity]').value=Math.round(selectedLayer().opacity*100);q('[data-opacity-label]').textContent=q('[data-opacity]').value+'%';}
-const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){ensurePreviewSize();draw();if(!editing){reserveSaveSpace();exportImage();}}else releaseCanvas(canvas);}
+const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){try{ensurePreviewSize();draw();if(!editing){reserveSaveSpace();status.textContent='Preparing your full-resolution certificate…';exportTimer=setTimeout(()=>{exportTimer=null;exportImage();},350);}}catch(e){status.textContent='Could not render the preview. Please remove a photo or try a smaller copy.';}}else releaseCanvas(canvas);}
 function distance(v){const s=String(v||'').trim();const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(?:K(?:M(?:S)?)?|KILOMETERS?)?$/i);return m?m[1].replace(',','.')+'KM':s;}
 function displayTime(v){const s=String(v||'').trim();return /^00:\d{2}:\d{2}$/.test(s)?s.slice(3):s;}
 function textValue(t){if(t.field==='ageGroup'&&!row.agePlace)return '';if(t.field==='agePlace'&&!row.agePlace)return '';if(t.requires&&!row[t.requires])return '';let v=t.field?row[t.field]:t.text;if(t.field==='distance')v=distance(v);if(['chip','gun'].includes(t.field))v=displayTime(v);return String(v??'').trim()?String(t.prefix||'')+String(v)+String(t.suffix||''):'';}
@@ -8820,7 +8890,7 @@ const creativeCache=new WeakMap();
 // row into irregular, mixed-size chips and send those same colors outward.
 // The normalized sample keeps fragment generation consistent in preview/export.
 function buildDispersion(source){
- const maxEdge=520,ratio=Math.min(1,maxEdge/Math.max(source.width,source.height));
+ const maxEdge=480,ratio=Math.min(1,maxEdge/Math.max(source.width,source.height));
  const sample=document.createElement('canvas');sample.width=Math.max(1,Math.round(source.width*ratio));sample.height=Math.max(1,Math.round(source.height*ratio));
  const W=sample.width,H=sample.height,x=sample.getContext('2d',{willReadFrequently:true});x.drawImage(source,0,0,W,H);
  const pixels=x.getImageData(0,0,W,H).data,mask=x.createImageData(W,H),md=mask.data;
@@ -8849,29 +8919,30 @@ function buildDispersion(source){
   const col=pick||[Math.round(rr/alpha),Math.round(gg/alpha),Math.round(bb/alpha)];
   const avg=[Math.round(rr/alpha),Math.round(gg/alpha),Math.round(bb/alpha)];
   const X=cx/alpha/W-.5,Y=cy/alpha/H-.5;
-  const size=Math.max(.003,Math.sqrt(n)/W),r2=random(tx,ty,2),r3=random(tx,ty,3);
+  const size=Math.min(.018,Math.max(.0018,Math.sqrt(n)/W*.70)),r2=random(tx,ty,2),r3=random(tx,ty,3);
   // Large pieces stay closer to the runner. Fine dust travels farther.
-  const distance=.018+(.10+.46*f)*(.22+.78*r2)*(size>.035?.65:1);
-  fragments.push({x:X+distance,y:Y+(r3-.5)*(.025+.11*f),size:size*(.80+.45*r),aspect:.55+random(tx,ty,5)*.8,angle:(random(tx,ty,6)-.5)*Math.PI,color:col,alpha:.72+.28*random(tx,ty,7),shape:random(tx,ty,8)});
+  const distance=.018+(.10+.46*f)*(.22+.78*r2)*(size>.012?.82:1);
+  fragments.push({x:X+distance,y:Y+(r3-.5)*(.025+.11*f),size:size*(.68+.42*r),aspect:.55+random(tx,ty,5)*.8,angle:(random(tx,ty,6)-.5)*Math.PI,color:col,alpha:.72+.28*random(tx,ty,7),shape:random(tx,ty,8)});
   // Secondary fine chips have the same locally sampled skin/clothing colors.
   // Their spread grows to the right while retaining their original body height.
-  const dust=size>.025?3:size>.013?2:1;
+  const dust=size>.011?2:1;
   for(let j=0;j<dust;j++){
    const a=random(tx,ty,11+j*5),b=random(tx,ty,12+j*5),c=random(tx,ty,13+j*5);
-   fragments.push({x:X+.13+(.18+.84*f)*(.25+.75*a),y:Y+(b-.5)*(.045+.20*f),size:.0025+.012*c*c,aspect:.65+.7*b,angle:a*Math.PI,color:j%2?avg:col,alpha:.38+.57*(1-a*.55),shape:c});
+   fragments.push({x:X+.13+(.18+.84*f)*(.25+.75*a),y:Y+(b-.5)*(.045+.20*f),size:.0012+.0055*c*c,aspect:.65+.7*b,angle:a*Math.PI,color:j%2?avg:col,alpha:.38+.57*(1-a*.55),shape:c});
   }
  }
- // Uneven subdivision: a mix of large fragments, medium chunks and tiny chips.
- const step=Math.max(5,Math.round(W*.072));
+ // Fine, unevenly sized fragments across the whole right silhouette.
+ const step=Math.max(3,Math.round(W*.036));
  for(let ty=0;ty<H;ty+=step)for(let tx=0;tx<W;tx+=step){
-  const r=random(tx,ty,9),parts=r<.24?1:r<.58?2:r<.85?3:4;
+  const r=random(tx,ty,9),parts=r<.40?1:r<.84?2:3;
   for(let iy=0;iy<parts;iy++)for(let ix=0;ix<parts;ix++){
    const a=tx+Math.floor(ix*step/parts),b=ty+Math.floor(iy*step/parts),tw=Math.floor((ix+1)*step/parts)-Math.floor(ix*step/parts),th=Math.floor((iy+1)*step/parts)-Math.floor(iy*step/parts);
    if(a<W&&b<H&&tw&&th)tile(a,b,tw,th);
   }
  }
- // Preserve full source detail in the intact body. Only the alpha mask is low-res.
- const body=document.createElement('canvas');body.width=source.width;body.height=source.height;const ctx=body.getContext('2d');ctx.drawImage(source,0,0);
+ // The faded background effect uses a bounded high-detail surface. Keep
+ // the original full-resolution finish-line and action photos unchanged.
+ const body=document.createElement('canvas'),detail=Math.min(1,2000/Math.max(source.width,source.height),Math.sqrt(2400000/(source.width*source.height)));body.width=Math.max(1,Math.round(source.width*detail));body.height=Math.max(1,Math.round(source.height*detail));const ctx=body.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(source,0,0,body.width,body.height);
  x.putImageData(mask,0,0);ctx.globalCompositeOperation='destination-in';ctx.imageSmoothingEnabled=true;ctx.drawImage(sample,0,0,body.width,body.height);ctx.globalCompositeOperation='source-over';
  releaseCanvas(sample);
  // Bound work on mobile, retaining fragments from top to bottom.
@@ -8898,7 +8969,7 @@ function creativeRaster(source,variant,back){
  if(variant===0||variant===12||variant===13||(!back&&variant>=8))return source;
  const key=variant+':'+back;let cache=creativeCache.get(source);if(cache?.key===key)return cache.canvas;
  if(variant===9&&back){const dispersion=buildDispersion(source);if(cache)releaseCanvas(cache.canvas);creativeCache.set(source,{key,...dispersion});return dispersion.canvas;}
- const c=document.createElement('canvas'),ratio=Math.min(1,((source.width>1600||source.height>1600)?Math.max(source.width,source.height):1600)/Math.max(source.width,source.height));c.width=Math.max(1,Math.round(source.width*ratio));c.height=Math.max(1,Math.round(source.height*ratio));const x=c.getContext('2d',{willReadFrequently:true});
+ const c=document.createElement('canvas'),ratio=Math.min(1,(certificateMobile?1600:2000)/Math.max(source.width,source.height),Math.sqrt((certificateMobile?1800000:3000000)/(source.width*source.height)));c.width=Math.max(1,Math.round(source.width*ratio));c.height=Math.max(1,Math.round(source.height*ratio));const x=c.getContext('2d',{willReadFrequently:true});
  x.drawImage(source,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data,W=c.width;
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],b=d[i+2],v=(.299*r+.587*g+.114*b)/255;let R=r,G=g,B=b;
  if(variant===1){const q=z=>Math.round(z/51)*51;R=q(r);G=q(g);B=q(b);}
@@ -8937,8 +9008,10 @@ function applyBackgroundFade(ctx,w,h,ww,hh,variant){
 }
 function drawLayer(frame,k,l,source){
  const back=k==='background'||k==='duplicate',w=l.cut.width*l.scale,h=l.cut.height*l.scale;
- const padX=w*(back?1.3:.15),padY=h*.18,ww=w+2*padX,hh=h+2*padY;
- const r=Math.min(Math.max(frame.sx,frame.sy),(back?3000:4000)/Math.max(ww,hh));
+ const padX=w*(back&&effectVariant===9?1.3:back&&effectVariant===8?.42:.15),padY=h*.18,ww=w+2*padX,hh=h+2*padY;
+ // Do not reserve a full dispersion margin for every style. Bound the
+ // temporary effect layer independently of the 4,000px output canvas.
+ const r=Math.min(Math.max(frame.sx,frame.sy),(back?2600:4000)/Math.max(ww,hh),Math.sqrt((certificateMobile?(back?2400000:4000000):(back?4000000:6500000))/(ww*hh)));
  const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(ww*r));c.height=Math.max(1,Math.ceil(hh*r));
  const x=c.getContext('2d');x.setTransform(r,0,0,r,c.width/2,c.height/2);
  try{drawLayerEffects({ctx:x,sx:r,sy:r},k,{...l,x:0,y:0,rotation:0,opacity:1},source);
@@ -8990,10 +9063,12 @@ function exportImage(){
       const size=exportDimensions(cfg.width,cfg.height);
       output=document.createElement('canvas');output.width=size.width;output.height=size.height;
       const frame=beginDraw(output);
+      await yieldUI();
       for(const [k,l] of selected){
         if(!current())return;
         const decoded=await openCutout(l.cut);
-        let enhanced;try{if(!current())return;enhanced=pixHeroEnhanceCutout(decoded.image,l.scale*Math.max(frame.sx,frame.sy));drawLayer(frame,k,l,enhanced||decoded.image);}finally{releaseCanvas(enhanced);decoded.release();}
+        let enhanced;try{if(!current())return;if(!certificateMobile&&k!=='background'&&k!=='duplicate')enhanced=pixHeroEnhanceCutout(decoded.image,l.scale*Math.max(frame.sx,frame.sy));drawLayer(frame,k,l,enhanced||decoded.image);}finally{releaseCanvas(enhanced);decoded.release();}
+        await yieldUI();
       }
       if(!current())return;
       drawCertRoute(frame);
@@ -9025,14 +9100,14 @@ function exportImage(){
 async function getModel(){
   if(!visionPromise)visionPromise=(async()=>{const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks(root+'/wasm');return {vision,PoseLandmarker};})().catch(e=>{visionPromise=null;throw e;});
   const {vision,PoseLandmarker}=await visionPromise;
-  return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:3,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+  return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
 }
 async function detectInWorker(source,job){
  if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)throw Error('Worker unavailable');
- const bitmap=await createImageBitmap(source);if(job.cancelled){bitmap.close();throw Error('Cancelled');}
+ const bitmap=await boundedAsync(()=>createImageBitmap(source),8000,'Worker image preparation timed out',job,b=>b.close());if(job.cancelled){bitmap.close();throw Error('Cancelled');}
  const code=`self.onmessage=async e=>{let model,res;try{const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks(root+'/wasm');const canvas=new OffscreenCanvas(e.data.width,e.data.height);canvas.getContext('2d').drawImage(e.data,0,0);e.data.close();model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses:3,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});res=model.detect(canvas);const masks=(res.segmentationMasks||[]).map(m=>({width:m.width,height:m.height,values:new Float32Array(m.getAsFloat32Array())}));self.postMessage({landmarks:res.landmarks,masks},masks.map(m=>m.values.buffer));}catch(e){self.postMessage({error:String(e)});}finally{res?.close?.();model?.close?.();}};`;
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let worker;
- try{return await new Promise((resolve,reject)=>{let timer;const finish=(error,value)=>{clearTimeout(timer);worker?.terminate();job.stop=null;error?reject(error):resolve(value);};try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=()=>finish(Error('Cancelled'));worker.onmessage=e=>{const v=e.data;if(v.error)finish(Error(v.error));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error('Worker analysis unavailable'));timer=setTimeout(()=>finish(Error('Worker analysis timed out')),45000);worker.postMessage(bitmap,[bitmap]);});}finally{URL.revokeObjectURL(url);}
+ try{return await new Promise((resolve,reject)=>{let timer,done=false;const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(job.stop===stop)job.stop=null;error?reject(error):resolve(value);};const stop=()=>finish(Error('Cancelled'));try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=stop;worker.onmessage=e=>{const v=e.data;if(v.error)finish(Error(v.error));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error('Worker analysis unavailable'));timer=setTimeout(()=>{const error=Error('Photo analysis took too long. Please choose a smaller or clearer photo.');error.timedOut=true;finish(error);},45000);try{worker.postMessage(bitmap,[bitmap]);}catch(e){bitmap.close();finish(e);}});}finally{URL.revokeObjectURL(url);}
 }
 function poseScore(points){
  const ids=[11,12,23,24,25,26,27,28], ps=ids.map(i=>points[i]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
@@ -9150,18 +9225,24 @@ function backgroundCropBottom(points,values,mw,mh){
  }
  return 1;
 }
-async function cutout(image,strict,job){
+async function cutout(image,strict,job,releaseImage){
 let model,source,mc,c,preview,res,accepted=false;
-function releaseAnalysis(){
+function releasePose(){
   if(res){try{if(res.close)res.close();else for(const m of res.segmentationMasks||[])m.close?.();}catch{}res=null;}
   if(model){try{model.close?.();}catch{}model=null;}
-  releaseCanvas(source);source=null;releaseCanvas(mc);mc=null;
+  releaseCanvas(source);source=null;
 }
+function releaseAnalysis(){releasePose();releaseCanvas(mc);mc=null;}
 try{
-  const w=image.naturalWidth,h=image.naturalHeight,ratio=Math.min(1,960/Math.max(w,h));
+  const {width:w,height:h}=sourceSize(image),ratio=Math.min(1,960/Math.max(w,h));
   source=document.createElement('canvas');source.width=Math.max(1,Math.round(w*ratio));source.height=Math.max(1,Math.round(h*ratio));
   const sctx=source.getContext('2d');sctx.drawImage(image,0,0,source.width,source.height);
-  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled)throw e;try{model=await getModel();}catch{throw Error('Photo analysis could not load. Check your connection and try again.');}await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(source);}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?(masks[i]?portraitPoseScore(p,masks[i]):-1):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
+  try{res=await detectInWorker(source,job);}catch(e){if(job.cancelled||e.timedOut)throw e;try{model=await boundedAsync(getModel,25000,'Photo analysis could not load. Check your connection and try again.',job,m=>m.close?.());}catch(error){if(job.cancelled||error.timedOut)throw error;throw Error('Photo analysis could not load. Check your connection and try again.');}
+ // The lightweight, lower-resolution fallback runs only on older browsers
+ // that cannot use a worker. Never rerun a timed-out analysis on the UI thread.
+ const fallbackSize=Math.min(1,640/Math.max(source.width,source.height));let small;
+ try{if(fallbackSize<1){small=document.createElement('canvas');small.width=Math.max(1,Math.round(source.width*fallbackSize));small.height=Math.max(1,Math.round(source.height*fallbackSize));small.getContext('2d').drawImage(source,0,0,small.width,small.height);}
+ await yieldUI();if(job.cancelled)throw Error('Cancelled');res=model.detect(small||source);}finally{releaseCanvas(small);}}await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?(masks[i]?portraitPoseScore(p,masks[i]):-1):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
 if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
 if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh))throw Error('Please use a half-body or three-quarter-body photo, cropped anywhere from the waist to below the knees, without showing the entire body.');
 // Validate the entire original image first; a full-body image cannot bypass
@@ -9173,15 +9254,15 @@ let x0=mw,y0=mh,x1=-1,y1=-1,count=0;mc=document.createElement('canvas');mc.width
 mctx.putImageData(pixels,0,0);
 await yieldUI();if(job.cancelled)throw Error('Cancelled');
 const pad=4/ratio,left=Math.max(0,Math.floor(x0/mw*w-pad)),top=Math.max(0,Math.floor(y0/mh*h-pad)),right=Math.min(w,Math.ceil((x1+1)/mw*w+pad)),bottom=Math.min(h,Math.floor(cropBottom*h),Math.ceil((y1+1)/mh*h+pad));
-const cw=right-left,ch=bottom-top,detailScale=Math.min(1,4000/Math.max(cw,ch),Math.sqrt(8000000/(cw*ch)));
+const cw=right-left,ch=bottom-top,detailScale=Math.min(1,uploadLimits.edge/Math.max(cw,ch),Math.sqrt(uploadLimits.pixels/(cw*ch)));
 c=document.createElement('canvas');c.width=Math.max(1,Math.round(cw*detailScale));c.height=Math.max(1,Math.round(ch*detailScale));
 const cc=c.getContext('2d');cc.imageSmoothingEnabled=true;cc.imageSmoothingQuality='high';cc.drawImage(image,left,top,cw,ch,0,0,c.width,c.height);
-const originalBlob=await canvasBlob(c,'image/png');
-cc.globalCompositeOperation='destination-in';cc.drawImage(mc,left/w*mw,top/h*mh,cw/w*mw,ch/h*mh,0,0,c.width,c.height);
-cc.globalCompositeOperation='source-over';
 const facePoints=poses[chosen].slice(0,11).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>.25);
 const face=facePoints.length?{x:clamp((facePoints.reduce((a,p)=>a+p.x,0)/facePoints.length*w-left)/cw,0,1),y:clamp((facePoints.reduce((a,p)=>a+p.y,0)/facePoints.length*h-top)/ch,0,1),rx:Math.max(.035,Math.min(.45,(Math.max(...facePoints.map(p=>p.x))-Math.min(...facePoints.map(p=>p.x)))*w/cw*.85)),ry:Math.max(.025,Math.min(.35,(Math.max(...facePoints.map(p=>p.y))-Math.min(...facePoints.map(p=>p.y)))*h/ch*1.2))}:null;
-releaseAnalysis();image.removeAttribute('src');
+releasePose();releaseImage();await yieldUI();if(job.cancelled)throw Error('Cancelled');
+const originalBlob=await canvasBlob(c,'image/png');if(job.cancelled)throw Error('Cancelled');
+cc.globalCompositeOperation='destination-in';cc.drawImage(mc,left/w*mw,top/h*mh,cw/w*mw,ch/h*mh,0,0,c.width,c.height);
+cc.globalCompositeOperation='source-over';releaseAnalysis();
 const width=c.width,height=c.height,ps=Math.min(1,CUTOUT_PREVIEW_EDGE/Math.max(width,height));
 preview=document.createElement('canvas');preview.width=Math.max(1,Math.round(width*ps));preview.height=Math.max(1,Math.round(height*ps));
 const pc=preview.getContext('2d');pc.imageSmoothingEnabled=true;pc.imageSmoothingQuality='high';pc.drawImage(c,0,0,preview.width,preview.height);
@@ -9192,7 +9273,7 @@ for(const k of slots){
  const f=q('[data-file="'+k+'"]'),card=q('[data-shot="'+k+'"]'),err=card.querySelector('[data-error]'),msg=card.querySelector('[data-status]');
  card.querySelector('[data-choose]').onclick=()=>{cancelUpload();sync();f.value='';f.click();};
  f.onchange=async()=>{const file=f.files?.[0];if(!file)return;f.value='';cancelUpload();const tick=session,job={slot:k,cancelled:false,stop:null};uploadJob=job;busy=true;err.textContent='';msg.textContent='Checking photo and removing background…';sync();const current=()=>tick===session&&uploadJob===job&&!job.cancelled;
- try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;const url=URL.createObjectURL(file);let image;try{image=await loadImage(url);if(!current())return null;return await cutout(image,k==='main',job);}finally{image?.removeAttribute('src');URL.revokeObjectURL(url);}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{if(current()){uploadJob=null;busy=false;if(layers.main&&layers.background)optimizePhotos(true);sync();}}};
+ try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;opened=await loadUploadImage(file,job);if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{if(current()){uploadJob=null;busy=false;if(layers.main&&layers.background)optimizePhotos(true);sync();}}};
  q('[data-remove="'+k+'"]').onclick=()=>{if(uploadJob&&(uploadJob.slot===k||k==='main'||(k==='background'&&uploadJob.slot==='action')))cancelUpload();const before={...layers};delete layers[k];if(k==='main'){for(const t of ['duplicate','background','action'])delete layers[t];for(const t of slots){q('[data-shot="'+t+'"] [data-status]').textContent='';q('[data-shot="'+t+'"] [data-error]').textContent='';}}else if(k==='background'){delete layers.action;q('[data-shot="action"] [data-status]').textContent='';q('[data-shot="action"] [data-error]').textContent='';}releaseUnusedCuts(before,layers);msg.textContent='';err.textContent='';sync();};
 }
 let resumePositionEditing=false;
