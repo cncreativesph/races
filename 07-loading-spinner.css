@@ -1,0 +1,3 @@
+/* Original section: inline styles */
+
+@keyframes spin { to { transform: rotate(360deg); } }

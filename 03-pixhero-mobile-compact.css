@@ -1,0 +1,12 @@
+/* Original section: pixhero-mobile-compact */
+
+  html.mobile-compact {
+    zoom: 1;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Match Results' 16px input as closely as possible while keeping the
+     effective iOS size above the usual 16px focus-zoom threshold. */
+  html.mobile-compact #searchInput {
+    font-size: 16px;
+  }

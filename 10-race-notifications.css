@@ -1,0 +1,71 @@
+/* Original section: pixhero-race-notification-style */
+
+.photographer-button.photographer-official-status,
+.photographer-button.photographer-official-status:hover,
+.photographer-button.photographer-official-status:active {background:#BE123C;color:#FFFFFF;}
+#race-notification-editor {
+  --finisher-hint-bg:rgba(0,0,0,.7); --finisher-hint-text:#fff;
+  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
+  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
+  background:var(--card-bg,#181818); color:var(--text-primary,#F3F3F3);
+  box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
+  font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
+}
+/* Entry and pending results share a content-sized dialog. */
+#finisher-editor, #race-notification-editor[data-kind="results"] {
+  inset:0; margin:auto; width:calc(100% - 8px); max-width:none;
+  height:fit-content; max-height:calc(100% - 16px);
+  border-radius:16px; box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+#finisher-editor:has([data-photo-editor]:not([hidden])) {
+  inset-inline:8px; width:auto; height:auto; max-height:none; margin:0;
+}
+#race-notification-editor::backdrop {background:rgba(0,0,0,.72)}
+#race-notification-editor *, #race-notification-editor input, #race-notification-editor button {font-family:'Poppins',sans-serif}
+#race-notification-editor form {display:grid;gap:16px;padding:0 16px 20px}
+#race-notification-editor header {
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);
+  border-bottom:1px solid var(--card-border,#303030);
+}
+#race-notification-editor h2 {font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
+
+
+#race-notification-editor [data-event] {font-size:13px;line-height:1.5;color:var(--text-secondary,#A8A8A8);overflow-wrap:anywhere}
+#race-notification-editor .finisher-collection-note {font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8)}
+#race-notification-editor [data-photo-editor] {display:grid;gap:16px;min-width:0}
+#race-notification-editor [data-lookup] {display:grid;gap:12px;padding:12px;background:var(--light-green,#202020);border:1px solid var(--card-border,#303030);border-radius:14px}
+#race-notification-editor [hidden] {display:none!important}
+#race-notification-editor label {display:grid;align-content:start;gap:6px;min-width:0;font-size:13px;font-weight:400;color:var(--text-primary,#F3F3F3)}
+#race-notification-editor input {display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--control-border,#484848);border-radius:10px;font-size:16px;line-height:1.4;font-weight:400;background:var(--secondary-color,#1C1C1C);color:var(--text-primary,#F3F3F3);-webkit-user-select:text;user-select:text}
+#race-notification-editor input::placeholder {color:var(--text-secondary,#A8A8A8);font-size:14px;opacity:1}
+#race-notification-editor input[name="lookupQuery"]::placeholder, #race-notification-editor input[name="email"]::placeholder {font-size:12px}
+#race-notification-editor button {min-height:44px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;line-height:1.4;cursor:pointer}
+#race-notification-editor [data-find],#race-notification-editor [data-matches] button {width:100%;background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);border:1px solid var(--control-border,#484848)}
+#race-notification-editor [data-find]:enabled {background:#007aff;color:#fff;border-color:#007aff}
+#race-notification-editor [data-matches] {display:grid;gap:8px}
+#race-notification-editor [data-matches] button {text-align:left;overflow-wrap:anywhere}
+#race-notification-editor [data-feedback],#race-notification-editor [data-save-status] {font-size:12px;line-height:1.6;color:var(--text-secondary,#A8A8A8);overflow-wrap:anywhere}
+#race-notification-editor [data-feedback]:empty,#race-notification-editor [data-matches]:empty,#race-notification-editor [data-save-status]:empty {display:none}
+#race-notification-editor button:disabled {opacity:.45;cursor:default}
+@media(max-width:360px){#race-notification-editor form {padding-inline:12px}#race-notification-editor header {margin-inline:-12px;padding-inline:12px}#race-notification-editor .finisher-fields {gap:10px}#race-notification-editor input {padding-inline:8px}}
+
+#race-notification-editor [data-feedback][data-state="success"] {color:#86efac;}
+#race-notification-editor [data-feedback][data-state="pending-success"],
+#certificate-editor [data-feedback][data-state="no-results"] {
+  display:grid; justify-items:center; gap:8px; padding:13px 12px 15px;
+  background:linear-gradient(155deg,#1c3029,#19241f);border:1px solid #365e4b;
+  border-radius:14px;text-align:center;color:#e1ece6;line-height:1.65;
+}
+#race-notification-editor .notification-runner, #certificate-editor .notification-runner {display:block;width:118px;height:86px;object-fit:contain;pointer-events:none;}
+#race-notification-editor .notification-title, #certificate-editor .notification-title {font-size:15px;font-weight:800;color:#a7f3c0;line-height:1.35;}
+#race-notification-editor .notification-copy, #certificate-editor .notification-copy {font-size:12px;color:#e1ece6;line-height:1.65;}
+
+#race-notification-editor [data-feedback][data-state="error"] {color:#fca5a5;}
+#certificate-editor [data-feedback][data-state="no-results"]{background:linear-gradient(155deg,#391c24,#28191d);border-color:#7f3544;color:#fce2e5}
+#certificate-editor [data-feedback][data-state="no-results"] .notification-title{color:#ff8b99}
+#certificate-editor [data-feedback][data-state="no-results"] .notification-copy{color:#fce2e5}
+#certificate-editor [data-feedback][data-state="no-results"] .notification-runner{display:block;justify-self:center;align-self:center;margin:0 auto}
+
