@@ -3802,7 +3802,7 @@ if (photographersNote) {
     });
     resultsAction.appendChild(finisherButton);
   }
-  if (!pendingPersonalization && !['pending', 'pending results', 'no result', 'no results', 'in-progress'].includes(resultsStatus.toLowerCase()) && typeof photo.certificate === 'string' && photo.certificate.trim() && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim()) {
+  if (!pendingPersonalization && typeof photo.resultsURL === 'string' && photo.resultsURL.trim() && typeof photo.certificate === 'string' && photo.certificate.trim() && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim()) {
     const certificateButton = document.createElement('button');
     certificateButton.type = 'button'; certificateButton.className = 'register-button certificate-trigger';
     certificateButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="15" rx="2"/><path d="M7 7h10M7 10h7m-3 7v5l3-2 3 2v-5"/><circle cx="14" cy="15" r="3"/></svg>Digital Certificate';
