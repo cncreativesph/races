@@ -919,7 +919,9 @@
       "1KM Dog": "2026 TECNO CAMON 50 Series Earth Day Run 1KM Dog.gpx"
     },
     "categoryColor": "#172F40",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "watermarkPortrait": "2026 Earth Day Run Manila Portrait.png",
+    "watermarkLandscape": "2026 Earth Day Run Manila Landscape.png"
   },
   {
     "nameP": "Rexona 10 Miler Series",
@@ -2550,7 +2552,13 @@
     "watermarkLandscape": "2026 Run Ortigas Landscape.png",
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4"
+    "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4",
+    "routeGpx": {
+      "5KM": "2026 Run Ortigas 5KM.gpx",
+      "1KM Fur Baby": "2026 Run Ortigas 1KM Fur Baby.gpx",
+      "10KM": "2026 Run Ortigas 10KM.gpx",
+      "21KM": "2026 Run Ortigas 21KM.gpx"
+    }
   },
   {
     "nameP": "MCDONALD'S STRIPES RUN",
