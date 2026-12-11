@@ -106,6 +106,7 @@
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/59qtfbpjatx2ag7t",
+    "certificate": "2026 PCSO Charity Run.json",
     "resultsCsv": "2026 PCSO Charity Run.csv",
     "finisherFields": [
       "distance",
@@ -145,6 +146,7 @@
     ],
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsURL": "https://results.raceroster.com/v3/events/x7vsdfsrd6fdpx6m",
+    "certificate": "2026 PUMA Manila Half Marathon.json",
     "resultsCsv": "2026 PUMA Manila Half Marathon.csv",
     "finisherFields": [
       "distance",
@@ -216,6 +218,11 @@
     ],
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsURL": "https://results.raceroster.com/v3/events/4ajkh227rp77v2fv",
+    "certificate": {
+      "21KM": "2026 Sunnies Run.json",
+      "10KM": "2026 Sunnies Run.json",
+      "5KM": "2026 Sunnies Run.json"
+    },
     "resultsCsv": "2026 Sunnies Run.csv",
     "finisherFields": [
       "distance",
@@ -244,6 +251,7 @@
       "https://findmyshots.com/s/disney-run-philippines-2026-genuinesole"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/tpcce23xxkmwfy2x",
+    "certificate": "2026 Disney Run Philippines.json",
     "resultsCsv": "2026 Disney Run Philippines.csv",
     "finisherFields": [
       "distance",
@@ -272,6 +280,7 @@
       "https://findmyshots.com/s/one-piece-run-2026-genuinesole"
     ],
     "resultsURL": "https://results.raceroster.com/v2/en-US/results/cj3phyhjh7aja6te/results",
+    "certificate": "2026 One Piece Run.json",
     "resultsCsv": "2026 One Piece Run.csv",
     "finisherFields": [
       "distance",
@@ -300,6 +309,7 @@
       "https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-genuinesol"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/g2m6n4vhv92gsjv2",
+    "certificate": "2026 Rexona 10 Miler Series - Makati.json",
     "resultsCsv": "2026 Rexona 10 Miler Series - Makati.csv",
     "finisherFields": [
       "distance",
@@ -2354,7 +2364,8 @@
     "watermarkLandscape": "RUNRIO Landscape.png",
     "notesP": "Use bib number or facial recognition, whichever displays more photos",
     "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew"
+    "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew",
+    "certificate": "2026 PalawanPay Trilogy Marathon MANILA.json"
   },
   {
     "nameP": "Run BGC",
@@ -2440,7 +2451,8 @@
     },
     "notesP": "Use bib number or facial recognition, whichever displays more photos",
     "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb"
+    "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb",
+    "certificate": "2026 Hello Kitty Run.json"
   },
   {
     "nameP": "Nike After Dark Tour",
@@ -2529,7 +2541,8 @@
     },
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby"
+    "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby",
+    "certificate": "2026 HOKA Clark Midnight Run.json"
   },
   {
     "nameP": "RUN ORTIGAS",
@@ -2560,6 +2573,7 @@
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
     "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4",
+    "certificate": "2026 Run Ortigas.json",
     "routeGpx": {
       "5KM": "2026 Run Ortigas 5KM.gpx",
       "1KM Fur Baby": "2026 Run Ortigas 1KM Fur Baby.gpx",
@@ -2651,6 +2665,12 @@
       "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu",
+    "certificate": {
+      "42KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
+      "21KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
+      "10KM": "2026 Singlife One Clark International Marathon 10K and 5K.json",
+      "5KM": "2026 Singlife One Clark International Marathon 10K and 5K.json"
+    },
     "categoryColor": "#E75427",
     "categoryTextColor": "#FFFFFF",
     "resultsCsv": "2026 Singlife One Clark International Marathon.csv",
