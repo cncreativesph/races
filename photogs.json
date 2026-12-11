@@ -3510,7 +3510,18 @@
       "https://photos.cncreatives.com/galleries/garmin-run-asia",
       "https://photos.humblerunnerphoto.com/galleries/garmin-run-asia"
     ],
-    "resultsURL": "https://registration.hyvesport.com/results/2025-garmin-run-asia-philippines"
+    "resultsURL": "https://registration.hyvesport.com/results/2025-garmin-run-asia-philippines",
+    "resultsCsv": "2025 Garmin Run Asia Series - Philippines.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#0C6EB7",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "JCO RUN PHILIPPINES",
