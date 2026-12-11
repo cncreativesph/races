@@ -9500,6 +9500,42 @@ function restoreAnalysisFrame(poses,masks,offset){
   return {width:W,height:fullH,getAsFloat32Array:()=>values};
  })};
 }
+// Experimental local foreground segmentation. A fresh worker per upload prevents retained model memory.
+async function pixheroForeground(image,job,pose,mw,mh,cropBottom){
+ if(!window.Worker||!window.createImageBitmap||!window.OffscreenCanvas)return null;
+ let worker,url,bitmap;
+ try{
+  job.phase?.('Loading enhanced background removal…');
+  const {width,height}=sourceSize(image),scale=Math.min(1,768/Math.max(width,height));
+  bitmap=await boundedAsync(()=>createImageBitmap(image,{resizeWidth:Math.max(1,Math.round(width*scale)),resizeHeight:Math.max(1,Math.round(height*scale))}),8000,'Image preparation timed out',job,b=>b.close());
+  if(job.cancelled)throw Error('Cancelled');
+  const code=`self.onmessage=async ({data:b})=>{let model;try{
+   const {AutoModel,AutoProcessor,RawImage,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+   env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false;
+   const id='onnx-community/BiRefNet_lite-ONNX';
+   const device=self.navigator.gpu?'webgpu':'wasm';
+   const processor=await AutoProcessor.from_pretrained(id);
+   model=await AutoModel.from_pretrained(id,{device,dtype:'fp32'});
+   const canvas=new OffscreenCanvas(b.width,b.height),ctx=canvas.getContext('2d');ctx.drawImage(b,0,0);b.close();
+   const raw=new RawImage(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,4);
+   const inputs=await processor(raw.rgb());
+   self.postMessage({phase:'inference'});
+   const result=await model(inputs);const tensor=result.output||result.logits||Object.values(result)[0];
+   const mask=await RawImage.fromTensor(tensor[0].sigmoid().mul(255).to('uint8')).resize(canvas.width,canvas.height);
+   const values=new Uint8Array(mask.data);self.postMessage({values,width:mask.width,height:mask.height,channels:mask.channels},[values.buffer]);
+  }catch(e){self.postMessage({error:String(e)});}finally{try{await model?.dispose();}catch{}}};`;
+  url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  const result=await new Promise((resolve,reject)=>{let timer,done=false;const finish=(v)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(job.stop===stop)job.stop=null;resolve(v);};const stop=()=>finish(null);job.stop=stop;try{worker=new Worker(url,{type:'module'});worker.onmessage=e=>{if(e.data.phase){job.phase?.('Enhancing background removal…');clearTimeout(timer);timer=setTimeout(stop,35000);}else finish(e.data.error?null:e.data);};worker.onerror=stop;timer=setTimeout(stop,85000);worker.postMessage(bitmap,[bitmap]);bitmap=null;}catch(e){finish(null);}});
+  if(job.cancelled)throw Error('Cancelled');if(!result)return null;
+  const {values,width:rw,height:rh,channels}=result;if(!rw||!rh||!channels||values.length!==rw*rh*channels)return null;
+  // Require substantial agreement with the validated runner; reject implausible foreground masks.
+  let human=0,overlap=0,area=0;const merged=new Float32Array(mw*mh);
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const i=y*mw+x,v=values[(Math.min(rh-1,Math.floor((y+.5)*rh/mh))*rw+Math.min(rw-1,Math.floor((x+.5)*rw/mw)))*channels]/255;merged[i]=v;if(y/mh<cropBottom){if(pose[i]>.55){human++;if(v>.45)overlap++;}if(v>.55)area++;}}
+  if(!human||overlap/human<.78||area>human*3.5||area>mw*mh*.94)return null;
+  return merged;
+ }catch(e){if(job.cancelled)throw Error('Cancelled');return null;}finally{worker?.terminate();if(url)URL.revokeObjectURL(url);try{bitmap?.close();}catch{}}
+}
+
 async function cutout(image,strict,job,releaseImage){
 let model,source,mc,c,preview,res,accepted=false;
 function releasePose(){
@@ -9525,7 +9561,11 @@ if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh,head)
 const cropBottom=job.slot==='background'?backgroundCropBottom(poses[chosen],values,mw,mh):1;
 const maskBottom=Math.min(mh,Math.max(1,Math.ceil(cropBottom*mh)));
 // Validate the human mask before recovering accessories or held objects.
-values=extendHeldObjects(image,poses[chosen],values,mw,mh,head,cropBottom);
+values=new Float32Array(values);
+const fallbackValues=extendHeldObjects(image,poses[chosen],values,mw,mh,head,cropBottom);
+releasePose();
+values=await pixheroForeground(image,job,values,mw,mh,cropBottom)||fallbackValues;
+job.phase?.('Preparing photo…');
 await yieldUI();if(job.cancelled)throw Error('Cancelled');
 let x0=mw,y0=mh,x1=-1,y1=-1,count=0;mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mctx=mc.getContext('2d'), pixels=mctx.createImageData(mw,mh);for(let y=0;y<maskBottom;y++)for(let x=0;x<mw;x++){const i=y*mw+x,v=values[i];if(v>.55){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;}pixels.data[i*4+3]=Math.round(255*Math.max(0,Math.min(1,(v-.28)/.48)));}if(count<mw*mh*.015||count>mw*mh*.94||x1<=x0||y1<=y0)throw Error('Could not remove the background cleanly. Please choose another photo.');
 mctx.putImageData(pixels,0,0);
@@ -9557,7 +9597,8 @@ for(const k of slots){
   if(!current())return;
   clearTimeout(job.watchdog);msg.textContent=message;
   const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…';
-  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:preparing?PHOTO_PREPARE_TIMEOUT:PHOTO_ANALYSIS_TIMEOUT;
+  const enhanced=message.includes('enhanced background')||message.startsWith('Enhancing background');
+  const limit=enhanced?95000:loading?PHOTO_STARTUP_TIMEOUT+1000:preparing?PHOTO_PREPARE_TIMEOUT:PHOTO_ANALYSIS_TIMEOUT;
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;},limit);
  };
  job.phase('Checking photo…');
