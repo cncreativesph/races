@@ -2195,8 +2195,8 @@
       "ageGroup"
     ],
     "organizer": "RUNRIO",
-    "resultsCsv": "",
-    "categoryColor": "#078230",
+    "resultsCsv": "2026 National MILO Marathon Finals - Clark City.csv",
+    "categoryColor": "#099F3B",
     "categoryTextColor": "#FFFFFF",
     "routeGpx": {
       "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
@@ -2211,11 +2211,13 @@
     "watermarkLandscapeDark": "2026 Milo Landscape.png",
     "watermarkPortraitWhite": "",
     "watermarkLandscapeWhite": "",
-    "personalizationStatus": "in-progress",
+    "personalizationStatus": "available",
     "photoStatus": "available",
-    "notesP": "Photos are now available. You can now download your race photos. Personalization is pending.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx"
+    "notesP": "Photos are available. Personalization is available for 10KM, 21KM, and 42KM.",
+    "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx",
+    "certificate": {
+      "10KM": "2026 National MILO Marathon Finals - Clark City 10KM.json"
+    }
   },
   {
     "nameP": "McDonald's Stripes Run",
