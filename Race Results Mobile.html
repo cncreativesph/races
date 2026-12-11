@@ -8601,7 +8601,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21" cy="6" r="3"/><path d="m20 11-6 7 7 4-1 6M14 18l-4 7-5 1m14-14 5 5 4-2M18 12l-6-2-4 5M4 8h6M2 19h5"/></svg><div><strong>3. UPLOAD ACTION PHOTO (OPTIONAL)</strong><br><small>Use a close running photo showing your head down to your knees or shoes.</small></div></div>
 <input type="file" accept="image/*" data-file="action" disabled aria-label="Upload action photo" hidden><button type="button" data-choose="action">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="action" hidden>Remove photo</button>
 </div></div>
-<label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="4">Halftone Print</option><option value="14" selected>Halftone Poster</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="10">Double Exposure</option><option value="12">Right Fade Blend</option><option value="13">Left Fade Blend</option></select></label>
+<label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="4">Halftone Print</option><option value="14" selected>Halftone Poster</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="10">Double Exposure</option><option value="12">Right Fade Blend</option><option value="13">Left Fade Blend</option><option value="15">Paper Cut Outline</option></select></label>
 <button type="button" data-reset hidden>Auto Settings<span class="cert-ring" aria-hidden="true"></span></button>
 <button type="button" data-pixel-open hidden>Photo Eraser</button>
 <div data-pixel-panel hidden class="cert-stack">
@@ -9035,7 +9035,7 @@ function selectedLayer(){return active==='route'?routeLayer:layers[active];}
 let effectVariant=14;
 function effectColor(l){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');const ax=clamp(l.x,0,.999)*artwork.width,ay=clamp(l.y,0,.999)*artwork.height;x.drawImage(artwork,ax,ay,1,1,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return `rgb(${Math.round(130+d[0]*.49)},${Math.round(130+d[1]*.49)},${Math.round(130+d[2]*.49)})`;}catch{return '#ffffff';}}
 // Creative treatments use a bounded transparent raster, preserving the cutout alpha.
-const creativeStyles=['Cinematic','Graphic novel','Duotone',null,'Halftone print',null,'Vintage poster','Monochrome editorial','Drifter motion',null,'Double exposure',null,'Right Fade Blend','Left Fade Blend','Halftone Poster'];
+const creativeStyles=['Cinematic','Graphic novel','Duotone',null,'Halftone print',null,'Vintage poster','Monochrome editorial','Drifter motion',null,'Double exposure',null,'Right Fade Blend','Left Fade Blend','Halftone Poster','Paper Cut Outline'];
 const creativeCache=new WeakMap();
 // A two-ink print treatment: the shadows become red ink, highlights warm
 // paper, and the midtones resolve into a fine, angled AM halftone screen.
@@ -9075,7 +9075,7 @@ function paintHalftonePoster(im){
  }
 }
 function creativeRaster(source,variant,back,face){
- if(variant===0||variant===12||variant===13||(!back&&variant>=8&&variant!==14))return source;
+ if(variant===0||variant===12||variant===13||variant===15||(!back&&variant>=8&&variant!==14))return source;
  const key=variant+':'+back;let cache=creativeCache.get(source);if(cache?.key===key)return cache.canvas;
  const c=document.createElement('canvas'),ratio=Math.min(1,(certificateMobile?1600:2000)/Math.max(source.width,source.height),Math.sqrt((certificateMobile?1800000:3000000)/(source.width*source.height)));c.width=Math.max(1,Math.round(source.width*ratio));c.height=Math.max(1,Math.round(source.height*ratio));const x=c.getContext('2d',{willReadFrequently:true});
  x.drawImage(source,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data,W=c.width;
@@ -9131,6 +9131,25 @@ function drawLayerEffects(frame,k,l,source){
  const {ctx,sx,sy}=frame;ctx.save();
  try{const w=l.cut.width*l.scale,h=l.cut.height*l.scale,u=Math.min(sx,sy),back=k==='background'||k==='duplicate',v=effectVariant,accent=effectColor(l);ctx.translate(l.x*cfg.width,l.y*cfg.height);ctx.rotate(l.rotation);ctx.globalAlpha=l.opacity;
  let styled=source;try{styled=creativeRaster(source,v,back,l.cut.face);}catch{}
+ if(v===15){
+  // Photo 1 and Photo 3: opaque white paper edge following the cutout alpha.
+  // Photo 2 remains a natural, softly faded background portrait.
+  if(!back){
+   const edge=Math.max(2,Math.min(w,h)*.018),radius=edge;
+   ctx.save();
+   ctx.shadowColor='#fff';ctx.shadowBlur=0;
+   for(let i=0;i<16;i++){
+    const angle=i*Math.PI/8;
+    ctx.shadowOffsetX=Math.cos(angle)*radius*sx;
+    ctx.shadowOffsetY=Math.sin(angle)*radius*sy;
+    ctx.drawImage(source,-w/2,-h/2,w,h);
+   }
+   ctx.restore();
+  }
+  ctx.drawImage(source,-w/2,-h/2,w,h);
+  return;
+ }
+
  if(v!==14){
  if(back&&v===8){ctx.save();for(let i=12;i>=1;i--){ctx.globalAlpha=l.opacity*.065*(1-i/15);ctx.drawImage(styled,-w/2+w*i*.025,-h/2,w,h);}ctx.restore();}
  if(back){ctx.globalAlpha=l.opacity;ctx.shadowColor=accent;ctx.shadowBlur=(v===3?65:28)*u;}
