@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Trilogy Run Asia National Finals.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      66,
+      128,
+      1188,
+      434
+    ],
+    [
+      1947,
+      128,
+      1221,
+      459
+    ],
+    [
+      561,
+      1964,
+      2211,
+      502
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8518,
+      "y": 0.4903,
+      "height": 0.3413,
+      "maxWidth": 0.1789,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8987,
+      "y": 0.4421,
+      "height": 0.371,
+      "maxWidth": 0.2002,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9157,
+      "y": 0.5571,
+      "height": 0.2189,
+      "maxWidth": 0.1193,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1647.93521165,
+      "y": 1041.44369707,
+      "size": 212.0,
+      "maxWidth": 3295.870423302196,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1652.06478835,
+      "y": 1190.47588552,
+      "size": 70.0,
+      "maxWidth": 3295.8704233021945,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " of the "
+    },
+    {
+      "x": 1652.06478835,
+      "y": 1289.87588552,
+      "size": 70.0,
+      "maxWidth": 3295.8704233021945,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "text": "Santé Barley Trilogy Run Asia 2026 - National Finals 2026 with a time of"
+    },
+    {
+      "x": 1648.71124608,
+      "y": 1451.30656973,
+      "size": 106.0,
+      "maxWidth": 1864.7764052657867,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 689.91663015,
+      "y": 1633.98720417,
+      "size": 70.0,
+      "maxWidth": 829.349523882997,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "gun"
+    },
+    {
+      "x": 689.91663015,
+      "y": 1743.25527969,
+      "size": 70.0,
+      "maxWidth": 829.3495238829738,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 2690.38031817,
+      "y": 1633.98720417,
+      "size": 70.0,
+      "maxWidth": 829.3495238830037,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "agePlace"
+    },
+    {
+      "x": 2690.38031817,
+      "y": 1743.25527969,
+      "size": 70.0,
+      "maxWidth": 829.3495238830017,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2690.38031817,
+      "y": 1827.25527969,
+      "size": 70.0,
+      "maxWidth": 829.3495238830017,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 1356.39249378,
+      "y": 1633.98720417,
+      "size": 70.0,
+      "maxWidth": 829.3495238829225,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "rank"
+    },
+    {
+      "x": 1356.39249378,
+      "y": 1743.25527969,
+      "size": 70.0,
+      "maxWidth": 829.3495238829199,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Overall place"
+    },
+    {
+      "x": 1648.71124608,
+      "y": 797.48404093,
+      "size": 70.0,
+      "maxWidth": 3295.870423302196,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 2002.26382786,
+      "y": 1743.25527969,
+      "size": 70.0,
+      "maxWidth": 829.3495238829199,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 2002.26382786,
+      "y": 1633.98720417,
+      "size": 70.0,
+      "maxWidth": 829.3495238829225,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "genderPlace"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.756,
+    "top": 0.29,
+    "right": 0.969,
+    "bottom": 0.661
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -0.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
