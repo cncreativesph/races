@@ -1,5 +1,61 @@
 [
   {
+    "nameP": "GARMIN RUN PHILIPPINES",
+    "locationP": "Mall of Asia",
+    "dateP": "December 13, 2026",
+    "organizer": "HYVESPORTS",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "notesP": "Photos and results are in progress",
+    "photoStatus": "in-progress",
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#0C6EB7",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "REV QUEZON CITY HALF MARATHON",
+    "locationP": "UP Diliman, Quezon City",
+    "dateP": "December 13, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "notesP": "Photos and results are in progress",
+    "photoStatus": "in-progress",
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "categoryColor": "#F07256",
+    "categoryTextColor": "#000000"
+  },
+  {
     "nameP": "The Gift of Running",
     "locationP": "Filinvest, Alabang",
     "dateP": "December 6, 2026",
