@@ -8600,19 +8600,29 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 #certificate-editor .cert-pixel-brush{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
 #certificate-editor .cert-pixel-tool-label{font-size:12px;color:var(--text-primary,#f3f3f3)}
 #certificate-editor .cert-pixel-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#certificate-editor .cert-pixel-modes button{--tool-color:#c4b5fd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;padding:7px 4px;border:1px solid var(--control-border,#555);border-radius:10px;background:var(--surface-hover,#292929);font-size:12px;line-height:1.2;color:var(--text-primary,#f3f3f3);white-space:nowrap}
+#certificate-editor .cert-pixel-modes button{--tool-color:#c4b5fd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:82px;padding:8px 4px;border:1px solid var(--control-border,#555);border-radius:10px;background:var(--surface-hover,#292929);font-size:12px;line-height:1.2;color:var(--text-primary,#f3f3f3);white-space:nowrap}
 #certificate-editor .cert-pixel-modes [data-pixel-erase]{--tool-color:#f87171}
 #certificate-editor .cert-pixel-modes [data-pixel-restore]{--tool-color:#4ade80}
 #certificate-editor .cert-pixel-modes button[aria-pressed="true"]{border-color:var(--tool-color);box-shadow:inset 0 0 0 1px var(--tool-color);background:var(--surface-hover,#292929)}
 #certificate-editor .cert-pixel-modes button:focus-visible{outline:2px solid var(--tool-color);outline-offset:2px}
-#certificate-editor .cert-pixel-radio{position:relative;display:block;width:15px;height:15px;border:1.5px solid #818181;border-radius:50%;box-sizing:border-box}
+#certificate-editor .cert-pixel-radio{position:relative;display:block;width:14px;height:14px;border:1.5px solid #818181;border-radius:50%;box-sizing:border-box}
 #certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio{border-color:var(--tool-color);background:var(--tool-color)}
-#certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio:after{content:'';position:absolute;left:4px;top:2px;width:4px;height:7px;border:solid #181818;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
-#certificate-editor .cert-pixel-modes svg{display:block;width:23px;height:23px;fill:none;stroke:var(--tool-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio:after{content:'';position:absolute;left:3px;top:1px;width:4px;height:7px;border:solid #181818;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+#certificate-editor .cert-pixel-modes svg{display:block;width:19px;height:19px;fill:none;stroke:var(--tool-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #certificate-editor .cert-pixel-brush label{min-width:0;display:block}
 #certificate-editor .cert-pixel-hint{margin:0;text-align:center;justify-self:center;font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8)}
 #certificate-editor [data-pixel-scroll]{overflow:hidden;touch-action:none;overscroll-behavior:contain;max-height:55vh}
 #certificate-editor [data-pixel-canvas]{touch-action:none;cursor:crosshair;max-width:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#certificate-editor .cert-pixel-coach{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:7px;box-sizing:border-box;padding:14px 23px 16px;pointer-events:none;z-index:1;border:1px solid #ffffff38;border-radius:20px;background:rgba(0,0,0,.84);color:#fff;font:600 16px/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:nowrap}
+#certificate-editor .cert-pixel-gesture{position:relative;width:135px;height:58px}
+#certificate-editor .cert-pixel-finger{position:absolute;top:15px;left:45px;width:18px;height:32px;box-sizing:border-box;border:2px solid #fff;border-radius:12px;background:#ffffff3d;--pinch-travel:-10px;--pinch-angle:-19deg;transform:rotate(var(--pinch-angle))}
+#certificate-editor .cert-pixel-finger+.cert-pixel-finger{left:71px;--pinch-travel:10px;--pinch-angle:19deg}
+#certificate-editor .cert-pixel-finger:before{content:'';position:absolute;top:4px;left:4px;right:4px;height:8px;border-radius:6px;background:#ffffffcc}
+#certificate-editor .cert-pixel-arrow{position:absolute;top:22px;left:14px;width:20px;height:2px;border-radius:2px;background:currentColor;--pinch-travel:-9px;--pinch-angle:0deg}
+#certificate-editor .cert-pixel-arrow:before{content:'';position:absolute;top:-4px;left:0;width:10px;height:10px;box-sizing:border-box;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+#certificate-editor .cert-pixel-arrow:last-child{left:auto;right:14px;--pinch-travel:9px;--pinch-angle:180deg;transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){html #certificate-editor .cert-pixel-gesture .cert-pixel-finger,html #certificate-editor .cert-pixel-gesture .cert-pixel-arrow{animation:finisher-demo-pinch 1.8s ease-in-out infinite!important}}
+
 
 </style>
 <dialog id="certificate-editor" aria-labelledby="cert-title">
@@ -8651,9 +8661,10 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <button type="button" data-pixel-erase aria-pressed="true"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 2.6 16.6a2 2 0 0 1 0-2.8l10-10a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11 21H7Z"/><path d="m7.5 9 8 8M11 21h9"/></svg><span>Erase</span></button>
 <button type="button" data-pixel-restore aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.6 5.1 3.8-3.8 4.3 4.3-3.8 3.8L10 18a5.4 5.4 0 0 1-5.4 1.1L2 22l.8-4.8a5.2 5.2 0 0 1 1.6-4.1L14.6 5.1Z"/><path d="m13 7 4 4M6 15l3 3"/></svg><span>Restore</span></button>
 <button type="button" data-pixel-soften aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9.5 6 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-4.5-8-7-11.5Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3.5 3.5" opacity=".65"/></svg><span>Soften</span></button>
-</div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label></div>
+</div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label>
+<label data-pixel-strength-wrap hidden><span data-pixel-strength-label>Soften strength</span> <span data-pixel-strength-value>20%</span><input type="range" min="5" max="100" step="5" value="20" data-pixel-strength aria-label="Soften strength"></label></div>
 <p class="cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Brush to remove unwanted pixels.</span></p>
-<div class="cert-pixel-zone"><div class="cert-pixel-tools" role="group" aria-label="Photo editing history"><button type="button" data-pixel-undo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3"/></svg>Undo</button><button type="button" data-pixel-redo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3" transform="translate(24 0) scale(-1 1)"/></svg>Redo</button><button type="button" data-pixel-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7"/></svg>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div></div><small data-pixel-status role="status"></small></div>
+<div class="cert-pixel-zone"><div class="cert-pixel-tools" role="group" aria-label="Photo editing history"><button type="button" data-pixel-undo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3"/></svg>Undo</button><button type="button" data-pixel-redo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3" transform="translate(24 0) scale(-1 1)"/></svg>Redo</button><button type="button" data-pixel-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7"/></svg>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div><div class="cert-pixel-coach" data-pixel-coach hidden aria-hidden="true"><div class="cert-pixel-gesture"><span class="cert-pixel-arrow"></span><span class="cert-pixel-finger"></span><span class="cert-pixel-finger"></span><span class="cert-pixel-arrow"></span></div>Pinch to zoom</div></div><small data-pixel-status role="status"></small></div>
 <button type="button" data-edit hidden>Edit the Photo</button>
 <div data-adjust class="cert-stack" hidden>
 
@@ -10529,11 +10540,22 @@ function hitPhoto(p){if(routeLayer&&Math.hypot(p.x-routeLayer.x*cfg.width,p.y-ro
 let pixelState=null,pixelEpoch=0,pixelDrafts=null,pixelSelected='main',pixelWorking=false;
 const pixelCanvas=q('[data-pixel-canvas]'),pixelPanel=q('[data-pixel-panel]'),pixelScroll=q('[data-pixel-scroll]');
 const pixelPointers=new Map();
-let pixelPinch=null,pixelGestureBlocked=false;
-function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-pixel-soften]','[data-brush]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
+let pixelPinch=null,pixelGestureBlocked=false,pixelTouch=null;
+const pixelCoachedCuts=new WeakSet(),pixelCoach=q('[data-pixel-coach]');
+const PIXEL_TOUCH_HOLD_MS=240,PIXEL_TOUCH_SLOP=5;
+function syncPixelCoach(){pixelCoach.hidden=!pixelState||pixelCoachedCuts.has(pixelState.cut);}
+function dismissPixelCoach(s){pixelCoachedCuts.add(s.cut);syncPixelCoach();}
+function pixelScrollBy(dx,dy){
+ const left=pixelScroll.scrollLeft,top=pixelScroll.scrollTop;
+ pixelScroll.scrollLeft+=dx;pixelScroll.scrollTop+=dy;
+ const rest=dy-(pixelScroll.scrollTop-top);
+ if(Math.abs(rest)>.1)pixelPanel.closest("dialog").scrollTop+=rest;
+}
+
+function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-pixel-soften]','[data-brush]','[data-pixel-strength]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
 function pixelHistoryButtons(){const s=pixelState;q('[data-pixel-undo]').disabled=pixelWorking||!s?.undo.length;q('[data-pixel-redo]').disabled=pixelWorking||!s?.redo.length;}
 function releasePixelState(){
- pixelEpoch++;pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;
+ pixelEpoch++;pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;pixelTouch=null;pixelCoach.hidden=true;
  if(pixelState){releaseCanvas(pixelState.source);releaseCanvas(pixelState.work);pixelState=null;}
  releaseCanvas(pixelCanvas);pixelCanvas.style.width='100%';pixelScroll.scrollLeft=pixelScroll.scrollTop=0;
 }
@@ -10575,7 +10597,7 @@ async function openPixel(key){
   pixelState=state;pixelSelected=key;q('[data-pixel-select]').value=key;
   const r=Math.min(1,1000/Math.max(cut.width,cut.height));pixelCanvas.width=Math.max(1,Math.round(cut.width*r));pixelCanvas.height=Math.max(1,Math.round(cut.height*r));pixelCanvas.style.width=(state.zoom*100)+'%';
   pixelScroll.scrollLeft=draft.view?.left||0;pixelScroll.scrollTop=draft.view?.top||0;
-  pixelMode(state.mode);pixelRender();q('[data-pixel-status]').textContent='';
+  pixelMode(state.mode);pixelRender();syncPixelCoach();q('[data-pixel-status]').textContent='';
  }catch(e){if(version===session&&pixelDrafts){q('[data-pixel-status]').textContent=e.message||'Could not open photo.';q('[data-pixel-select]').value=previous?.key||pixelSelected;}}
  finally{if(state&&state!==pixelState){releaseCanvas(state.source);releaseCanvas(state.work);}if(version===session&&pixelDrafts){mode.disabled=false;pixelLock(false);}}
 }
@@ -10583,12 +10605,23 @@ q('[data-pixel-open]').onclick=()=>{
  if(pixelWorking||editing)return;
  const sel=q('[data-pixel-select]');sel.replaceChildren();
  for(const [k,l] of visibleLayers().sort((a,b)=>slots.indexOf(a[0])-slots.indexOf(b[0]))){if(!l.cut.originalBlob)continue;const o=document.createElement('option');o.value=k;o.textContent=({main:'Finish Line Photo',background:'Background Photo',action:'Action Photo'})[k];sel.append(o);}
- if(!sel.options.length)return;pixelDrafts=new Map();pixelSelected=[...sel.options].some(o=>o.value==='main')?'main':sel.value;sel.value=pixelSelected;void openPixel(pixelSelected);
+ if(!sel.options.length)return;pixelBrushStrengths={soften:20,restore:100};pixelDrafts=new Map();pixelSelected=[...sel.options].some(o=>o.value==='main')?'main':sel.value;sel.value=pixelSelected;void openPixel(pixelSelected);
 };
 q('[data-pixel-select]').onchange=()=>{if(!pixelWorking)void openPixel(q('[data-pixel-select]').value);};
 const pixelBrushModes=['erase','restore','soften'];
-function pixelMode(mode){if(!pixelBrushModes.includes(mode))mode='erase';if(pixelState)pixelState.mode=mode;for(const m of pixelBrushModes)q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));q('[data-pixel-hint-copy]').textContent=({erase:'Brush to remove unwanted pixels.',restore:'Brush to recover removed pixels.',soften:'Brush to gradually fade imperfect edges.'})[mode];}
+let pixelBrushStrengths={soften:20,restore:100};
+function pixelBrushStrength(mode){return clamp((Number(pixelBrushStrengths[mode])||100)/100,.05,1);}
+function syncPixelStrength(mode){
+ const wrap=q('[data-pixel-strength-wrap]'),slider=q('[data-pixel-strength]');
+ wrap.hidden=mode==='erase';
+ if(wrap.hidden)return;
+ const label=mode==='restore'?'Restore strength':'Soften strength';
+ q('[data-pixel-strength-label]').textContent=label;slider.setAttribute('aria-label',label);
+ slider.value=String(pixelBrushStrengths[mode]);q('[data-pixel-strength-value]').textContent=slider.value+'%';
+}
+function pixelMode(mode){if(!pixelBrushModes.includes(mode))mode='erase';if(pixelState)pixelState.mode=mode;for(const m of pixelBrushModes)q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));q('[data-pixel-hint-copy]').textContent=(matchMedia('(pointer:coarse)').matches?'Touch and hold, then brush to ':'Brush to ')+({erase:'remove unwanted pixels.',restore:'restore erased or softened pixels.',soften:'gradually fade imperfect edges.'})[mode];syncPixelStrength(mode);}
 for(const m of pixelBrushModes)q('[data-pixel-'+m+']').onclick=()=>{if(!pixelWorking)pixelMode(m);};
+q('[data-pixel-strength]').oninput=()=>{const mode=pixelState?.mode;if(mode!=='soften'&&mode!=='restore')return;pixelBrushStrengths[mode]=clamp(Number(q('[data-pixel-strength]').value)||20,5,100);q('[data-pixel-strength-value]').textContent=pixelBrushStrengths[mode]+'%';};
 q('[data-brush]').oninput=()=>q('[data-brush-value]').textContent=q('[data-brush]').value;
 function pixelAlpha(s){const data=s.work.getContext('2d').getImageData(0,0,s.work.width,s.work.height).data,a=new Uint8Array(data.length/4);for(let i=0;i<a.length;i++)a[i]=data[i*4+3];return a;}
 function applyPixelAlpha(s,a){const x=s.work.getContext('2d'),im=s.source.getContext('2d').getImageData(0,0,s.work.width,s.work.height);for(let i=0;i<a.length;i++)im.data[i*4+3]=a[i];x.putImageData(im,0,0);pixelRender();}
@@ -10599,8 +10632,17 @@ function pixelPush(history,a){
  let total=sets.reduce((n,h)=>n+h.reduce((m,v)=>m+v.byteLength,0),0);
  while(total>32*1024*1024){const other=sets.find(h=>h!==history&&h.length>0)||history;if(other.length<=1&&other===history)break;total-=other.shift().byteLength;}
 }
-function pixelCommitStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore){pixelPush(s.undo,s.strokeBefore);s.redo.length=0;s.dirty=true;}s.strokeBefore=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
-function cancelPixelStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore)applyPixelAlpha(s,s.strokeBefore);s.strokeBefore=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
+// Only inspect the painted rectangle, and only until this photo has its first real edit.
+function pixelFirstStrokeChanged(s){
+ const b=s.strokeBounds;if(!b)return false;
+ const l=Math.max(0,Math.floor(b.l)),t=Math.max(0,Math.floor(b.t)),r=Math.min(s.work.width,Math.ceil(b.r)),d=Math.min(s.work.height,Math.ceil(b.b));
+ if(r<=l||d<=t)return false;
+ const data=s.work.getContext('2d').getImageData(l,t,r-l,d-t).data;
+ for(let y=0,i=3;y<d-t;y++)for(let x=0;x<r-l;x++,i+=4)if(data[i]!==s.strokeBefore[(t+y)*s.work.width+l+x])return true;
+ return false;
+}
+function pixelCommitStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore&&(pixelCoachedCuts.has(s.cut)||pixelFirstStrokeChanged(s))){pixelPush(s.undo,s.strokeBefore);s.redo.length=0;s.dirty=true;dismissPixelCoach(s);}s.strokeBefore=null;s.strokeBounds=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
+function cancelPixelStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore)applyPixelAlpha(s,s.strokeBefore);s.strokeBefore=null;s.strokeBounds=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
 function pixelPoint(e){const r=pixelCanvas.getBoundingClientRect(),s=pixelState;return {x:(e.clientX-r.left)/r.width*s.work.width,y:(e.clientY-r.top)/r.height*s.work.height};}
 // A tiny cached radial brush. No model, image-wide filter or upload-time work.
 let pixelSoftBrush=null;
@@ -10611,16 +10653,25 @@ function getPixelSoftBrush(){
 }
 function pixelStroke(e){const s=pixelState;if(!s||s.pointer!==e.pointerId||pixelGestureBlocked||pixelWorking)return;if(!s.strokeBefore)s.strokeBefore=pixelAlpha(s);
  const p=pixelPoint(e),a=s.last||p,x=s.work.getContext('2d'),radius=Number(q('[data-brush]').value)*s.work.width/pixelCanvas.getBoundingClientRect().width/2;
+ if(!pixelCoachedCuts.has(s.cut)){const pad=radius+2,b=s.strokeBounds||{l:Infinity,t:Infinity,r:-Infinity,b:-Infinity};b.l=Math.min(b.l,a.x-pad,p.x-pad);b.t=Math.min(b.t,a.y-pad,p.y-pad);b.r=Math.max(b.r,a.x+pad,p.x+pad);b.b=Math.max(b.b,a.y+pad,p.y+pad);s.strokeBounds=b;}
  if(s.mode==='soften'){
-  const distance=Math.hypot(p.x-a.x,p.y-a.y),spacing=Math.max(1,radius*.5);
-  // Avoid piling up stamps for tiny pointer jitter or duplicate events.
-  if(s.last&&distance<spacing*.35)return;
-  const brush=getPixelSoftBrush(),n=Math.min(256,Math.max(1,Math.ceil(distance/spacing)));
-  x.save();try{x.globalCompositeOperation='destination-out';for(let i=1;i<=n;i++){const t=i/n,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;x.drawImage(brush,px-radius,py-radius,radius*2,radius*2);}}finally{x.restore();}
-  s.last=p;pixelRender();return;
+  const distance=Math.hypot(p.x-a.x,p.y-a.y),spacing=Math.max(1,radius*.75);
+  // Use distance-spaced dabs rather than one dab per pointer event. This
+  // prevents a slow, dense gesture from behaving like the hard Erase tool.
+  if(s.last&&distance<spacing)return;
+  const brush=getPixelSoftBrush(),count=s.last?Math.floor(distance/spacing):1,n=Math.min(256,Math.max(1,count));
+  let last=p;
+  x.save();try{
+   x.globalCompositeOperation='destination-out';x.globalAlpha=pixelBrushStrength('soften');
+   for(let i=1;i<=n;i++){
+    const t=s.last?(count>256?i/n:Math.min(1,i*spacing/distance)):1,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;
+    x.drawImage(brush,px-radius,py-radius,radius*2,radius*2);last={x:px,y:py};
+   }
+  }finally{x.restore();}
+  s.last=last;pixelRender();return;
  }
  x.save();x.beginPath();const n=Math.max(1,Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/Math.max(1,radius*.5)));for(let i=0;i<=n;i++){const t=i/n,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;x.moveTo(px+radius,py);x.arc(px,py,radius,0,Math.PI*2);}
- if(s.mode==='erase'){x.globalCompositeOperation='destination-out';x.fill();}else{x.clip();x.clearRect(0,0,s.work.width,s.work.height);x.drawImage(s.source,0,0);}x.restore();s.last=p;pixelRender();
+ if(s.mode==='erase'){x.globalCompositeOperation='destination-out';x.fill();}else{x.clip();const strength=pixelBrushStrength('restore');if(strength>=1)x.clearRect(0,0,s.work.width,s.work.height);x.globalCompositeOperation='source-over';x.globalAlpha=strength;x.drawImage(s.source,0,0);}x.restore();s.last=p;pixelRender();
 }
 
 function pinchSnapshot(){const [a,b]=pixelPointers.values();if(!a||!b)return null;const r=pixelCanvas.getBoundingClientRect(),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;return {dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),zoom:pixelState.zoom,u:(cx-r.left)/r.width,v:(cy-r.top)/r.height};}
@@ -10629,25 +10680,44 @@ function pixelZoomAt(zoom,u,v,cx,cy){
  const r=pixelCanvas.getBoundingClientRect();pixelScroll.scrollLeft+=r.left+u*r.width-cx;pixelScroll.scrollTop+=r.top+v*r.height-cy;
 }
 pixelCanvas.onpointerdown=e=>{
- const s=pixelState;if(!s||pixelWorking||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{pixelCanvas.setPointerCapture(e.pointerId);}catch{}pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pixelPointers.size>=2){cancelPixelStroke();pixelGestureBlocked=true;pixelPinch=pinchSnapshot();return;}
- if(pixelGestureBlocked)return;s.pointer=e.pointerId;s.start={x:e.clientX,y:e.clientY,event:e};s.last=null;s.strokeBefore=null;
- // Defer the first touch until movement or release; if a second finger arrives, nothing is painted.
- if(e.pointerType!=='touch')pixelStroke(e);
+ const state=pixelState;if(!state||pixelWorking||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{pixelCanvas.setPointerCapture(e.pointerId);}catch{}pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pixelPointers.size>=2){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;pixelPinch=pinchSnapshot();return;}
+ if(pixelGestureBlocked)return;state.pointer=e.pointerId;state.start={x:e.clientX,y:e.clientY,event:e};state.last=null;state.strokeBefore=null;state.strokeBounds=null;
+ if(e.pointerType==='touch'){pixelTouch={id:e.pointerId,time:performance.now(),x:e.clientX,y:e.clientY,phase:'pending'};}
+ else{pixelTouch=null;pixelStroke(e);}
 };
 pixelCanvas.onpointermove=e=>{
  if(!pixelState||!pixelPointers.has(e.pointerId)||pixelWorking)return;e.preventDefault();pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pixelPointers.size>=2){const [a,b]=pixelPointers.values();if(!pixelPinch)pixelPinch=pinchSnapshot();const p=pixelPinch;if(p)pixelZoomAt(p.zoom*Math.hypot(a.x-b.x,a.y-b.y)/p.dist,p.u,p.v,(a.x+b.x)/2,(a.y+b.y)/2);return;}
- const s=pixelState;if(pixelGestureBlocked||s.pointer!==e.pointerId)return;
- if(!s.strokeBefore&&s.start){if(Math.hypot(e.clientX-s.start.x,e.clientY-s.start.y)<3)return;pixelStroke(s.start.event);}
+ const state=pixelState;if(pixelGestureBlocked||state.pointer!==e.pointerId)return;
+ const gesture=pixelTouch;
+ if(gesture&&gesture.id===e.pointerId){
+  const distance=Math.hypot(e.clientX-state.start.x,e.clientY-state.start.y);
+  if(gesture.phase==='pending'){
+   if(distance<PIXEL_TOUCH_SLOP)return;
+   if(performance.now()-gesture.time<PIXEL_TOUCH_HOLD_MS){gesture.phase='navigate';}
+   else{gesture.phase='brush';pixelStroke(state.start.event);}
+  }
+  if(gesture.phase==='navigate'){pixelScrollBy(gesture.x-e.clientX,gesture.y-e.clientY);gesture.x=e.clientX;gesture.y=e.clientY;return;}
+ }
  pixelStroke(e);
 };
-function pixelEndPointer(e){if(!pixelPointers.has(e.pointerId))return;const s=pixelState;if(s&&s.pointer===e.pointerId){if(e.type==='pointerup'&&!pixelGestureBlocked&&!pixelWorking){if(!s.strokeBefore)pixelStroke(e);pixelCommitStroke();}else cancelPixelStroke();}
- pixelPointers.delete(e.pointerId);if(pixelPointers.size>=2)pixelPinch=pinchSnapshot();else pixelPinch=null;if(!pixelPointers.size)pixelGestureBlocked=false;}
+function pixelEndPointer(e){
+ if(!pixelPointers.has(e.pointerId))return;
+ const state=pixelState;
+ if(state&&state.pointer===e.pointerId){
+  if(e.type==='pointerup'&&!pixelGestureBlocked&&!pixelWorking&&(!pixelTouch||pixelTouch.phase==='brush'))pixelCommitStroke();
+  else cancelPixelStroke();
+ }
+ if(pixelTouch?.id===e.pointerId)pixelTouch=null;
+ pixelPointers.delete(e.pointerId);if(pixelPointers.size>=2)pixelPinch=pinchSnapshot();else pixelPinch=null;if(!pixelPointers.size)pixelGestureBlocked=false;
+}
 pixelCanvas.onpointerup=pixelCanvas.onpointercancel=pixelCanvas.onlostpointercapture=pixelEndPointer;
+// Cancel a pending stroke if another finger lands outside the canvas during a page gesture.
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&pixelPointers.size&&!pixelPointers.has(e.pointerId)&&e.target!==pixelCanvas){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;}},true);
 pixelCanvas.oncontextmenu=e=>e.preventDefault();
 // Desktop trackpad pinch/wheel equivalent; ordinary wheel can scroll the editing zone.
-pixelScroll.addEventListener('wheel',e=>{if(!pixelState||pixelWorking)return;e.preventDefault();if(e.ctrlKey||e.metaKey){const r=pixelCanvas.getBoundingClientRect();pixelZoomAt(pixelState.zoom*Math.exp(-e.deltaY*.008),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX,e.clientY);}else{pixelScroll.scrollTop+=e.deltaY;pixelScroll.scrollLeft+=e.deltaX;}},{passive:false});
+pixelScroll.addEventListener('wheel',e=>{if(!pixelState||pixelWorking)return;e.preventDefault();if(pixelPointers.size){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;}if(e.ctrlKey||e.metaKey){const r=pixelCanvas.getBoundingClientRect();pixelZoomAt(pixelState.zoom*Math.exp(-e.deltaY*.008),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX,e.clientY);}else pixelScrollBy(e.deltaX,e.deltaY);},{passive:false});
 function pixelHistory(from,to){const s=pixelState;if(!s||pixelWorking||!s[from].length)return;cancelPixelStroke();pixelPush(s[to],pixelAlpha(s));applyPixelAlpha(s,s[from].pop());s.dirty=true;pixelHistoryButtons();}
 q('[data-pixel-undo]').onclick=()=>pixelHistory('undo','redo');q('[data-pixel-redo]').onclick=()=>pixelHistory('redo','undo');
 q('[data-pixel-reset]').onclick=async()=>{const s=pixelState;if(!s||pixelWorking)return;cancelPixelStroke();const version=session;pixelLock(true);q('[data-mode]').disabled=true;try{const before=pixelAlpha(s),obj=await pixelBitmap(s.cut.initialBlob);try{if(pixelState!==s||version!==session)return;const x=s.work.getContext('2d');x.clearRect(0,0,s.work.width,s.work.height);x.drawImage(obj.image,0,0);pixelPush(s.undo,before);s.redo.length=0;s.dirty=true;pixelRender();}finally{obj.release();}}catch(e){if(version===session)q('[data-pixel-status]').textContent=e.message;}finally{if(version===session&&pixelDrafts){pixelLock(false);q('[data-mode]').disabled=false;}}};
