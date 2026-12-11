@@ -10507,8 +10507,8 @@ async function openPixel(key){
 q('[data-pixel-open]').onclick=()=>{
  if(pixelWorking||editing)return;
  const sel=q('[data-pixel-select]');sel.replaceChildren();
- for(const [k,l] of visibleLayers()){if(!l.cut.originalBlob)continue;const o=document.createElement('option');o.value=k;o.textContent=({main:'Finish Line Photo',background:'Background Photo',action:'Action Photo'})[k];sel.append(o);}
- if(!sel.options.length)return;pixelDrafts=new Map();pixelSelected=[...sel.options].some(o=>o.value===active)?active:sel.value;sel.value=pixelSelected;void openPixel(pixelSelected);
+ for(const [k,l] of visibleLayers().sort((a,b)=>slots.indexOf(a[0])-slots.indexOf(b[0]))){if(!l.cut.originalBlob)continue;const o=document.createElement('option');o.value=k;o.textContent=({main:'Finish Line Photo',background:'Background Photo',action:'Action Photo'})[k];sel.append(o);}
+ if(!sel.options.length)return;pixelDrafts=new Map();pixelSelected=[...sel.options].some(o=>o.value==='main')?'main':sel.value;sel.value=pixelSelected;void openPixel(pixelSelected);
 };
 q('[data-pixel-select]').onchange=()=>{if(!pixelWorking)void openPixel(q('[data-pixel-select]').value);};
 function pixelMode(mode){if(pixelState)pixelState.mode=mode;for(const m of ['erase','restore'])q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));}
