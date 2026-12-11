@@ -63,7 +63,8 @@
     "categoryColor": "#058F61",
     "categoryTextColor": "#FFFFFF",
     "watermarkLandscape": "2026 Hi-Precision Landscape.png",
-    "watermarkPortrait": "2026 Hi-Precision Portrait.png"
+    "watermarkPortrait": "2026 Hi-Precision Portrait.png",
+    "certificate": "2026 Hi-Precision Run for Your Life.json"
   },
   {
     "nameP": "Lactacyd Women's Run PH",
@@ -2416,7 +2417,9 @@
       "1KM Dog": "2026 Run BGC 1KM Dog.gpx",
       "5KM": "2026 Run BGC 5KM.gpx",
       "16KM": "2026 Run BGC 16KM.gpx"
-    }
+    },
+    "certificate": "2026 Run BGC.json",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "HELLO KITTY RUN",
