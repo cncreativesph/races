@@ -8608,7 +8608,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <input type="file" accept="image/*" data-file="main" aria-label="Upload finish line photo" hidden><button type="button" data-choose="main">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="main" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="background" hidden>
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Full-body and close-up photos are welcome. Longer photos are automatically cropped to knee level.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Full-body and close-up photos are welcome.</small></div></div>
 <input type="file" accept="image/*" data-file="background" disabled aria-label="Upload background photo" hidden><button type="button" data-choose="background">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-background-original hidden>Use photo without background removal</button><button type="button" data-remove="background" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="action" hidden>
@@ -8661,7 +8661,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 </style>
 <dialog id="pixhero-face-picker" aria-labelledby="pixhero-face-picker-heading">
 <h3 id="pixhero-face-picker-heading">Choose Your Runner</h3>
-<p>Tap a face to select a runner. The yellow outline shows the body that will be cut out.</p>
+<p data-face-instructions>Tap a face to select a runner. The yellow outline shows the body that will be cut out.</p>
 <div class="face-overview-scroll"><div class="face-overview" data-face-overview></div></div>
 <div class="face-options" data-face-options role="group" aria-label="Detected faces"></div>
 <p data-face-mask-status role="status" aria-live="polite"></p><div class="face-actions"><button type="button" data-face-cancel>Cancel</button><button type="button" data-face-confirm>Cut Out Selected Person</button></div>
@@ -8841,7 +8841,7 @@ function distinctFaces(faces,w,h){
   const b=f?.boundingBox||f;if(!b)continue;
   const x=b.x??b.originX,y=b.y??b.originY,bw=b.width,bh=b.height;
   const confidence=f?.categories?.[0]?.score??1;
-  if(![x,y,bw,bh,confidence].every(Number.isFinite)||confidence<.5||bw<7||bh<7||x+bw<=0||y+bh<=0||x>=w||y>=h)continue;
+  if(![x,y,bw,bh,confidence].every(Number.isFinite)||confidence<.35||bw<5||bh<5||x+bw<=0||y+bh<=0||x>=w||y>=h)continue;
   valid.push({x,y,w:bw,h:bh});
  }
  valid.sort((a,b)=>b.w*b.h-a.w*a.h);
@@ -8886,7 +8886,7 @@ function paintSubjectOutline(ctx,mask,W,H){
   const confidence=(values[iy*mw+ix]*(1-a)+values[iy*mw+rx]*a)*(1-b)+(values[by*mw+ix]*(1-a)+values[by*mw+rx]*a)*b;
   solid[y*W+x]=confidence>=.57?1:0;
  }
- const overlay=ctx.createImageData(W,H),data=overlay.data,r=Math.max(2,Math.round(Math.min(W,H)*.009));
+ const overlay=ctx.createImageData(W,H),data=overlay.data,r=Math.max(3,Math.round(Math.min(W,H)*.012));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x;if(solid[i]&&x>0&&x<W-1&&y>0&&y<H-1)continue;
   let near=!!solid[i];
@@ -8900,9 +8900,13 @@ function paintSubjectOutline(ctx,mask,W,H){
  try{layer.getContext('2d').putImageData(overlay,0,0);ctx.drawImage(layer,0,0);}finally{releaseCanvas(layer);}
  return solid;
 }
-async function chooseSubjectFace(image,faces,job,suggested,loadMask){
+async function chooseSubjectFace(image,faces,job,suggested,loadMask,reviewFullBody=false){
  if(job.cancelled)throw Error('Cancelled');
  const picker=document.getElementById('pixhero-face-picker'),overview=picker.querySelector('[data-face-overview]'),options=picker.querySelector('[data-face-options]'),confirm=picker.querySelector('[data-face-confirm]'),cancel=picker.querySelector('[data-face-cancel]'),notice=picker.querySelector('[data-face-mask-status]');
+ const title=picker.querySelector('h3'),instructions=picker.querySelector('[data-face-instructions]');
+ title.textContent=reviewFullBody?'Review Your Cutout':'Choose Your Runner';
+ instructions.textContent=reviewFullBody?'The AI could not verify both shoes. Confirm only if the entire runner, head and both shoes are visible inside the yellow outline.':'Tap a face to select a runner. The yellow outline shows the body that will be cut out.';
+ confirm.textContent=reviewFullBody?'Confirm Full-Body Photo':'Cut Out Selected Person';
  const {width:w,height:h}=sourceSize(image),scale=Math.min(1,Math.min(420,Math.max(180,window.innerWidth-68))/w,Math.min(390,Math.max(170,window.innerHeight*.47))/h);
  const preview=document.createElement('canvas');preview.width=Math.max(1,Math.round(w*scale));preview.height=Math.max(1,Math.round(h*scale));
  overview.style.width=preview.width+'px';overview.replaceChildren(preview);options.replaceChildren();
@@ -8928,7 +8932,7 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask){
     if(!found)throw Error('Could not isolate this runner.');
     px.drawImage(image,0,0,preview.width,preview.height);
     paintSubjectOutline(px,found.mask,preview.width,preview.height);
-    selection=found;confirm.disabled=false;notice.textContent='Yellow outline: selected runner.';
+    selection=found;confirm.disabled=false;notice.textContent=reviewFullBody?'Check the yellow outline carefully before confirming.':'Yellow outline: selected runner.';
    }catch(e){if(!done&&token===revision&&!request.cancelled){notice.textContent='Could not outline this runner. Select another face or try a clearer photo.';selected=-1;}}
    finally{if(child===request)child=null;}
   });
@@ -8968,6 +8972,8 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask){
 }
 async function chooseDetectedFaces(faces,sample,image,job){
  const boxes=distinctFaces(faces,sample.width,sample.height).map(b=>normalizedFace(b,sample.width,sample.height)).filter(b=>b.w>0&&b.h>0).slice(0,10);
+ const native=job.nativeFaceBox;
+ if(native&&!boxes.some(b=>Math.hypot(b.x+b.w/2-native.x-native.w/2,b.y+b.h/2-native.y-native.h/2)<Math.max(b.w,b.h,native.w,native.h)*.55)&&boxes.length<10)boxes.push(native);
  if(!boxes.length)return null;
  let suggested=0;try{suggested=recommendedFace(boxes,sample);}catch{}
  if(boxes.length===1)return boxes[0];
@@ -8978,7 +8984,7 @@ async function chooseDetectedFaces(faces,sample,image,job){
 // MediaPipe Tasks Vision runtime. The short-range face-only model is small,
 // has no segmentation masks, and is released BEFORE pose analysis begins.
 async function inspectFacesForSelection(image,job){
- const {width:w,height:h}=sourceSize(image),scale=Math.min(1,(certificateMobile?384:480)/Math.max(w,h));let sample,detector,nativeResult=null;
+ const {width:w,height:h}=sourceSize(image),scale=Math.min(1,(certificateMobile?512:640)/Math.max(w,h));let sample,detector,nativeResult=null;
  try{
   sample=document.createElement('canvas');sample.width=Math.max(1,Math.round(w*scale));sample.height=Math.max(1,Math.round(h*scale));
   const ctx=sample.getContext('2d');if(!ctx)throw Error(FACE_CHECK_UNAVAILABLE);
@@ -8987,7 +8993,8 @@ async function inspectFacesForSelection(image,job){
    try{const nativeDetector=new window.FaceDetector({fastMode:true,maxDetectedFaces:10});const results=await boundedAsync(()=>nativeDetector.detect(sample),650,'Photo precheck timed out',job);if(Array.isArray(results))nativeResult=results;}catch(e){if(job.cancelled)throw e;}
    if(nativeResult){
     job.faceBox=await chooseDetectedFaces(nativeResult,sample,image,job);
-    if(job.faceBox||job.slot!=='background'){job.faceChecked=true;return;}
+    if(job.detectedFaces?.length>1){job.faceChecked=true;return;}
+    job.nativeFaceBox=job.faceBox;
    }
   }
   // Prefer the cancellable worker for the face-only check as well.
@@ -9004,7 +9011,7 @@ async function inspectFacesForSelection(image,job){
    detector=await boundedAsync(async()=>{
     const {vision,FaceDetector}=await getVisionRuntime();
     if(!FaceDetector)throw Error(FACE_CHECK_UNAVAILABLE);
-    return FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.5,minSuppressionThreshold:.3});
+    return FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.35,minSuppressionThreshold:.3});
    },certificateMobile?12000:25000,FACE_CHECK_UNAVAILABLE,job,closeLiteModel);
   }catch(e){if(job.cancelled)throw e;job.faceChecked=true;return;}
   job.phase?.('Checking faces…');await yieldUI();if(job.cancelled)throw Error('Cancelled');
@@ -9440,7 +9447,7 @@ function getVisionRuntime(){
 }
 let compatibilityPose=null,compatibilityPoseCount=0;
 function releaseCompatibilityPose(){if(compatibilityPose)closeLiteModel(compatibilityPose);compatibilityPose=null;compatibilityPoseCount=0;}
-function requestedPoseCount(job){return job?.targetedPose?1:certificateMobile&&job?.faceBox&&!job?.selectedFace&&!(job?.detectedFaces?.length>1)?1:2;}
+function requestedPoseCount(job){return job?.targetedPose?1:2;}
 async function getModel(job){
  const {vision,PoseLandmarker}=await getVisionRuntime();
  return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:requestedPoseCount(job),outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
@@ -9477,7 +9484,7 @@ function getAnalysisWorker(){
   try{
    const {vision,FaceDetector,PoseLandmarker}=await getRuntime();
    if(faceOnly){
-    if(!faceModel)faceModel=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.5,minSuppressionThreshold:.3});
+    if(!faceModel)faceModel=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.35,minSuppressionThreshold:.3});
    }else{
     if(!poseModel){
      poseModel=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
@@ -9507,7 +9514,7 @@ async function detectInWorker(source,job,faceOnly=false){
  let worker;
  try{worker=getAnalysisWorker();}catch(e){bitmap.close();e.workerStartup=true;throw e;}
  const id=++analysisRequestId;
- const numPoses=job.targetedPose?1:job.selectedFace?2:certificateMobile&&job.faceBox&&!(job.detectedFaces?.length>1)?1:2;
+ const numPoses=requestedPoseCount(job);
  return new Promise((resolve,reject)=>{
   let timer,done=false,inferenceStarted=false;
   const finish=(error,value)=>{
@@ -9560,7 +9567,14 @@ function poseFaceBox(points,mask){
 function matchSelectedPose(face,poses,masks,ranked,detectedFaces=[]){
  let nearest=null,best=Infinity;
  for(const {i} of ranked){
-  const b=poseFaceBox(poses[i],masks[i]);if(!b)continue;
+  const mask=masks[i],b=poseFaceBox(poses[i],mask);
+  if(!b){
+   if(!mask?.width||!mask.height)continue;
+   const data=mask.getAsFloat32Array(),r=Math.max(1,Math.round(Math.min(mask.width,mask.height)*.012));
+   const support=f=>landmarkMaskSupport({x:f.x+f.w/2,y:f.y+f.h/2},data,mask.width,mask.height,r);
+   if(support(face)&&!detectedFaces.some(other=>other!==face&&support(other))&&best>.9){nearest=i;best=.9;}
+   continue;
+  }
   const dx=Math.abs(face.x+face.w/2-b.x-b.w/2)/Math.max(.018,face.w,b.w);
   const dy=Math.abs(face.y+face.h/2-b.y-b.h/2)/Math.max(.018,face.h,b.h);
   // Reject unmatched persons rather than silently returning the wrong runner.
@@ -9664,6 +9678,16 @@ function resolveSubjectHead(points,values,W,H,face){
   const bw=Math.max(.012,x1-x0),bh=Math.max(.015,y1-y0);
   box={left:x0-bw*.35,right:x1+bw*.35,top:y0-bh*1.2,bottom:y1+bh*.65};
  }
+ if(!box){
+  const shoulders=[points[11],points[12]].filter(p=>p&&Math.min(p.visibility??1,p.presence??1)>.15&&supported(p));
+  if(shoulders.length){
+   const x=shoulders.reduce((a,p)=>a+p.x,0)/shoulders.length,y=shoulders.reduce((a,p)=>a+p.y,0)/shoulders.length;
+   const half=Math.max(.025,shoulders.length>1?Math.abs(shoulders[0].x-shoulders[1].x)*.45:.06);
+   let minY=H,maxY=-1,minX=W,maxX=-1;
+   for(let j=0;j<Math.floor(y*H);j++)for(let k=Math.max(0,Math.floor((x-half)*W));k<=Math.min(W-1,Math.ceil((x+half)*W));k++)if(values[j*W+k]>.55){minY=Math.min(minY,j);maxY=Math.max(maxY,j);minX=Math.min(minX,k);maxX=Math.max(maxX,k);}
+   if(maxY>minY&&maxX>minX)box={left:minX/W,right:(maxX+1)/W,top:minY/H,bottom:(maxY+1)/H};
+  }
+ }
  if(!box)return null;
  for(const k of ['left','right','top','bottom'])box[k]=clamp(box[k],0,1);
  if(box.right<=box.left||box.bottom<=box.top)return null;
@@ -9683,6 +9707,16 @@ function fullBody(points,head,values,W,H){
  if(feet.some(p=>p.y>=.995||p.x<=.003||p.x>=.997))return false;
  const headX=clamp(Math.round(head.cx*(W-1)),0,W-1),hr=Math.max(r,Math.ceil((head.right-head.left)*W*.35));
  for(let x=Math.max(0,headX-hr);x<=Math.min(W-1,headX+hr);x++)if(values[x]>.70)return false;
+ return true;
+}
+function canReviewFullBody(head,values,W,H){
+ if(!head||!values||W<2||H<2)return false;
+ let top=H,bottom=-1,left=W,right=-1,count=0;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(values[y*W+x]>.55){top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x);count++;}
+ const headHeight=Math.max(2,(head.bottom-head.top)*H);
+ if(count<8||bottom-top<headHeight*2.6||right<=left)return false;
+ // A mask that exits the bottom or top frame is not a complete body.
+ if(top<1||bottom>=H-1)return false;
  return true;
 }
 // Check the dominant runner relative to the original image, before any
@@ -10036,7 +10070,7 @@ try{
      const started=performance.now();
      try{res=model.detect(small||source);}
      catch(error){releaseCompatibilityPose();model=null;console.warn('[PixHero] Compatibility inference failed:',error.message);throw Error('Photo analysis could not process this image. Please try again.');}
-     if(performance.now()-started>=PHOTO_ANALYSIS_TIMEOUT){releaseCompatibilityPose();model=null;throw Error(PHOTO_TIMEOUT_MESSAGE);}
+     if(performance.now()-started>=PHOTO_ANALYSIS_TIMEOUT){analysisJob.compatSlow=true;job.compatSlow=true;}
     }finally{releaseCanvas(small);}
    }
    analysisJob.phase?.('Preparing photo…');await yieldUI();if(analysisJob.cancelled)throw Error('Cancelled');
@@ -10047,7 +10081,30 @@ try{
    const poses=restored.poses;releasePose();
    return {poses,masks:detached,ranked,ratio};
   }
-  let result=await analyze(initial),chosen=null,prepared=null;
+  let result=null,chosen=null,prepared=null;
+  const knownFaces=job.detectedFaces||[];
+  async function selectRunner(choices,seed){
+   const cache=new Map();
+   return chooseSubjectFace(image,choices,job,Math.min(choices.length-1,job.suggestedFace||0),async(face,request)=>{
+    if(cache.has(face))return cache.get(face);
+    let candidate=seed,index=candidate?(face.i??matchSelectedPose(face,candidate.poses,candidate.masks,candidate.ranked,choices)):null;
+    if(index==null){
+     try{candidate=await analyze(targetedSubjectFrame(face,choices,w,h),true,request);}
+     finally{releasePose();}
+     index=matchSelectedPose(face,candidate.poses,candidate.masks,candidate.ranked,choices);
+    }
+    if(index==null||request.cancelled)return null;
+    const cleaned=await prepareSubjectMask(image,candidate,index,request);
+    if(!cleaned||request.cancelled)return null;
+    const selected={result:candidate,index,mask:cleaned};if(cache.size>=3)cache.delete(cache.keys().next().value);cache.set(face,selected);return selected;
+   });
+  }
+  if(knownFaces.length>1){
+   const selected=await selectRunner(knownFaces,null);
+   job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
+   job.phase?.('Preparing photo…');
+  }else{
+   result=await analyze(initial);
   function usableFullBody(candidate){
     return candidate.ranked.some(({i})=>{
       const m=candidate.masks[i],p=candidate.poses[i];
@@ -10060,7 +10117,7 @@ try{
   // A wide frame can hide shoes from the model even when the photo shows
   // them. Retry once around a known subject, retaining the bottom edge.
   const needsCloserPass=!result.ranked.length||(strict&&result.ranked.length===1&&!usableFullBody(result));
-  if(needsCloserPass&&!(job.detectedFaces?.length>1)){
+  if(needsCloserPass&&!job.compatSlow&&!(job.detectedFaces?.length>1)){
     const i=result.ranked[0]?.i;
     const face=job.faceBox||(i!==undefined?poseFaceBox(result.poses[i],result.masks[i]):null);
     if(face){
@@ -10076,29 +10133,25 @@ try{
       }
     }
   }
-  let choices=job.detectedFaces||[];
-  if(choices.length<2&&result.ranked.length>1)choices=result.ranked.map(({i})=>{const b=poseFaceBox(result.poses[i],result.masks[i]);return b?{...b,i}:null;}).filter(Boolean);
-  if(choices.length>1){
-   const initialResult=result;
-   const selected=await chooseSubjectFace(image,choices,job,job.suggestedFace||0,async(face,request)=>{
-    let candidate=initialResult,index=face.i??matchSelectedPose(face,candidate.poses,candidate.masks,candidate.ranked,choices);
-    if(index==null){
-     try{candidate=await analyze(targetedSubjectFrame(face,choices,w,h),true,request);}
-     finally{releasePose();}
-     index=matchSelectedPose(face,candidate.poses,candidate.masks,candidate.ranked,choices);
-    }
-    if(index==null||request.cancelled)return null;
-    const cleaned=await prepareSubjectMask(image,candidate,index,request);
-    if(!cleaned)return null;
-    return {result:candidate,index,mask:cleaned};
-   });
-   job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
-   job.phase?.('Preparing photo…');
+
+   const choices=result.ranked.length>1?result.ranked.map(({i})=>{const b=poseFaceBox(result.poses[i],result.masks[i]);return b?{...b,i}:null;}).filter(Boolean):[];
+   if(choices.length>1){
+    const selected=await selectRunner(choices,result);
+    job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
+    job.phase?.('Preparing photo…');
+   }
   }
   if(chosen==null)chosen=result.ranked[0]?.i;
   if(chosen==null)throw Error(strict?'Please choose a clear, full-body finish line photo.':'Use another photo with one clearly visible runner.');
   const {poses,masks}=result;ratio=result.ratio;
-  const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=resolveSubjectHead(poses[chosen],values,mw,mh,job.selectedFace||job.faceBox);if(!head)throw Error(strict?'Photo 1 needs a clear full-body photo showing your head and both shoes. For close-up portraits, use Photo 2.':'Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head,values,mw,mh))throw Error('Photo 1 requires a full-body finish line photo with your head and both shoes visible. Use Photo 2 for close-up portraits.');if(ENABLE_RUNNER_SIZE_VALIDATION)requireRunnerProportion(job.slot,values,mw,mh,w,h);
+  const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=resolveSubjectHead(poses[chosen],values,mw,mh,job.selectedFace||job.faceBox);if(!head)throw Error(strict?'Photo 1 needs a clear full-body photo showing your head and both shoes. For close-up portraits, use Photo 2.':'Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head,values,mw,mh)){
+ if(!canReviewFullBody(head,values,mw,mh))throw Error('Photo 1 requires a full-body finish line photo with your head and both shoes visible. Use Photo 2 for close-up portraits.');
+ prepared=prepared||await prepareSubjectMask(image,result,chosen,job);
+ if(!prepared)throw Error('Could not isolate the runner. Please choose another photo.');
+ const face=job.selectedFace||job.faceBox||poseFaceBox(poses[chosen],mask)||{x:head.left,y:head.top,w:head.right-head.left,h:head.bottom-head.top};
+ await chooseSubjectFace(image,[face],job,0,async()=>({result,index:chosen,mask:prepared}),true);
+ job.phase?.('Preparing photo…');
+}if(ENABLE_RUNNER_SIZE_VALIDATION)requireRunnerProportion(job.slot,values,mw,mh,w,h);
 // Photo 2 accepts both full-body and partial-body shots. Preserve a shorter
 // portrait and automatically trim longer shots to the selected runner's knees.
 const cropBottom=job.slot==='background'?backgroundCropBottom(poses[chosen],values,mw,mh):1;
