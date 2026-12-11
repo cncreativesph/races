@@ -8689,10 +8689,8 @@ const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 // are compressed, and all large canvas/model operations are serialized.
 const PREVIEW_EDGE=900, CUTOUT_PREVIEW_EDGE=1000;
 const PHOTO_ANALYSIS_TIMEOUT=3000, PHOTO_STARTUP_TIMEOUT=45000, PHOTO_PREPARE_TIMEOUT=15000;
-const IOS_POSE_STARTUP_TIMEOUT=15000;
-function useInitialPoseCheck(slot){
-  return ios&&(slot==='main'||slot==='background')&&!!(window.Worker&&window.OffscreenCanvas&&window.createImageBitmap)&&!workerStartupUnavailable;
-}
+// A worker remains cancellable while the phone finishes model inference.
+function workerPoseBudget(){return certificateMobile?7000:PHOTO_ANALYSIS_TIMEOUT;}
 const PHOTO_TIMEOUT_MESSAGE='Photo processing took too long. Please choose another runner photo.';
 const certificateMobile=ios||/Android|Mobile/i.test(navigator.userAgent);
 const uploadLimits={edge:certificateMobile?3600:4000,pixels:certificateMobile?6000000:8000000,nativePixels:certificateMobile?40000000:65000000,fallbackPixels:certificateMobile?24000000:40000000};
@@ -9460,8 +9458,7 @@ async function detectInWorker(source,job,faceOnly=false){
  }catch(e){self.postMessage({error:String(e)});}finally{res?.close?.();model?.close?.();}};
  `;
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let worker;
- try{return await new Promise((resolve,reject)=>{let timer,done=false,inferenceStarted=false;const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(error&&inferenceStarted)error.noFallback=true;if(job.stop===stop)job.stop=null;error?reject(error):resolve(value);};const stop=()=>finish(Error('Cancelled'));try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=stop;worker.onmessage=e=>{const v=e.data;if(v.phase==='detecting'){inferenceStarted=true;clearTimeout(timer);job.phase?.(faceOnly?'Checking faces…':'Removing background…');timer=setTimeout(()=>{const error=Error(PHOTO_TIMEOUT_MESSAGE);error.timedOut=true;finish(error);},!faceOnly&&certificateMobile&&(job.slot==='background'||job.selectedFace||job.detectedFaces?.length>1)?7000:PHOTO_ANALYSIS_TIMEOUT);return;}if(v.error)finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':v.error));else if(faceOnly){if(Array.isArray(v.faces))finish(null,{faces:v.faces});else finish(Error('Could not check photo. Please choose another photo.'));}else if(!Array.isArray(v.landmarks)||!Array.isArray(v.masks))finish(Error('Could not process this photo. Please choose another race photo.'));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':'Worker analysis unavailable'));const fastFirstPose=!faceOnly&&job.initialPoseCheck&&!job.targetedPose;
- timer=setTimeout(()=>{const error=Error(fastFirstPose?'Photo analysis could not start. Check your connection and try again.':'Photo analysis took too long. Please choose a smaller or clearer photo.');error.timedOut=true;finish(error);},fastFirstPose?IOS_POSE_STARTUP_TIMEOUT:faceOnly&&certificateMobile?12000:PHOTO_STARTUP_TIMEOUT);try{worker.postMessage(bitmap,[bitmap]);}catch(e){bitmap.close();finish(e);}});}finally{URL.revokeObjectURL(url);}
+ try{return await new Promise((resolve,reject)=>{let timer,done=false,inferenceStarted=false;const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(error&&inferenceStarted)error.noFallback=true;if(job.stop===stop)job.stop=null;error?reject(error):resolve(value);};const stop=()=>finish(Error('Cancelled'));try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=stop;worker.onmessage=e=>{const v=e.data;if(v.phase==='detecting'){inferenceStarted=true;clearTimeout(timer);job.phase?.(faceOnly?'Checking faces…':'Removing background…');timer=setTimeout(()=>{const error=Error(faceOnly?'Face detection exceeded its time limit.':'Background removal exceeded its time limit. Please try again.');error.timedOut=true;finish(error);},faceOnly?PHOTO_ANALYSIS_TIMEOUT:workerPoseBudget());return;}if(v.error)finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':v.error));else if(faceOnly){if(Array.isArray(v.faces))finish(null,{faces:v.faces});else finish(Error('Could not check photo. Please choose another photo.'));}else if(!Array.isArray(v.landmarks)||!Array.isArray(v.masks))finish(Error('Could not process this photo. Please choose another race photo.'));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':'Worker analysis unavailable'));timer=setTimeout(()=>{const error=Error('Photo analysis could not start. Check your connection and try again.');error.timedOut=true;finish(error);},faceOnly&&certificateMobile?12000:PHOTO_STARTUP_TIMEOUT);try{worker.postMessage(bitmap,[bitmap]);}catch(e){bitmap.close();finish(e);}});}finally{URL.revokeObjectURL(url);}
 }
 function poseFaceBox(points,mask){
  // Reliable landmark face centers are preferred; a silhouette estimate
@@ -9594,7 +9591,7 @@ function resolveSubjectHead(points,values,W,H,face){
 function fullBody(points,head,values,W,H){
  if(!head||head.top<=.001)return false;
  const r=Math.max(2,Math.round(Math.min(W,H)*.018));
- const ok=(i,t=.18)=>{const p=points[i];return !!p&&Math.min(p.visibility??1,p.presence??1)>=t&&landmarkMaskSupport(p,values,W,H,r);};
+ const ok=(i,t=.18)=>{const p=points[i];return !!p&&Math.min(p.visibility??1,p.presence??1)>=t&&landmarkMaskSupport(p,values,W,H,i>=27?Math.max(r,Math.round(Math.min(W,H)*.032)):r);};
  // A missing predicted joint is not a reason to reject a visible body.
  // Both shoes must nevertheless be visible, as required for Photo 1.
  if(![11,12].some(i=>ok(i))||![23,24].some(i=>ok(i))||![25,26].some(i=>ok(i)))return false;
@@ -9963,16 +9960,17 @@ try{
   // A wide frame can hide shoes from the model even when the photo shows
   // them. Retry once around a known subject, retaining the bottom edge.
   const needsCloserPass=!result.ranked.length||(strict&&result.ranked.length===1&&!usableFullBody(result));
-  if(needsCloserPass&&job.initialPoseCheck){
-    await inspectFacesForSelection(image,job);
-    if(job.cancelled)throw Error('Cancelled');
-  }
   if(needsCloserPass&&!(job.detectedFaces?.length>1)){
     const i=result.ranked[0]?.i;
     const face=job.faceBox||(i!==undefined?poseFaceBox(result.poses[i],result.masks[i]):null);
     if(face){
-      const frame=targetedSubjectFrame(face,[face],w,h);
-      if(frame.width*frame.height < initial.width*initial.height*.90){
+      // Preserve the entire width and bottom for a full-body photo, so a
+      // raised hand or an outward shoe is never cut by a face-based crop.
+      const target=targetedSubjectFrame(face,[face],w,h);
+      const top=Math.min(Math.max(0,Math.floor((face.y-face.h*1.55)*h)),Math.floor(h*.42));
+      const wide={x:0,y:top,width:w,height:h-top};
+      const frame=strict?wide:(wide.height<initial.height*.90?wide:target);
+      if(frame.width*frame.height < initial.width*initial.height*.96){
         const retry=await analyze(frame,true);
         if(retry.ranked.length&&(!result.ranked.length||!strict||usableFullBody(retry)))result=retry;
       }
@@ -10063,11 +10061,11 @@ for(const k of slots){
   clearTimeout(job.watchdog);msg.textContent=message;
   if(message==='Choose your runner…')return; // User interaction is not subject to an inference timeout.
   const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…',opening=message==='Opening photo…';
-  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:certificateMobile&&(job.slot==='background'||job.selectedFace||job.detectedFaces?.length>1)&&message==='Removing background…'?8000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
+  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:message==='Removing background…'?workerPoseBudget()+1000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;if(k==='background'&&job.canUseOriginal&&!useOriginal)setBackgroundFallback(file);},limit);
  };
  job.phase('Checking photo…');
- try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;job.phase('Opening photo…');opened=await loadUploadImage(file,job);if(!current())return null;job.phase('Checking photo…');const checkStarted=performance.now();rejectInterfaceScreenshot(opened.image);if(performance.now()-checkStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);if(!current())return null;if(useOriginal){job.phase('Preparing photo…');return await prepareOriginalBackground(opened.image,job);}job.canUseOriginal=k==='background';job.initialPoseCheck=useInitialPoseCheck(k);if(!job.initialPoseCheck){job.phase('Checking faces…');await inspectFacesForSelection(opened.image,job);if(!job.faceChecked)throw Error(FACE_CHECK_UNAVAILABLE);}if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;job.accepted=true;msg.textContent=useOriginal?'Photo accepted without background removal.':'Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';if(k==='background'&&job.canUseOriginal&&!useOriginal&&!/cancel/i.test(e.message||''))setBackgroundFallback(file);}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(job.accepted&&layers.main&&layers.background)optimizePhotos(true);sync();}}};
+ try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;job.phase('Opening photo…');opened=await loadUploadImage(file,job);if(!current())return null;job.phase('Checking photo…');const checkStarted=performance.now();rejectInterfaceScreenshot(opened.image);if(performance.now()-checkStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);if(!current())return null;if(useOriginal){job.phase('Preparing photo…');return await prepareOriginalBackground(opened.image,job);}job.canUseOriginal=k==='background';job.phase('Checking faces…');await inspectFacesForSelection(opened.image,job);if(!job.faceChecked)throw Error(FACE_CHECK_UNAVAILABLE);if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;job.accepted=true;msg.textContent=useOriginal?'Photo accepted without background removal.':'Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';if(k==='background'&&job.canUseOriginal&&!useOriginal&&!/cancel/i.test(e.message||''))setBackgroundFallback(file);}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(job.accepted&&layers.main&&layers.background)optimizePhotos(true);sync();}}};
  f.onchange=()=>{const file=f.files?.[0];f.value='';if(file)void uploadPhoto(file);};
  if(k==='background')q('[data-background-original]').onclick=()=>{if(!busy&&d.open&&layers.main&&backgroundFallback)void uploadPhoto(backgroundFallback,true);};
  q('[data-remove="'+k+'"]').onclick=()=>{if(k==='main'||k==='background')setBackgroundFallback(null);if(uploadJob&&(uploadJob.slot===k||k==='main'||(k==='background'&&uploadJob.slot==='action')))cancelUpload();const before={...layers};delete layers[k];if(k==='main'){for(const t of ['duplicate','background','action'])delete layers[t];for(const t of slots){q('[data-shot="'+t+'"] [data-status]').textContent='';q('[data-shot="'+t+'"] [data-error]').textContent='';}}else if(k==='background'){delete layers.action;q('[data-shot="action"] [data-status]').textContent='';q('[data-shot="action"] [data-error]').textContent='';}releaseUnusedCuts(before,layers);msg.textContent='';err.textContent='';sync();};
