@@ -8515,7 +8515,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #certificate-editor .cert-style-field select{display:block;position:relative}
 #certificate-editor .cert-style-field .cert-ring{z-index:1;pointer-events:none}
 #certificate-editor .cert-style-field:focus-within .cert-ring{opacity:.75}
-#certificate-editor [data-mode-beta]{font-size:11px;line-height:1.5;color:#fca5a5;margin:0}
+#certificate-editor [data-mode-beta]{font-size:11px;line-height:1.6;color:var(--text-secondary,#A8A8A8);margin:0}
+#certificate-editor .cert-beta-badge{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:5px;background:rgba(167,139,250,.15);color:#c4b5fd;font-size:9px;font-weight:700;letter-spacing:.35px;vertical-align:1px;line-height:1.5}
 #certificate-editor .cert-ring:before{content:'';position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;background:conic-gradient(transparent 0%,#b69aff 15%,#eee3ff 24%,#b69aff 30%,transparent 45%,transparent 55%,#b69aff 70%,#eee3ff 80%,transparent 90%);transform:translate(-50%,-50%) rotate(0deg)}
 @media(prefers-reduced-motion:no-preference){html #certificate-editor .cert-ring:before{animation:finisher-hint-orbit 3s linear infinite!important}}
 @supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){#certificate-editor .cert-ring{border:2px solid #b69aff;padding:0}#certificate-editor .cert-ring:before{display:none}}
@@ -8618,7 +8619,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div data-feedback role="status"></div><div data-matches></div>
 </form>
 <section data-editor class="cert-stack" hidden>
-<div class="cert-card"><strong data-runner></strong><label for="cert-style-select">Certificate style<span class="cert-style-field"><select id="cert-style-select" data-mode aria-describedby="cert-style-beta"><option value="standard">Standard E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select><span class="cert-ring" aria-hidden="true"></span></span></label><small id="cert-style-beta" data-mode-beta>Personalized E-Certificate is currently in beta. We’re continuously improving this feature, and results may vary.</small></div>
+<div class="cert-card"><strong data-runner></strong><label for="cert-style-select">Certificate style<span class="cert-style-field"><select id="cert-style-select" data-mode aria-describedby="cert-style-beta"><option value="standard">Standard E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select><span class="cert-ring" aria-hidden="true"></span></span></label><small id="cert-style-beta" data-mode-beta><span class="cert-beta-badge">BETA</span> Personalized E-Certificate is ready to try. We’re making it even better.</small></div>
 <div data-photos class="cert-stack">
 <div class="cert-card" data-shot="main">
 <div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a full-body finish line photo with your head and both shoes clearly visible.</small></div></div>
