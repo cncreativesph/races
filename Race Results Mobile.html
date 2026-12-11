@@ -4856,7 +4856,9 @@ for(const el of nodes){
 #finisher-editor .finisher-result-controls[hidden],#finisher-editor .finisher-result-controls [hidden] {display:none!important}
 
 #finisher-editor .finisher-preview-frame .finisher-live-preview {z-index:1;position:relative;max-height:none;touch-action:pan-y}
-#finisher-editor .finisher-photo-download[aria-disabled=true] {opacity:.65;pointer-events:none}
+#finisher-editor .finisher-photo-download[aria-disabled=true], #certificate-editor .finisher-photo-download[aria-disabled=true] {opacity:.55;pointer-events:none;cursor:default}
+#finisher-editor .finisher-save-hint[aria-disabled=true], #certificate-editor .finisher-save-hint[aria-disabled=true] {opacity:.7}
+#finisher-editor .finisher-live-preview {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 #finisher-editor .finisher-photo-item h3 {font-size:12px;font-weight:700;overflow-wrap:anywhere;margin:0}
 #finisher-editor .finisher-photo-item [data-photo-image] {max-height:none;height:auto;object-fit:contain}
 #finisher-editor .finisher-photo-download, #certificate-editor .finisher-photo-download {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900;text-align:center;background:#007aff;color:#fff;text-decoration:none}
@@ -6691,7 +6693,7 @@ function pixHeroEnhanceCutout(image,scale){
    const customizeMap=document.createElement('button');customizeMap.type='button';customizeMap.className='finisher-map-open';customizeMap.textContent='Customize Map';
    const resetResults=document.createElement('button');resetResults.type='button';resetResults.className='finisher-results-reset';resetResults.textContent='Reset Elements';
    const multi=document.createElement('button');multi.type='button';multi.className='finisher-results-multi';multi.textContent='Select Multiple Elements';multi.setAttribute('aria-pressed','false');
-   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Press and hold the photo to save it';
+   const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Press and hold the photo to save it';saveHint.setAttribute('aria-disabled','true');
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
      const compact=isCompactLayout(),adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
@@ -6739,10 +6741,10 @@ function pixHeroEnhanceCutout(image,scale){
      const link=document.createElement('a');
      link.className='finisher-photo-download';
      link.download=photoFilename(index,total);
-     link.textContent='DOWNLOAD';
+     link.textContent='DOWNLOAD';link.setAttribute('aria-disabled','true');
      link.addEventListener('click',event=>{
-       if(activeCrop||resultsEditing()) {event.preventDefault();return;}
-       if(androidDevice&&(previewDirty||!link.hasAttribute('href'))){
+       if(activeCrop||resultsEditing()||previewDirty||link.getAttribute('aria-disabled')==='true') {event.preventDefault();return;}
+       if(androidDevice&&!link.hasAttribute('href')){
          // Export the current adjustments synchronously within the download tap.
          // Never download the previous revision while the background export runs.
          const source=photoCache?.image;
@@ -6768,7 +6770,13 @@ function pixHeroEnhanceCutout(image,scale){
  }
  function setPreviewDirty(dirty){
    previewDirty=dirty;
-   for(const link of gallery.querySelectorAll('.finisher-photo-download'))link.setAttribute('aria-disabled',String(dirty&&!androidDevice));
+   for(const item of gallery.querySelectorAll('[data-photo-index]')){
+     const link=item.querySelector('.finisher-photo-download'),hint=item.querySelector('.finisher-save-hint'),image=item.querySelector('[data-photo-image]'),live=item.querySelector('.finisher-live-preview');
+     if(link){if(dirty)link.removeAttribute('href');link.setAttribute('aria-disabled',String(dirty||!link.hasAttribute('href')));}
+     if(hint)hint.setAttribute('aria-disabled',String(dirty));
+     // While a new PNG is being prepared, only show the non-saveable canvas.
+     if(dirty&&image&&live){image.hidden=true;if(live.width>1&&live.height>1)live.hidden=false;}
+   }
  }
  function paintLive(image,mark,index=0,lockRoute=false){
    const g=cropGeometry(image.naturalWidth,image.naturalHeight),item=previewItem(index,selectedPhotos.length);
@@ -6788,7 +6796,7 @@ function pixHeroEnhanceCutout(image,scale){
    if(!stillCurrent()){if(blob)URL.revokeObjectURL(src);return;}
    const oldUrls=previewUrls;previewUrls=blob?[src]:[];
    // Keep the live canvas visible until the finished PNG is decoded.
-   image.src=imageSrc;image.hidden=item.dataset.adjustResults==='1';
+   image.src=imageSrc;image.hidden=true;
    try{if(typeof image.decode==='function')await image.decode();else if(!image.complete)await new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});});}
    finally{for(const url of oldUrls)URL.revokeObjectURL(url);}
    if(!stillCurrent())return;
@@ -9061,8 +9069,8 @@ async function loadArtwork(name,signal){const r=await fetchAsset(name,signal), u
 function loadImage(src){const i=new Image();const release=()=>{i.onload=i.onerror=null;i.removeAttribute('src');};return boundedAsync(()=>new Promise((resolve,reject)=>{i.onload=()=>{i.onload=i.onerror=null;resolve(i);};i.onerror=()=>reject(Error('Could not open image'));i.src=src;}),20000,'Image loading took too long. Please try again.',null,release,release);}
 function validArtworkPlacement(p){return !!p&&['x','y','width','height'].every(k=>Number.isFinite(p[k]))&&p.width>0&&p.height>0;}
 function validConfig(c){return c&&Number.isInteger(c.width)&&Number.isInteger(c.height)&&c.width>=100&&c.height>=100&&c.width*c.height<=16000000&&typeof c.artwork==='string'&&Array.isArray(c.text)&&c.text.length>0&&c.text.every(t=>Number.isFinite(t.x)&&Number.isFinite(t.y)&&t.size>0&&t.size<300)&&c.photos?.main&&c.photos?.background&&c.photos?.action&&(!c.artworkPlacement||validArtworkPlacement(c.artworkPlacement));}
-q('[data-download]').addEventListener('click',e=>{if(ios||editing||busy||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
-function clearExport(){clearTimeout(exportTimer);exportTimer=null;if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').style.visibility='';q('[data-download]').removeAttribute('href');q('[data-save-hint]').hidden=true;q('[data-save-hint]').style.visibility='';status.classList.remove('cert-save-status-space');}
+q('[data-download]').addEventListener('click',e=>{if(ios||editing||busy||q('[data-download]').getAttribute('aria-disabled')==='true'||!q('[data-download]').hasAttribute('href'))e.preventDefault();});
+function clearExport(){clearTimeout(exportTimer);exportTimer=null;if(certificateDownloadUrl){URL.revokeObjectURL(certificateDownloadUrl);certificateDownloadUrl=null;}exportGeneration++;out.onload=out.onerror=null;out.hidden=true;out.removeAttribute('src');q('[data-download]').hidden=true;q('[data-download]').style.visibility='';q('[data-download]').removeAttribute('href');q('[data-download]').setAttribute('aria-disabled','true');q('[data-save-hint]').setAttribute('aria-disabled','true');q('[data-save-hint]').hidden=true;q('[data-save-hint]').style.visibility='';status.classList.remove('cert-save-status-space');}
 function resultFeedback(message='',copy=''){
   const el=q('[data-feedback]');
   el.dataset.state=copy?'no-results':'';
@@ -9412,8 +9420,8 @@ function draw(target=canvas){
 }
 function reserveSaveSpace(){
  const hint=q('[data-save-hint]'),link=q('[data-download]');status.classList.add('cert-save-status-space');
- if(ios){hint.hidden=false;hint.style.visibility='hidden';}
- else{link.hidden=false;link.style.visibility='hidden';}
+ if(ios){hint.hidden=false;hint.style.visibility='';hint.setAttribute('aria-disabled','true');}
+ else{link.hidden=false;link.style.visibility='';link.setAttribute('aria-disabled','true');}
 }
 function restorePreviewAfterError(message){
  clearExport();reserveSaveSpace();canvas.hidden=false;status.textContent=message;try{ensurePreviewSize();draw();}catch{}
@@ -9455,12 +9463,12 @@ function exportImage(){
       // preview and the identical DOWNLOAD link, avoiding a second decoded 20 MP image.
       if(ios){
         // Keep the small canvas visible until the replacement has actually decoded.
-        const onReady=()=>{if(!current()||out.src!==src)return;out.onload=out.onerror=null;out.hidden=false;canvas.hidden=true;releaseCanvas(canvas);q('[data-save-hint]').style.visibility='';status.textContent='';};
+        const onReady=()=>{if(!current()||out.src!==src)return;out.onload=out.onerror=null;out.hidden=false;canvas.hidden=true;releaseCanvas(canvas);q('[data-save-hint]').style.visibility='';q('[data-save-hint]').setAttribute('aria-disabled','false');status.textContent='';};
         out.onload=onReady;
         out.onerror=()=>{if(current())restorePreviewAfterError('Could not open the full-resolution certificate. Please try again.');};
         out.src=src;if(out.complete&&out.naturalWidth>0)onReady();
       }else{
-        out.hidden=true;canvas.hidden=false;link.hidden=false;link.style.visibility='';status.textContent='';
+        out.hidden=true;canvas.hidden=false;link.hidden=false;link.style.visibility='';link.setAttribute('aria-disabled','false');status.textContent='';
       }
     }catch(error){
       if(current())restorePreviewAfterError('Could not create the 4,000 px full-resolution certificate. Please try again.');
