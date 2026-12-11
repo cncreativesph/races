@@ -8667,25 +8667,25 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 </section>
 </div></dialog>
 <style id="pixhero-face-picker-style">
-#pixhero-face-picker{box-sizing:border-box;width:min(94vw,480px);max-width:94vw;max-height:88vh;max-height:88dvh;overflow:auto;margin:auto;padding:18px;color:#f6f7f8;background:#171a20;border:1px solid #3e424a;border-radius:18px;box-shadow:0 18px 60px #0009;font-family:inherit}
+#pixhero-face-picker{box-sizing:border-box;width:min(94vw,480px);max-width:94vw;max-height:88vh;max-height:88dvh;overflow:auto;margin:auto;padding:13px;color:var(--text-primary,#f3f3f3);background:var(--card-bg,#181818);border:1px solid var(--card-border,#303030);border-radius:16px;box-shadow:0 18px 60px #0009;font:14px/1.5 'Poppins',sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}#pixhero-face-picker *{font-family:'Poppins',sans-serif}
 #pixhero-face-picker::backdrop{background:#000b}
-#pixhero-face-picker h3{font-size:20px;margin:0 0 8px;text-align:center;line-height:1.2;color:#fff}
-#pixhero-face-picker p{font-size:13px;line-height:1.45;margin:0 0 12px;text-align:center;color:#d7d9dc}
+#pixhero-face-picker h3{font-size:17px;font-weight:900;text-transform:uppercase;margin:0 0 8px;text-align:center;line-height:1.35;color:var(--text-primary,#f3f3f3)}
+#pixhero-face-picker p{font-size:12px;line-height:1.5;margin:0 0 10px;text-align:center;color:var(--text-secondary,#a8a8a8)}
 #pixhero-face-picker .face-overview-scroll{display:flex;justify-content:center;margin:0 auto 14px}
 #pixhero-face-picker .face-overview{position:relative;display:block;max-width:100%;overflow:hidden;border-radius:10px;background:#090a0d}
 #pixhero-face-picker .face-overview canvas{display:block;width:100%;height:auto;pointer-events:none}
 #pixhero-face-picker .face-overview{touch-action:manipulation}
-#pixhero-face-picker [data-face-mask-status]{min-height:1.4em;color:#ffd541;margin:0 0 6px}
+#pixhero-face-picker [data-face-mask-status]{color:#ffd541;margin:0 0 6px;overflow-wrap:anywhere}#pixhero-face-picker [data-face-mask-status]:empty{display:none}
 #pixhero-face-picker [data-face-confirm]:disabled{opacity:.45;cursor:not-allowed}
-#pixhero-face-picker .face-mark{position:absolute;transform:translate(-50%,-50%);width:31px;height:31px;padding:0;min-width:0;border:2px solid white;border-radius:50%;background:#111d;color:white;font-weight:800;font-size:14px;box-shadow:0 1px 6px #0009;line-height:1;touch-action:manipulation}
+#pixhero-face-picker .face-mark{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;padding:0;min-width:0;border:2px solid white;border-radius:50%;background:#111d;color:white;font-weight:800;font-size:11px;box-shadow:0 1px 6px #0009;line-height:1;touch-action:manipulation}
 #pixhero-face-picker .face-mark[aria-pressed="true"]{background:#ffd541;color:#111;border-color:#111;z-index:2;outline:2px solid #ffd541}
-#pixhero-face-picker .face-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:0 0 14px}
-#pixhero-face-picker .face-option{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:6px;border:2px solid #464a51;border-radius:10px;background:#242830;color:white;font-size:11px;line-height:1.15;min-width:0;text-align:center;touch-action:manipulation}
+#pixhero-face-picker .face-options{display:flex;justify-content:safe center;gap:6px;margin:0 0 9px;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
+#pixhero-face-picker .face-option{display:flex;flex:0 0 78px;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:5px 4px;border:1px solid var(--control-border,#484848);border-radius:9px;background:var(--surface-hover,#292929);color:var(--text-primary,#f3f3f3);font-size:10px;line-height:1.25;min-width:0;box-sizing:border-box;text-align:center;touch-action:manipulation}
 #pixhero-face-picker .face-option[aria-pressed="true"]{border-color:#ffd541;background:#55471e;color:#fff}
-#pixhero-face-picker .face-option canvas{width:100%;max-width:76px;height:auto;border-radius:5px;display:block}
-#pixhero-face-picker .face-actions{display:flex;gap:8px;position:sticky;bottom:0;background:#171a20;padding:8px 0 0}
-#pixhero-face-picker .face-actions button{font-family:inherit;font-size:14px;font-weight:750;flex:1;padding:13px 8px;border:0;border-radius:10px;min-height:44px;touch-action:manipulation}
-#pixhero-face-picker [data-face-cancel]{background:#343841;color:white}
+#pixhero-face-picker .face-option canvas{width:48px;max-width:100%;height:auto;border-radius:5px;display:block}
+#pixhero-face-picker .face-actions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card-bg,#181818);padding:5px 0 0}
+#pixhero-face-picker .face-actions button{font-family:'Poppins',sans-serif;font-size:12px;font-weight:900;flex:1;padding:9px 7px;border:0;border-radius:10px;min-height:44px;touch-action:manipulation}html.mobile-compact #pixhero-face-picker h3{font-size:13.6px}html.mobile-compact #pixhero-face-picker p,html.mobile-compact #pixhero-face-picker .face-actions button{font-size:10.4px}
+#pixhero-face-picker [data-face-cancel]{background:var(--surface-hover,#292929);color:white}
 #pixhero-face-picker [data-face-confirm]{background:#ffd541;color:#171717}
 #pixhero-face-picker button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
@@ -8870,9 +8870,22 @@ function distinctFaces(faces,w,h){
  for(const f of faces){
   const b=f?.boundingBox||f;if(!b)continue;
   const x=b.x??b.originX,y=b.y??b.originY,bw=b.width,bh=b.height;
-  const confidence=f?.categories?.[0]?.score??1;
-  if(![x,y,bw,bh,confidence].every(Number.isFinite)||confidence<.35||bw<5||bh<5||x+bw<=0||y+bh<=0||x>=w||y>=h)continue;
-  valid.push({x,y,w:bw,h:bh});
+  const confidence=f?.categories?.[0]?.score;
+  const minSide=Math.max(8,Math.round(Math.min(w,h)*.015));
+  if(![x,y,bw,bh].every(Number.isFinite)||(Number.isFinite(confidence)&&confidence<.58)||bw<minSide||bh<minSide||bw/bh<.48||bw/bh>1.9||x+bw<=0||y+bh<=0||x>=w||y>=h)continue;
+  // MP supplies normalized eyes/nose/mouth/ears. Verify that the majority
+  // actually lie around the detected face, without requiring a frontal face.
+  const kp=Array.isArray(f.keypoints)?f.keypoints.filter(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)):[];
+  const inside=kp.filter(p=>p.x*w>=x-bw*.30&&p.x*w<=x+bw*1.30&&p.y*h>=y-bh*.30&&p.y*h<=y+bh*1.30);
+  if(kp.length>=4&&inside.length<3)continue;
+  let landmarks=false;
+  if(kp.length>=4&&inside.length>=4){
+   const [eyeA,eyeB,nose,mouth]=kp,dx=(eyeA.x-eyeB.x)*w,dy=(eyeA.y-eyeB.y)*h,eyeGap=Math.hypot(dx,dy);
+   const eyeMid={x:(eyeA.x+eyeB.x)/2,y:(eyeA.y+eyeB.y)/2};
+   const faceDepth=Math.hypot((mouth.x-eyeMid.x)*w,(mouth.y-eyeMid.y)*h);
+   landmarks=eyeGap>=bw*.12&&eyeGap<=bw*1.05&&faceDepth>=bh*.13&&faceDepth<=bh*.95;
+  }
+  valid.push({x,y,w:bw,h:bh,confidence:Number.isFinite(confidence)?confidence:null,landmarks});
  }
  valid.sort((a,b)=>b.w*b.h-a.w*a.h);
  const unique=[];
@@ -8887,7 +8900,7 @@ function distinctFaces(faces,w,h){
 }
 function normalizedFace(b,w,h){
  const x=Math.max(0,b.x/w),y=Math.max(0,b.y/h),right=Math.min(1,(b.x+b.w)/w),bottom=Math.min(1,(b.y+b.h)/h);
- return {x,y,w:right-x,h:bottom-y};
+ return {x,y,w:right-x,h:bottom-y,confidence:b.confidence??null,landmarks:!!b.landmarks};
 }
 function recommendedFace(faces,sample){
  if(faces.length<2||!sample)return 0;
@@ -8962,8 +8975,8 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask,reviewFullBo
     if(!found)throw Error('Could not isolate this runner.');
     px.drawImage(image,0,0,preview.width,preview.height);
     paintSubjectOutline(px,found.mask,preview.width,preview.height);
-    selection=found;confirm.disabled=false;notice.textContent=reviewFullBody?'Check the yellow outline carefully before confirming.':'Yellow outline: selected runner.';
-   }catch(e){if(!done&&token===revision&&!request.cancelled){notice.textContent='Could not outline this runner. Select another face or try a clearer photo.';selected=-1;}}
+    selection=found;confirm.disabled=false;notice.textContent=reviewFullBody?'Check the yellow outline carefully before confirming.':'';
+   }catch(e){if(!done&&token===revision&&!request.cancelled){notice.textContent='Could not outline this runner. Try another selection or a clearer photo.';selected=-1;}}
    finally{if(child===request)child=null;}
   });
  }
@@ -8977,7 +8990,7 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask,reviewFullBo
   const thumb=document.createElement('canvas');thumb.width=thumb.height=88;
   const size=Math.min(w,h,Math.max(face.w*w,face.h*h)*1.50),cx=(face.x+face.w/2)*w,cy=(face.y+face.h/2)*h;
   thumb.getContext('2d').drawImage(image,clamp(cx-size/2,0,w-size),clamp(cy-size/2,0,h-size),size,size,0,0,88,88);
-  const label=document.createElement('span');label.textContent='Runner '+(i+1)+(i===suggested?' · Suggested':'');
+  const label=document.createElement('span');label.textContent='Runner '+(i+1);if(i===suggested)tile.title='Suggested runner';
   tile.append(thumb,label);tile.onclick=()=>update(i);options.append(tile);tiles.push(tile);thumbs.push(thumb);
  });
  job.phase?.('Choose your runner…');
@@ -9003,11 +9016,13 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask,reviewFullBo
 async function chooseDetectedFaces(faces,sample,image,job){
  const boxes=distinctFaces(faces,sample.width,sample.height).map(b=>normalizedFace(b,sample.width,sample.height)).filter(b=>b.w>0&&b.h>0).slice(0,10);
  const native=job.nativeFaceBox;
- if(native&&!boxes.some(b=>Math.hypot(b.x+b.w/2-native.x-native.w/2,b.y+b.h/2-native.y-native.h/2)<Math.max(b.w,b.h,native.w,native.h)*.55)&&boxes.length<10)boxes.push(native);
+ // Do not append a second, uncorroborated native candidate to the AI list.
+ if(!boxes.length&&native)boxes.push(native);
+ job.detectedFaces=boxes;
  if(!boxes.length)return null;
  let suggested=0;try{suggested=recommendedFace(boxes,sample);}catch{}
+ job.suggestedFace=suggested;
  if(boxes.length===1)return boxes[0];
- job.detectedFaces=boxes;job.suggestedFace=suggested;
  return boxes[suggested];
 }
 // Native face detection when supported; otherwise reuse the already-used
@@ -9041,7 +9056,7 @@ async function inspectFacesForSelection(image,job){
    detector=await boundedAsync(async()=>{
     const {vision,FaceDetector}=await getVisionRuntime();
     if(!FaceDetector)throw Error(FACE_CHECK_UNAVAILABLE);
-    return FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.35,minSuppressionThreshold:.3});
+    return FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.58,minSuppressionThreshold:.3});
    },certificateMobile?12000:25000,FACE_CHECK_UNAVAILABLE,job,closeLiteModel);
   }catch(e){if(job.cancelled)throw e;job.faceChecked=true;return;}
   job.phase?.('Checking faces…');await yieldUI();if(job.cancelled)throw Error('Cancelled');
@@ -9535,7 +9550,7 @@ function getAnalysisWorker(){
   try{
    const {vision,FaceDetector,PoseLandmarker}=await getRuntime();
    if(faceOnly){
-    if(!faceModel)faceModel=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.35,minSuppressionThreshold:.3});
+    if(!faceModel)faceModel=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.58,minSuppressionThreshold:.3});
    }else{
     if(!poseModel){
      poseModel=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
@@ -9545,7 +9560,7 @@ function getAnalysisWorker(){
    canvas=new OffscreenCanvas(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();
    self.postMessage({id,phase:'detecting'});
    result=(faceOnly?faceModel:poseModel).detect(canvas);
-   if(faceOnly)self.postMessage({id,faces:(result.detections||[]).map(f=>({boundingBox:f.boundingBox,categories:f.categories}))});
+   if(faceOnly)self.postMessage({id,faces:(result.detections||[]).map(f=>({boundingBox:f.boundingBox,categories:f.categories,keypoints:f.keypoints}))});
    else{
     const masks=(result.segmentationMasks||[]).map(m=>({width:m.width,height:m.height,values:new Float32Array(m.getAsFloat32Array())}));
     self.postMessage({id,landmarks:result.landmarks,masks},masks.map(m=>m.values.buffer));
@@ -9643,6 +9658,35 @@ function matchSelectedPose(face,poses,masks,ranked,detectedFaces=[]){
   if(distance<best){best=distance;nearest=i;}
  }
  return nearest;
+}
+function verifiedRunnerChoices(faces,result){
+ const {poses,masks,ranked}=result,choices=[],extras=[],matched=new Set();
+ for(const face of faces){
+  const i=matchSelectedPose(face,poses,masks,ranked,faces);
+  if(i!=null&&!matched.has(i)){
+   const m=masks[i],r=Math.max(2,Math.round(Math.min(m.width,m.height)*.016));
+   if(landmarkMaskSupport({x:face.x+face.w/2,y:face.y+face.h/2},m.getAsFloat32Array(),m.width,m.height,r)){
+    choices.push({...face,i,sourceFace:face});matched.add(i);continue;
+   }
+  }
+  // Preserve convincing additional real faces in group photos when the
+  // existing model's max-two-pose pass cannot see them all.
+  if(i==null&&face.landmarks&&face.confidence>=.93)extras.push(face);
+ }
+ // A verified person can be detected by pose even when face detection misses
+ // a turned face. Require a supported face/shoulder landmark, not a guessed box.
+ for(const {i} of ranked){
+  if(matched.has(i))continue;
+  const m=masks[i],p=poses[i],b=poseFaceBox(p,m);
+  if(!b||!m?.width||!m?.height)continue;
+  const data=m.getAsFloat32Array(),r=Math.max(2,Math.round(Math.min(m.width,m.height)*.016));
+  const support=k=>p[k]&&Math.min(p[k].visibility??1,p[k].presence??1)>=.4&&landmarkMaskSupport(p[k],data,m.width,m.height,r);
+  if(![0,1,2,3,4,5,6,7,8,9,10].some(support)||![11,12].some(support))continue;
+  if(choices.some(f=>Math.abs(f.x+f.w/2-b.x-b.w/2)<Math.max(f.w,b.w)*.65&&Math.abs(f.y+f.h/2-b.y-b.h/2)<Math.max(f.h,b.h)*.75))continue;
+  choices.push({...b,i});matched.add(i);
+ }
+ // Prefer pose-backed candidates first, which can be shown instantly.
+ if(matched.size>=2)choices.push(...extras);return choices.sort((a,b)=>(b.i!=null)-(a.i!=null));
 }
 function targetedSubjectFrame(face,faces,w,h){
  const cx=face.x+face.w/2,top=Math.max(0,face.y-face.h*2.2);
@@ -10150,12 +10194,31 @@ try{
     const selected={result:candidate,index,mask:cleaned};if(cache.size>=3)cache.delete(cache.keys().next().value);cache.set(face,selected);return selected;
    });
   }
+  // On a multi-face photo, use the normal full-frame pose pass FIRST.
+  // Reuse these masks in the picker; a light/sign without a body should
+  // not create a runner option. A high-confidence extra face may still be
+  // selected and targeted when the two-pose model cannot see everyone.
+  result=await analyze(initial);
   if(knownFaces.length>1){
-   const selected=await selectRunner(knownFaces,null);
-   job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
-   job.phase?.('Preparing photo…');
-  }else{
-   result=await analyze(initial);
+   const choices=verifiedRunnerChoices(knownFaces,result);
+   if(choices.length>1){
+    const suggested=knownFaces[job.suggestedFace||0];
+    const suggestion=choices.findIndex(f=>f===suggested||f.sourceFace===suggested);
+    job.suggestedFace=suggestion>=0?suggestion:0;
+    job.detectedFaces=choices;
+    const selected=await selectRunner(choices,result);
+    job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
+    job.phase?.('Preparing photo…');
+   }else if(choices.length===1){
+    const selected=choices[0];job.faceBox=selected;job.detectedFaces=[selected];
+    if(selected.i!=null)result.ranked=result.ranked.filter(p=>p.i===selected.i);
+   }else{
+    // No corroboration: keep the normal body-based validation/retry rather
+    // than force a phantom selection or reject a valid photo.
+    job.detectedFaces=[];job.faceBox=result.ranked.length?null:knownFaces[job.suggestedFace||0]||null;
+   }
+  }
+  if(chosen==null){
   function usableFullBody(candidate){
     return candidate.ranked.some(({i})=>{
       const m=candidate.masks[i],p=candidate.poses[i];
@@ -10185,7 +10248,7 @@ try{
     }
   }
 
-   const choices=result.ranked.length>1?result.ranked.map(({i})=>{const b=poseFaceBox(result.poses[i],result.masks[i]);return b?{...b,i}:null;}).filter(Boolean):[];
+   const choices=result.ranked.length>1?verifiedRunnerChoices([],result):[];
    if(choices.length>1){
     const selected=await selectRunner(choices,result);
     job.selectedFace=selected.face;result=selected.result;chosen=selected.index;prepared=selected.mask;
