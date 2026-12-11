@@ -8633,7 +8633,10 @@ const slots=['main','background','action'];
 let uploadJob=null;
 // A WKWebView may support workers but not the model's OffscreenCanvas/GL
 // initialization. Remember successful compatibility mode until this page reloads.
-let compatibleVisionRuntime=null, preferCompatibleAnalysis=false;
+let preferCompatibleAnalysis=false;
+const compatibleVisionRuntimes=new Map();
+let compatiblePoseModel=null,compatiblePosePending=null,compatiblePoseEpoch=0,compatiblePoseIdle=null,lastCompatibleSpec=null;
+const PHOTO_MODEL_IDLE_MS=60000;
 function cancelUpload(){const job=uploadJob;if(!job)return;uploadJob=null;job.cancelled=true;clearTimeout(job.watchdog);job.stop?.();busy=false;const card=q('[data-shot="'+job.slot+'"]');card.querySelector('[data-status]').textContent=layers[job.slot]?'Photo accepted.':'';card.querySelector('[data-error]').textContent='';}
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 // Keep only low-resolution bitmaps live during editing. High-resolution cutouts
@@ -8828,7 +8831,7 @@ function resultFeedback(message='',copy=''){
 let lookupBusy=false;
 function updateCertificateLookup(){const email=lookup.elements.email;const value=email.value.trim();q('[data-find]').disabled=lookupBusy||!lookup.elements.name.value.trim()||value.length>254||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(value);}
 function showLookupFields(show){for(const el of lookup.querySelectorAll('label,[data-find]'))el.hidden=!show;q('[data-search-again]').hidden=show;}
-function reset(){closePixel();resumePositionEditing=false;effectVariant=9;layoutVariant=-1;q('[data-photo-layout]').value='9';certRoute=null;routeLayer=null;certRouteToken++;cancelUpload();hideGuides();showLookupFields(true);busy=false;editing=false;active='main';hintDismissed=false;releaseUnusedCuts(layers,{});layers={};row=cfg=artwork=foreground=null;pointers.clear();gesture=null;clearTimeout(hintTimer);lookup.reset();lookup.hidden=false;q('[data-mode]').disabled=false;editor.hidden=true;resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=false;updateCertificateLookup();q('[data-mode]').value='personalized';q('[data-frame]').hidden=true;clearExport();for(const k of slots){q('[data-shot="'+k+'"]').hidden=k!=='main';q('[data-file="'+k+'"]').value='';q('[data-shot="'+k+'"] [data-error]').textContent='';q('[data-shot="'+k+'"] [data-status]').textContent='';}status.textContent='';canvas.width=1;canvas.height=1;}
+function reset(){closePixel();resumePositionEditing=false;effectVariant=9;layoutVariant=-1;q('[data-photo-layout]').value='9';certRoute=null;routeLayer=null;certRouteToken++;cancelUpload();releaseCompatiblePoseModel();hideGuides();showLookupFields(true);busy=false;editing=false;active='main';hintDismissed=false;releaseUnusedCuts(layers,{});layers={};row=cfg=artwork=foreground=null;pointers.clear();gesture=null;clearTimeout(hintTimer);lookup.reset();lookup.hidden=false;q('[data-mode]').disabled=false;editor.hidden=true;resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=false;updateCertificateLookup();q('[data-mode]').value='personalized';q('[data-frame]').hidden=true;clearExport();for(const k of slots){q('[data-shot="'+k+'"]').hidden=k!=='main';q('[data-file="'+k+'"]').value='';q('[data-shot="'+k+'"] [data-error]').textContent='';q('[data-shot="'+k+'"] [data-status]').textContent='';}status.textContent='';canvas.width=1;canvas.height=1;}
 window.pixheroIdentityHistory.attach(lookup.elements.name,'names');
 window.pixheroIdentityHistory.attach(lookup.elements.email,'emails');
 function remember(){window.pixheroIdentityHistory.remember(lookup.elements.name,'names');window.pixheroIdentityHistory.remember(lookup.elements.email,'emails');window.pixheroIdentityHistory.hide();}
@@ -9231,22 +9234,77 @@ async function analyzePoseInBackground(source,job){
   return await detectInWorker(source,job,{lite:true,module:true});
  }
 }
-async function getCompatiblePoseModel(){
- if(!compatibleVisionRuntime){
-  const pending=(async()=>{const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');return {vision:await FilesetResolver.forVisionTasks(root+'/wasm'),PoseLandmarker};})();
-  compatibleVisionRuntime=pending;
-  pending.catch(()=>{if(compatibleVisionRuntime===pending)compatibleVisionRuntime=null;});
+function closePoseModel(model){try{model?.close?.();}catch(e){console.warn('PixHero could not release pose model:',e);}}
+function releaseCompatiblePoseModel(){
+ clearTimeout(compatiblePoseIdle);compatiblePoseIdle=null;compatiblePoseEpoch++;
+ const model=compatiblePoseModel;compatiblePoseModel=null;closePoseModel(model);
+}
+function scheduleCompatiblePoseRelease(){
+ clearTimeout(compatiblePoseIdle);
+ if(!compatiblePoseModel)return;
+ const model=compatiblePoseModel;
+ compatiblePoseIdle=setTimeout(()=>{
+  if(compatiblePoseModel!==model)return;
+  if(uploadJob){scheduleCompatiblePoseRelease();return;}
+  releaseCompatiblePoseModel();
+ },PHOTO_MODEL_IDLE_MS);
+}
+async function loadCompatibleVision(root){
+ if(!compatibleVisionRuntimes.has(root)){
+  const pending=(async()=>{const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');return {vision:await FilesetResolver.forVisionTasks(root+'/wasm'),PoseLandmarker};})();
+  compatibleVisionRuntimes.set(root,pending);
+  pending.catch(()=>{if(compatibleVisionRuntimes.get(root)===pending)compatibleVisionRuntimes.delete(root);});
  }
- const {vision,PoseLandmarker}=await compatibleVisionRuntime;
- const modelName=ios?'pose_landmarker_full':'pose_landmarker_lite';
- return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/'+modelName+'/float16/1/'+modelName+'.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:ios?3:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+ return compatibleVisionRuntimes.get(root);
+}
+async function createCompatibleModel(spec,epoch){
+ const {vision,PoseLandmarker}=await loadCompatibleVision(spec.root);
+ if(epoch!==compatiblePoseEpoch)throw Error('Cancelled');
+ return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/'+spec.name+'/float16/1/'+spec.name+'.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:spec.name.endsWith('_full')?3:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+}
+async function getCompatiblePoseModel(){
+ clearTimeout(compatiblePoseIdle);compatiblePoseIdle=null;
+ if(compatiblePoseModel)return compatiblePoseModel;
+ // Reuse one in-flight startup even if a runner cancels and chooses a new
+ // image. Concurrent WASM/GL initialization can exhaust WebView resources.
+ if(compatiblePosePending){
+  const pending=compatiblePosePending;
+  if(pending.epoch===compatiblePoseEpoch)return pending.promise;
+  try{await pending.promise;}catch{}
+  return getCompatiblePoseModel();
+ }
+ const epoch=compatiblePoseEpoch;
+ const primary={root:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21',name:ios?'pose_landmarker_full':'pose_landmarker_lite'};
+ const backup={root:'https://unpkg.com/@mediapipe/tasks-vision@0.10.21',name:'pose_landmarker_lite'};
+ const specs=lastCompatibleSpec?[lastCompatibleSpec,lastCompatibleSpec.root===primary.root?backup:primary]:[primary,backup];
+ const entry={epoch,promise:null};
+ entry.promise=(async()=>{
+  let lastError;
+  for(const spec of specs){
+   if(epoch!==compatiblePoseEpoch)throw Error('Cancelled');
+   try{
+    const model=await boundedAsync(()=>createCompatibleModel(spec,epoch),12000,'Photo analysis is taking too long to load. Please try again.',null,closePoseModel);
+    if(epoch!==compatiblePoseEpoch){closePoseModel(model);throw Error('Cancelled');}
+    compatiblePoseModel=model;lastCompatibleSpec=spec;scheduleCompatiblePoseRelease();return model;
+   }catch(e){
+    lastError=e;compatibleVisionRuntimes.delete(spec.root);
+    console.warn('PixHero analysis startup failed:',spec.root,spec.name,e);
+    // Do not launch a second model while a timed-out native initialization
+    // could still be running. A late result will be disposed safely.
+    if(epoch!==compatiblePoseEpoch||e.timedOut)throw e;
+   }
+  }
+  throw lastError||Error('Could not initialize photo analysis.');
+ })().finally(()=>{if(compatiblePosePending===entry)compatiblePosePending=null;});
+ compatiblePosePending=entry;
+ return entry.promise;
 }
 async function analyzePoseCompat(source,job,createModel=getCompatiblePoseModel){
- let model,result,small;
+ let model,result,small,brokenModel=false;
  try{
-  job.phase?.('Loading compatible photo analysis…');
-  try{model=await boundedAsync(createModel,PHOTO_STARTUP_TIMEOUT,'Photo analysis could not load. Please check your connection and try again.',job,m=>m.close?.());}
-  catch(e){if(job.cancelled||e.timedOut)throw e;console.warn('PixHero compatible analysis model failed:',e);throw Error('Could not load photo analysis. Please check your connection and try again.');}
+  job.phase?.('Loading photo analysis…');
+  try{model=await boundedAsync(createModel,PHOTO_STARTUP_TIMEOUT,'Photo analysis is taking too long to load. Please try again.',job);}
+  catch(e){if(job.cancelled||e.timedOut)throw e;console.warn('PixHero compatible analysis model failed:',e);throw Error('Photo analysis is temporarily unavailable. Please choose your photo again.');}
   if(job.cancelled)throw Error('Cancelled');
   preferCompatibleAnalysis=true;
   // Use the original full pose model that was working before the worker
@@ -9258,17 +9316,19 @@ async function analyzePoseCompat(source,job,createModel=getCompatiblePoseModel){
   small.getContext('2d').drawImage(source,0,0,small.width,small.height);
   job.phase?.('Removing background…');await yieldUI();if(job.cancelled)throw Error('Cancelled');
   const start=performance.now();
-  result=model.detect(small);
+  try{result=model.detect(small);}catch(e){brokenModel=true;console.warn('PixHero pose detection failed:',e);throw Error('Could not analyze this photo. Please choose another runner photo.');}
   if(performance.now()-start>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);
   if(job.cancelled)throw Error('Cancelled');
-  // Copy masks before closing the model and releasing its WebGL textures.
+  // Copy and release each result's masks while retaining one model for subsequent photos.
   const landmarks=(result.landmarks||[]).map(p=>p.map(v=>({...v})));
-  const segmentationMasks=(result.segmentationMasks||[]).map(m=>{const width=m.width,height=m.height,values=new Float32Array(m.getAsFloat32Array());return {width,height,getAsFloat32Array:()=>values};});
+  let segmentationMasks;try{segmentationMasks=(result.segmentationMasks||[]).map(m=>{const width=m.width,height=m.height,values=new Float32Array(m.getAsFloat32Array());return {width,height,getAsFloat32Array:()=>values};});}catch(e){brokenModel=true;throw Error('Could not read the runner cutout. Please choose another photo.');}
   if(performance.now()-start>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);
   return {landmarks,segmentationMasks};
  }finally{
   try{if(result?.close)result.close();else for(const m of result?.segmentationMasks||[])m.close?.();}catch{}
-  try{model?.close?.();}catch{}
+  if(brokenModel&&model===compatiblePoseModel)releaseCompatiblePoseModel();
+  else if(model===compatiblePoseModel)scheduleCompatiblePoseRelease();
+  else if(model)closePoseModel(model);
   releaseCanvas(small);
  }
 }
