@@ -1556,7 +1556,11 @@ html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-butto
 html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info { font-size: 12px; }
 </style>
 <style>#certificate-editor [data-pixel-open]{background:#b54708;color:white;border:0}#certificate-editor .cert-pixel-zone{position:relative;min-width:0}#certificate-editor .cert-pixel-tools{position:absolute;top:6px;left:6px;z-index:2;display:flex;align-items:center;gap:0;padding:2px 3px;background:rgba(24,24,24,.88);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-sizing:border-box;max-width:calc(100% - 12px);touch-action:manipulation}#certificate-editor .cert-pixel-tools button{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;min-height:38px;padding:4px 7px;border:0;border-radius:7px;font-size:11px;font-weight:600;background:transparent;color:white;white-space:nowrap;touch-action:manipulation}#certificate-editor .cert-pixel-tools button:disabled{opacity:.36}#certificate-editor .cert-pixel-tools button:enabled:active{background:#ffffff20}#certificate-editor .cert-pixel-tools button:focus-visible{outline:2px solid #c4b5fd;outline-offset:-2px}#certificate-editor .cert-pixel-tools svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#certificate-editor .cert-pixel-tools [data-pixel-reset]{margin-left:4px}#certificate-editor .cert-pixel-tools [data-pixel-reset]:before{content:'';position:absolute;left:-3px;top:8px;bottom:8px;width:1px;background:#ffffff35}#certificate-editor [data-pixel-scroll]{overflow:auto;max-height:55vh;background:repeating-conic-gradient(#333 0% 25%,#555 0% 50%) 0 0/20px 20px;border-radius:8px}#certificate-editor [data-pixel-canvas]{display:block;width:100%;max-width:none;height:auto;touch-action:none}#certificate-editor [hidden]{display:none!important}</style><style>html[data-pixhero-device="ios"] .finisher-photo-download {display:none!important;}</style>
-</head>
+<style id="pixhero-save-selection-fix">
+#finisher-editor .finisher-preview-frame, #finisher-editor .finisher-preview-frame *, #certificate-editor .cert-frame, #certificate-editor .cert-frame * {-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;}
+#finisher-editor [data-photo-image],#certificate-editor [data-export]{-webkit-touch-callout:default!important;}
+#certificate-editor .cert-hint,#certificate-editor .cert-guide,#finisher-editor .finisher-hint-ring{pointer-events:none;}
+</style></head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
     <!-- PixHero App Promo Section (Yellow) -->
@@ -4949,7 +4953,7 @@ for(const el of nodes){
 #finisher-editor .finisher-crop-controls [data-apply-crop] {grid-column:2/4;}
 
 #finisher-editor .finisher-photo-item .photo-error {font-size:12px;color:var(--text-secondary,#A8A8A8)}
-#finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#finisher-editor [data-photo-image] {display:block;width:100%;max-height:39vh;object-fit:contain;border-radius:12px;pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:none;user-select:none}
 #finisher-editor [data-route-options] {display:grid;gap:8px;min-width:0}
 #finisher-editor .finisher-map-open {grid-column:1/-1;min-height:44px;background:#B45309;color:#fff;border-color:#B45309;}
 #finisher-editor .finisher-result-controls.is-map-adjusting .finisher-results-adjust {grid-column:2/4;}
@@ -5138,6 +5142,23 @@ function pixHeroEnhanceCutout(image,scale){
  const dialog = document.getElementById('finisher-editor');
  const form = dialog.querySelector('form');
  const fields = form.elements;
+ let raceSplits=[];
+ const splitsControls=document.createElement('div');splitsControls.hidden=true;
+ splitsControls.innerHTML=`<label><input type="checkbox" name="showSplits" checked> Show Race Splits</label><label>Bar color <input type="color" name="splitsColor" value="#ffffff"></label><label>Text color <input type="color" name="splitsText" value="#ffffff"></label><label>Opacity <input type="range" name="splitsOpacity" min="10" max="100" value="100"></label><button type="button" data-reset-splits>Reset split colors</button>`;
+ fields.resultsLayout.closest('label').after(splitsControls);
+ function resetSplitColors(){fields.splitsColor.value=validRouteColor(categoryColor)||'#ffffff';if(!/^#[0-9a-f]{6}$/i.test(fields.splitsColor.value))fields.splitsColor.value='#ffffff';fields.splitsText.value='#ffffff';fields.splitsOpacity.value='100';}
+ splitsControls.querySelector('button').onclick=()=>{resetSplitColors();render(true);};
+ function setRaceSplits(rows){raceSplits=rows||[];fields.resultsLayout.querySelector('option[value="splits-only"]')?.remove();if(fields.resultsLayout.value==='')fields.resultsLayout.value=isFunRun?'fun-bold':'classic';splitsControls.hidden=!raceSplits.length;fields.showSplits.checked=true;resetSplitColors();if(raceSplits.length)fields.resultsLayout.prepend(new Option('Splits Only','splits-only'));}
+ function drawSplits(ctx,w,h,only=false){
+ if(!raceSplits.length||(!only&&!fields.showSplits.checked))return;
+ const columns=Math.ceil(raceSplits.length/(only?18:12)),count=Math.ceil(raceSplits.length/columns),land=w>h;
+ const bw=w*(only?.86:land?.46:.65),bh=Math.min(h*(only?.68:.37),bw*(count+2)*.075),x=only?(w-bw)/2:w*.045,y=only?(h-bh)/2:h*.12;
+ const cell=bw/columns,rh=bh/(count+2),font=Math.min(rh*.38,cell*.075),fast=Math.min(...raceSplits.map(r=>r.seconds));
+ beginResultSection(ctx,SPLITS_SECTION,w,h,x,y,bw,bh);ctx.globalAlpha=Number(fields.splitsOpacity.value)/100;ctx.fillStyle=fields.splitsText.value;ctx.shadowColor='#000';ctx.shadowBlur=font*.15;ctx.textAlign='left';ctx.font=`bold ${font*1.35}px Arial`;ctx.fillText('RACE SPLITS',x,y+rh*.65);
+ for(let c=0;c<columns;c++){const xx=x+c*cell;ctx.font=`${font*.8}px Arial`;ctx.fillText('KM',xx,y+rh*1.55);ctx.fillText('PACE /KM',xx+cell*.22,y+rh*1.55);ctx.fillText('TIME',xx+cell*.77,y+rh*1.55);}
+ raceSplits.forEach((r,i)=>{const c=Math.floor(i/count),j=i%count,xx=x+c*cell,yy=y+rh*(j+2.45);ctx.fillStyle=fields.splitsText.value;ctx.font=`${font}px Arial`;ctx.fillText(String(r.distance),xx,yy);ctx.fillText(r.pace,xx+cell*.22,yy-rh*.13);ctx.fillText(r.time,xx+cell*.77,yy);ctx.fillStyle=fields.splitsColor.value;const bar=cell*.49*fast/r.seconds;ctx.beginPath();ctx.roundRect(xx+cell*.22,yy+rh*.03,bar,rh*.20,rh*.1);ctx.fill();});endResultSection(ctx);
+ }
+
  let isFunRun = false;
  const validFunRunCategory=()=>!isFunRun||!!fields.funRunCategory.value;
  // Manual finish times are optional and never presented as official chip times.
@@ -5304,7 +5325,8 @@ function pixHeroEnhanceCutout(image,scale){
    syncCompactUi();render(true);return true;
  }
  const ROUTE_SECTION=5;
- const MAX_RESULT_SECTIONS=16;
+ const MAX_RESULT_SECTIONS=17;
+ const SPLITS_SECTION=16;
  const FIXED_FOOTER=6;
  const statSection=label=>({"CHIP TIME":7,"GUN TIME":8,"OVERALL PACE":9,"OVERALL PLACE":10,"GENDER PLACE":11,"AGE GROUP PLACE":12,"FINISH TIME":13,"AVERAGE PACE":14}[label] ?? 15);
  const ROUTE_BASE='https://raw.githubusercontent.com/cncreativesph/races/main/Routes/';
@@ -6224,7 +6246,7 @@ function pixHeroEnhanceCutout(image,scale){
    else if(!item._chooseInitialHintSection&&!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
    const rect=live.parentElement.getBoundingClientRect();
    item.querySelectorAll('[data-result-section]').forEach(el=>{
-     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===ROUTE_SECTION?'Race map':(live._hintStats||[]).find(x=>x.i===i)?.stat||({0:'Runner name',1:'Category / finisher',4:'Dog name'}[i])||names[i]||('Element '+(i+1));
+     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===SPLITS_SECTION?'Race splits':i===ROUTE_SECTION?'Race map':(live._hintStats||[]).find(x=>x.i===i)?.stat||({0:'Runner name',1:'Category / finisher',4:'Dog name'}[i])||names[i]||('Element '+(i+1));
      const selected=adjusting&&item._multiMode&&item._selectedSections.has(i);el.classList.toggle('is-selected',selected);el.setAttribute('aria-label',name+(i===ROUTE_SECTION?': drag, pinch or twist to rotate':': drag or pinch')+(selected?' (selected)':''));
      const movable=movableIndices.includes(i),active=movable&&i===item._activeHandleSection;el.hidden=!movable;el.classList.toggle('is-handle-active',active);
      const move=item._moveHandles?.[i],rotate=i===ROUTE_SECTION?item._mapRotateHandle:null;
@@ -6820,7 +6842,7 @@ function pixHeroEnhanceCutout(image,scale){
    syncRaceRoute();
    if(!selectedPhotos.length||photoEditor.hidden)return;
    const valid=validEmail()&&!!fields.runner.value.trim()&&validFunRunCategory()&&validFunRunTime();
-   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.resultsLayout.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,isFunRun?fields.funRunTime.value:'',...Object.values(fieldMap).map(name=>fields[name].value)]);
+   const key=JSON.stringify([valid,fields.runner.value,fields.dogName.value,fields.dogName.disabled,fields.countryCode.value,fields.aiaGender.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.resultsLayout.value,raceSplits,fields.showSplits.checked,fields.splitsColor.value,fields.splitsText.value,fields.splitsOpacity.value,fields.compactTextColor?.value,fields.compactGradientDirection?.value,fields.compactGradientOpacity?.value,routeKey,routeLoading,routeError,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,cropPositions,resultTransforms,isFunRun?fields.funRunTime.value:'',...Object.values(fieldMap).map(name=>fields[name].value)]);
    if(force!==true&&key===renderKey)return;
    renderKey=key;previewRevision++;clearTimeout(previewTimer);previewTimer=0;cancelPress();
    selectCachedWatermark();
@@ -6913,7 +6935,7 @@ function pixHeroEnhanceCutout(image,scale){
  // iOS saves using long press only.
  function resultsEditing(){return !!gallery.querySelector('[data-adjust-results="1"]');}
  function syncCompactUi(){
-   const compact=isCompactLayout();
+   const compact=isCompactLayout()&&fields.resultsLayout.value!=='splits-only';
    compactOptionsWrap.hidden=!compact;syncRouteControls();
    if(compactGradientValue)compactGradientValue.textContent=(fields.compactGradientOpacity?.value||'0')+'%';
    gallery.querySelectorAll('.finisher-photo-item').forEach(item=>item._syncResultControls?.());
@@ -7542,14 +7564,15 @@ function pixHeroEnhanceCutout(image,scale){
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
+   if(fields.resultsLayout.value==='splits-only'&&raceSplits.length){ctx.fillStyle=fields.splitsText.value;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=w*.003;ctx.font=`bold ${w*.035}px Arial`;ctx.fillText(raceName,w/2,h*.08,w*.9);ctx.fillText(fields.runner.value.toUpperCase(),w/2,h*.14,w*.9);ctx.font=`${w*.024}px Arial`;ctx.fillText(fields.distance.value,w/2,h*.19);ctx.fillText('POWERED BY PIXHERO APP',w/2,h*.95);ctx.shadowBlur=0;drawSplits(ctx,w,h,true);return;}
    if(isFunRun){
      drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,fields.resultsLayout.value,manualRoute?drawRoute:null);
-     if(!manualRoute)drawRoute?.();
+     if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
      return;
    }
    if(fields.resultsLayout.value!=='classic'){
      drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,fields.resultsLayout.value,manualRoute?drawRoute:null);
-     if(!manualRoute)drawRoute?.();
+     if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
      return;
    }
    const name=fields.runner.value.trim().toUpperCase(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
@@ -7696,7 +7719,7 @@ function pixHeroEnhanceCutout(image,scale){
    line(credit,creditX,creditBaseline,creditSize,creditWidth);
    if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,creditX,creditBaseline,creditWidth,w,h,creditSize*u);
    ctx.restore();
-   if(!manualRoute)drawRoute?.();
+   if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
  }
  function normalizedKey(text) {
   return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
@@ -7806,6 +7829,8 @@ function parseRaceCsv(text,aia=false) {
     if(parsed.quoted||!usable(parsed.cells)){rows.skipped++;continue;}
     i=end;
     const row={};
+    const splitMap={};splitRecord(lines[best.i],sep).cells.forEach((header,j)=>{const m=header.trim().match(/^Split\s+(\d+)\s+(Distance|Pace|Time)$/i);if(m)(splitMap[m[1]]??={})[m[2].toLowerCase()]=parsed.cells[j];});
+    row.splits=Object.values(splitMap).map(v=>{const p=String(v.pace||'').match(/^(\d+):(\d{2})(?:\s*\/km)?$/i),t=String(v.time||'').match(/^\d+:\d{2}:\d{2}$/);return {distance:Number(v.distance),pace:p?p[1].padStart(2,'0')+':'+p[2]:'',seconds:p?Number(p[1])*60+Number(p[2]):0,time:t?v.time:''};}).filter(v=>v.distance>0&&v.seconds>0&&v.time).sort((a,b)=>a.distance-b.distance);
     for(const field of Object.keys(aliases))row[field]=parsed.cells[map[field]]||'';
     row.resultCategory=parsed.cells[map.resultCategory]||'';
     // Correct extreme imported timing discrepancies before displaying results.
@@ -7892,6 +7917,7 @@ function placement(value){
    }
  }
  function fillResult(row){
+   setRaceSplits(row.splits);
    fields.runner.value=row.runner||'';
    if(isAia2026){fields.countryCode.value=row.representing||'';fields.aiaGender.value=row.aiaGender||'';aiaFlag(fields.countryCode.value);}
    for(const key of enabledFields){
@@ -8046,7 +8072,7 @@ function placement(value){
    const layoutChoices=isFunRun
      ? [['Distance Focus','fun-bold'],['Minimalist','fun-minimal'],['Finisher Focus','fun-celebrate']]
      : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026 && resolveFinisherFields(appearance.finisherFields,isRunrio).filter(key=>key!=='distance' && key!=='ageGroup').length>=5?[['Three Columns','compact-horizontal']]:[]),...(!isAia2026?[['Finisher Card','finisher-card'],['Performance Bar','performance-bar']]:[])];
-   fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));
+   fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));setRaceSplits([]);
 
    isHelloKitty2026=isHelloKittyRace2026(name,date);
    resultsPositions={portrait:parseResultsPosition(appearance.resultsPositionPortrait),landscape:parseResultsPosition(appearance.resultsPositionLandscape)};
@@ -8498,7 +8524,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 #certificate-editor canvas,#certificate-editor [data-export]{display:block;width:100%;height:auto;border-radius:8px;object-fit:contain}
 #certificate-editor canvas{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
-#certificate-editor [data-export]{pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#certificate-editor [data-export]{pointer-events:auto;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:none;user-select:none}
 #certificate-editor .cert-hint{position:absolute;top:12px;bottom:auto;left:50%;transform:translateX(-50%);padding:7px 12px;background:#000d;color:white;border-radius:10px;text-align:center;font:10px/1.35 system-ui,sans-serif;pointer-events:none;width:max-content;max-width:90%}
 #certificate-editor .cert-hint:before{content:'';position:absolute;inset:0;border:2px solid transparent;border-radius:inherit;background:conic-gradient(from 0deg,transparent,#d8b4fe,transparent,#a78bfa,transparent) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:cert-pulse 1.5s ease-in-out infinite alternate}
 @keyframes cert-pulse{from{opacity:.3}to{opacity:1}}
@@ -9445,8 +9471,20 @@ function drawLayerEffects(frame,k,l,source){
  if(styled!==source&&source!==l.cut.preview){creativeCache.delete(source);releaseCanvas(styled);}
  }finally{ctx.restore();}
 }
+let protectedPixelCache=null,protectedPixelConfig=null;
+function protectedPixelOverlay(){
+ if(protectedPixelConfig===cfg)return protectedPixelCache;
+ if(protectedPixelCache)releaseCanvas(protectedPixelCache);protectedPixelCache=null;protectedPixelConfig=cfg;
+ if(!cfg.protectedArtwork?.length)return null;
+ const base=document.createElement('canvas'),out=document.createElement('canvas');base.width=out.width=cfg.width;base.height=out.height=cfg.height;
+ const bx=base.getContext('2d',{willReadFrequently:true}),ox=out.getContext('2d');drawArtwork(bx);
+ try{for(const rect of cfg.protectedArtwork){const x=Math.max(0,Math.floor(rect[0])),y=Math.max(0,Math.floor(rect[1])),w=Math.min(base.width-x,Math.ceil(rect[2])),h=Math.min(base.height-y,Math.ceil(rect[3]));if(w<3||h<3)continue;
+ const im=bx.getImageData(x,y,w,h),d=im.data,src=new Uint8ClampedArray(d);const at=(a,b,c)=>src[(b*w+a)*4+c];
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;let delta=0;const bg=[];for(let c=0;c<3;c++){const horizontal=at(0,j,c)*(1-i/(w-1))+at(w-1,j,c)*i/(w-1),vertical=at(i,0,c)*(1-j/(h-1))+at(i,h-1,c)*j/(h-1);bg[c]=(horizontal+vertical)/2;delta+=Math.pow(src[k+c]-bg[c],2);}const a=Math.max(0,Math.min(1,(Math.sqrt(delta/3)-12)/38));d[k+3]=Math.round(src[k+3]*a);if(a>.05)for(let c=0;c<3;c++)d[k+c]=Math.max(0,Math.min(255,(src[k+c]-(1-a)*bg[c])/a));}ox.putImageData(im,x,y);}
+ protectedPixelCache=out;return out;}catch(e){releaseCanvas(out);return null;}finally{releaseCanvas(base);}
+}
 function finishDraw(frame){const {ctx}=frame;
-if(foreground)ctx.drawImage(foreground,0,0);for(const rect of cfg.protectedArtwork||[]){const [x,y,w,h]=rect;if(cfg.artworkPlacement){ctx.save();try{ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();drawArtwork(ctx);}finally{ctx.restore();}}else ctx.drawImage(artwork,x,y,w,h,x,y,w,h);}
+if(foreground)ctx.drawImage(foreground,0,0);else {const mask=protectedPixelOverlay();if(mask)ctx.drawImage(mask,0,0);}
 for(const t of cfg.text){const v=textValue(t);if(!v)continue;ctx.fillStyle=t.color||cfg.textColor||'#fff';ctx.textAlign=t.align||'center';ctx.textBaseline='alphabetic';let size=t.size;const font=t.font||cfg.fontFamily||'Arial';ctx.font=(t.weight||400)+' '+size+'px '+font;if(t.maxWidth&&ctx.measureText(v).width>t.maxWidth){size*=t.maxWidth/ctx.measureText(v).width;ctx.font=(t.weight||400)+' '+size+'px '+font;}if(isMiloFinalsLayout(cfg)&&visibleLayers().length){
  const m=ctx.measureText(v),a=t.align||'center',x=t.x-(a==='center'?m.width/2:['right','end'].includes(a)?m.width:0),y=t.y-size*.85;
  const intersects=visibleLayers().some(([,l])=>{const w=l.cut.width*l.scale,h=l.cut.height*l.scale,hw=(Math.abs(Math.cos(l.rotation))*w+Math.abs(Math.sin(l.rotation))*h)/2,hh=(Math.abs(Math.sin(l.rotation))*w+Math.abs(Math.cos(l.rotation))*h)/2,cx=l.x*cfg.width,cy=l.y*cfg.height;return x<cx+hw&&x+m.width>cx-hw&&y<cy+hh&&t.y+size*.2>cy-hh;});
