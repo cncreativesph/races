@@ -8590,15 +8590,15 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div class="cert-card"><strong data-runner></strong><label>Certificate style<select data-mode><option value="standard">Original E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select></label></div>
 <div data-photos class="cert-stack">
 <div class="cert-card" data-shot="main">
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a full-body finish line photo with your head and shoes clearly visible.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a close, full-body finish line photo with your head and shoes clearly visible. The runner should fill at least half the image height.</small></div></div>
 <input type="file" accept="image/*" data-file="main" aria-label="Upload finish line photo" hidden><button type="button" data-choose="main">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="main" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="background" hidden>
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Use a half-body or three-quarter-body photo. Longer portraits are automatically cropped above the knees. Full-body photos are not accepted.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4"/><circle cx="16" cy="12" r="4"/><path d="M8 25v-2a8 8 0 0 1 16 0v2"/></svg><div><strong>2. UPLOAD BACKGROUND PHOTO *</strong><br><small>Race Village portrait recommended. Use a close half-body or three-quarter-body photo. Longer portraits are automatically cropped above the knees. Full-body photos are not accepted.</small></div></div>
 <input type="file" accept="image/*" data-file="background" disabled aria-label="Upload background photo" hidden><button type="button" data-choose="background">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="background" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="action" hidden>
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21" cy="6" r="3"/><path d="m20 11-6 7 7 4-1 6M14 18l-4 7-5 1m14-14 5 5 4-2M18 12l-6-2-4 5M4 8h6M2 19h5"/></svg><div><strong>3. UPLOAD ACTION PHOTO (OPTIONAL)</strong><br><small>Full or three-quarter body running pose for a layered sports-poster effect.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21" cy="6" r="3"/><path d="m20 11-6 7 7 4-1 6M14 18l-4 7-5 1m14-14 5 5 4-2M18 12l-6-2-4 5M4 8h6M2 19h5"/></svg><div><strong>3. UPLOAD ACTION PHOTO (OPTIONAL)</strong><br><small>Use a close full-body or three-quarter-body running pose for a layered sports-poster effect.</small></div></div>
 <input type="file" accept="image/*" data-file="action" disabled aria-label="Upload action photo" hidden><button type="button" data-choose="action">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="action" hidden>Remove photo</button>
 </div></div>
 <label data-optimize hidden>Photo Layout<select data-photo-layout aria-label="Photo Layout"><option value="0">Cinematic</option><option value="1">Graphic Novel</option><option value="2">Duotone</option><option value="3">Neon Edge</option><option value="4">Halftone Print</option><option value="6">Vintage Poster</option><option value="7">Monochrome Editorial</option><option value="8">Drifter Motion</option><option value="9">Particle Dispersion</option><option value="10">Double Exposure</option><option value="11">Abstract Exposure</option><option value="12">Right Fade Blend</option><option value="13">Left Fade Blend</option></select></label>
@@ -8702,8 +8702,37 @@ function safeUploadImage(image,release){
 // Reject interface captures before the pose model can mistake a thumbnail
 // inside the interface for a runner. Require several independent UI cues;
 // dark backgrounds, portrait proportions and compression alone are not errors.
+function phoneStatusBarEvidence(data,W,H){
+ if(H/W<1.35)return false;
+ const end=Math.max(8,Math.floor(H*.085)),x1=Math.floor(W*.43),x2=Math.floor(W*.62);
+ const states=[{kind:'light',blank:0,seenBlank:false,hits:0,after:0,lastHit:-99},{kind:'dark',blank:0,seenBlank:false,hits:0,after:0,lastHit:-99}];
+ for(let y=0;y<end;y++){
+  let light=0,dark=0,flat=0,black=[0,0,0],white=[0,0,0],blackRuns=0,whiteRuns=0,prevBlack=false,prevWhite=false;
+  for(let x=0;x<W;x++){
+   const i=(y*W+x)*4,r=data[i],g=data[i+1],b=data[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),neutral=hi-lo;
+   if(lo>205&&neutral<18)light++;
+   if(hi<80&&neutral<18)dark++;
+   const z=x<x1?0:x<x2?1:2,isBlack=hi<115&&neutral<45,isWhite=lo>135&&neutral<45;
+   if(isBlack){black[z]++;if(x&&!prevBlack)blackRuns++;}
+   if(isWhite){white[z]++;if(x&&!prevWhite)whiteRuns++;}
+   prevBlack=isBlack;prevWhite=isWhite;
+   if(x&&Math.max(Math.abs(r-data[i-4]),Math.abs(g-data[i-3]),Math.abs(b-data[i-2]))<=4)flat++;
+  }
+  for(const t of states){
+   const bg=(t.kind==='light'?light:dark)/W,ink=t.kind==='light'?black:white,runs=t.kind==='light'?blackRuns:whiteRuns;
+   if(bg>.95&&flat/(W-1)>.94){t.blank++;if(t.hits>=3)t.after++;else if(t.blank>=2)t.seenBlank=true;}
+   const candidate=t.seenBlank&&bg>.73&&flat/(W-1)>.65&&ink[0]/x1>=.025&&ink[2]/(W-x2)>=.025&&ink[1]/(x2-x1)<=.015&&runs>=3;
+   if(candidate){if(y-t.lastHit>5){t.hits=0;t.after=0;}t.hits++;t.lastHit=y;}
+  }
+ }
+ return states.some(t=>t.hits>=3&&t.after>=2);
+}
 function screenshotUIEvidence(data,W,H){
  if(W<100||H<100)return false;
+ const phoneBar=phoneStatusBarEvidence(data,W,H);
+ // The tall iPhone screenshot signature is enough even when the feed
+ // below is filled with stories, photos and banners rather than plain UI.
+ if(phoneBar&&H/W>=1.80)return true;
  const topEnd=Math.floor(H*.22),bottomStart=Math.floor(H*.74),prefixEnd=Math.floor(H*.72);
  let previous=null;
  const metrics=()=>({flat:0,text:0,rules:0,lastText:-99,lastRule:-99,topFlat:0,bottomFlat:0,topText:0,bottomText:0,topRule:0,bottomRule:0});
@@ -8742,7 +8771,8 @@ function screenshotUIEvidence(data,W,H){
  // and footer chrome, several distinct text lines AND hard horizontal
  // boundaries. Do not reject a portrait simply for having a plain background.
  const postUI=Object.values(bands).some(t=>t.topFlat/topEnd>.42&&t.bottomFlat/(H-bottomStart)>.38&&t.topText>=2&&t.bottomText>=1&&t.topRule>=1&&t.bottomRule>=1);
- return denseUI||postUI;
+ const chromeUI=phoneBar&&Object.values(bands).some(t=>t.topText>=2&&t.rules>=1);
+ return denseUI||postUI||chromeUI;
 }
 function rejectInterfaceScreenshot(image){
  const {width:w,height:h}=sourceSize(image),ratio=Math.min(1,220/w,480/h);let c;
@@ -9208,7 +9238,8 @@ async function getCompatiblePoseModel(){
   pending.catch(()=>{if(compatibleVisionRuntime===pending)compatibleVisionRuntime=null;});
  }
  const {vision,PoseLandmarker}=await compatibleVisionRuntime;
- return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+ const modelName=ios?'pose_landmarker_full':'pose_landmarker_lite';
+ return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/'+modelName+'/float16/1/'+modelName+'.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:ios?3:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
 }
 async function analyzePoseCompat(source,job,createModel=getCompatiblePoseModel){
  let model,result,small;
@@ -9218,10 +9249,10 @@ async function analyzePoseCompat(source,job,createModel=getCompatiblePoseModel){
   catch(e){if(job.cancelled||e.timedOut)throw e;console.warn('PixHero compatible analysis model failed:',e);throw Error('Could not load photo analysis. Please check your connection and try again.');}
   if(job.cancelled)throw Error('Cancelled');
   preferCompatibleAnalysis=true;
-  // The original supported WebView path uses a synchronous detector.
-  // Limit its input strictly, use the lightweight model, and never rerun
-  // a failed/timed-out detection. Screen captures have already been rejected.
-  const ratio=Math.min(1,480/Math.max(source.width,source.height));
+  // Use the original full pose model that was working before the worker
+  // revisions. Bound input memory while retaining body-validation accuracy.
+  // Only real photo candidates reach this path.
+  const ratio=Math.min(1,(ios?768:480)/Math.max(source.width,source.height));
   small=document.createElement('canvas');
   small.width=Math.max(1,Math.round(source.width*ratio));small.height=Math.max(1,Math.round(source.height*ratio));
   small.getContext('2d').drawImage(source,0,0,small.width,small.height);
@@ -9242,7 +9273,9 @@ async function analyzePoseCompat(source,job,createModel=getCompatiblePoseModel){
  }
 }
 async function analyzeRunnerPose(source,job){
- if(preferCompatibleAnalysis)return analyzePoseCompat(source,job);
+ // On PixHero iPhone, skip worker setup completely. The earlier worker
+ // attempts were failing before inference, and could delay model startup.
+ if(ios||preferCompatibleAnalysis)return analyzePoseCompat(source,job);
  try{return await analyzePoseInBackground(source,job);}
  catch(e){
   // A photograph that fails actual inference must not be retried on
@@ -9266,6 +9299,40 @@ function fullBody(points){
  if(!groups.every(g=>g.some(i=>ok(i))))return false;
  // Reject confidently predicted limbs well outside the frame, not low-confidence hidden joints.
  return ![0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32].some(i=>{const p=points[i];return p&&(p.visibility??1)>.55&&(p.presence??1)>.55&&!inside(p);});
+}
+// Check the dominant runner relative to the original image, before any
+// automatic portrait cropping or high-resolution cutout allocation.
+const runnerFramingLimits={
+ main:{height:.50,area:.04,message:'The runner is too small in this image. Choose a closer full-body finish line photo where the runner fills at least half the image height.'},
+ background:{height:.55,area:.08,message:'The runner is too small in this image. Choose a closer half-body or three-quarter-body portrait.'},
+ action:{height:.45,area:.035,message:'The runner is too small in this image. Choose a closer running photo.'}
+};
+function measureRunnerProportion(values,mw,mh){
+ if(!mw||!mh||values.length!==mw*mh)return {height:0,area:0};
+ const rows=new Uint32Array(mh);let count=0;
+ for(let y=0;y<mh;y++){
+  let n=0;const offset=y*mw;
+  for(let x=0;x<mw;x++)if(values[offset+x]>.55)n++;
+  rows[y]=n;count+=n;
+ }
+ if(!count)return {height:0,area:0};
+ // Trim a very small fraction of mask pixels at both extremes, so isolated
+ // false-positive dots cannot make a distant runner appear full-frame.
+ const trim=Math.max(1,Math.ceil(count*.004));
+ let top=0,bottom=mh-1,sum=0;
+ for(;top<mh-1;top++){sum+=rows[top];if(sum>=trim)break;}
+ sum=0;
+ for(;bottom>top;bottom--){sum+=rows[bottom];if(sum>=trim)break;}
+ return {height:(bottom-top+1)/mh,area:count/(mw*mh)};
+}
+function requireRunnerProportion(slot,values,mw,mh,imageWidth,imageHeight){
+ const limits=runnerFramingLimits[slot]||runnerFramingLimits.main;
+ const size=measureRunnerProportion(values,mw,mh);
+ // A correctly framed runner in landscape photography naturally occupies
+ // less of the total pixel area than the same person in a portrait image.
+ const aspectAllowance=Math.max(.5,Math.min(1,imageHeight/Math.max(1,imageWidth)));
+ if(size.height<limits.height||size.area<limits.area*aspectAllowance)throw Error(limits.message);
+ return size;
 }
 // Rank the dominant person using their own segmentation mask rather than
 // preferring a fully visible face. A hand or phone can partially cover the face.
@@ -9380,7 +9447,7 @@ try{
   const {width:w,height:h}=sourceSize(image),ratio=Math.min(1,960/Math.max(w,h));
   source=document.createElement('canvas');source.width=Math.max(1,Math.round(w*ratio));source.height=Math.max(1,Math.round(h*ratio));
   const sctx=source.getContext('2d');sctx.drawImage(image,0,0,source.width,source.height);
-  res=await analyzeRunnerPose(source,job);await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?(masks[i]?portraitPoseScore(p,masks[i]):-1):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');
+  res=await analyzeRunnerPose(source,job);await yieldUI();if(job.cancelled)throw Error('Cancelled');const poses=res.landmarks||[],masks=res.segmentationMasks||[];const ranked=poses.map((p,i)=>({i,score:job.slot==='background'?(masks[i]?portraitPoseScore(p,masks[i]):-1):poseScore(p)})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(chosen==null)throw Error(strict?'Full-body photo required. Use a clear finish line photo with one runner and all body parts visible.':'Use another photo with one clearly visible runner.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');requireRunnerProportion(job.slot,values,mw,mh,w,h);if(strict&&!fullBody(poses[chosen]))throw Error('Full-body photo required. A body part may be cropped or obscured. Please choose another finish line photo.');
 if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
 if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh))throw Error('Please use a half-body or three-quarter-body photo, cropped anywhere from the waist to below the knees, without showing the entire body.');
 // Validate the entire original image first; a full-body image cannot bypass
@@ -9423,7 +9490,7 @@ for(const k of slots){
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;},limit);
  };
  job.phase('Checking photo…');
- try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;opened=await loadUploadImage(file,job);if(!current())return null;rejectInterfaceScreenshot(opened.image);if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(layers.main&&layers.background)optimizePhotos(true);sync();}}};
+ try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;const checkStarted=performance.now();opened=await loadUploadImage(file,job);if(!current())return null;rejectInterfaceScreenshot(opened.image);if(performance.now()-checkStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(layers.main&&layers.background)optimizePhotos(true);sync();}}};
  q('[data-remove="'+k+'"]').onclick=()=>{if(uploadJob&&(uploadJob.slot===k||k==='main'||(k==='background'&&uploadJob.slot==='action')))cancelUpload();const before={...layers};delete layers[k];if(k==='main'){for(const t of ['duplicate','background','action'])delete layers[t];for(const t of slots){q('[data-shot="'+t+'"] [data-status]').textContent='';q('[data-shot="'+t+'"] [data-error]').textContent='';}}else if(k==='background'){delete layers.action;q('[data-shot="action"] [data-status]').textContent='';q('[data-shot="action"] [data-error]').textContent='';}releaseUnusedCuts(before,layers);msg.textContent='';err.textContent='';sync();};
 }
 let resumePositionEditing=false;
