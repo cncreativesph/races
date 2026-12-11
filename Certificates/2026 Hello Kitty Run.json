@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Hello Kitty Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      1122,
+      196,
+      1056,
+      469
+    ],
+    [
+      66,
+      1420,
+      858,
+      1058
+    ],
+    [
+      2376,
+      1688,
+      858,
+      790
+    ],
+    [
+      1188,
+      2397,
+      924,
+      115
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8224,
+      "y": 0.4744,
+      "height": 0.3993,
+      "maxWidth": 0.1537,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8626,
+      "y": 0.4179,
+      "height": 0.434,
+      "maxWidth": 0.172,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.8773,
+      "y": 0.5525,
+      "height": 0.2561,
+      "maxWidth": 0.1025,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1678.63476858,
+      "y": 860.35111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1021.15111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1181.95111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " HELLO KITTY RUN 2026"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1342.75111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1423.15111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1503.55111636,
+      "size": 67.0,
+      "maxWidth": 2657.820187595564,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 1992.2413185,
+      "y": 2204.39211619,
+      "size": 60.0,
+      "maxWidth": 565.5382136630564,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 1992.2413185,
+      "y": 2276.39211619,
+      "size": 60.0,
+      "maxWidth": 565.5382136630564,
+      "color": "#161717",
+      "weight": 700,
+      "field": "ageGroup"
+    },
+    {
+      "x": 1992.2413185,
+      "y": 2131.88999322,
+      "size": 60.0,
+      "maxWidth": 618.4024018111205,
+      "color": "#161717",
+      "weight": 700,
+      "field": "agePlace"
+    },
+    {
+      "x": 1351.81217163,
+      "y": 2132.8317901,
+      "size": 61.0,
+      "maxWidth": 583.1596097124261,
+      "color": "#161717",
+      "weight": 700,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1351.81217163,
+      "y": 2204.39211619,
+      "size": 60.0,
+      "maxWidth": 446.59379032997134,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 1680.83744309,
+      "y": 1903.90154715,
+      "size": 61.0,
+      "maxWidth": 449.71874915303687,
+      "color": "#161717",
+      "weight": 700,
+      "field": "gun"
+    },
+    {
+      "x": 1680.83744309,
+      "y": 1976.91099054,
+      "size": 61.0,
+      "maxWidth": 347.6867324141071,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1680.93245616,
+      "size": 61.0,
+      "maxWidth": 610.8065683281075,
+      "color": "#161717",
+      "weight": 700,
+      "field": "rank"
+    },
+    {
+      "x": 1678.63476858,
+      "y": 1753.94189954,
+      "size": 61.0,
+      "maxWidth": 439.4608677659368,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Place Overall"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.74,
+    "top": 0.24,
+    "right": 0.923,
+    "bottom": 0.674
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -5.0,
+    "width": 3300.0,
+    "height": 2559.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

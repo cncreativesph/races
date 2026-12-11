@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 PCSO Charity Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      947,
+      179,
+      1399,
+      658
+    ],
+    [
+      0,
+      2142,
+      3300,
+      408
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8517,
+      "y": 0.5331,
+      "height": 0.3579,
+      "maxWidth": 0.1823,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8994,
+      "y": 0.4825,
+      "height": 0.389,
+      "maxWidth": 0.204,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9167,
+      "y": 0.6031,
+      "height": 0.2295,
+      "maxWidth": 0.1215,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1648.25,
+      "y": 1254.95444582,
+      "size": 200.0,
+      "maxWidth": 2793.3968359813757,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1396.32444582,
+      "size": 72.0,
+      "maxWidth": 2793.3968359813744,
+      "color": "#000000",
+      "weight": 700,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " of the PCSO Charity Run 2026"
+    },
+    {
+      "x": 1650.0,
+      "y": 1498.56444582,
+      "size": 72.0,
+      "maxWidth": 2793.3968359813744,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with a time of"
+    },
+    {
+      "x": 1648.90772371,
+      "y": 1665.16417933,
+      "size": 120.0,
+      "maxWidth": 1580.4809780910966,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 594.54178767,
+      "y": 1883.95792933,
+      "size": 72.0,
+      "maxWidth": 702.9106240215216,
+      "color": "#000000",
+      "weight": 700,
+      "field": "gun"
+    },
+    {
+      "x": 594.54178767,
+      "y": 1965.26592279,
+      "size": 60.0,
+      "maxWidth": 702.9106240215023,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 2704.36593603,
+      "y": 1883.95792933,
+      "size": 72.0,
+      "maxWidth": 702.9106240215277,
+      "color": "#000000",
+      "weight": 700,
+      "field": "agePlace"
+    },
+    {
+      "x": 2704.36593603,
+      "y": 1965.26592279,
+      "size": 59.99999999999894,
+      "maxWidth": 702.9106240215257,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2704.36593603,
+      "y": 2037.26592279,
+      "size": 59.99999999999894,
+      "maxWidth": 702.9106240215257,
+      "color": "#000000",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 1297.4524117,
+      "y": 1883.95792933,
+      "size": 72.0,
+      "maxWidth": 702.910624021459,
+      "color": "#000000",
+      "weight": 700,
+      "field": "rank"
+    },
+    {
+      "x": 1296.79468799,
+      "y": 1965.26592279,
+      "size": 60.0,
+      "maxWidth": 702.9106240214567,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Overall place"
+    },
+    {
+      "x": 1648.90772371,
+      "y": 1031.98427764,
+      "size": 72.0,
+      "maxWidth": 2793.3968359813757,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 2001.45531201,
+      "y": 1965.26592279,
+      "size": 60.0,
+      "maxWidth": 702.9106240214567,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 2001.45531201,
+      "y": 1883.95792933,
+      "size": 72.0,
+      "maxWidth": 702.910624021459,
+      "color": "#000000",
+      "weight": 700,
+      "field": "genderPlace"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.754,
+    "top": 0.323,
+    "right": 0.971,
+    "bottom": 0.712
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -9.79314803,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

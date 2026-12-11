@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 One Piece Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      16,
+      38,
+      363,
+      306
+    ],
+    [
+      1320,
+      51,
+      825,
+      459
+    ],
+    [
+      2871,
+      26,
+      396,
+      382
+    ],
+    [
+      2277,
+      599,
+      1023,
+      1775
+    ],
+    [
+      1023,
+      2397,
+      1287,
+      128
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.164,
+      "y": 0.4946,
+      "height": 0.4848,
+      "maxWidth": 0.2444,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.228,
+      "y": 0.4261,
+      "height": 0.527,
+      "maxWidth": 0.2735,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.2513,
+      "y": 0.5894,
+      "height": 0.3109,
+      "maxWidth": 0.163,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1223.75137925,
+      "y": 924.37183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1223.75137925,
+      "y": 1118.77183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1223.75137925,
+      "y": 1313.17183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " One Piece Run 2026"
+    },
+    {
+      "x": 1223.75137925,
+      "y": 1410.37183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1223.75137925,
+      "y": 1604.77183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 400,
+      "field": "chip"
+    },
+    {
+      "x": 1223.75137925,
+      "y": 1701.97183227,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2123.75469363,
+      "y": 2059.68958026,
+      "size": 63.0,
+      "maxWidth": 587.7002079211647,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2123.75469363,
+      "y": 2135.28958026,
+      "size": 63.0,
+      "maxWidth": 587.7002079211647,
+      "color": "#000000",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2123.75469363,
+      "y": 1984.34628478,
+      "size": 63.0,
+      "maxWidth": 642.6360082183147,
+      "color": "#000000",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1458.22876863,
+      "y": 1984.34628478,
+      "size": 63.0,
+      "maxWidth": 606.0121413535634,
+      "color": "#000000",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 896.85515367,
+      "y": 1984.34628478,
+      "size": 63.0,
+      "maxWidth": 464.0946572526424,
+      "color": "#000000",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 317.59600114,
+      "y": 1984.34628478,
+      "size": 63.0,
+      "maxWidth": 630.3318807805186,
+      "color": "#000000",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 317.59600114,
+      "y": 2059.68958026,
+      "size": 63.0,
+      "maxWidth": 453.5088678999633,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 896.85515367,
+      "y": 2059.68958026,
+      "size": 63.0,
+      "maxWidth": 358.8010400164715,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1458.22876863,
+      "y": 2059.68958026,
+      "size": 63.0,
+      "maxWidth": 464.09465725263703,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.033,
+    "top": 0.21,
+    "right": 0.324,
+    "bottom": 0.737
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -5.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

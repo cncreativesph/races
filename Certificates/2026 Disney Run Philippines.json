@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Disney Run Philippines.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      330,
+      51,
+      2640,
+      918
+    ],
+    [
+      1452,
+      2377,
+      396,
+      115
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8244,
+      "y": 0.6492,
+      "height": 0.4416,
+      "maxWidth": 0.1949,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8754,
+      "y": 0.5868,
+      "height": 0.48,
+      "maxWidth": 0.2181,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.894,
+      "y": 0.7356,
+      "height": 0.2832,
+      "maxWidth": 0.1299,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 1480.87419721,
+      "size": 250.0,
+      "maxWidth": 3299.999999999986,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1708.26346313,
+      "size": 60.0,
+      "maxWidth": 2200.4579954664996,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "SUCCESSFULLY COMPLETED ",
+      "suffix": " WITH THE TIME OF:"
+    },
+    {
+      "x": 1650.0,
+      "y": 1908.22285746,
+      "size": 150.0,
+      "maxWidth": 1634.4246385052288,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1702.17961719,
+      "y": 1100.61651275,
+      "size": 55.0,
+      "maxWidth": 1530.0654041253758,
+      "color": "#000000",
+      "weight": 700,
+      "text": "THIS IS TO CERTIFY THAT ON SEPTEMBER 27, 2026"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.72,
+    "top": 0.39,
+    "right": 0.952,
+    "bottom": 0.87
+  },
+  "artworkPlacement": {
+    "x": -0.0,
+    "y": -93.05555556,
+    "width": 3300.0,
+    "height": 2643.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

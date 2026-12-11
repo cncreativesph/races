@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Run Ortigas.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      0,
+      43,
+      825,
+      408
+    ],
+    [
+      3102,
+      31,
+      198,
+      459
+    ],
+    [
+      1155,
+      2336,
+      1023,
+      140
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8443,
+      "y": 0.476,
+      "height": 0.4361,
+      "maxWidth": 0.1873,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8934,
+      "y": 0.4143,
+      "height": 0.474,
+      "maxWidth": 0.2096,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9113,
+      "y": 0.5613,
+      "height": 0.2797,
+      "maxWidth": 0.1249,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 641.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 869.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1097.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " RUN ORTIGAS 2026"
+    },
+    {
+      "x": 1650.0,
+      "y": 1325.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1439.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 1553.12047547,
+      "size": 95.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 1973.82264927,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2061.42264927,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 1886.03284302,
+      "size": 73.0,
+      "maxWidth": 748.7977567736963,
+      "color": "#161717",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 1886.9746399,
+      "size": 74.0,
+      "maxWidth": 706.123725125927,
+      "color": "#161717",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 1886.03284302,
+      "size": 73.0,
+      "maxWidth": 540.7618524908113,
+      "color": "#161717",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 594.15017874,
+      "y": 1886.03284302,
+      "size": 73.0,
+      "maxWidth": 734.4610204149246,
+      "color": "#161717",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 594.15017874,
+      "y": 1973.82264927,
+      "size": 73.0,
+      "maxWidth": 528.4273190697205,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 1973.82264927,
+      "size": 73.0,
+      "maxWidth": 418.07401150346266,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 1973.82264927,
+      "size": 73.0,
+      "maxWidth": 540.7618524908048,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.744,
+    "top": 0.22,
+    "right": 0.967,
+    "bottom": 0.694
+  },
+  "artworkPlacement": {
+    "x": -124.0,
+    "y": 0.0,
+    "width": 3548.0,
+    "height": 2550.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

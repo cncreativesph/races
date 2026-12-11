@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 PalawanPay Trilogy Marathon MANILA.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      66,
+      26,
+      901,
+      357
+    ],
+    [
+      957,
+      128,
+      1386,
+      660
+    ],
+    [
+      2838,
+      26,
+      429,
+      332
+    ],
+    [
+      990,
+      2106,
+      1353,
+      408
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8526,
+      "y": 0.5348,
+      "height": 0.3625,
+      "maxWidth": 0.184,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.9007,
+      "y": 0.4835,
+      "height": 0.394,
+      "maxWidth": 0.2059,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9183,
+      "y": 0.6057,
+      "height": 0.2325,
+      "maxWidth": 0.1226,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1652.83150028,
+      "y": 931.25445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1113.65445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1296.05445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "has completed the "
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1387.25445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "suffix": " PalawanPay Trilogy Marathon MANILA 2026"
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1569.65445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1660.85445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1652.83150028,
+      "y": 1752.05445015,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2019.86254436,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2107.46254436,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 1932.07273811,
+      "size": 73.0,
+      "maxWidth": 748.7977567736963,
+      "color": "#161717",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 1933.01453498,
+      "size": 74.0,
+      "maxWidth": 706.123725125927,
+      "color": "#161717",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 1932.07273811,
+      "size": 73.0,
+      "maxWidth": 540.7618524908113,
+      "color": "#161717",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 594.15017874,
+      "y": 1932.07273811,
+      "size": 73.0,
+      "maxWidth": 734.4610204149246,
+      "color": "#161717",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 594.15017874,
+      "y": 2019.86254436,
+      "size": 73.0,
+      "maxWidth": 528.4273190697205,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 2019.86254436,
+      "size": 73.0,
+      "maxWidth": 418.07401150346266,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 2019.86254436,
+      "size": 73.0,
+      "maxWidth": 540.7618524908048,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.754,
+    "top": 0.322,
+    "right": 0.973,
+    "bottom": 0.716
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

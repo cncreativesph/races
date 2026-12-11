@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Rexona 10 Miler Series - Makati.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      997,
+      306,
+      1366,
+      676
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.1739,
+      "y": 0.5346,
+      "height": 0.4508,
+      "maxWidth": 0.2369,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.2359,
+      "y": 0.4709,
+      "height": 0.49,
+      "maxWidth": 0.2651,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.2585,
+      "y": 0.6228,
+      "height": 0.2891,
+      "maxWidth": 0.1579,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 1072.08754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 1266.48754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1460.88754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " Rexona 10 Miler Series 2026 - Makati City"
+    },
+    {
+      "x": 1650.0,
+      "y": 1558.08754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1752.48754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 1849.68754577,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2216.67119933,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Age Group Place ",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2313.87119933,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2119.47119933,
+      "size": 81.0,
+      "maxWidth": 829.0614260388114,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 2119.47119933,
+      "size": 81.0,
+      "maxWidth": 781.8131627892493,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1228.272852,
+      "y": 2119.47119933,
+      "size": 81.0,
+      "maxWidth": 598.7261426971862,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 480.97358321,
+      "y": 2119.47119933,
+      "size": 81.0,
+      "maxWidth": 813.1879341876088,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 480.97358321,
+      "y": 2216.67119933,
+      "size": 81.0,
+      "maxWidth": 585.0694700174054,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1228.272852,
+      "y": 2216.67119933,
+      "size": 81.0,
+      "maxWidth": 462.88738585468343,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 2216.67119933,
+      "size": 81.0,
+      "maxWidth": 598.7261426971794,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.047,
+    "top": 0.27,
+    "right": 0.329,
+    "bottom": 0.76
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -5.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#9B9B9B"
+}

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 HOKA Clark Midnight Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      165,
+      153,
+      1287,
+      510
+    ],
+    [
+      2046,
+      179,
+      1122,
+      441
+    ],
+    [
+      594,
+      1810,
+      2112,
+      612
+    ],
+    [
+      0,
+      1810,
+      594,
+      740
+    ],
+    [
+      2706,
+      1810,
+      594,
+      740
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8596,
+      "y": 0.5152,
+      "height": 0.3496,
+      "maxWidth": 0.1747,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.9054,
+      "y": 0.4658,
+      "height": 0.38,
+      "maxWidth": 0.1955,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.922,
+      "y": 0.5836,
+      "height": 0.2242,
+      "maxWidth": 0.1165,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1648.25,
+      "y": 994.50186536,
+      "size": 180.0,
+      "maxWidth": 2793.3968359813757,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1651.75,
+      "y": 1121.21805432,
+      "size": 60.0,
+      "maxWidth": 2793.3968359813744,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " of the HOKA Midnight Run Asia Clark "
+    },
+    {
+      "x": 1651.75,
+      "y": 1206.41805432,
+      "size": 60.0,
+      "maxWidth": 2793.3968359813744,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "text": "Presented by GOMO - 2026 with a time of"
+    },
+    {
+      "x": 1648.90772371,
+      "y": 1341.72793264,
+      "size": 90.0,
+      "maxWidth": 1580.4809780910966,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 836.28662442,
+      "y": 1497.03972387,
+      "size": 60.0,
+      "maxWidth": 702.9106240215216,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "gun"
+    },
+    {
+      "x": 836.28662442,
+      "y": 1589.64927983,
+      "size": 60.0,
+      "maxWidth": 702.9106240215023,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 2531.76861215,
+      "y": 1497.03972387,
+      "size": 60.0,
+      "maxWidth": 702.9106240215277,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "agePlace"
+    },
+    {
+      "x": 2531.76861215,
+      "y": 1589.64927983,
+      "size": 59.99999999999894,
+      "maxWidth": 702.9106240215257,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2531.76861215,
+      "y": 1661.64927983,
+      "size": 59.99999999999894,
+      "maxWidth": 702.9106240215257,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 1401.15457419,
+      "y": 1497.03972387,
+      "size": 60.0,
+      "maxWidth": 702.910624021459,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "rank"
+    },
+    {
+      "x": 1401.15457419,
+      "y": 1589.64927983,
+      "size": 60.0,
+      "maxWidth": 702.9106240214567,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Overall place"
+    },
+    {
+      "x": 1648.90772371,
+      "y": 788.06607218,
+      "size": 60.0,
+      "maxWidth": 2793.3968359813757,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1948.55926836,
+      "y": 1589.64927983,
+      "size": 60.0,
+      "maxWidth": 702.9106240214567,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 1948.55926836,
+      "y": 1497.03972387,
+      "size": 60.0,
+      "maxWidth": 702.910624021459,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "genderPlace"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.766,
+    "top": 0.31,
+    "right": 0.974,
+    "bottom": 0.69
+  },
+  "artworkPlacement": {
+    "x": -0.0,
+    "y": -0.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

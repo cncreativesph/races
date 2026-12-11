@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Sunnies Run.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FDFCE0",
+  "protectedArtwork": [
+    [
+      528,
+      214,
+      2277,
+      745
+    ],
+    [
+      3003,
+      2282,
+      248,
+      217
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8447,
+      "y": 0.629,
+      "height": 0.402,
+      "maxWidth": 0.1823,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8924,
+      "y": 0.5722,
+      "height": 0.437,
+      "maxWidth": 0.204,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9097,
+      "y": 0.7076,
+      "height": 0.2578,
+      "maxWidth": 0.1215,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 1109.14449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 1334.74449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1560.34449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " SUNNIES RUN 2026"
+    },
+    {
+      "x": 1650.0,
+      "y": 1673.14449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1898.74449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 2011.54449937,
+      "size": 94.0,
+      "maxWidth": 3141.8330200135515,
+      "color": "#FDFCE0",
+      "weight": 700,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2307.0851116,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2394.6851116,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2219.29530536,
+      "size": 73.0,
+      "maxWidth": 748.7977567736963,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 2219.29530536,
+      "size": 73.0,
+      "maxWidth": 706.123725125927,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 2219.29530536,
+      "size": 73.0,
+      "maxWidth": 540.7618524908113,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 594.15017874,
+      "y": 2219.29530536,
+      "size": 73.0,
+      "maxWidth": 734.4610204149246,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 594.15017874,
+      "y": 2307.0851116,
+      "size": 73.0,
+      "maxWidth": 528.4273190697205,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 2307.0851116,
+      "size": 73.0,
+      "maxWidth": 418.07401150346266,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 2307.0851116,
+      "size": 73.0,
+      "maxWidth": 540.7618524908048,
+      "color": "#FDFCE0",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.747,
+    "top": 0.393,
+    "right": 0.964,
+    "bottom": 0.83
+  },
+  "artworkPlacement": {
+    "x": -0.0,
+    "y": 0.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

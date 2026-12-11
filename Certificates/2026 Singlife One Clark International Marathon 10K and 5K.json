@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Singlife One Clark International Marathon 10K and 5K.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      73,
+      64,
+      990,
+      306
+    ],
+    [
+      1188,
+      110,
+      990,
+      571
+    ],
+    [
+      2574,
+      82,
+      660,
+      255
+    ],
+    [
+      0,
+      2320,
+      3300,
+      230
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8443,
+      "y": 0.5271,
+      "height": 0.3938,
+      "maxWidth": 0.1873,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.8934,
+      "y": 0.4715,
+      "height": 0.428,
+      "maxWidth": 0.2096,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9113,
+      "y": 0.6042,
+      "height": 0.2525,
+      "maxWidth": 0.1249,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 842.61624056,
+      "size": 81.0,
+      "maxWidth": 3300.000000000024,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 1328.61624056,
+      "size": 81.0,
+      "maxWidth": 3300.000000000024,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "has completed the 2026 Singlife One Clark International Marathon"
+    },
+    {
+      "x": 1650.0,
+      "y": 1425.81624056,
+      "size": 81.0,
+      "maxWidth": 3300.000000000024,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "presented by SM Supermalls with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1620.21624056,
+      "size": 81.0,
+      "maxWidth": 3300.000000000024,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 1717.41624056,
+      "size": 81.0,
+      "maxWidth": 3300.000000000024,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2074.86411437,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2172.06411437,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 1977.66411437,
+      "size": 81.0,
+      "maxWidth": 829.0614260388114,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 1977.66411437,
+      "size": 81.0,
+      "maxWidth": 781.8131627892493,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1228.272852,
+      "y": 1977.66411437,
+      "size": 81.0,
+      "maxWidth": 598.7261426971862,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 480.97358321,
+      "y": 1977.66411437,
+      "size": 81.0,
+      "maxWidth": 813.1879341876088,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 480.97358321,
+      "y": 2074.86411437,
+      "size": 81.0,
+      "maxWidth": 585.0694700174054,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1228.272852,
+      "y": 2074.86411437,
+      "size": 81.0,
+      "maxWidth": 462.88738585468343,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 2074.86411437,
+      "size": 81.0,
+      "maxWidth": 598.7261426971794,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 1647.63592335,
+      "y": 1104.9956787,
+      "size": 150.0,
+      "maxWidth": 3304.7281533030928,
+      "color": "#FFFFFF",
+      "weight": 700,
+      "field": "runner"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.744,
+    "top": 0.296,
+    "right": 0.967,
+    "bottom": 0.724
+  },
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -2.0,
+    "width": 3300.0,
+    "height": 2555.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
