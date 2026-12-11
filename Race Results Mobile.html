@@ -8835,14 +8835,22 @@ async function rejectGroupPortraitIfSupported(image,job){
   ctx.drawImage(image,0,0,sample.width,sample.height);
   if(typeof window.FaceDetector==='function'){
    try{const nativeDetector=new window.FaceDetector({fastMode:true,maxDetectedFaces:10});const results=await boundedAsync(()=>nativeDetector.detect(sample),650,'Photo precheck timed out',job);if(Array.isArray(results))nativeResult=results;}catch(e){if(job.cancelled)throw e;}
-   if(nativeResult){job.faceBox=requireSingleFace(nativeResult,sample.width,sample.height,sample);job.faceChecked=true;return;}
+   if(nativeResult){
+    job.faceBox=requireSingleFace(nativeResult,sample.width,sample.height,sample);
+    if(job.faceBox||job.slot!=='background'){job.faceChecked=true;return;}
+   }
   }
-  if(certificateMobile){job.faceChecked=true;return;}
+  // Photo 2 needs the face location for portrait-aware framing. Restore the
+  // lightweight worker pass, but never make a second model mandatory on phones.
+  if(certificateMobile&&job.slot!=='background'){job.faceChecked=true;return;}
   // Prefer the cancellable worker for the face-only check as well.
   if(window.Worker&&window.OffscreenCanvas&&window.createImageBitmap&&!workerStartupUnavailable){
    try{const result=await detectInWorker(sample,job,true);job.faceBox=requireSingleFace(result.faces,sample.width,sample.height,sample);job.faceChecked=true;return;}
-   catch(e){if(job.cancelled||e.timedOut||e.noFallback||e.message===GROUP_PHOTO_MESSAGE)throw e;}
+   catch(e){if(job.cancelled||e.message===GROUP_PHOTO_MESSAGE||(!certificateMobile&&(e.timedOut||e.noFallback)))throw e;}
   }
+  // Older WebViews can use the sky-aware crop below without another
+  // synchronous model on the UI thread.
+  if(certificateMobile){job.faceChecked=true;return;}
   job.phase?.('Loading photo analysis…');
   try{
    detector=await boundedAsync(async()=>{
@@ -9268,14 +9276,14 @@ async function detectInWorker(source,job,faceOnly=false){
  canvas.getContext('2d').drawImage(e.data,0,0);e.data.close();
  const faceOnly=${faceOnly};
  if(faceOnly)model=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.5,minSuppressionThreshold:.3});
- else model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses:${2},outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+ else model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses:${certificateMobile&&job.slot==='background'&&job.faceBox?1:2},outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
  self.postMessage({phase:"detecting"});res=model.detect(canvas);
  if(faceOnly)self.postMessage({faces:(res.detections||[]).map(f=>({boundingBox:f.boundingBox,categories:f.categories}))});
  else{const masks=(res.segmentationMasks||[]).map(m=>({width:m.width,height:m.height,values:new Float32Array(m.getAsFloat32Array())}));self.postMessage({landmarks:res.landmarks,masks},masks.map(m=>m.values.buffer));}
  }catch(e){self.postMessage({error:String(e)});}finally{res?.close?.();model?.close?.();}};
  `;
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let worker;
- try{return await new Promise((resolve,reject)=>{let timer,done=false,inferenceStarted=false;const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(error&&inferenceStarted)error.noFallback=true;if(job.stop===stop)job.stop=null;error?reject(error):resolve(value);};const stop=()=>finish(Error('Cancelled'));try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=stop;worker.onmessage=e=>{const v=e.data;if(v.phase==='detecting'){inferenceStarted=true;clearTimeout(timer);job.phase?.(faceOnly?'Checking faces…':'Removing background…');timer=setTimeout(()=>{const error=Error(PHOTO_TIMEOUT_MESSAGE);error.timedOut=true;finish(error);},PHOTO_ANALYSIS_TIMEOUT);return;}if(v.error)finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':v.error));else if(faceOnly){if(Array.isArray(v.faces))finish(null,{faces:v.faces});else finish(Error('Could not check photo. Please choose another photo.'));}else if(!Array.isArray(v.landmarks)||!Array.isArray(v.masks))finish(Error('Could not process this photo. Please choose another race photo.'));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':'Worker analysis unavailable'));timer=setTimeout(()=>{const error=Error('Photo analysis took too long. Please choose a smaller or clearer photo.');error.timedOut=true;finish(error);},45000);try{worker.postMessage(bitmap,[bitmap]);}catch(e){bitmap.close();finish(e);}});}finally{URL.revokeObjectURL(url);}
+ try{return await new Promise((resolve,reject)=>{let timer,done=false,inferenceStarted=false;const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();if(error&&inferenceStarted)error.noFallback=true;if(job.stop===stop)job.stop=null;error?reject(error):resolve(value);};const stop=()=>finish(Error('Cancelled'));try{worker=new Worker(url,{type:'module'});}catch(e){bitmap.close();finish(e);return;}job.stop=stop;worker.onmessage=e=>{const v=e.data;if(v.phase==='detecting'){inferenceStarted=true;clearTimeout(timer);job.phase?.(faceOnly?'Checking faces…':'Removing background…');timer=setTimeout(()=>{const error=Error(PHOTO_TIMEOUT_MESSAGE);error.timedOut=true;finish(error);},!faceOnly&&certificateMobile&&job.slot==='background'?7000:PHOTO_ANALYSIS_TIMEOUT);return;}if(v.error)finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':v.error));else if(faceOnly){if(Array.isArray(v.faces))finish(null,{faces:v.faces});else finish(Error('Could not check photo. Please choose another photo.'));}else if(!Array.isArray(v.landmarks)||!Array.isArray(v.masks))finish(Error('Could not process this photo. Please choose another race photo.'));else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});};worker.onerror=()=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':'Worker analysis unavailable'));timer=setTimeout(()=>{const error=Error('Photo analysis took too long. Please choose a smaller or clearer photo.');error.timedOut=true;finish(error);},faceOnly&&certificateMobile?12000:PHOTO_STARTUP_TIMEOUT);try{worker.postMessage(bitmap,[bitmap]);}catch(e){bitmap.close();finish(e);}});}finally{URL.revokeObjectURL(url);}
 }
 function rejectComparablePoses(poses,imageWidth,imageHeight){
  if(poses.length<2)return;
@@ -9527,15 +9535,25 @@ function extendHeldObjects(image,points,values,mw,mh,head,cropBottom){
  }finally{releaseCanvas(sample);}
 }
 function backgroundAnalysisTop(job,h,image){
- const b=job.faceBox;
- let offset=b&&b.y>=.30&&b.h>=.035?Math.min(.28,Math.max(0,b.y-b.h*2)):0;
- // Only crop a contiguous, low-detail blue-sky band; never crop the original.
+ const b=job.faceBox,portrait=job.slot==='background';
+ const faceOffset=b&&b.y>=.30&&b.h>=.035?Math.min(.28,Math.max(0,b.y-b.h*(portrait?1.45:2))):0;
+ let offset=faceOffset;
+ // Analyze only a safe, contiguous sky band. Photo 2 may have buildings
+ // or bridge spans at the edge, so a strong sky majority is sufficient.
+ // Never remove more than a quarter of the input using sky alone, or
+ // crop near a known face. The full-size original remains untouched.
  const c=document.createElement('canvas');c.width=48;c.height=64;
- try{const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(image,0,0,48,64);
- const d=x.getImageData(0,0,48,64).data;let rows=0;
- for(let y=0;y<19;y++){let blue=0;for(let i=0;i<48;i++){const j=(y*48+i)*4;if(d[j+2]>d[j]+25&&d[j+1]>d[j]+10&&d[j+2]>=d[j+1])blue++;}
- if(blue<45)break;rows++;}
- offset=Math.max(offset,Math.max(0,(rows-3)/64));
+ try{
+  const x=c.getContext('2d',{willReadFrequently:true});if(!x)return Math.round(offset*h);
+  x.drawImage(image,0,0,48,64);
+  const d=x.getImageData(0,0,48,64).data;let rows=0;
+  for(let y=0;y<19;y++){
+   let blue=0;for(let i=0;i<48;i++){const j=(y*48+i)*4;if(d[j+2]>d[j]+25&&d[j+1]>d[j]+10&&d[j+2]>=d[j+1])blue++;}
+   if(blue<(portrait&&y>=5?27:45))break;rows++;
+  }
+  const skyOffset=Math.min(.25,Math.max(0,(rows-3)/64));
+  const safety=b?Math.max(0,b.y-b.h*1.45):.25;
+  offset=Math.max(faceOffset,portrait?Math.min(skyOffset,safety):skyOffset);
  }finally{releaseCanvas(c);}
  return offset>=.10?Math.round(offset*h):0;
 }
@@ -9564,7 +9582,7 @@ try{
  // that cannot use a worker. Never rerun a timed-out analysis on the UI thread.
  const fallbackSize=Math.min(1,(certificateMobile?384:640)/Math.max(source.width,source.height));let small;
  try{if(fallbackSize<1){small=document.createElement('canvas');small.width=Math.max(1,Math.round(source.width*fallbackSize));small.height=Math.max(1,Math.round(source.height*fallbackSize));small.getContext('2d').drawImage(source,0,0,small.width,small.height);}
- job.phase?.('Removing background…');await yieldUI();if(job.cancelled)throw Error('Cancelled');const detectStarted=performance.now();res=model.detect(small||source);if(performance.now()-detectStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);}finally{releaseCanvas(small);}}job.phase?.('Preparing photo…');await yieldUI();if(job.cancelled)throw Error('Cancelled');const {poses,masks}=restoreAnalysisFrame(res.landmarks||[],res.segmentationMasks||[],analysisY/h);const ranked=poses.map((p,i)=>({i,score:masks[i]?portraitPoseScore(p,masks[i]):-1})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(ranked.length>1&&ranked[1].score>=ranked[0].score*.65)rejectComparablePoses(poses,w,h);if(chosen==null)throw Error(strict?'Please choose a clear, full-body finish line photo.':'Use another photo with one clearly visible runner.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=estimateVisibleHead(poses[chosen],values,mw,mh);if(!head)throw Error('Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head))throw Error('Photo 1 requires a full-body finish line photo with your shoes visible. For a portrait like this, use Photo 2.');requireRunnerProportion(job.slot,values,mw,mh,w,h);
+ job.phase?.('Removing background…');await yieldUI();if(job.cancelled)throw Error('Cancelled');const detectStarted=performance.now();res=model.detect(small||source);if(performance.now()-detectStarted>=(certificateMobile&&job.slot==='background'?7000:PHOTO_ANALYSIS_TIMEOUT))throw Error(PHOTO_TIMEOUT_MESSAGE);}finally{releaseCanvas(small);}}job.phase?.('Preparing photo…');await yieldUI();if(job.cancelled)throw Error('Cancelled');const {poses,masks}=restoreAnalysisFrame(res.landmarks||[],res.segmentationMasks||[],analysisY/h);const ranked=poses.map((p,i)=>({i,score:masks[i]?portraitPoseScore(p,masks[i]):-1})).filter(p=>masks[p.i]).sort((a,b)=>b.score-a.score),chosen=ranked[0]?.i;if(ranked.length>1&&ranked[1].score>=ranked[0].score*.65)rejectComparablePoses(poses,w,h);if(chosen==null)throw Error(strict?'Please choose a clear, full-body finish line photo.':'Use another photo with one clearly visible runner.');const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=estimateVisibleHead(poses[chosen],values,mw,mh);if(!head)throw Error('Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head))throw Error('Photo 1 requires a full-body finish line photo with your shoes visible. For a portrait like this, use Photo 2.');requireRunnerProportion(job.slot,values,mw,mh,w,h);
 if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
 if(job.slot==='background'&&!backgroundPortrait(poses[chosen],values,mw,mh,head))throw Error('Please use a photo showing your head down to your waist or knee level. Full-body photos are not accepted.');
 // Validate the entire original image first; a full-body image cannot bypass
@@ -9603,12 +9621,12 @@ for(const k of slots){
  job.phase=message=>{
   if(!current())return;
   clearTimeout(job.watchdog);msg.textContent=message;
-  const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…';
-  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:preparing?PHOTO_PREPARE_TIMEOUT:PHOTO_ANALYSIS_TIMEOUT;
+  const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…',opening=message==='Opening photo…';
+  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:certificateMobile&&job.slot==='background'&&message==='Removing background…'?8000:certificateMobile&&job.slot==='background'&&message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;},limit);
  };
  job.phase('Checking photo…');
- try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;const checkStarted=performance.now();opened=await loadUploadImage(file,job);if(!current())return null;rejectInterfaceScreenshot(opened.image);if(performance.now()-checkStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);if(!current())return null;job.phase('Checking faces…');await rejectGroupPortraitIfSupported(opened.image,job);if(!job.faceChecked)throw Error(FACE_CHECK_UNAVAILABLE);if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;job.accepted=true;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(job.accepted&&layers.main&&layers.background)optimizePhotos(true);sync();}}};
+ try{if(file.size>30*1024*1024)throw Error('Choose an image smaller than 30 MB.');const cut=await queueHeavyTask(async()=>{if(!current())return null;let opened;try{await yieldUI();if(!current())return null;job.phase('Opening photo…');opened=await loadUploadImage(file,job);if(!current())return null;job.phase('Checking photo…');const checkStarted=performance.now();rejectInterfaceScreenshot(opened.image);if(performance.now()-checkStarted>=PHOTO_ANALYSIS_TIMEOUT)throw Error(PHOTO_TIMEOUT_MESSAGE);if(!current())return null;job.phase('Checking faces…');await rejectGroupPortraitIfSupported(opened.image,job);if(!job.faceChecked)throw Error(FACE_CHECK_UNAVAILABLE);if(!current())return null;job.phase('Loading photo analysis…');await yieldUI();if(!current())return null;let released=false;const release=()=>{if(!released){released=true;opened.release();}};try{return await cutout(opened.image,k==='main',job,release);}finally{release();opened=null;}}finally{opened?.release();}});if(!cut)return;if(!current()){releaseCanvas(cut.preview);cut.blob=null;cut.originalBlob=null;cut.initialBlob=null;return;}const before={...layers};layers[k]=layerDefaults(k,cut);releaseUnusedCuts(before,layers);active=k;editing=false;hintDismissed=false;job.accepted=true;msg.textContent='Photo accepted.';}catch(e){if(current()){err.textContent=e.message||'Could not remove the background. Please choose another photo.';msg.textContent=layers[k]?'Photo accepted.':'';}}finally{clearTimeout(job.watchdog);if(current()){uploadJob=null;busy=false;if(job.accepted&&layers.main&&layers.background)optimizePhotos(true);sync();}}};
  q('[data-remove="'+k+'"]').onclick=()=>{if(uploadJob&&(uploadJob.slot===k||k==='main'||(k==='background'&&uploadJob.slot==='action')))cancelUpload();const before={...layers};delete layers[k];if(k==='main'){for(const t of ['duplicate','background','action'])delete layers[t];for(const t of slots){q('[data-shot="'+t+'"] [data-status]').textContent='';q('[data-shot="'+t+'"] [data-error]').textContent='';}}else if(k==='background'){delete layers.action;q('[data-shot="action"] [data-status]').textContent='';q('[data-shot="action"] [data-error]').textContent='';}releaseUnusedCuts(before,layers);msg.textContent='';err.textContent='';sync();};
 }
 let resumePositionEditing=false;
