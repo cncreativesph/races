@@ -3803,7 +3803,7 @@ if (photographersNote) {
     });
     resultsAction.appendChild(finisherButton);
   }
-  if (!pendingPersonalization && typeof photo.resultsURL === 'string' && photo.resultsURL.trim() && typeof photo.certificate === 'string' && photo.certificate.trim() && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim()) {
+  if (!pendingPersonalization && typeof photo.resultsURL === 'string' && photo.resultsURL.trim() && window.pixheroHasCertificateAsset(photo.certificate) && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim()) {
     const certificateButton = document.createElement('button');
     certificateButton.type = 'button'; certificateButton.className = 'register-button certificate-trigger';
     certificateButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4M6 7h12M6 10h4"/><circle cx="12" cy="15" r="4"/><path d="m9 18-1 4 4-2 4 2-1-4"/></svg>Digital Certificate';
@@ -8590,7 +8590,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div class="cert-card"><strong data-runner></strong><label>Certificate style<select data-mode><option value="standard">Original E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select></label></div>
 <div data-photos class="cert-stack">
 <div class="cert-card" data-shot="main">
-<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a full-body finish line photo with your head and both shoes clearly visible. Close-up portraits belong in Photo 2.</small></div></div>
+<div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a close, full-body finish line photo with your head and shoes clearly visible. The runner should fill at least half the image height.</small></div></div>
 <input type="file" accept="image/*" data-file="main" aria-label="Upload finish line photo" hidden><button type="button" data-choose="main">Choose Photo</button><span data-error role="status"></span><span data-status></span><button type="button" data-remove="main" hidden>Remove photo</button>
 </div>
 <div class="cert-card" data-shot="background" hidden>
@@ -8926,7 +8926,7 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask){
   const label=document.createElement('span');label.textContent='Runner '+(i+1)+(i===suggested?' · Suggested':'');
   tile.append(thumb,label);tile.onclick=()=>update(i);options.append(tile);tiles.push(tile);thumbs.push(thumb);
  });
- job.phase?.('Choose your runner…');
+ job.phase?.('Choose your face…');
  return new Promise((resolve,reject)=>{
   const finish=(choice,error)=>{
    if(done)return;done=true;revision++;
@@ -9048,14 +9048,56 @@ lookup.addEventListener('input',e=>{
   session++;aborter?.abort();lookupBusy=false;updateCertificateLookup();resultFeedback();q('[data-matches]').replaceChildren();
 });
 q('[data-search-again]').onclick=()=>{session++;aborter?.abort();resultFeedback();q('[data-matches]').replaceChildren();showLookupFields(true);lookupBusy=false;updateCertificateLookup();lookup.elements.name.focus();};
+window.pixheroCertificateAssetFor = function(value, distance) {
+  const file = name => typeof name === 'string' && /^[^/\\:?#]+\.json$/i.test(name.trim()) ? name.trim() : '';
+  if (typeof value === 'string') return file(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  const key = String(distance ?? '').trim().match(/^(\d+(?:\.\d+)?)\s*(?:km?|kilometers?)$/i);
+  if (!key) return '';
+  const normalized = Number(key[1]) + 'KM';
+  return Object.prototype.hasOwnProperty.call(value, normalized) ? file(value[normalized]) : '';
+};
+window.pixheroHasCertificateAsset = function(value) {
+  if (typeof value === 'string') return Boolean(window.pixheroCertificateAssetFor(value));
+  return !!value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).some(key => Boolean(window.pixheroCertificateAssetFor(value, key)));
+};
 window.openCertificateEditor=p=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;};
 q('[data-close]').onclick=()=>d.close();
 d.addEventListener('close',()=>{session++;aborter?.abort();reset();window.pixheroIdentityHistory.hide();photo=null;});
 lookup.onsubmit=async e=>{e.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback('Finding your official result…');q('[data-matches]').replaceChildren();lookupBusy=true;updateCertificateLookup();
 try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}void window.pixheroCertificateResults.collect({full_name:lookup.elements.name.value.trim(),email:lookup.elements.email.value.trim(),race_name:[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  '),category:valid.length===1?valid[0].distance:''}).catch(()=>{});
-cfg=await (await fetchAsset(photo.certificate,signal)).json();if(!validConfig(cfg))throw Error('Certificate layout is invalid.');artwork=await loadArtwork(cfg.artwork,signal);if(!cfg.artworkPlacement&&(artwork.naturalWidth!==cfg.width||artwork.naturalHeight!==cfg.height))throw Error('Certificate artwork dimensions do not match its layout.');foreground=cfg.foreground?await loadArtwork(cfg.foreground,signal):null;if(foreground&&(foreground.naturalWidth!==cfg.width||foreground.naturalHeight!==cfg.height))throw Error('Certificate foreground dimensions do not match.');if(Array.isArray(cfg.fontFiles)){for(const f of cfg.fontFiles){const bytes=await (await fetchAsset(f.file,signal)).arrayBuffer();const face=new FontFace(cfg.fontFamily,bytes,{weight:String(f.weight||400)});document.fonts.add(await face.load());}}else if(document.fonts){await document.fonts.load('400 37px '+(cfg.fontFamily||'Arial')).catch(()=>{});await document.fonts.load('700 37px '+(cfg.fontFamily||'Arial')).catch(()=>{});}if(tick!==session)return;
-autoPositionCertificatePhotos(cfg,artwork);
-if(valid.length===1){selectRow(valid[0]);return;}showLookupFields(false);resultFeedback('Select your official result.');for(const r of valid){const b=document.createElement('button');b.type='button';b.textContent=[r.runner,r.distance,r.chip,r.bib?'Bib '+r.bib:''].filter(Boolean).join(' · ');b.onclick=()=>selectRow(r);q('[data-matches]').append(b);}
+const available = valid.filter(r => window.pixheroCertificateAssetFor(photo.certificate, r.distance));
+if (!available.length) {
+  resultFeedback('Certificate unavailable for this distance.','An official result was found, but PixHero does not have a certificate layout for that distance.');
+  return;
+}
+const openResult = async r => {
+  const filename = window.pixheroCertificateAssetFor(photo.certificate, r.distance);
+  if (!filename || tick !== session || signal.aborted) return;
+  resultFeedback('Loading the certificate…');
+  try {
+    const nextCfg=await (await fetchAsset(filename,signal)).json();if(!validConfig(nextCfg))throw Error('Certificate layout is invalid.');const nextArtwork=await loadArtwork(nextCfg.artwork,signal);if(!nextCfg.artworkPlacement&&(nextArtwork.naturalWidth!==nextCfg.width||nextArtwork.naturalHeight!==nextCfg.height))throw Error('Certificate artwork dimensions do not match its layout.');const nextForeground=nextCfg.foreground?await loadArtwork(nextCfg.foreground,signal):null;if(nextForeground&&(nextForeground.naturalWidth!==nextCfg.width||nextForeground.naturalHeight!==nextCfg.height))throw Error('Certificate foreground dimensions do not match.');if(Array.isArray(nextCfg.fontFiles)){for(const f of nextCfg.fontFiles){const bytes=await (await fetchAsset(f.file,signal)).arrayBuffer();const face=new FontFace(nextCfg.fontFamily,bytes,{weight:String(f.weight||400)});document.fonts.add(await face.load());}}else if(document.fonts){await document.fonts.load('400 37px '+(nextCfg.fontFamily||'Arial')).catch(()=>{});await document.fonts.load('700 37px '+(nextCfg.fontFamily||'Arial')).catch(()=>{});}if(tick!==session || signal.aborted)return; cfg=nextCfg; artwork=nextArtwork; foreground=nextForeground;
+    autoPositionCertificatePhotos(cfg,artwork);
+    selectRow(r);
+  } catch (err) {
+    if (tick === session && !signal.aborted) resultFeedback(err.message || 'Unable to load the certificate. Please try again.');
+  }
+};
+if(available.length===1){await openResult(available[0]);return;}
+showLookupFields(false);resultFeedback('Select your official result.');
+const buttons=q('[data-matches]');
+for(const r of available) {
+ const b=document.createElement('button');
+ b.type='button';
+ b.textContent=[r.runner,r.distance,r.chip,r.bib?'Bib '+r.bib:''].filter(Boolean).join(' · ');
+ b.onclick=async()=>{
+   const matches=[...buttons.querySelectorAll('button')];
+   matches.forEach(el=>el.disabled=true);
+   try {await openResult(r);} finally {matches.forEach(el=>el.disabled=false);}
+ };
+ buttons.append(b);
+}
 }catch(err){if(tick===session)resultFeedback(err.message||'Unable to load the certificate. Please try again.');}finally{if(tick===session){lookupBusy=false;updateCertificateLookup();}}};
 function ensurePreviewSize(){q('[data-frame]').style.setProperty('--cert-frame-ratio',cfg.width+' / '+cfg.height);const scale=Math.min(1,PREVIEW_EDGE/Math.min(cfg.width,cfg.height),1400/Math.max(cfg.width,cfg.height));const w=Math.max(1,Math.round(cfg.width*scale)),h=Math.max(1,Math.round(cfg.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
 function selectRow(r){closePixel();resumePositionEditing=false;certRoute=null;row=Object.freeze({...r});releaseUnusedCuts(layers,{});layers={};editing=false;hintDismissed=false;ensurePreviewSize();lookup.hidden=true;editor.hidden=false;q('[data-runner]').textContent=[r.runner,r.distance,r.chip].filter(Boolean).join(' · ');resultFeedback();q('[data-matches]').replaceChildren();sync();void loadCertRoute();}
@@ -9505,56 +9547,14 @@ function estimateVisibleHead(points,values,mw,mh){
  const box={left:left/mw,right:(right+1)/mw,top:top/mh,bottom:(bottom+1)/mh};
  return {...box,cx:(box.left+box.right)/2,cy:(box.top+box.bottom)/2};
 }
-// Check whether a landmark is backed by the actual, visible person mask.
-function landmarkMaskSupport(p,values,W,H,radius){
- if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>1||p.y<0||p.y>1)return false;
- const x=Math.round(p.x*(W-1)),y=Math.round(p.y*(H-1));
- for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
-  if(dx*dx+dy*dy>radius*radius||x+dx<0||x+dx>=W||y+dy<0||y+dy>=H)continue;
-  if(values[(y+dy)*W+x+dx]>.43)return true;
- }
- return false;
-}
-// The shoulder-based head estimate is not always reliable in a leaning
-// selfie. Try a face detection or reliable facial landmarks, but require
-// the estimated head to belong to the selected segmentation mask.
-function resolveSubjectHead(points,values,W,H,face){
- const primary=estimateVisibleHead(points,values,W,H);if(primary)return primary;
- const r=Math.max(2,Math.round(Math.min(W,H)*.016));
- const supported=p=>landmarkMaskSupport(p,values,W,H,r);
- const facial=points.slice(0,11).filter(p=>p&&Math.min(p.visibility??1,p.presence??1)>=.25&&supported(p));
- let box=null;
- if(face&&supported({x:face.x+face.w/2,y:face.y+face.h/2})){
-  const cx=face.x+face.w/2,cy=face.y+face.h/2;
-  if(!facial.length||facial.some(p=>Math.abs(p.x-cx)<face.w&&Math.abs(p.y-cy)<face.h)){
-   box={left:face.x-face.w*.12,right:face.x+face.w*1.12,top:face.y-face.h*.28,bottom:face.y+face.h*1.08};
-  }
- }
- if(!box&&facial.length>=3){
-  const xs=facial.map(p=>p.x),ys=facial.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const bw=Math.max(.012,x1-x0),bh=Math.max(.015,y1-y0);
-  box={left:x0-bw*.35,right:x1+bw*.35,top:y0-bh*1.2,bottom:y1+bh*.65};
- }
- if(!box)return null;
- for(const k of ['left','right','top','bottom'])box[k]=clamp(box[k],0,1);
- if(box.right<=box.left||box.bottom<=box.top)return null;
- return {...box,cx:(box.left+box.right)/2,cy:(box.top+box.bottom)/2};
-}
-function fullBody(points,head,values,W,H){
- if(!head||head.top<=.001)return false;
- const r=Math.max(2,Math.round(Math.min(W,H)*.018));
- const ok=(i,t=.18)=>{const p=points[i];return !!p&&Math.min(p.visibility??1,p.presence??1)>=t&&landmarkMaskSupport(p,values,W,H,r);};
- // A missing predicted joint is not a reason to reject a visible body.
- // Both shoes must nevertheless be visible, as required for Photo 1.
- if(![11,12].some(i=>ok(i))||![23,24].some(i=>ok(i))||![25,26].some(i=>ok(i)))return false;
- if(![27,29,31].some(i=>ok(i))||![28,30,32].some(i=>ok(i)))return false;
- // Reject actual body truncation at the foot or head edge, not an
- // uncertain inferred arm / knee whose landmarks are outside the photo.
- const feet=[27,28,29,30,31,32].filter(i=>ok(i)).map(i=>points[i]);
- if(feet.some(p=>p.y>=.995||p.x<=.003||p.x>=.997))return false;
- const headX=clamp(Math.round(head.cx*(W-1)),0,W-1),hr=Math.max(r,Math.ceil((head.right-head.left)*W*.35));
- for(let x=Math.max(0,headX-hr);x<=Math.min(W-1,headX+hr);x++)if(values[x]>.70)return false;
- return true;
+function fullBody(points,head){
+ const inside=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.025&&p.x<=1.025&&p.y>=-.025&&p.y<=1.025;
+ const ok=(i,t=.15)=>inside(points[i])&&(points[i].visibility??1)>=t&&(points[i].presence??1)>=t;
+ if(!head||head.top<.002)return false;
+ const groups=[[11,12],[23,24],[25,26],[27,29,31],[28,30,32]];
+ if(!groups.every(g=>g.some(i=>ok(i))))return false;
+ // Reject confidently predicted limbs well outside the frame, not low-confidence hidden joints.
+ return ![11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32].some(i=>{const p=points[i];return p&&(p.visibility??1)>.55&&(p.presence??1)>.55&&!inside(p);});
 }
 // Check the dominant runner relative to the original image, before any
 // automatic portrait cropping or high-resolution cutout allocation.
@@ -9620,9 +9620,9 @@ function backgroundCropBottom(points,values,mw,mh){
  const confidence=p=>Math.min(p.visibility??1,p.presence??1);
  const reliable=(p,min=.20)=>inX(p)&&confidence(p)>=min;
  const avgY=ps=>ps.reduce((n,p)=>n+p.y,0)/ps.length;
- const hips=[points[23],points[24]].filter(p=>reliable(p,.25)&&p.y>=0&&p.y<=1.10);
+ const hips=[points[23],points[24]].filter(p=>reliable(p,.15)&&p.y>=0&&p.y<=1.10);
  const hy=hips.length?avgY(hips):null;
- if(hy===null||hy>=.94)return 1;
+ if(hy!==null&&hy>=.94)return 1;
  const supported=p=>{
   if(!inX(p)||p.y<0||p.y>=1)return false;
   const x=Math.round(Math.max(0,Math.min(1,p.x))*(mw-1)),y=Math.round(p.y*(mh-1)),r=Math.max(1,Math.round(Math.min(mw,mh)*.016));
@@ -9631,8 +9631,7 @@ function backgroundCropBottom(points,values,mw,mh){
  };
  // Actual knee landmarks take priority, even if the runner is small in
  // the frame. Use the higher knee when the person is running or staggered.
- if(!hips.some(supported))return 1;
- const knees=[points[25],points[26]].filter(p=>reliable(p,.25)&&p.y>=0&&p.y<1&&supported(p)&&p.y>hy+.018);
+ const knees=[points[25],points[26]].filter(p=>reliable(p,.15)&&p.y>=0&&p.y<1&&supported(p)&&(hy===null||p.y>hy+.006));
  if(knees.length){
   const knee=Math.min(...knees.map(p=>p.y)),margin=Math.min(.006,Math.max(.001,(hy===null?.06:knee-hy)*.055));
   return Math.max(.001,Math.min(1,knee+margin));
@@ -9649,9 +9648,7 @@ function backgroundCropBottom(points,values,mw,mh){
 }
 function backgroundAnalysisTop(job,h,image){
  const b=job.faceBox,portrait=job.slot==='background';
- if(!b||b.h<.025)return 0; // never crop a runner based only on background color
- const faceSafety=Math.max(0,b.y-b.h*1.8);
- const faceOffset=b.y>=.30&&b.h>=.035?Math.min(.28,faceSafety):0;
+ const faceOffset=b&&b.y>=.30&&b.h>=.035?Math.min(.28,Math.max(0,b.y-b.h*(portrait?1.45:2))):0;
  let offset=faceOffset;
  // Analyze only a safe, contiguous sky band. Photo 2 may have buildings
  // or bridge spans at the edge, so a strong sky majority is sufficient.
@@ -9667,7 +9664,8 @@ function backgroundAnalysisTop(job,h,image){
    if(blue<(portrait&&y>=5?27:45))break;rows++;
   }
   const skyOffset=Math.min(.25,Math.max(0,(rows-3)/64));
-  offset=Math.max(faceOffset,Math.min(skyOffset,faceSafety));
+  const safety=b?Math.max(0,b.y-b.h*1.45):.25;
+  offset=Math.max(faceOffset,portrait?Math.min(skyOffset,safety):skyOffset);
  }finally{releaseCanvas(c);}
  return offset>=.10?Math.round(offset*h):0;
 }
@@ -9714,24 +9712,12 @@ function prepareSubjectMask(image,result,index,job){
   for(const p of anchors)protectSegment(p,p,unit);
   const color=(i,j)=>{i*=4;j*=4;return (rgba[i]-rgba[j])**2+(rgba[i+1]-rgba[j+1])**2+(rgba[i+2]-rgba[j+2])**2;};
   const start=new Float32Array(v),reach=Math.max(3,Math.min(14,Math.round(Math.min(W,H)*.045)));
-  // Compute a cheap distance-to-background map once. Interior pixels cannot
-  // benefit from color comparison and used to cause a large mobile stall.
-  const dist=new Uint8Array(N);dist.fill(255);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-   const i=y*W+x;if(start[i]<.20)dist[i]=0;
-   else dist[i]=Math.min(255,x?dist[i-1]+1:255,y?dist[i-W]+1:255);
-  }
-  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){
-   const i=y*W+x;dist[i]=Math.min(dist[i],x+1<W?dist[i+1]+1:255,y+1<H?dist[i+W]+1:255);
-  }
-  const offsets=[];
-  for(let r=2;r<=reach;r+=2)offsets.push([r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,r],[r,-r],[-r,-r]);
   // Compare local background and foreground colors across the boundary
   // including higher-confidence leakage away from plausible body landmarks.
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-   const i=y*W+x,a=start[i];if(a<.40||protectedPixel[i]||dist[i]>2*reach)continue;
+   const i=y*W+x,a=start[i];if(a<.40||protectedPixel[i])continue;
    let fd=Infinity,bd=Infinity;
-   for(const [dx,dy] of offsets){
+   for(let r=2;r<=reach;r+=2)for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,r],[r,-r],[-r,-r]]){
     const nx=x+dx,ny=y+dy;if(nx<0||nx>=W||ny<0||ny>=H)continue;
     const j=ny*W+nx,k=start[j],dist=color(i,j);
     if(k<.20)bd=Math.min(bd,dist);
@@ -9900,13 +9886,6 @@ try{
    return {poses,masks:detached,ranked,ratio};
   }
   let result=await analyze(initial),chosen=null,prepared=null;
-  // A successful inference with no detected pose is different from a
-  // crashed/timeout inference. One bounded retry can improve a small face
-  // against a large sky or complex background. Never retry worker failure.
-  if(!result.ranked.length&&job.faceBox&&!(job.detectedFaces?.length>1)){
-   const face=job.faceBox,frame=targetedSubjectFrame(face,[face],w,h);
-   if(frame.width*frame.height < initial.width*initial.height*.90)result=await analyze(frame,true);
-  }
   let choices=job.detectedFaces||[];
   if(choices.length<2&&result.ranked.length>1)choices=result.ranked.map(({i})=>{const b=poseFaceBox(result.poses[i],result.masks[i]);return b?{...b,i}:null;}).filter(Boolean);
   if(choices.length>1){
@@ -9929,7 +9908,8 @@ try{
   if(chosen==null)chosen=result.ranked[0]?.i;
   if(chosen==null)throw Error(strict?'Please choose a clear, full-body finish line photo.':'Use another photo with one clearly visible runner.');
   const {poses,masks}=result;ratio=result.ratio;
-  const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=resolveSubjectHead(poses[chosen],values,mw,mh,job.selectedFace||job.faceBox);if(!head)throw Error(strict?'Photo 1 needs a clear full-body photo showing your head and both shoes. For close-up portraits, use Photo 2.':'Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head,values,mw,mh))throw Error('Photo 1 requires a full-body finish line photo with your head and both shoes visible. Use Photo 2 for close-up portraits.');if(ENABLE_RUNNER_SIZE_VALIDATION)requireRunnerProportion(job.slot,values,mw,mh,w,h);
+  const mask=masks[chosen], mw=mask.width,mh=mask.height;let values=mask.getAsFloat32Array();if(!mw||!mh||values.length!==mw*mh)throw Error('Could not remove the background. Please choose another photo.');const head=estimateVisibleHead(poses[chosen],values,mw,mh);if(!head)throw Error('Please choose a photo with your head clearly in the frame.');if(strict&&!fullBody(poses[chosen],head))throw Error('Photo 1 requires a full-body finish line photo with your shoes visible. For a portrait like this, use Photo 2.');if(ENABLE_RUNNER_SIZE_VALIDATION)requireRunnerProportion(job.slot,values,mw,mh,w,h);
+if(strict){const joints=[11,12,23,24,25,26,27,28];const radius=Math.max(3,Math.round(Math.min(mw,mh)*.012));let misses=0;for(const j of joints){const p=poses[chosen][j],x=Math.round(p.x*(mw-1)),y=Math.round(p.y*(mh-1));let best=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(x+dx>=0&&x+dx<mw&&y+dy>=0&&y+dy<mh)best=Math.max(best,values[(y+dy)*mw+x+dx]);if(best<.35)misses++;}if(misses>4)throw Error('Could not isolate the complete runner. Please choose a clearer finish line photo.');}
 // Photo 2 accepts both full-body and partial-body shots. Preserve a shorter
 // portrait and automatically trim longer shots to the selected runner's knees.
 const cropBottom=job.slot==='background'?backgroundCropBottom(poses[chosen],values,mw,mh):1;
@@ -9971,7 +9951,7 @@ for(const k of slots){
  job.phase=message=>{
   if(!current())return;
   clearTimeout(job.watchdog);msg.textContent=message;
-  if(message==='Choose your runner…')return; // User interaction is not subject to an inference timeout.
+  if(message==='Choose your face…')return; // User interaction is not subject to an inference timeout.
   const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…',opening=message==='Opening photo…';
   const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:certificateMobile&&(job.slot==='background'||job.selectedFace||job.detectedFaces?.length>1)&&message==='Removing background…'?8000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;},limit);
