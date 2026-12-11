@@ -8610,10 +8610,10 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 #certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio:after{content:'';position:absolute;left:4px;top:2px;width:4px;height:7px;border:solid #181818;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 #certificate-editor .cert-pixel-modes svg{display:block;width:23px;height:23px;fill:none;stroke:var(--tool-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #certificate-editor .cert-pixel-brush label{min-width:0;display:block}
-#certificate-editor .cert-pixel-hint{position:relative;top:auto;left:auto;bottom:auto;transform:none;justify-self:center;line-height:1.4}
+#certificate-editor .cert-pixel-hint{margin:0;text-align:center;justify-self:center;font-size:11px;line-height:1.5;color:var(--text-secondary,#A8A8A8)}
 #certificate-editor [data-pixel-scroll]{overflow:hidden;touch-action:none;overscroll-behavior:contain;max-height:55vh}
 #certificate-editor [data-pixel-canvas]{touch-action:none;cursor:crosshair;max-width:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#certificate-editor [data-pixel-hint].pixel-hint-dim{opacity:.25}
+
 </style>
 <dialog id="certificate-editor" aria-labelledby="cert-title">
 <div class="cert-inner">
@@ -8652,7 +8652,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <button type="button" data-pixel-restore aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.6 5.1 3.8-3.8 4.3 4.3-3.8 3.8L10 18a5.4 5.4 0 0 1-5.4 1.1L2 22l.8-4.8a5.2 5.2 0 0 1 1.6-4.1L14.6 5.1Z"/><path d="m13 7 4 4M6 15l3 3"/></svg><span>Restore</span></button>
 <button type="button" data-pixel-soften aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9.5 6 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-4.5-8-7-11.5Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3.5 3.5" opacity=".65"/></svg><span>Soften</span></button>
 </div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label></div>
-<div class="cert-hint cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Brush to remove unwanted pixels.</span><br>Pinch to zoom in or out<span class="cert-ring" aria-hidden="true"></span></div>
+<p class="cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Brush to remove unwanted pixels.</span></p>
 <div class="cert-pixel-zone"><div class="cert-pixel-tools"><button type="button" data-pixel-undo>Undo</button><button type="button" data-pixel-redo>Redo</button><button type="button" data-pixel-reset>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div></div><small data-pixel-status role="status"></small></div>
 <button type="button" data-edit hidden>Edit the Photo</button>
 <div data-adjust class="cert-stack" hidden>
@@ -10466,11 +10466,11 @@ function hitPhoto(p){if(routeLayer&&Math.hypot(p.x-routeLayer.x*cfg.width,p.y-ro
 let pixelState=null,pixelEpoch=0,pixelDrafts=null,pixelSelected='main',pixelWorking=false;
 const pixelCanvas=q('[data-pixel-canvas]'),pixelPanel=q('[data-pixel-panel]'),pixelScroll=q('[data-pixel-scroll]');
 const pixelPointers=new Map();
-let pixelPinch=null,pixelGestureBlocked=false,pixelHintTimer=0;
+let pixelPinch=null,pixelGestureBlocked=false;
 function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-pixel-soften]','[data-brush]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
 function pixelHistoryButtons(){const s=pixelState;q('[data-pixel-undo]').disabled=pixelWorking||!s?.undo.length;q('[data-pixel-redo]').disabled=pixelWorking||!s?.redo.length;}
 function releasePixelState(){
- pixelEpoch++;clearTimeout(pixelHintTimer);pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;
+ pixelEpoch++;pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;
  if(pixelState){releaseCanvas(pixelState.source);releaseCanvas(pixelState.work);pixelState=null;}
  releaseCanvas(pixelCanvas);pixelCanvas.style.width='100%';pixelScroll.scrollLeft=pixelScroll.scrollTop=0;
 }
@@ -10512,7 +10512,7 @@ async function openPixel(key){
   pixelState=state;pixelSelected=key;q('[data-pixel-select]').value=key;
   const r=Math.min(1,1000/Math.max(cut.width,cut.height));pixelCanvas.width=Math.max(1,Math.round(cut.width*r));pixelCanvas.height=Math.max(1,Math.round(cut.height*r));pixelCanvas.style.width=(state.zoom*100)+'%';
   pixelScroll.scrollLeft=draft.view?.left||0;pixelScroll.scrollTop=draft.view?.top||0;
-  pixelHint(false);pixelMode(state.mode);pixelRender();q('[data-pixel-status]').textContent='';
+  pixelMode(state.mode);pixelRender();q('[data-pixel-status]').textContent='';
  }catch(e){if(version===session&&pixelDrafts){q('[data-pixel-status]').textContent=e.message||'Could not open photo.';q('[data-pixel-select]').value=previous?.key||pixelSelected;}}
  finally{if(state&&state!==pixelState){releaseCanvas(state.source);releaseCanvas(state.work);}if(version===session&&pixelDrafts){mode.disabled=false;pixelLock(false);}}
 }
@@ -10559,14 +10559,14 @@ function pixelStroke(e){const s=pixelState;if(!s||s.pointer!==e.pointerId||pixel
  x.save();x.beginPath();const n=Math.max(1,Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/Math.max(1,radius*.5)));for(let i=0;i<=n;i++){const t=i/n,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;x.moveTo(px+radius,py);x.arc(px,py,radius,0,Math.PI*2);}
  if(s.mode==='erase'){x.globalCompositeOperation='destination-out';x.fill();}else{x.clip();x.clearRect(0,0,s.work.width,s.work.height);x.drawImage(s.source,0,0);}x.restore();s.last=p;pixelRender();
 }
-function pixelHint(touching){clearTimeout(pixelHintTimer);q('[data-pixel-hint]').classList.toggle('pixel-hint-dim',touching);if(!touching)q('[data-pixel-hint]').classList.remove('pixel-hint-dim');}
+
 function pinchSnapshot(){const [a,b]=pixelPointers.values();if(!a||!b)return null;const r=pixelCanvas.getBoundingClientRect(),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;return {dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),zoom:pixelState.zoom,u:(cx-r.left)/r.width,v:(cy-r.top)/r.height};}
 function pixelZoomAt(zoom,u,v,cx,cy){
  const s=pixelState;if(!s)return;s.zoom=clamp(zoom,1,4);pixelCanvas.style.width=(s.zoom*100)+'%';
  const r=pixelCanvas.getBoundingClientRect();pixelScroll.scrollLeft+=r.left+u*r.width-cx;pixelScroll.scrollTop+=r.top+v*r.height-cy;
 }
 pixelCanvas.onpointerdown=e=>{
- const s=pixelState;if(!s||pixelWorking||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{pixelCanvas.setPointerCapture(e.pointerId);}catch{}pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});pixelHint(true);
+ const s=pixelState;if(!s||pixelWorking||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{pixelCanvas.setPointerCapture(e.pointerId);}catch{}pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pixelPointers.size>=2){cancelPixelStroke();pixelGestureBlocked=true;pixelPinch=pinchSnapshot();return;}
  if(pixelGestureBlocked)return;s.pointer=e.pointerId;s.start={x:e.clientX,y:e.clientY,event:e};s.last=null;s.strokeBefore=null;
  // Defer the first touch until movement or release; if a second finger arrives, nothing is painted.
@@ -10580,7 +10580,7 @@ pixelCanvas.onpointermove=e=>{
  pixelStroke(e);
 };
 function pixelEndPointer(e){if(!pixelPointers.has(e.pointerId))return;const s=pixelState;if(s&&s.pointer===e.pointerId){if(e.type==='pointerup'&&!pixelGestureBlocked&&!pixelWorking){if(!s.strokeBefore)pixelStroke(e);pixelCommitStroke();}else cancelPixelStroke();}
- pixelPointers.delete(e.pointerId);if(pixelPointers.size>=2)pixelPinch=pinchSnapshot();else pixelPinch=null;if(!pixelPointers.size){pixelGestureBlocked=false;pixelHintTimer=setTimeout(()=>pixelHint(false),700);}}
+ pixelPointers.delete(e.pointerId);if(pixelPointers.size>=2)pixelPinch=pinchSnapshot();else pixelPinch=null;if(!pixelPointers.size)pixelGestureBlocked=false;}
 pixelCanvas.onpointerup=pixelCanvas.onpointercancel=pixelCanvas.onlostpointercapture=pixelEndPointer;
 pixelCanvas.oncontextmenu=e=>e.preventDefault();
 // Desktop trackpad pinch/wheel equivalent; ordinary wheel can scroll the editing zone.
