@@ -5893,7 +5893,8 @@ function pixHeroEnhanceCutout(image,scale){
  function markPhotoToolsUsed(sections){
    const {opened,used}=photoHintState();
    for(const section of sections){
-     const tool=section===ROUTE_SECTION?'map':'elements';
+     const tool=section===ROUTE_SECTION?'map':section===SPLITS_SECTION?'splits':'elements';
+     if(section===SPLITS_SECTION)opened.add('elements');
      opened.add(tool);
      used.add(tool);
    }
@@ -6105,14 +6106,18 @@ function pixHeroEnhanceCutout(image,scale){
    const proposedBox=proposedMap?hintRect(proposedMap,width,height):null;
    const map=!dismissed.has('map')&&fields.includeRoute.checked&&
      (visibleMap||(proposedBox&&proposedBox.w>0&&proposedBox.h>0?{i:ROUTE_SECTION,box:proposedBox}:null));
-   const showResults=!mapOnly&&isCompactLayout()&&!dismissed.has('elements');
+   const splitTarget=sections.find(({i})=>i===SPLITS_SECTION);
+   const splitHint=editing&&!mapOnly&&splitTarget&&!dismissed.has('splits');
+   const showResults=!mapOnly&&(isCompactLayout()||!!splitTarget)&&!dismissed.has('elements');
    const resultTargets=showResults?(live._hintStats||[]).flatMap(({i,stat,box})=>{
      const visible=hintRect(box,width,height);
      return visible.w>0&&visible.h>0?[{i,stat,box:visible}]:[];
    }):[];
+   if(!editing&&showResults&&splitTarget&&!resultTargets.length)resultTargets.push(splitTarget);
+   if(!splitHint)hideHint('splits');
    if(!map)hideHint('map');
    if(!resultTargets.length)hideHint('elements');
-   if(!map&&!resultTargets.length){
+   if(!map&&!resultTargets.length&&!splitHint){
      if(item._chooseInitialHintSection){item._chooseInitialHintSection=false;syncResultTargets(item,live);}
      return;
    }
@@ -6158,7 +6163,7 @@ function pixHeroEnhanceCutout(image,scale){
    };
    const mapLabel=map?hint('map',editing&&item._multiMode&&!item._selectedSections.has(ROUTE_SECTION)?'Tap to select':
      editing?'Drag to move\nPinch to resize\nTwist to rotate':'\nto move, resize, recolor or rotate the map',editing?null:'Customize Map'):null;
-   const resultLabel=resultTargets.length?hint('elements',editing?(item._multiMode?'Tap to select or drag':'Drag to move'):'\nto move the results',editing?null:'Adjust Elements Position'):null;
+   const resultLabel=resultTargets.length?hint('elements',editing?(item._multiMode?'Tap to select or drag':'Drag to move'):(splitTarget?'\nto move the results and splits':'\nto move the results'),editing?null:'Adjust Elements Position'):null;
    // Protect every visible overlay for both hints, regardless of the active layout or edit mode.
    const statBounds=(live._hintStats||[]).map(({box})=>hintRect(box,width,height)).filter(b=>b.w>0&&b.h>0);
    const categoryBounds=live._hintCategoryBounds?hintRect(live._hintCategoryBounds,width,height):null;
@@ -6186,6 +6191,7 @@ function pixHeroEnhanceCutout(image,scale){
    };
    const placeMap=(other,radius)=>placeClearHint(mapLabel,map?[map]:[],mapObstacles,other,{editing,faces,routePoints},radius);
    const placeStats=(other,radius)=>placeClearHint(resultLabel,targets,statsObstacles,other,{editing,handles:initialHandles,category,faces},radius);
+   const splitLabel=splitHint?hint('splits','Drag to move\nPinch to resize',null):null;
    const labels=[mapLabel,resultLabel];
    const setWidths=widths=>labels.forEach((label,i)=>{if(label)label.style.maxWidth=widths[i];});
    const normalWidths=labels.map(label=>label?.style.maxWidth||'');
@@ -6224,7 +6230,7 @@ function pixHeroEnhanceCutout(image,scale){
      item._initialHandlePlacement=result?.handle?.placement;
      item._activeHandleSection=result?.i;
      syncResultTargets(item,live);
-     hideHint('map');hideHint('elements');
+     hideHint('map');hideHint('elements');hideHint('splits');
      return;
    }
    if(mapLabel){
@@ -6235,13 +6241,19 @@ function pixHeroEnhanceCutout(image,scale){
      if(result){positionHint(resultLabel,result.i,result.position);}
      else hideHint('elements');
    }
+   if(splitLabel){
+     const obstacles=[...protectedBounds,...reserved(mapPlacement),...reserved(result)];
+     let placement=null;
+     for(const radius of [22,40,60,80]){placement=placeClearHint(splitLabel,[splitTarget],obstacles,null,{editing,faces},radius);if(placement)break;}
+     if(placement)positionHint(splitLabel,SPLITS_SECTION,placement.position);else hideHint('splits');
+   }
 
  }
 
  function syncResultTargets(item,live){
    const bounds=live._resultBounds||[],names=currentSectionNames();
    const adjusting=item.dataset.adjustResults==='1',mapOnly=item.dataset.adjustMode==='map';
-   const movableIndices=adjusting?bounds.map((b,i)=>b&&i!==FIXED_FOOTER&&(!mapOnly||i===ROUTE_SECTION)&& (i!==ROUTE_SECTION||fields.includeRoute.checked)?i:null).filter(i=>i!==null):[];
+   const movableIndices=adjusting?bounds.map((b,i)=>b&&i!==FIXED_FOOTER&&(!mapOnly||i===ROUTE_SECTION)&& (isCompactLayout()||i===SPLITS_SECTION||i===ROUTE_SECTION)&& (i!==ROUTE_SECTION||fields.includeRoute.checked)?i:null).filter(i=>i!==null):[];
    if(mapOnly)item._activeHandleSection=ROUTE_SECTION;
    else if(!item._chooseInitialHintSection&&!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
    const rect=live.parentElement.getBoundingClientRect();
@@ -6722,7 +6734,7 @@ function pixHeroEnhanceCutout(image,scale){
    const saveHint=document.createElement('p');saveHint.className='finisher-save-hint';saveHint.textContent='Press and hold the photo to save it';saveHint.setAttribute('aria-disabled','true');
    multi.onclick=()=>{item._multiMode=!item._multiMode;item._selectedSections.clear();hideAlignmentGuides(item);item._syncResultControls();};
    item._syncResultControls=()=>{
-     const compact=isCompactLayout(),adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
+     const compact=isCompactLayout()||!!live._resultBounds?.[SPLITS_SECTION],adjusting=item.dataset.adjustResults==='1',mapOnly=adjusting&&item.dataset.adjustMode==='map';
      const cropping=activeCrop?.image===image,hasRoute=!!routeFile();
      controls.hidden=cropping||(!compact&&!hasRoute&&!adjusting);
      controls.classList.toggle('is-adjusting',adjusting);controls.classList.toggle('is-map-adjusting',mapOnly);
@@ -6758,7 +6770,7 @@ function pixHeroEnhanceCutout(image,scale){
      if(routeError)cancelRouteLoad();
      setAdjustmentMode('map');
    };
-   adjustResults.onclick=()=>{if(activeCrop)return;if(item.dataset.adjustResults==='1')setAdjustmentMode('');else if(isCompactLayout())setAdjustmentMode('elements');};
+   adjustResults.onclick=()=>{if(activeCrop)return;if(item.dataset.adjustResults==='1')setAdjustmentMode('');else if(isCompactLayout()||live._resultBounds?.[SPLITS_SECTION])setAdjustmentMode('elements');};
    resetResults.onclick=()=>{item._selectedSections.clear();if(item.dataset.adjustMode==='map'){resetMap();}else{const key=fields.resultsLayout.value;resultTransforms[key]=Array.from({length:layoutSectionCount(key)},(_,i)=>i===ROUTE_SECTION?sectionTransform(i):({x:0,y:0,z:1,angle:0}));}hideAlignmentGuides(item);syncCompactUi();render(true);};
    controls.append(resetResults,adjustResults,multi,customizeMap);item.append(controls);
    const adjust=document.createElement('button');adjust.type='button';adjust.className='finisher-crop-open';
