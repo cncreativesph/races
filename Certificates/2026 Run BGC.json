@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Run BGC.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      3300,
+      740
+    ],
+    [
+      0,
+      2260,
+      3300,
+      290
+    ],
+    [
+      0,
+      720,
+      250,
+      1540
+    ],
+    [
+      3090,
+      720,
+      210,
+      1540
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.845,
+      "y": 0.51,
+      "height": 0.45,
+      "maxWidth": 0.17,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.881,
+      "y": 0.457,
+      "height": 0.46,
+      "maxWidth": 0.2,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.91,
+      "y": 0.61,
+      "height": 0.29,
+      "maxWidth": 0.12,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1688.26769772,
+      "y": 1013.97524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1196.37524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1378.77524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "has completed the "
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1469.97524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "suffix": " RUN BGC 2026"
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1652.37524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1743.57524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 700,
+      "field": "chip"
+    },
+    {
+      "x": 1688.26769772,
+      "y": 1834.77524971,
+      "size": 76.0,
+      "maxWidth": 3031.4111104779863,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2734.11765052,
+      "y": 2102.58334391,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2734.11765052,
+      "y": 2190.18334391,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2734.11765052,
+      "y": 2014.79353767,
+      "size": 73.0,
+      "maxWidth": 748.7977567736963,
+      "color": "#161717",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1958.64862397,
+      "y": 2015.73533454,
+      "size": 74.0,
+      "maxWidth": 706.123725125927,
+      "color": "#161717",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1304.53759032,
+      "y": 2014.79353767,
+      "size": 73.0,
+      "maxWidth": 540.7618524908113,
+      "color": "#161717",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 629.58637617,
+      "y": 2014.79353767,
+      "size": 73.0,
+      "maxWidth": 734.4610204149246,
+      "color": "#161717",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 629.58637617,
+      "y": 2102.58334391,
+      "size": 73.0,
+      "maxWidth": 528.4273190697205,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1304.53759032,
+      "y": 2102.58334391,
+      "size": 73.0,
+      "maxWidth": 418.07401150346266,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1958.64862397,
+      "y": 2102.58334391,
+      "size": 73.0,
+      "maxWidth": 540.7618524908048,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.767,
+    "top": 0.285,
+    "right": 0.928,
+    "bottom": 0.747
+  },
+  "artworkPlacement": {
+    "x": 0,
+    "y": 0,
+    "width": 3300,
+    "height": 2550
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}

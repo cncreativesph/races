@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Hi-Precision Run for Your Life.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      3300,
+      740
+    ],
+    [
+      0,
+      2260,
+      3300,
+      290
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.845,
+      "y": 0.51,
+      "height": 0.45,
+      "maxWidth": 0.17,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.881,
+      "y": 0.457,
+      "height": 0.46,
+      "maxWidth": 0.2,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.91,
+      "y": 0.61,
+      "height": 0.29,
+      "maxWidth": 0.12,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 851.91684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 1072.71684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1293.51684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the "
+    },
+    {
+      "x": 1650.0,
+      "y": 1403.91684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Hi Precision Diagnostics - Run for your Life 2026"
+    },
+    {
+      "x": 1650.0,
+      "y": 1624.71684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1735.11684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 1845.51684046,
+      "size": 92.0,
+      "maxWidth": 3781.4156836464017,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2210.16779087,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2297.76779087,
+      "size": 73.0,
+      "maxWidth": 684.7867093020158,
+      "color": "#161717",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2698.68145308,
+      "y": 2122.37798462,
+      "size": 73.0,
+      "maxWidth": 748.7977567736963,
+      "color": "#161717",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 2122.37798462,
+      "size": 73.0,
+      "maxWidth": 706.123725125927,
+      "color": "#161717",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 2122.37798462,
+      "size": 73.0,
+      "maxWidth": 540.7618524908113,
+      "color": "#161717",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 594.15017874,
+      "y": 2122.37798462,
+      "size": 73.0,
+      "maxWidth": 734.4610204149246,
+      "color": "#161717",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 594.15017874,
+      "y": 2210.16779087,
+      "size": 73.0,
+      "maxWidth": 528.4273190697205,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1269.10139288,
+      "y": 2210.16779087,
+      "size": 73.0,
+      "maxWidth": 418.07401150346266,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1923.21242653,
+      "y": 2210.16779087,
+      "size": 73.0,
+      "maxWidth": 540.7618524908048,
+      "color": "#161717",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.767,
+    "top": 0.285,
+    "right": 0.971,
+    "bottom": 0.747
+  },
+  "artworkPlacement": {
+    "x": 0,
+    "y": 0,
+    "width": 3300,
+    "height": 2550
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
