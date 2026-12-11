@@ -9511,11 +9511,22 @@ async function pixheroForeground(image,job,pose,mw,mh,cropBottom){
   if(job.cancelled)throw Error('Cancelled');
   const code=`self.onmessage=async ({data:b})=>{let model;try{
    const {AutoModel,AutoProcessor,RawImage,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
-   env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false;
-   const id='onnx-community/BiRefNet_lite-ONNX';
-   const device=self.navigator.gpu?'webgpu':'wasm';
+   env.allowLocalModels=false;env.allowRemoteModels=true;env.useBrowserCache=true;
+   env.remoteHost='https://models.cncreatives.com/';
+   env.remotePathTemplate='{model}/';
+   env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false;
+   const id='BiRefNet';
    const processor=await AutoProcessor.from_pretrained(id);
-   model=await AutoModel.from_pretrained(id,{device,dtype:'fp32'});
+   let adapter=null;
+   try{adapter=await self.navigator.gpu?.requestAdapter();}catch{}
+   if(adapter){
+    try{model=await AutoModel.from_pretrained(id,{device:'webgpu',dtype:adapter.features.has('shader-f16')?'fp16':'fp32'});}
+    catch(e){self.postMessage({error:String(e)});return;}
+   }else{
+    // Avoid a 224 MB CPU model on mobile devices; use the existing MediaPipe fallback.
+    if(/Android|iPhone|iPad|iPod/i.test(self.navigator.userAgent||''))throw Error('WebGPU unavailable on mobile');
+    model=await AutoModel.from_pretrained(id,{device:'wasm',dtype:'fp32'});
+   }
    const canvas=new OffscreenCanvas(b.width,b.height),ctx=canvas.getContext('2d');ctx.drawImage(b,0,0);b.close();
    const raw=new RawImage(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,4);
    const inputs=await processor(raw.rgb());
