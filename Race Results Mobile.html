@@ -6757,9 +6757,10 @@ function pixHeroEnhanceCutout(image,scale){
      const hintState=photoHintState();
      if(mode)hintState.opened.add(mode);
      item._initialHintSection=undefined;
-     item._chooseInitialHintSection=mode==='elements'&&!hintState.used.has('elements');
+     const preferSplits=mode==='elements'&&!!live._resultBounds?.[SPLITS_SECTION];
+     item._chooseInitialHintSection=mode==='elements'&&!preferSplits&&!hintState.used.has('elements');
      item.querySelectorAll('[data-result-section],[data-map-rotate-handle],[data-result-move-handle]').forEach(el=>el._cancelGesture?.());activeResultGesture=null;hideAlignmentGuides(item);
-     item.dataset.adjustMode=mode;item.dataset.adjustResults=mode?'1':'0';item._activeHandleSection=mode==='map'?ROUTE_SECTION:undefined;
+     item.dataset.adjustMode=mode;item.dataset.adjustResults=mode?'1':'0';item._activeHandleSection=mode==='map'?ROUTE_SECTION:preferSplits?SPLITS_SECTION:undefined;
      item._multiMode=false;item._selectedSections.clear();
      syncCompactUi();render(true);showPhotoHints();
    }
