@@ -1931,6 +1931,20 @@ function showNavLoader(){
   let pixheroLoadVersion = 0;
 
   // Load data based on current view
+window.pixheroCertificateAssetFor = function(value, distance) {
+  const file = name => typeof name === 'string' && /^[^/\\:?#]+\.json$/i.test(name.trim()) ? name.trim() : '';
+  if (typeof value === 'string') return file(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  const key = String(distance ?? '').trim().match(/^(\d+(?:\.\d+)?)\s*(?:km?|kilometers?)$/i);
+  if (!key) return '';
+  const normalized = Number(key[1]) + 'KM';
+  return Object.prototype.hasOwnProperty.call(value, normalized) ? file(value[normalized]) : '';
+};
+window.pixheroHasCertificateAsset = function(value) {
+  if (typeof value === 'string') return Boolean(window.pixheroCertificateAssetFor(value));
+  return !!value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).some(key => Boolean(window.pixheroCertificateAssetFor(value, key)));
+};
   async function loadData() {
   const version = ++pixheroLoadVersion;
   try {
@@ -9048,20 +9062,6 @@ lookup.addEventListener('input',e=>{
   session++;aborter?.abort();lookupBusy=false;updateCertificateLookup();resultFeedback();q('[data-matches]').replaceChildren();
 });
 q('[data-search-again]').onclick=()=>{session++;aborter?.abort();resultFeedback();q('[data-matches]').replaceChildren();showLookupFields(true);lookupBusy=false;updateCertificateLookup();lookup.elements.name.focus();};
-window.pixheroCertificateAssetFor = function(value, distance) {
-  const file = name => typeof name === 'string' && /^[^/\\:?#]+\.json$/i.test(name.trim()) ? name.trim() : '';
-  if (typeof value === 'string') return file(value);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
-  const key = String(distance ?? '').trim().match(/^(\d+(?:\.\d+)?)\s*(?:km?|kilometers?)$/i);
-  if (!key) return '';
-  const normalized = Number(key[1]) + 'KM';
-  return Object.prototype.hasOwnProperty.call(value, normalized) ? file(value[normalized]) : '';
-};
-window.pixheroHasCertificateAsset = function(value) {
-  if (typeof value === 'string') return Boolean(window.pixheroCertificateAssetFor(value));
-  return !!value && typeof value === 'object' && !Array.isArray(value) &&
-    Object.keys(value).some(key => Boolean(window.pixheroCertificateAssetFor(value, key)));
-};
 window.openCertificateEditor=p=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;};
 q('[data-close]').onclick=()=>d.close();
 d.addEventListener('close',()=>{session++;aborter?.abort();reset();window.pixheroIdentityHistory.hide();photo=null;});
