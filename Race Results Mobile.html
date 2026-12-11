@@ -8993,7 +8993,8 @@ async function inspectFacesForSelection(image,job){
   // Prefer the cancellable worker for the face-only check as well.
   if(window.Worker&&window.OffscreenCanvas&&window.createImageBitmap&&!workerStartupUnavailable){
    try{const result=await detectInWorker(sample,job,true);job.faceBox=await chooseDetectedFaces(result.faces,sample,image,job);job.faceChecked=true;return;}
-   catch(e){if(job.cancelled||job.selectedFace||e.message==='Photo selection cancelled.'||e.message==='Could not open face selection. Please try again.')throw e;if(certificateMobile){job.faceChecked=true;return;} // Face-model failure does not disable the separate pose worker.
+   catch(e){if(job.cancelled||job.selectedFace||e.message==='Photo selection cancelled.'||e.message==='Could not open face selection. Please try again.')throw e;if(e.workerStartup&&!e.timedOut){workerStartupUnavailable=true;console.warn('[PixHero] Photo worker startup unavailable:',e.message);}
+    else if(certificateMobile){job.faceChecked=true;return;} // Never repeat a failed inference on the UI thread.
    }
   }
   // Older WebViews try the same small face-only model; if unavailable, the
@@ -9059,7 +9060,7 @@ function resultFeedback(message='',copy=''){
 let lookupBusy=false;
 function updateCertificateLookup(){const email=lookup.elements.email;const value=email.value.trim();q('[data-find]').disabled=lookupBusy||!lookup.elements.name.value.trim()||value.length>254||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(value);}
 function showLookupFields(show){for(const el of lookup.querySelectorAll('label,[data-find]'))el.hidden=!show;q('[data-search-again]').hidden=show;}
-function reset(){closePixel();resumePositionEditing=false;effectVariant=14;layoutVariant=-1;q('[data-photo-layout]').value='14';certRoute=null;routeLayer=null;certRouteToken++;cancelUpload();disposeAnalysisWorker();setBackgroundFallback(null);workerStartupUnavailable=false;hideGuides();showLookupFields(true);busy=false;editing=false;active='main';hintDismissed=false;releaseUnusedCuts(layers,{});layers={};row=cfg=artwork=foreground=null;pointers.clear();gesture=null;clearTimeout(hintTimer);lookup.reset();lookup.hidden=false;q('[data-mode]').disabled=false;editor.hidden=true;resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=false;updateCertificateLookup();q('[data-mode]').value='personalized';q('[data-frame]').hidden=true;clearExport();for(const k of slots){q('[data-shot="'+k+'"]').hidden=k!=='main';q('[data-file="'+k+'"]').value='';q('[data-shot="'+k+'"] [data-error]').textContent='';q('[data-shot="'+k+'"] [data-status]').textContent='';}status.textContent='';canvas.width=1;canvas.height=1;}
+function reset(){closePixel();resumePositionEditing=false;effectVariant=14;layoutVariant=-1;q('[data-photo-layout]').value='14';certRoute=null;routeLayer=null;certRouteToken++;cancelUpload();disposeAnalysisWorker();releaseCompatibilityPose();setBackgroundFallback(null);workerStartupUnavailable=false;hideGuides();showLookupFields(true);busy=false;editing=false;active='main';hintDismissed=false;releaseUnusedCuts(layers,{});layers={};row=cfg=artwork=foreground=null;pointers.clear();gesture=null;clearTimeout(hintTimer);lookup.reset();lookup.hidden=false;q('[data-mode]').disabled=false;editor.hidden=true;resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=false;updateCertificateLookup();q('[data-mode]').value='personalized';q('[data-frame]').hidden=true;clearExport();for(const k of slots){q('[data-shot="'+k+'"]').hidden=k!=='main';q('[data-file="'+k+'"]').value='';q('[data-shot="'+k+'"] [data-error]').textContent='';q('[data-shot="'+k+'"] [data-status]').textContent='';}status.textContent='';canvas.width=1;canvas.height=1;}
 window.pixheroIdentityHistory.attach(lookup.elements.name,'names');
 window.pixheroIdentityHistory.attach(lookup.elements.email,'emails');
 function remember(){window.pixheroIdentityHistory.remember(lookup.elements.name,'names');window.pixheroIdentityHistory.remember(lookup.elements.email,'emails');window.pixheroIdentityHistory.hide();}
@@ -9393,7 +9394,7 @@ function exportImage(){
     if(!current())return;
     status.textContent='Preparing high-resolution certificate…';
     // Free cached AI model memory before allocating the 4,000px output.
-    if(certificateMobile)disposeAnalysisWorker();
+    if(certificateMobile){disposeAnalysisWorker();releaseCompatibilityPose();}
     let output;
     try{
       const size=exportDimensions(cfg.width,cfg.height);
@@ -9437,9 +9438,12 @@ function getVisionRuntime(){
  if(!visionPromise)visionPromise=(async()=>{const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';const {FilesetResolver,PoseLandmarker,FaceDetector}=await import(root+'/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks(root+'/wasm');return {vision,PoseLandmarker,FaceDetector};})().catch(e=>{visionPromise=null;throw e;});
  return visionPromise;
 }
+let compatibilityPose=null,compatibilityPoseCount=0;
+function releaseCompatibilityPose(){if(compatibilityPose)closeLiteModel(compatibilityPose);compatibilityPose=null;compatibilityPoseCount=0;}
+function requestedPoseCount(job){return job?.targetedPose?1:certificateMobile&&job?.faceBox&&!job?.selectedFace&&!(job?.detectedFaces?.length>1)?1:2;}
 async function getModel(job){
  const {vision,PoseLandmarker}=await getVisionRuntime();
- return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:job?.targetedPose?1:certificateMobile&&job?.faceBox&&!job?.selectedFace&&!(job?.detectedFaces?.length>1)?1:2,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+ return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:requestedPoseCount(job),outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
 }
 
 // Keep a single worker and its WASM runtime alive for the certificate.
@@ -9492,16 +9496,16 @@ function getAnalysisWorker(){
   finally{try{bitmap.close();}catch{}try{result?.close?.();}catch{}if(canvas){canvas.width=1;canvas.height=1;}busy=false;}
  };`;
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
- try{analysisWorker=new Worker(url,{type:'module'});analysisWorkerUrl=url;return analysisWorker;}
+ try{analysisWorker=new Worker(url);analysisWorkerUrl=url;return analysisWorker;}
  catch(error){URL.revokeObjectURL(url);throw error;}
 }
 async function detectInWorker(source,job,faceOnly=false){
- if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap||workerStartupUnavailable)throw Error('Worker unavailable');
+ if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap||workerStartupUnavailable){const error=Error('Worker unavailable');error.workerStartup=true;throw error;}
  job.phase?.('Loading photo analysis…');
  const bitmap=await boundedAsync(()=>createImageBitmap(source),8000,'Worker image preparation timed out',job,b=>b.close());
  if(job.cancelled){bitmap.close();throw Error('Cancelled');}
  let worker;
- try{worker=getAnalysisWorker();}catch(e){bitmap.close();throw e;}
+ try{worker=getAnalysisWorker();}catch(e){bitmap.close();e.workerStartup=true;throw e;}
  const id=++analysisRequestId;
  const numPoses=job.targetedPose?1:job.selectedFace?2:certificateMobile&&job.faceBox&&!(job.detectedFaces?.length>1)?1:2;
  return new Promise((resolve,reject)=>{
@@ -9511,7 +9515,7 @@ async function detectInWorker(source,job,faceOnly=false){
    worker.onmessage=worker.onerror=null;
    if(job.stop===stop)job.stop=null;
    if(error){
-    if(inferenceStarted)error.noFallback=true;
+    if(inferenceStarted)error.noFallback=true;else if(!job.cancelled)error.workerStartup=true;
     if(analysisWorker===worker)disposeAnalysisWorker();
     reject(error);
    }else{
@@ -9532,7 +9536,7 @@ async function detectInWorker(source,job,faceOnly=false){
    else if(!Array.isArray(v.landmarks)||!Array.isArray(v.masks))finish(Error('Could not process this photo. Please choose another race photo.'));
    else finish(null,{landmarks:v.landmarks,segmentationMasks:v.masks.map(m=>({...m,getAsFloat32Array:()=>m.values}))});
   };
-  worker.onerror=()=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':'Worker analysis unavailable'));
+  worker.onerror=e=>finish(Error(inferenceStarted?'Could not process this photo. Please choose another race photo.':(e.message||'Worker analysis unavailable')));
   timer=setTimeout(()=>{const error=Error('Photo analysis could not start. Check your connection and try again.');error.timedOut=true;finish(error);},faceOnly&&certificateMobile?12000:PHOTO_STARTUP_TIMEOUT);
   try{worker.postMessage({id,bitmap,faceOnly,numPoses},[bitmap]);}catch(e){bitmap.close();finish(e);}
  });
@@ -9993,7 +9997,7 @@ async function cutout(image,strict,job,releaseImage){
 let model,source,mc,c,preview,res,refinedMask,accepted=false;
 function releasePose(){
   if(res){try{if(res.close)res.close();else for(const m of res.segmentationMasks||[])m.close?.();}catch{}res=null;}
-  if(model){closeLiteModel(model);model=null;}
+  if(model){if(model!==compatibilityPose)closeLiteModel(model);model=null;}
   releaseCanvas(source);source=null;
 }
 function releaseAnalysis(){releasePose();releaseCanvas(mc);mc=null;releaseCanvas(refinedMask);refinedMask=null;}
@@ -10009,18 +10013,30 @@ try{
    try{res=await detectInWorker(source,analysisJob);}
    catch(e){
     if(analysisJob.cancelled||e.timedOut||e.noFallback)throw e;
-    if(certificateMobile&&window.Worker&&window.OffscreenCanvas&&window.createImageBitmap)throw Error('Photo analysis could not run in the background. Please try again.');
+    if(!workerStartupUnavailable)console.warn('[PixHero] Background analysis startup failed; using compatibility mode:',e.message);
     workerStartupUnavailable=true;
-    analysisJob.phase?.('Loading photo analysis…');
-    try{model=await boundedAsync(()=>getModel(analysisJob),25000,'Photo analysis could not load. Check your connection and try again.',analysisJob,m=>m.close?.());}
-    catch(error){if(analysisJob.cancelled||error.timedOut)throw error;throw Error('Photo analysis could not load. Check your connection and try again.');}
+    // This is the only recovery path: if the worker never started inference,
+    // switch to one low-resolution compatibility pass, not another worker.
+    analysisJob.phase?.('Loading compatible photo analysis…');
+    const count=requestedPoseCount(analysisJob);
+    try{
+     if(compatibilityPose&&compatibilityPoseCount!==count)releaseCompatibilityPose();
+     if(!compatibilityPose){
+      const ready=await boundedAsync(()=>getModel(analysisJob),25000,'Photo analysis could not load. Check your connection and try again.',analysisJob,closeLiteModel);
+      if(analysisJob.cancelled){closeLiteModel(ready);throw Error('Cancelled');}
+      compatibilityPose=ready;compatibilityPoseCount=count;
+     }
+     model=compatibilityPose;
+    }catch(error){if(analysisJob.cancelled||error.timedOut)throw error;console.warn('[PixHero] Compatibility model unavailable:',error.message);throw Error('Photo analysis could not load. Check your connection and try again.');}
     // Keep synchronous compatibility inference bounded and low-res.
     const fallbackSize=Math.min(1,(certificateMobile?320:640)/Math.max(source.width,source.height));let small;
     try{
      if(fallbackSize<1){small=document.createElement('canvas');small.width=Math.max(1,Math.round(source.width*fallbackSize));small.height=Math.max(1,Math.round(source.height*fallbackSize));small.getContext('2d').drawImage(source,0,0,small.width,small.height);}
-     analysisJob.phase?.('Removing background…');await yieldUI();if(analysisJob.cancelled)throw Error('Cancelled');
-     const started=performance.now();res=model.detect(small||source);
-     if(performance.now()-started>=(certificateMobile&&(analysisJob.slot==='background'||analysisJob.selectedFace||analysisJob.detectedFaces?.length>1)?7000:PHOTO_ANALYSIS_TIMEOUT))throw Error(PHOTO_TIMEOUT_MESSAGE);
+     analysisJob.phase?.('Removing background (compatibility mode)…');await yieldUI();if(analysisJob.cancelled)throw Error('Cancelled');
+     const started=performance.now();
+     try{res=model.detect(small||source);}
+     catch(error){releaseCompatibilityPose();model=null;console.warn('[PixHero] Compatibility inference failed:',error.message);throw Error('Photo analysis could not process this image. Please try again.');}
+     if(performance.now()-started>=PHOTO_ANALYSIS_TIMEOUT){releaseCompatibilityPose();model=null;throw Error(PHOTO_TIMEOUT_MESSAGE);}
     }finally{releaseCanvas(small);}
    }
    analysisJob.phase?.('Preparing photo…');await yieldUI();if(analysisJob.cancelled)throw Error('Cancelled');
@@ -10145,7 +10161,7 @@ for(const k of slots){
   clearTimeout(job.watchdog);msg.textContent=message;
   if(message==='Choose your runner…')return; // User interaction is not subject to an inference timeout.
   const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…',opening=message==='Opening photo…';
-  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:message==='Removing background…'?workerPoseBudget()+1000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
+  const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:message==='Removing background…'?workerPoseBudget()+1000:message==='Removing background (compatibility mode)…'?PHOTO_ANALYSIS_TIMEOUT+1000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
   job.watchdog=setTimeout(()=>{if(!current())return;cancelUpload();sync();err.textContent=loading?'Photo analysis could not load. Check your connection and try again.':PHOTO_TIMEOUT_MESSAGE;if(k==='background'&&job.canUseOriginal&&!useOriginal)setBackgroundFallback(file);},limit);
  };
  job.phase('Checking photo…');
