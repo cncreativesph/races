@@ -2213,10 +2213,12 @@
     "watermarkLandscapeWhite": "",
     "personalizationStatus": "available",
     "photoStatus": "available",
-    "notesP": "Photos are available. Personalization is available for 10KM, 21KM, and 42KM.",
+    "notesP": "Photos are available. Personalization and Certificates are also available",
     "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx",
     "certificate": {
-      "10KM": "2026 National MILO Marathon Finals - Clark City 10KM.json"
+      "10KM": "2026 National MILO Marathon Finals - Clark City 10KM.json",
+      "21KM": "2026 National MILO Marathon Finals - Clark City 21KM.json",
+      "42KM": "2026 National MILO Marathon Finals - Clark City 42KM.json"
     }
   },
   {
