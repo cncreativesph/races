@@ -8601,7 +8601,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div data-feedback role="status"></div><div data-matches></div>
 </form>
 <section data-editor class="cert-stack" hidden>
-<div class="cert-card"><strong data-runner></strong><label>Certificate style<select data-mode><option value="standard">Original E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select></label></div>
+<div class="cert-card"><strong data-runner></strong><label>Certificate style<select data-mode><option value="standard">Standard E-Certificate (no photo)</option><option value="personalized" selected>Personalized E-Certificate</option></select></label></div>
 <div data-photos class="cert-stack">
 <div class="cert-card" data-shot="main">
 <div class="cert-shot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4H5v4m19-4h3v4M5 24v4h3m16 0h3v-4"/><circle cx="16" cy="8" r="3"/><path d="M16 12v9m-6-7 6 2 6-2M16 21l-4 7m4-7 4 7"/></svg><div><strong>1. UPLOAD FINISH LINE PHOTO *</strong><br><small>Use a full-body finish line photo with your head and both shoes clearly visible.</small></div></div>
@@ -9080,12 +9080,13 @@ window.openCertificateEditor=p=>{if(!window.canAccessFinisherPersonalization()){
 q('[data-close]').onclick=()=>d.close();
 d.addEventListener('close',()=>{session++;aborter?.abort();reset();window.pixheroIdentityHistory.hide();photo=null;});
 lookup.onsubmit=async e=>{e.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback('Finding your official result…');q('[data-matches]').replaceChildren();lookupBusy=true;updateCertificateLookup();
-try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}void window.pixheroCertificateResults.collect({full_name:lookup.elements.name.value.trim(),email:lookup.elements.email.value.trim(),race_name:[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  '),category:valid.length===1?valid[0].distance:''}).catch(()=>{});
+try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
 const available = valid.filter(r => window.pixheroCertificateAssetFor(photo.certificate, r.distance));
 if (!available.length) {
   resultFeedback('Certificate unavailable for this distance.','An official result was found, but PixHero does not have a certificate layout for that distance.');
   return;
 }
+void window.pixheroCertificateResults.collect({full_name:lookup.elements.name.value.trim(),email:lookup.elements.email.value.trim(),race_name:[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  '),category:available.length===1?available[0].distance:''}).catch(()=>{});
 const openResult = async r => {
   const filename = window.pixheroCertificateAssetFor(photo.certificate, r.distance);
   if (!filename || tick !== session || signal.aborted) return;
@@ -9140,6 +9141,7 @@ function isMiloFinalsLayout(config){
  return config?.width>config?.height&&(/\bmilo\b/i.test(name)&&/\bfinals?\b/i.test(name)||/\bmilo\b.*\bfinals?\b/i.test(asset));
 }
 function autoPositionCertificatePhotos(config,img){
+ if(config.preservePhotoPlacement===true)return;
  if(isMiloFinalsLayout(config)){
   config.photoGroup={left:.24,top:.325,right:.86,bottom:.985};
   config.photos={...config.photos,
