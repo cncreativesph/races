@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 National MILO Marathon Finals - Clark City 42KM.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      145,
+      200,
+      1760,
+      625
+    ],
+    [
+      2150,
+      100,
+      1090,
+      1010
+    ],
+    [
+      2855,
+      1560,
+      375,
+      455
+    ],
+    [
+      2270,
+      2110,
+      1030,
+      435
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.8664,
+      "y": 0.5208,
+      "height": 0.1748,
+      "maxWidth": 0.1552,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.9057,
+      "y": 0.5116,
+      "height": 0.184,
+      "maxWidth": 0.1739,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.9263,
+      "y": 0.5448,
+      "height": 0.1104,
+      "maxWidth": 0.1028,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 196.00914096,
+      "y": 1072.68700492,
+      "size": 91,
+      "maxWidth": 2593.296304184423,
+      "color": "#000000",
+      "weight": 400,
+      "align": "left",
+      "text": "This certifies that"
+    },
+    {
+      "x": 196.00914096,
+      "y": 1260.14700492,
+      "size": 91,
+      "maxWidth": 2593.296304184423,
+      "color": "#000000",
+      "weight": 700,
+      "align": "left",
+      "field": "runner",
+      "prefix": " "
+    },
+    {
+      "x": 196.00914096,
+      "y": 1447.60700492,
+      "size": 91,
+      "maxWidth": 2593.296304184423,
+      "color": "#000000",
+      "weight": 400,
+      "align": "left",
+      "text": "has completed 42KM of the 2026 National MILO® Marathon"
+    },
+    {
+      "x": 196.00914096,
+      "y": 1541.33700492,
+      "size": 91,
+      "maxWidth": 2593.296304184423,
+      "color": "#000000",
+      "weight": 400,
+      "align": "left",
+      "text": "Finals - Clark City"
+    },
+    {
+      "x": 196.00914096,
+      "y": 1728.79700492,
+      "size": 91,
+      "maxWidth": 2593.296304184423,
+      "color": "#000000",
+      "weight": 400,
+      "align": "left",
+      "field": "chip",
+      "prefix": "with an official chip time of "
+    },
+    {
+      "x": 501.27824521,
+      "y": 1913.13840638,
+      "size": 81,
+      "maxWidth": 610.538208509574,
+      "color": "#000000",
+      "weight": 700,
+      "field": "gun"
+    },
+    {
+      "x": 501.27824521,
+      "y": 2010.33840638,
+      "size": 81,
+      "maxWidth": 456.98135294848527,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1339.93491789,
+      "y": 1913.13840638,
+      "size": 81,
+      "maxWidth": 740.4709324458767,
+      "color": "#000000",
+      "weight": 700,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1339.93491789,
+      "y": 2010.33840638,
+      "size": 81,
+      "maxWidth": 645.9744059467477,
+      "color": "#000000",
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "x": 2270.13510062,
+      "y": 1913.13840638,
+      "size": 81,
+      "maxWidth": 770.0010969768531,
+      "color": "#000000",
+      "weight": 700,
+      "field": "rank"
+    },
+    {
+      "x": 2270.13510062,
+      "y": 2010.33840638,
+      "size": 81,
+      "maxWidth": 616.4442414157695,
+      "color": "#000000",
+      "weight": 400,
+      "text": "OverAll Place"
+    }
+  ],
+  "photoGroup": {
+    "left": 0.786,
+    "top": 0.427,
+    "right": 0.973,
+    "bottom": 0.611
+  },
+  "artworkPlacement": {
+    "x": -1.95216869,
+    "y": 0,
+    "width": 3300,
+    "height": 2550
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
