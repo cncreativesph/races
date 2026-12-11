@@ -5107,7 +5107,7 @@ function pixHeroEnhanceCutout(image,scale){
 <label data-aia-gender hidden>Gender<input name="aiaGender" placeholder="Male or Female" maxlength="16" disabled></label>
 <label data-runrio>Age group place<input name="agePlace" maxlength="12"></label>
 <label data-runrio>Age group<input name="ageGroup" placeholder="Male 30–34" maxlength="32"></label>
-<label>Overall rank<input name="rank" placeholder="4,420" maxlength="12"></label>
+<label>Overall place<input name="rank" placeholder="1 of 3012" maxlength="24"></label>
 </div>
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
 <input type="hidden" name="watermarkVersion" value="auto">
@@ -7842,7 +7842,7 @@ function matchingRows(rows,query){
   return name ? rows.filter(r=>r.runner && nameKey(r.runner)===name) : [];
 }
 function placement(value){
-  return /^\d[\d,]*(?:st|nd|rd|th)?(?:\s*\/\s*[\d,]+)?$/i.test(value)?value:'';
+  return /^\d[\d,]*(?:st|nd|rd|th)?(?:\s*(?:\/|of)\s*[\d,]+)?$/i.test(value)?value:'';
 }
  const lookup=form.querySelector('[data-lookup]'), find=lookup.querySelector('[data-find]');
  const feedback=lookup.querySelector('[data-feedback]'), matches=lookup.querySelector('[data-matches]');
