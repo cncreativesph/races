@@ -4859,6 +4859,10 @@ for(const el of nodes){
 #finisher-editor .finisher-photo-download[aria-disabled=true], #certificate-editor .finisher-photo-download[aria-disabled=true] {opacity:.55;pointer-events:none;cursor:default}
 #finisher-editor .finisher-save-hint[aria-disabled=true], #certificate-editor .finisher-save-hint[aria-disabled=true] {opacity:.7}
 #finisher-editor .finisher-live-preview {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+:is(#finisher-editor,#certificate-editor) button[aria-busy="true"]{position:relative}
+:is(#finisher-editor,#certificate-editor) button[aria-busy="true"]::after{content:'';position:absolute;right:10px;top:50%;width:12px;height:12px;margin-top:-7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;box-sizing:border-box;animation:pixhero-quiet-progress .8s linear infinite}
+@keyframes pixhero-quiet-progress {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){:is(#finisher-editor,#certificate-editor) button[aria-busy="true"]::after{animation:none}}
 #finisher-editor .finisher-photo-item h3 {font-size:12px;font-weight:700;overflow-wrap:anywhere;margin:0}
 #finisher-editor .finisher-photo-item [data-photo-image] {max-height:none;height:auto;object-fit:contain}
 #finisher-editor .finisher-photo-download, #certificate-editor .finisher-photo-download {display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900;text-align:center;background:#007aff;color:#fff;text-decoration:none}
@@ -6828,7 +6832,7 @@ function pixHeroEnhanceCutout(image,scale){
      paintLive(image,markCache?.image||null);
    }
    if(!valid){status.textContent=!validFunRunCategory()?'Select your race category to personalize the photo.':!validFunRunTime()?'Enter a valid finish time or leave the field blank.':'Enter your full name and valid email address to personalize the photo.';return;}
-   status.textContent=photoCache?.image?'':'Preparing your photo…';
+   status.textContent='';
    if(!routeLoading&&!activeResultGesture&&!resultsEditing())previewTimer=setTimeout(renderPhotos,EXPORT_DELAY);
  }
  async function renderPhotos(){
@@ -6840,7 +6844,7 @@ function pixHeroEnhanceCutout(image,scale){
    try{
      const image=await cachedPhoto(file);if(!stillCurrent())return;
      const automaticMap=!isFunRun&&fields.includeRoute.checked&&routeGeometry&&!lockedRoutePlacement()&&!sectionTransform(ROUTE_SECTION).baseBounds;
-     if(automaticMap&&!photoFaces.has(image))status.textContent='Positioning race map…';
+     // Map positioning runs silently.
      const [mark]=await Promise.all([
        getPhotoWatermark(image.naturalWidth>image.naturalHeight,revision),
        automaticMap?findPhotoFaces(image):null
@@ -6938,7 +6942,7 @@ function pixHeroEnhanceCutout(image,scale){
    return value.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && fields.email.validity.valid;
  }
  function updateControls(){
-   find.disabled=!!request || !validEmail() || ((!!csvFile || requireInitialName) && !fields.lookupQuery.value.trim());
+   find.disabled=!!request || !validEmail() || ((!!csvFile || requireInitialName) && !fields.lookupQuery.value.trim());find.setAttribute('aria-busy',String(!!request));
  }
  // D1 is the authoritative global duplicate check. This session cache only avoids
  // redundant requests for the same name + email + race name, including concurrent requests.
@@ -7921,7 +7925,7 @@ function placement(value){
    }
    const email=fields.email.value.trim();
    const version=lookupVersion;
-   find.disabled=true;feedback.textContent='Finding your result…';
+   find.disabled=true;find.setAttribute('aria-busy','true');feedback.textContent='';
    try{
      if(!loadedRows){
        request=new AbortController();
@@ -8933,11 +8937,11 @@ async function chooseSubjectFace(image,faces,job,suggested,loadMask,reviewFullBo
   tiles.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===next)));
   px.drawImage(image,0,0,preview.width,preview.height);
   confirm.disabled=true;confirm.setAttribute('aria-label','Cut out runner '+(next+1));
-  notice.textContent='Finding the runner’s body outline…';
+  notice.textContent='';
   // Serialise requests on rapid taps; cancel any running worker first.
   pending=pending.catch(()=>{}).then(async()=>{
    if(done||token!==revision||job.cancelled)return;
-   const request={slot:job.slot,cancelled:false,stop:null,faceBox:faces[next],selectedFace:faces[next],detectedFaces:faces,phase:m=>{if(!done&&token===revision)notice.textContent=m==='Preparing photo…'?'Refining body outline…':m;}};
+   const request={slot:job.slot,cancelled:false,stop:null,faceBox:faces[next],selectedFace:faces[next],detectedFaces:faces,phase:()=>{}};
    child=request;
    try{
     const found=await loadMask(faces[next],request);
@@ -9078,7 +9082,7 @@ function resultFeedback(message='',copy=''){
   else el.textContent=message;
 }
 let lookupBusy=false;
-function updateCertificateLookup(){const email=lookup.elements.email;const value=email.value.trim();q('[data-find]').disabled=lookupBusy||!lookup.elements.name.value.trim()||value.length>254||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(value);}
+function updateCertificateLookup(){const email=lookup.elements.email;const value=email.value.trim();q('[data-find]').setAttribute('aria-busy',String(lookupBusy));q('[data-find]').disabled=lookupBusy||!lookup.elements.name.value.trim()||value.length>254||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(value);}
 function showLookupFields(show){for(const el of lookup.querySelectorAll('label,[data-find]'))el.hidden=!show;q('[data-search-again]').hidden=show;}
 function reset(){closePixel();resumePositionEditing=false;effectVariant=14;layoutVariant=-1;q('[data-photo-layout]').value='14';certRoute=null;routeLayer=null;certRouteToken++;cancelUpload();disposeAnalysisWorker();releaseCompatibilityPose();setBackgroundFallback(null);workerStartupUnavailable=false;hideGuides();showLookupFields(true);busy=false;editing=false;active='main';hintDismissed=false;releaseUnusedCuts(layers,{});layers={};row=cfg=artwork=foreground=null;pointers.clear();gesture=null;clearTimeout(hintTimer);lookup.reset();lookup.hidden=false;q('[data-mode]').disabled=false;editor.hidden=true;resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=false;updateCertificateLookup();q('[data-mode]').value='personalized';updateCertificateModeNotice();q('[data-frame]').hidden=true;clearExport();for(const k of slots){q('[data-shot="'+k+'"]').hidden=k!=='main';q('[data-file="'+k+'"]').value='';q('[data-shot="'+k+'"] [data-error]').textContent='';q('[data-shot="'+k+'"] [data-status]').textContent='';}status.textContent='';canvas.width=1;canvas.height=1;}
 window.pixheroIdentityHistory.attach(lookup.elements.name,'names');
@@ -9092,7 +9096,7 @@ q('[data-search-again]').onclick=()=>{session++;aborter?.abort();resultFeedback(
 window.openCertificateEditor=p=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;};
 q('[data-close]').onclick=()=>d.close();
 d.addEventListener('close',()=>{session++;aborter?.abort();reset();window.pixheroIdentityHistory.hide();photo=null;});
-lookup.onsubmit=async e=>{e.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback('Finding your official result…');q('[data-matches]').replaceChildren();lookupBusy=true;updateCertificateLookup();
+lookup.onsubmit=async e=>{e.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=true;updateCertificateLookup();
 try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
 const available = valid.filter(r => window.pixheroCertificateAssetFor(photo.certificate, r.distance));
 if (!available.length) {
@@ -9103,7 +9107,7 @@ void window.pixheroCertificateResults.collect({full_name:lookup.elements.name.va
 const openResult = async r => {
   const filename = window.pixheroCertificateAssetFor(photo.certificate, r.distance);
   if (!filename || tick !== session || signal.aborted) return;
-  resultFeedback('Loading the certificate…');
+  resultFeedback();
   try {
     const nextCfg=await (await fetchAsset(filename,signal)).json();if(!validConfig(nextCfg))throw Error('Certificate layout is invalid.');const nextArtwork=await loadArtwork(nextCfg.artwork,signal);if(!nextCfg.artworkPlacement&&(nextArtwork.naturalWidth!==nextCfg.width||nextArtwork.naturalHeight!==nextCfg.height))throw Error('Certificate artwork dimensions do not match its layout.');const nextForeground=nextCfg.foreground?await loadArtwork(nextCfg.foreground,signal):null;if(nextForeground&&(nextForeground.naturalWidth!==nextCfg.width||nextForeground.naturalHeight!==nextCfg.height))throw Error('Certificate foreground dimensions do not match.');if(Array.isArray(nextCfg.fontFiles)){for(const f of nextCfg.fontFiles){const bytes=await (await fetchAsset(f.file,signal)).arrayBuffer();const face=new FontFace(nextCfg.fontFamily,bytes,{weight:String(f.weight||400)});document.fonts.add(await face.load());}}else if(document.fonts){await document.fonts.load('400 37px '+(nextCfg.fontFamily||'Arial')).catch(()=>{});await document.fonts.load('700 37px '+(nextCfg.fontFamily||'Arial')).catch(()=>{});}if(tick!==session || signal.aborted)return; cfg=nextCfg; artwork=nextArtwork; foreground=nextForeground;
     autoPositionCertificatePhotos(cfg,artwork);
@@ -9191,7 +9195,7 @@ function layerDefaults(k,cut){const l=fitLayer(cfg,k,cut);if(k==='action'&&layer
 function ensureBackgroundSize(){const m=layers.main,bg=layers.background||layers.duplicate;if(!m||!bg)return;const min=1.30*m.cut.height*m.scale/bg.cut.height;if(bg.scale<min)bg.scale=min;}
 function visibleLayers(){if(q('[data-mode]').value==='standard'||!layers.main)return [];const list=[];if(layers.background)list.push(['background',layers.background]);if(layers.action)list.push(['action',layers.action]);list.push(['main',layers.main]);return list;}
 function updateCertificateModeNotice(){const mode=q('[data-mode]'),personalized=mode.value==='personalized';q('[data-mode-beta]').hidden=!personalized;if(personalized)mode.setAttribute('aria-describedby','cert-style-beta');else mode.removeAttribute('aria-describedby');return personalized;}
-function sync(){const personalized=updateCertificateModeNotice();if(personalized&&pixelDrafts){return;}hideGuides();q('[data-mode]').disabled=busy;q('[data-photos]').hidden=!personalized;for(const k of slots){q('[data-shot="'+k+'"]').hidden=k==='background'?!layers.main:k==='action'?!layers.background:false;const card=q('[data-shot="'+k+'"]'),accepted=!!layers[k],processing=uploadJob?.slot===k;const allowed=(k==='main'||!!layers.main)&&(k!=='action'||!!layers.background);q('[data-file="'+k+'"]').disabled=!allowed;const choose=card.querySelector('[data-choose]');choose.disabled=!allowed;choose.hidden=accepted&&!processing;card.querySelector('small').hidden=accepted&&!processing;card.querySelector('.cert-shot br').hidden=accepted&&!processing;q('[data-remove="'+k+'"]').hidden=!accepted&&!processing;q('[data-remove="'+k+'"]').disabled=false;}const list=visibleLayers();if(personalized&&!(active==='route'&&routeLayer)&&!list.some(([k])=>k===active))active=list.length?list[list.length-1][0]:'main';q('[data-pixel-open]').hidden=true;if(selectedLayer()){q('[data-opacity]').value=Math.round(selectedLayer().opacity*100);q('[data-opacity-label]').textContent=q('[data-opacity]').value+'%';}
+function sync(){const personalized=updateCertificateModeNotice();if(personalized&&pixelDrafts){return;}hideGuides();q('[data-mode]').disabled=busy;q('[data-photos]').hidden=!personalized;for(const k of slots){q('[data-shot="'+k+'"]').hidden=k==='background'?!layers.main:k==='action'?!layers.background:false;const card=q('[data-shot="'+k+'"]'),accepted=!!layers[k],processing=uploadJob?.slot===k;const allowed=(k==='main'||!!layers.main)&&(k!=='action'||!!layers.background);q('[data-file="'+k+'"]').disabled=!allowed;const choose=card.querySelector('[data-choose]');choose.disabled=!allowed;choose.setAttribute('aria-busy',String(processing));choose.hidden=accepted&&!processing;card.querySelector('small').hidden=accepted&&!processing;card.querySelector('.cert-shot br').hidden=accepted&&!processing;q('[data-remove="'+k+'"]').hidden=!accepted&&!processing;q('[data-remove="'+k+'"]').disabled=false;}const list=visibleLayers();if(personalized&&!(active==='route'&&routeLayer)&&!list.some(([k])=>k===active))active=list.length?list[list.length-1][0]:'main';q('[data-pixel-open]').hidden=true;if(selectedLayer()){q('[data-opacity]').value=Math.round(selectedLayer().opacity*100);q('[data-opacity-label]').textContent=q('[data-opacity]').value+'%';}
 const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){try{ensurePreviewSize();draw();if(!editing){reserveSaveSpace();status.textContent='';exportTimer=setTimeout(()=>{exportTimer=null;exportImage();},certificateMobile?1800:850);}}catch(e){status.textContent='Could not render the preview. Please remove a photo or try a smaller copy.';}}else releaseCanvas(canvas);}
 function distance(v){const s=String(v||'').trim();const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(?:K(?:M(?:S)?)?|KILOMETERS?)?$/i);return m?m[1].replace(',','.')+'KM':s;}
 function displayTime(v){const s=String(v||'').trim();return /^00:\d{2}:\d{2}$/.test(s)?s.slice(3):s;}
@@ -9419,7 +9423,7 @@ function draw(target=canvas){
   if(target===canvas&&editing&&selectedLayer()){const l=selectedLayer(),ctx=target.getContext('2d'),sx=target.width/cfg.width,sy=target.height/cfg.height,w=l.cut.width*l.scale,h=l.cut.height*l.scale;ctx.save();ctx.setTransform(sx,0,0,sy,0,0);ctx.translate(l.x*cfg.width,l.y*cfg.height);ctx.rotate(l.rotation);const u=cfg.width/Math.max(1,canvas.getBoundingClientRect().width);ctx.strokeStyle='#c4b5fd';ctx.lineWidth=1.5*u;ctx.setLineDash([5*u,3*u]);ctx.strokeRect(-w/2,-h/2,w,h);ctx.setLineDash([]);ctx.fillStyle='#181818';ctx.beginPath();ctx.arc(0,0,13*u,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*u;for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-8*u);ctx.moveTo(-3*u,-5*u);ctx.lineTo(0,-8*u);ctx.lineTo(3*u,-5*u);ctx.stroke();ctx.restore();}ctx.restore();}
 }
 function reserveSaveSpace(){
- const hint=q('[data-save-hint]'),link=q('[data-download]');status.classList.add('cert-save-status-space');
+ const hint=q('[data-save-hint]'),link=q('[data-download]');
  if(ios){hint.hidden=false;hint.style.visibility='';hint.setAttribute('aria-disabled','true');}
  else{link.hidden=false;link.style.visibility='';link.setAttribute('aria-disabled','true');}
 }
@@ -9433,7 +9437,7 @@ function exportImage(){
   status.textContent='';
   void queueHeavyTask(async()=>{
     if(!current())return;
-    status.textContent='Preparing high-resolution certificate…';
+    // The high-resolution certificate is generated silently.
     // Free cached AI model memory before allocating the 4,000px output.
     if(certificateMobile){disposeAnalysisWorker();releaseCompatibilityPose();}
     let output;
@@ -10238,14 +10242,14 @@ for(const k of slots){
  card.querySelector('[data-choose]').onclick=()=>{cancelUpload();sync();f.value='';f.click();};
  const uploadPhoto=async(file,useOriginal=false)=>{if(!file)return;
  if(k==='background')setBackgroundFallback(null);
- cancelUpload();const tick=session,job={slot:k,cancelled:false,stop:null,watchdog:null,phase:null,accepted:false};uploadJob=job;busy=true;err.textContent='';msg.textContent='Checking photo…';sync();const current=()=>tick===session&&uploadJob===job&&!job.cancelled;
+ cancelUpload();const tick=session,job={slot:k,cancelled:false,stop:null,watchdog:null,phase:null,accepted:false};uploadJob=job;busy=true;err.textContent='';msg.textContent='';sync();const current=()=>tick===session&&uploadJob===job&&!job.cancelled;
  // Separate model startup and final PNG preparation from the
  // three-second photo-check/inference budget. Worker analysis can be
  // cancelled; synchronous compatibility analysis checks elapsed time
  // as soon as it returns.
  job.phase=message=>{
   if(!current())return;
-  clearTimeout(job.watchdog);msg.textContent=message;
+  clearTimeout(job.watchdog); // Keep internal phase/timeouts; no routine progress text.
   if(message==='Choose your runner…')return; // User interaction is not subject to an inference timeout.
   const loading=message.startsWith('Loading'),preparing=message==='Preparing photo…',opening=message==='Opening photo…';
   const limit=loading?PHOTO_STARTUP_TIMEOUT+1000:opening?32000:preparing?PHOTO_PREPARE_TIMEOUT:message==='Removing background…'?workerPoseBudget()+1000:message==='Removing background (compatibility mode)…'?PHOTO_ANALYSIS_TIMEOUT+1000:message==='Checking faces…'?4000:PHOTO_ANALYSIS_TIMEOUT;
@@ -10481,7 +10485,7 @@ async function openPixel(key){
  const version=session, draft=pixelDrafts.get(key)||{cut,blob:null,undo:[],redo:[],mode:'erase',view:null};
  if(!pixelDrafts.has(key))pixelDrafts.set(key,draft);
  const mode=q('[data-mode]');showPixelPanel();pixelLock(true);mode.disabled=true;
- q('[data-pixel-status]').textContent='Opening photo…';
+ q('[data-pixel-status]').textContent='';
  const previous=pixelState;
  let state=null;
  try{
