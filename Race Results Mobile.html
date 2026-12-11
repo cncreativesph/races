@@ -8597,10 +8597,18 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <style id="certificate-eraser-refinement">
 #certificate-editor [data-pixel-cancel]{background:#EAB308;color:#111827;border-color:#EAB308;flex:1}
 #certificate-editor [data-pixel-apply]{background:#007AFF;color:#fff;border-color:#007AFF;flex:2;width:auto}
-#certificate-editor .cert-pixel-brush{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
-#certificate-editor .cert-pixel-modes{display:inline-flex;border:1px solid var(--control-border,#484848);border-radius:9px;overflow:hidden;align-self:center}
-#certificate-editor .cert-pixel-modes button{min-height:34px;padding:6px 9px;border:0;border-radius:0;font-size:11px;white-space:nowrap}
-#certificate-editor .cert-pixel-modes button[aria-pressed="true"]{background:#7c3aed;color:white}
+#certificate-editor .cert-pixel-brush{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+#certificate-editor .cert-pixel-tool-label{font-size:12px;color:var(--text-primary,#f3f3f3)}
+#certificate-editor .cert-pixel-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#certificate-editor .cert-pixel-modes button{--tool-color:#c4b5fd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;padding:7px 4px;border:1px solid var(--control-border,#555);border-radius:10px;background:var(--surface-hover,#292929);font-size:12px;line-height:1.2;color:var(--text-primary,#f3f3f3);white-space:nowrap}
+#certificate-editor .cert-pixel-modes [data-pixel-erase]{--tool-color:#f87171}
+#certificate-editor .cert-pixel-modes [data-pixel-restore]{--tool-color:#4ade80}
+#certificate-editor .cert-pixel-modes button[aria-pressed="true"]{border-color:var(--tool-color);box-shadow:inset 0 0 0 1px var(--tool-color);background:var(--surface-hover,#292929)}
+#certificate-editor .cert-pixel-modes button:focus-visible{outline:2px solid var(--tool-color);outline-offset:2px}
+#certificate-editor .cert-pixel-radio{position:relative;display:block;width:15px;height:15px;border:1.5px solid #818181;border-radius:50%;box-sizing:border-box}
+#certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio{border-color:var(--tool-color);background:var(--tool-color)}
+#certificate-editor .cert-pixel-modes button[aria-pressed="true"] .cert-pixel-radio:after{content:'';position:absolute;left:4px;top:2px;width:4px;height:7px;border:solid #181818;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+#certificate-editor .cert-pixel-modes svg{display:block;width:23px;height:23px;fill:none;stroke:var(--tool-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #certificate-editor .cert-pixel-brush label{min-width:0;display:block}
 #certificate-editor .cert-pixel-hint{position:relative;top:auto;left:auto;bottom:auto;transform:none;justify-self:center;line-height:1.4}
 #certificate-editor [data-pixel-scroll]{overflow:hidden;touch-action:none;overscroll-behavior:contain;max-height:55vh}
@@ -8639,8 +8647,12 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <div data-pixel-panel hidden class="cert-stack">
 <div class="cert-row cert-pixel-actions"><button type="button" data-pixel-cancel>Cancel</button><button type="button" class="cert-primary" data-pixel-apply>Apply Changes</button></div>
 <label>Choose a photo to edit<select data-pixel-select></select></label>
-<div class="cert-pixel-brush"><div class="cert-pixel-modes" role="group" aria-label="Brush mode"><button type="button" data-pixel-erase aria-pressed="true">Erase</button><button type="button" data-pixel-restore aria-pressed="false">Restore</button></div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label></div>
-<div class="cert-hint cert-pixel-hint" data-pixel-hint>Brush to erase or restore pixels<br>Pinch to zoom in or out<span class="cert-ring" aria-hidden="true"></span></div>
+<div class="cert-pixel-brush"><span class="cert-pixel-tool-label">Select brush tool</span><div class="cert-pixel-modes" role="group" aria-label="Select brush tool">
+<button type="button" data-pixel-erase aria-pressed="true"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 2.6 16.6a2 2 0 0 1 0-2.8l10-10a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11 21H7Z"/><path d="m7.5 9 8 8M11 21h9"/></svg><span>Erase</span></button>
+<button type="button" data-pixel-restore aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.6 5.1 3.8-3.8 4.3 4.3-3.8 3.8L10 18a5.4 5.4 0 0 1-5.4 1.1L2 22l.8-4.8a5.2 5.2 0 0 1 1.6-4.1L14.6 5.1Z"/><path d="m13 7 4 4M6 15l3 3"/></svg><span>Restore</span></button>
+<button type="button" data-pixel-soften aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9.5 6 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-4.5-8-7-11.5Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3.5 3.5" opacity=".65"/></svg><span>Soften</span></button>
+</div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label></div>
+<div class="cert-hint cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Brush to remove unwanted pixels.</span><br>Pinch to zoom in or out<span class="cert-ring" aria-hidden="true"></span></div>
 <div class="cert-pixel-zone"><div class="cert-pixel-tools"><button type="button" data-pixel-undo>Undo</button><button type="button" data-pixel-redo>Redo</button><button type="button" data-pixel-reset>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div></div><small data-pixel-status role="status"></small></div>
 <button type="button" data-edit hidden>Edit the Photo</button>
 <div data-adjust class="cert-stack" hidden>
@@ -10455,7 +10467,7 @@ let pixelState=null,pixelEpoch=0,pixelDrafts=null,pixelSelected='main',pixelWork
 const pixelCanvas=q('[data-pixel-canvas]'),pixelPanel=q('[data-pixel-panel]'),pixelScroll=q('[data-pixel-scroll]');
 const pixelPointers=new Map();
 let pixelPinch=null,pixelGestureBlocked=false,pixelHintTimer=0;
-function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-brush]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
+function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-pixel-soften]','[data-brush]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
 function pixelHistoryButtons(){const s=pixelState;q('[data-pixel-undo]').disabled=pixelWorking||!s?.undo.length;q('[data-pixel-redo]').disabled=pixelWorking||!s?.redo.length;}
 function releasePixelState(){
  pixelEpoch++;clearTimeout(pixelHintTimer);pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;
@@ -10511,8 +10523,9 @@ q('[data-pixel-open]').onclick=()=>{
  if(!sel.options.length)return;pixelDrafts=new Map();pixelSelected=[...sel.options].some(o=>o.value==='main')?'main':sel.value;sel.value=pixelSelected;void openPixel(pixelSelected);
 };
 q('[data-pixel-select]').onchange=()=>{if(!pixelWorking)void openPixel(q('[data-pixel-select]').value);};
-function pixelMode(mode){if(pixelState)pixelState.mode=mode;for(const m of ['erase','restore'])q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));}
-q('[data-pixel-erase]').onclick=()=>pixelMode('erase');q('[data-pixel-restore]').onclick=()=>pixelMode('restore');
+const pixelBrushModes=['erase','restore','soften'];
+function pixelMode(mode){if(!pixelBrushModes.includes(mode))mode='erase';if(pixelState)pixelState.mode=mode;for(const m of pixelBrushModes)q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));q('[data-pixel-hint-copy]').textContent=({erase:'Brush to remove unwanted pixels.',restore:'Brush to recover removed pixels.',soften:'Brush to gradually fade imperfect edges.'})[mode];}
+for(const m of pixelBrushModes)q('[data-pixel-'+m+']').onclick=()=>{if(!pixelWorking)pixelMode(m);};
 q('[data-brush]').oninput=()=>q('[data-brush-value]').textContent=q('[data-brush]').value;
 function pixelAlpha(s){const data=s.work.getContext('2d').getImageData(0,0,s.work.width,s.work.height).data,a=new Uint8Array(data.length/4);for(let i=0;i<a.length;i++)a[i]=data[i*4+3];return a;}
 function applyPixelAlpha(s,a){const x=s.work.getContext('2d'),im=s.source.getContext('2d').getImageData(0,0,s.work.width,s.work.height);for(let i=0;i<a.length;i++)im.data[i*4+3]=a[i];x.putImageData(im,0,0);pixelRender();}
@@ -10526,8 +10539,23 @@ function pixelPush(history,a){
 function pixelCommitStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore){pixelPush(s.undo,s.strokeBefore);s.redo.length=0;s.dirty=true;}s.strokeBefore=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
 function cancelPixelStroke(){const s=pixelState;if(!s)return;if(s.strokeBefore)applyPixelAlpha(s,s.strokeBefore);s.strokeBefore=null;s.pointer=null;s.last=null;s.start=null;pixelHistoryButtons();}
 function pixelPoint(e){const r=pixelCanvas.getBoundingClientRect(),s=pixelState;return {x:(e.clientX-r.left)/r.width*s.work.width,y:(e.clientY-r.top)/r.height*s.work.height};}
+// A tiny cached radial brush. No model, image-wide filter or upload-time work.
+let pixelSoftBrush=null;
+function getPixelSoftBrush(){
+ if(pixelSoftBrush)return pixelSoftBrush;
+ const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.35,'rgba(0,0,0,.25)');g.addColorStop(.7,'rgba(0,0,0,.09)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);pixelSoftBrush=c;return c;
+}
 function pixelStroke(e){const s=pixelState;if(!s||s.pointer!==e.pointerId||pixelGestureBlocked||pixelWorking)return;if(!s.strokeBefore)s.strokeBefore=pixelAlpha(s);
  const p=pixelPoint(e),a=s.last||p,x=s.work.getContext('2d'),radius=Number(q('[data-brush]').value)*s.work.width/pixelCanvas.getBoundingClientRect().width/2;
+ if(s.mode==='soften'){
+  const distance=Math.hypot(p.x-a.x,p.y-a.y),spacing=Math.max(1,radius*.5);
+  // Avoid piling up stamps for tiny pointer jitter or duplicate events.
+  if(s.last&&distance<spacing*.35)return;
+  const brush=getPixelSoftBrush(),n=Math.min(256,Math.max(1,Math.ceil(distance/spacing)));
+  x.save();try{x.globalCompositeOperation='destination-out';for(let i=1;i<=n;i++){const t=i/n,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;x.drawImage(brush,px-radius,py-radius,radius*2,radius*2);}}finally{x.restore();}
+  s.last=p;pixelRender();return;
+ }
  x.save();x.beginPath();const n=Math.max(1,Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/Math.max(1,radius*.5)));for(let i=0;i<=n;i++){const t=i/n,px=a.x+(p.x-a.x)*t,py=a.y+(p.y-a.y)*t;x.moveTo(px+radius,py);x.arc(px,py,radius,0,Math.PI*2);}
  if(s.mode==='erase'){x.globalCompositeOperation='destination-out';x.fill();}else{x.clip();x.clearRect(0,0,s.work.width,s.work.height);x.drawImage(s.source,0,0);}x.restore();s.last=p;pixelRender();
 }
