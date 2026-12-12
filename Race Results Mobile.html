@@ -4877,6 +4877,8 @@ for(const el of nodes){
   position:relative;display:block;min-width:0;width:100%;border-radius:10px;
 }
 #finisher-editor .finisher-layout-field > .finisher-hint-ring {z-index:1;pointer-events:none;}
+#finisher-editor .finisher-splits-option {position:relative;--hint-accent:#b69aff;--hint-bright:#eee3ff;}
+#finisher-editor .finisher-splits-option > .finisher-hint-ring {z-index:1;pointer-events:none;}
 #finisher-editor [data-compact-options] {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 #finisher-editor [data-compact-options] label {margin:0}
 #finisher-editor [data-compact-opacity] {grid-column:1/-1;width:100%;min-width:0;}
@@ -5082,6 +5084,15 @@ function pixHeroEnhanceCutout(image,scale){
   };
 })();
 </script>
+<style>
+#finisher-editor .finisher-splits-switch {display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;position:relative;min-height:36px;font-size:12px;cursor:pointer;}
+#finisher-editor .finisher-splits-switch input {position:absolute;right:0;width:34px;height:24px;min-height:0;padding:0;margin:0;opacity:0;cursor:pointer;}
+#finisher-editor .splits-track {width:34px;height:20px;border-radius:12px;background:#555;position:relative;pointer-events:none;flex:none;transition:background .15s;}
+#finisher-editor .splits-track::after {content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s;}
+#finisher-editor .finisher-splits-switch input:checked + .splits-track {background:#34a853;}
+#finisher-editor .finisher-splits-switch input:checked + .splits-track::after {transform:translateX(14px);}
+#finisher-editor .finisher-splits-switch input:focus-visible + .splits-track {outline:2px solid #93c5fd;outline-offset:3px;}
+</style>
 <dialog id="finisher-editor" aria-labelledby="finisher-heading">
 <form novalidate>
 <header><h2 id="finisher-heading">PERSONALIZE MY PHOTO</h2><button type="button" data-close aria-label="Close editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
@@ -5113,10 +5124,10 @@ function pixHeroEnhanceCutout(image,scale){
 <label data-runrio>Age group<input name="ageGroup" placeholder="Male 30–34" maxlength="32"></label>
 <label>Overall place<input name="rank" placeholder="1 of 3012" maxlength="24"></label>
 </div>
+<label>Results Layout<span class="finisher-layout-field"><select name="resultsLayout"><option value="classic">Classic</option><option value="compact-stack">Vertical Stack</option><option value="compact-grid">Two Columns</option><option value="compact-horizontal">Three Columns</option></select><span class="finisher-hint-ring" aria-hidden="true"></span></span></label>
 <label class="finisher-watermark-option" data-watermark-option hidden><span>Include race watermark</span><input type="checkbox" name="includeWatermark" checked></label>
 <input type="hidden" name="watermarkVersion" value="auto">
 <label class="finisher-watermark-option" data-route-toggle hidden><span>Include race map</span><input type="checkbox" name="includeRoute" checked></label>
-<label>Results Layout<span class="finisher-layout-field"><select name="resultsLayout"><option value="classic">Classic</option><option value="compact-stack">Vertical Stack</option><option value="compact-grid">Two Columns</option><option value="compact-horizontal">Three Columns</option></select><span class="finisher-hint-ring" aria-hidden="true"></span></span></label>
 <div class="finisher-fields" data-compact-options hidden>
 <label>Compact text color<select name="compactTextColor"><option value="white" selected>White</option><option value="black">Black</option><option value="category">Event Color</option><option value="yellow">Neon Yellow</option><option value="cyan">Cyan</option><option value="pink">Pink</option><option value="orange">Orange</option><option value="gold">Gold</option><option value="mint">Mint Green</option><option value="lavender">Lavender</option><option value="red">Crimson Red</option><option value="blue">Royal Blue</option></select></label>
 <label>Gradient orientation<select name="compactGradientDirection"><option value="none">None</option><option value="top-bottom">Top to Bottom</option><option value="bottom-top" selected>Bottom to Top</option><option value="left-right">Left to Right</option><option value="right-left">Right to Left</option></select></label>
@@ -5144,13 +5155,18 @@ function pixHeroEnhanceCutout(image,scale){
  const fields = form.elements;
  let raceSplits=[];
  const splitsControls=document.createElement('div');splitsControls.hidden=true;
- splitsControls.innerHTML=`<label><input type="checkbox" name="showSplits" checked> Show Race Splits</label><label>Bar color <input type="color" name="splitsColor" value="#ffffff"></label><label>Text color <input type="color" name="splitsText" value="#ffffff"></label><label>Opacity <input type="range" name="splitsOpacity" min="10" max="100" value="100"></label><button type="button" data-reset-splits>Reset split colors</button>`;
- fields.resultsLayout.closest('label').after(splitsControls);
+ splitsControls.innerHTML=`<label class="finisher-watermark-option finisher-splits-option"><span>Include race splits</span><input type="checkbox" name="showSplits" checked><span class="finisher-hint-ring" aria-hidden="true"></span></label><div data-splits-settings><label>Bar color <input type="color" name="splitsColor" value="#ffffff"></label><label>Text color <input type="color" name="splitsText" value="#ffffff"></label><label>Opacity <input type="range" name="splitsOpacity" min="10" max="100" value="100"></label><button type="button" data-reset-splits>Reset split colors</button></div>`;
+ form.querySelector('[data-route-toggle]').after(splitsControls);
+ const splitSettings=splitsControls.querySelector('[data-splits-settings]');
+ let previousSplitLayout='classic';
+ function syncSplitVisibility(){splitSettings.hidden=!fields.showSplits.checked;const option=fields.resultsLayout.querySelector('option[value="splits-only"]');if(option)option.disabled=!fields.showSplits.checked;}
+ fields.showSplits.addEventListener('input',()=>{if(!fields.showSplits.checked){if(fields.resultsLayout.value==='splits-only'){fields.resultsLayout.value=previousSplitLayout;resetOnLayoutChange();}gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item._selectedSections?.delete(SPLITS_SECTION);if(item._activeHandleSection===SPLITS_SECTION){item.querySelector('[data-result-section="16"]')?._cancelGesture?.();item._activeHandleSection=undefined;}});}syncSplitVisibility();render(true);});
+ fields.resultsLayout.addEventListener('input',()=>{if(fields.resultsLayout.value!=='splits-only')previousSplitLayout=fields.resultsLayout.value;});
  function resetSplitColors(){fields.splitsColor.value=validRouteColor(categoryColor)||'#ffffff';if(!/^#[0-9a-f]{6}$/i.test(fields.splitsColor.value))fields.splitsColor.value='#ffffff';fields.splitsText.value='#ffffff';fields.splitsOpacity.value='100';}
  splitsControls.querySelector('button').onclick=()=>{resetSplitColors();render(true);};
- function setRaceSplits(rows){raceSplits=rows||[];fields.resultsLayout.querySelector('option[value="splits-only"]')?.remove();if(fields.resultsLayout.value==='')fields.resultsLayout.value=isFunRun?'fun-bold':'classic';splitsControls.hidden=!raceSplits.length;fields.showSplits.checked=true;resetSplitColors();if(raceSplits.length)fields.resultsLayout.prepend(new Option('Splits Only','splits-only'));}
+ function setRaceSplits(rows){raceSplits=rows||[];fields.resultsLayout.querySelector('option[value="splits-only"]')?.remove();if(fields.resultsLayout.value==='')fields.resultsLayout.value=isFunRun?'fun-bold':'classic';splitsControls.hidden=!raceSplits.length;fields.showSplits.checked=true;previousSplitLayout=fields.resultsLayout.value;resetSplitColors();if(raceSplits.length)fields.resultsLayout.prepend(new Option('Splits Only','splits-only'));syncSplitVisibility();}
  function drawSplits(ctx,w,h,only=false){
- if(!raceSplits.length||(!only&&!fields.showSplits.checked))return;
+ if(!raceSplits.length||!fields.showSplits.checked)return;
  const columns=Math.ceil(raceSplits.length/(only?18:12)),count=Math.ceil(raceSplits.length/columns),land=w>h;
  const bw=w*(only?.86:land?.46:.65),bh=Math.min(h*(only?.68:.37),bw*(count+2)*.075),x=only?(w-bw)/2:w*.045,y=only?(h-bh)/2:h*.12;
  const cell=bw/columns,rh=bh/(count+2),font=Math.min(rh*.38,cell*.075),fast=Math.min(...raceSplits.map(r=>r.seconds));
