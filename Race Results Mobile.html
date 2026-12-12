@@ -1561,8 +1561,8 @@ html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info 
 #finisher-editor [data-photo-image],#certificate-editor [data-export]{-webkit-touch-callout:default!important;}
 #certificate-editor .cert-hint,#certificate-editor .cert-guide,#finisher-editor .finisher-hint-ring{pointer-events:none;}
 </style><style id="pixhero-journey-floating-style">
-#pixheroJourneyLink{position:fixed;bottom:var(--journey-link-bottom,calc(var(--native-nav-clearance,25px) + var(--pagination-height,56px) + env(safe-area-inset-bottom,0px) + 9px));left:50%;transform:translateX(-50%);z-index:998;width:min(520px,calc(100% - 36px));min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:10px 12px;text-align:center;text-decoration:none;background:#ffce19;color:#111114;border:2px solid #ffe17b;border-radius:10px;font-family:Poppins,sans-serif;font-size:13px;font-weight:800;line-height:1.2;animation:pixheroJourneyGlow 2s ease-in-out infinite;box-shadow:0 8px 24px #0009}
-#pixheroJourneyLink{cursor:pointer}
+#pixheroJourneyLink{position:fixed;bottom:var(--journey-link-bottom,calc(var(--native-nav-clearance,25px) + env(safe-area-inset-bottom,0px)));left:50%;transform:translateX(-50%);z-index:1000;pointer-events:auto;width:min(520px,calc(100% - 36px));min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:10px 12px;text-align:center;text-decoration:none;background:#ffce19;color:#111114;border:2px solid #ffe17b;border-radius:10px;font-family:Poppins,sans-serif;font-size:13px;font-weight:800;line-height:1.2;animation:pixheroJourneyGlow 2s ease-in-out infinite;box-shadow:0 8px 24px #0009}
+#pixheroJourneyLink{cursor:pointer;touch-action:manipulation;transition:none}#stickyFooterBar{bottom:calc(var(--footer-local-clearance,var(--native-nav-clearance)) + env(safe-area-inset-bottom,0px) + var(--journey-stack-height,49px))!important}
 #pixheroJourneyLink:hover{background:#ffda44}
 #pixheroJourneyLink:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @keyframes pixheroJourneyGlow{0%,100%{border-color:#ffdc58;box-shadow:0 5px 15px #0008,0 0 3px #ffce1955}50%{border-color:#fff0a8;box-shadow:0 5px 15px #0008,0 0 9px #ffce19,0 0 19px #ffce1966}}
@@ -10887,12 +10887,12 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 (function(){
  const link=document.getElementById('pixheroJourneyLink'),bar=document.getElementById('stickyFooterBar'),header=document.getElementById('pixhero-sticky-top');
  if(!link)return;
- link.addEventListener('click',()=>{if(document.documentElement.classList.contains('pixhero-app-mode'))window.location.assign('https://cncreatives.com/subscribe');else window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
+ link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.documentElement.classList.contains('pixhero-app-mode'))window.location.assign('https://cncreatives.com/subscribe');else window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
  if(!bar)return;
- let frame=0;function place(){frame=0;const r=bar.getBoundingClientRect(),viewport=window.innerHeight,head=header?Math.max(0,header.getBoundingClientRect().bottom):0,h=link.getBoundingClientRect().height||46;let bottom=viewport-r.top+9;if(r.top-h-9<head+8&&r.bottom+h+9<=viewport-8)bottom=viewport-r.bottom-h-9;link.style.setProperty('--journey-link-bottom',Math.max(8,Math.round(bottom))+'px')}
+ let frame=0;function place(){frame=0;const root=document.documentElement,stack=Math.ceil(link.getBoundingClientRect().height||46)+3;root.style.setProperty('--journey-stack-height',stack+'px');const r=bar.getBoundingClientRect(),viewport=window.innerHeight;link.style.setProperty('--journey-link-bottom',Math.max(0,Math.round(viewport-r.bottom-stack))+'px')}
  function schedule(){if(!frame)frame=requestAnimationFrame(place)}
  if('MutationObserver' in window)new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['style','class']});
- if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(bar);if(header)observer.observe(header)}
+ if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(bar);observer.observe(link);if(header)observer.observe(header)}
  window.addEventListener('resize',schedule);window.addEventListener('orientationchange',schedule);schedule();
 })();
 </script>
