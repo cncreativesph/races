@@ -10887,7 +10887,7 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 (function(){
  const link=document.getElementById('pixheroJourneyLink'),bar=document.getElementById('stickyFooterBar'),header=document.getElementById('pixhero-sticky-top');
  if(!link)return;
- link.addEventListener('click',()=>{if(document.documentElement.classList.contains('pixhero-app-mode'))window.location.assign('https://cncreatives.com/journey');else window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
+ link.addEventListener('click',()=>window.location.assign('https://cncreatives.com/journey'));
  if(!bar)return;
  let frame=0;function place(){frame=0;const r=bar.getBoundingClientRect(),viewport=window.innerHeight,head=header?Math.max(0,header.getBoundingClientRect().bottom):0,h=link.getBoundingClientRect().height||46;let bottom=viewport-r.top+9;if(r.top-h-9<head+8&&r.bottom+h+9<=viewport-8)bottom=viewport-r.bottom-h-9;link.style.setProperty('--journey-link-bottom',Math.max(8,Math.round(bottom))+'px')}
  function schedule(){if(!frame)frame=requestAnimationFrame(place)}
