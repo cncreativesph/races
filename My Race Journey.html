@@ -107,6 +107,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
             const original = String(name).trim().toUpperCase();
             const key = original.replace(/[^A-Z0-9]+/g, '');
             if (key.includes('PULLBEAR')||key.includes('PULLANDBEAR')) return 'TBR DREAM TEAM';
+            if (key.includes('SUNRISEEVENTS')) return 'SUNRISE EVENTS';
             if (key.includes('RUNRIO')) return 'RUNRIO';
             if (key.includes('GREENMEDIA')) return 'GREEN MEDIA';
             if (key.includes('HYVESPORTS')) return 'HYVESPORTS';
