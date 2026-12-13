@@ -9245,7 +9245,7 @@ window.openCertificateEditor=p=>{if(!window.canAccessFinisherPersonalization()){
 q('[data-close]').onclick=()=>d.close();
 d.addEventListener('close',()=>{session++;aborter?.abort();reset();window.pixheroIdentityHistory.hide();photo=null;});
 lookup.onsubmit=async e=>{e.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const saved=restoringCertificate;restoringCertificate=null;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback();q('[data-matches]').replaceChildren();lookupBusy=true;updateCertificateLookup();
-try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>r.chip&&window.pixheroCertificateResults.validTime(r.chip));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
+try{const rows=await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again. An official result is required to generate your E-Certificate.');return;}const valid=rows.filter(r=>window.pixheroCertificateResults.validTime(r.chip)||(window.pixheroCertificateAssetFor(photo.certificate,r.distance)==='2026 Garmin Run.json'&&window.pixheroCertificateResults.validTime(r.gun)));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
 const available = valid.filter(r => window.pixheroCertificateAssetFor(photo.certificate, r.distance));
 if (!available.length) {
   resultFeedback('Certificate unavailable for this distance.','An official result was found, but PixHero does not have a certificate layout for that distance.');
@@ -9347,7 +9347,21 @@ function sync(){const personalized=updateCertificateModeNotice();if(personalized
 const ready=!!row&&(!personalized||!!(layers.main&&layers.background))&&!busy;q('[data-pixel-open]').hidden=!ready||!personalized||editing||!list.some(([,l])=>l.cut.originalBlob);q('[data-frame]').hidden=!ready;q('[data-adjust]').hidden=!ready||!personalized||!editing;q('[data-edit]').hidden=!ready||!personalized||editing;q('[data-optimize]').hidden=!ready||!personalized||editing||list.length<2;q('[data-reset]').hidden=!ready||!personalized||editing||list.length<2;q('[data-hint-copy]').textContent=editing?'Drag to move\nPinch to resize\nTwist to rotate':'Edit the Photo\nto move or resize your photos';q('[data-hint]').hidden=!ready||!personalized||hintDismissed;canvas.hidden=!ready;canvas.style.touchAction=editing?'none':'auto';clearExport();status.textContent='';if(ready){try{ensurePreviewSize();draw();if(!editing){reserveSaveSpace();status.textContent='';exportTimer=setTimeout(()=>{exportTimer=null;exportImage();},certificateMobile?1800:850);}}catch(e){status.textContent='Could not render the preview. Please remove a photo or try a smaller copy.';}}else releaseCanvas(canvas);}
 function distance(v){const s=String(v||'').trim();const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(?:K(?:M(?:S)?)?|KILOMETERS?)?$/i);return m?m[1].replace(',','.')+'KM':s;}
 function displayTime(v){const s=String(v||'').trim();return /^00:\d{2}:\d{2}$/.test(s)?s.slice(3):s;}
-function textValue(t){if(t.field==='ageGroup'&&!row.agePlace)return '';if(t.field==='agePlace'&&!row.agePlace)return '';if(t.requires&&!row[t.requires])return '';let v=t.field?row[t.field]:t.text;if(t.field==='distance')v=distance(v);if(['chip','gun'].includes(t.field))v=displayTime(v);return String(v??'').trim()?String(t.prefix||'')+String(v)+String(t.suffix||''):'';}
+function garminCertificateField(t,r){
+ let value='';
+ if(t.format==='totalTime'){
+   const items=[r.chip,r.gun].map(v=>String(v||'').trim());
+   const time=items.find(v=>/^(?:\d+:)?[0-5]?\d:[0-5]\d$/.test(v));
+   if(time){const parts=time.split(':');if(parts.length===2)parts.unshift('0');value=parts.map(v=>v.padStart(2,'0')).join(':');}
+ }else if(t.format==='rank'){
+   value=String(r[t.field]||'').trim().match(/^[\d,]+(?=\s*(?:of\b|\/|$))/i)?.[0]?.replace(/,/g,'')||'';
+ }else if(t.format==='distance'){
+   const km=certDistance(r.distance).match(/^(\d+(?:\.\d+)?)KM$/);
+   value=km?km[1]+' Km':String(r.distance||'').trim();
+ }
+ return value?(t.label||String(t.prefix||'')+value+String(t.suffix||'')):'';
+}
+function textValue(t){if(cfg?.renderProfile==='sporthiveGarmin2026'&&t.format)return garminCertificateField(t,row);if(t.field==='ageGroup'&&!row.agePlace)return '';if(t.field==='agePlace'&&!row.agePlace)return '';if(t.requires&&!row[t.requires])return '';let v=t.field?row[t.field]:t.text;if(t.field==='distance')v=distance(v);if(['chip','gun'].includes(t.field))v=displayTime(v);return String(v??'').trim()?String(t.prefix||'')+String(v)+String(t.suffix||''):'';}
 const CERT_SHORT_EDGE=4000;
 function exportDimensions(w,h){const scale=CERT_SHORT_EDGE/Math.min(w,h);return {width:Math.round(w*scale),height:Math.round(h*scale)};}
 // Match the organizer's original page background and CSS image placement.
@@ -9567,6 +9581,14 @@ function protectedPixelOverlay(){
  protectedPixelCache=out;return out;}catch(e){releaseCanvas(out);return null;}finally{releaseCanvas(base);}
 }
 function finishDraw(frame){const {ctx}=frame;
+if(cfg.renderProfile==='sporthiveGarmin2026'){
+ ctx.save();
+ ctx.fillStyle='rgba(255,255,255,0.95)';
+ ctx.fillRect(...cfg.panel);
+ ctx.fillStyle='#52D1D9';
+ for(const rule of cfg.nameRules)ctx.fillRect(...rule);
+ ctx.restore();
+}
 if(foreground)ctx.drawImage(foreground,0,0);else {const mask=protectedPixelOverlay();if(mask)ctx.drawImage(mask,0,0);}
 for(const t of cfg.text){const v=textValue(t);if(!v)continue;ctx.fillStyle=t.color||cfg.textColor||'#fff';ctx.textAlign=t.align||'center';ctx.textBaseline='alphabetic';let size=t.size;const font=t.font||cfg.fontFamily||'Arial';ctx.font=(t.weight||400)+' '+size+'px '+font;if(t.maxWidth&&ctx.measureText(v).width>t.maxWidth){size*=t.maxWidth/ctx.measureText(v).width;ctx.font=(t.weight||400)+' '+size+'px '+font;}if(isMiloFinalsLayout(cfg)&&visibleLayers().length){
  const m=ctx.measureText(v),a=t.align||'center',x=t.x-(a==='center'?m.width/2:['right','end'].includes(a)?m.width:0),y=t.y-size*.85;
