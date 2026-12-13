@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "renderProfile": "sporthiveGarmin2026",
+  "width": 1363,
+  "height": 1928,
+  "artwork": "2026 Garmin Run.png",
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkPlacement": {
+    "x": 64,
+    "y": 64,
+    "width": 1235,
+    "height": 1646.6667
+  },
+  "fontFamily": "Helvetica, Arial, sans-serif",
+  "textColor": "#000000",
+  "panel": [
+    311,
+    604,
+    741,
+    720
+  ],
+  "nameRules": [
+    [
+      348,
+      841,
+      667,
+      4
+    ],
+    [
+      348,
+      927,
+      667,
+      4
+    ]
+  ],
+  "protectedArtwork": [
+    [
+      64,
+      64,
+      1235,
+      325
+    ],
+    [
+      64,
+      1586,
+      1235,
+      125
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.79,
+      "y": 0.66,
+      "height": 0.38,
+      "maxWidth": 0.31,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.25,
+      "y": 0.42,
+      "height": 0.46,
+      "maxWidth": 0.3,
+      "opacity": 0.4,
+      "alignBottom": false
+    },
+    "action": {
+      "x": 0.22,
+      "y": 0.73,
+      "height": 0.25,
+      "maxWidth": 0.24,
+      "opacity": 0.85,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 681.5,
+      "y": 789,
+      "size": 34.075,
+      "weight": 400,
+      "align": "center",
+      "text": "2026-12-13",
+      "maxWidth": 667
+    },
+    {
+      "x": 681.5,
+      "y": 908,
+      "size": 68.15,
+      "weight": 500,
+      "align": "center",
+      "field": "runner",
+      "color": "#52D1D9",
+      "maxWidth": 667
+    },
+    {
+      "x": 681.5,
+      "y": 995,
+      "size": 34.075,
+      "weight": 400,
+      "align": "center",
+      "field": "distance",
+      "format": "distance",
+      "prefix": "Finished ",
+      "suffix": " @ Garmin Run Marathon",
+      "maxWidth": 667
+    },
+    {
+      "x": 681.5,
+      "y": 1045,
+      "size": 34.075,
+      "weight": 400,
+      "align": "center",
+      "text": "Series Philippines 2026",
+      "maxWidth": 667
+    },
+    {
+      "x": 650,
+      "y": 1112,
+      "size": 34.075,
+      "weight": 400,
+      "align": "right",
+      "field": "chip",
+      "format": "totalTime",
+      "label": "Total time",
+      "maxWidth": 275
+    },
+    {
+      "x": 713,
+      "y": 1112,
+      "size": 34.075,
+      "weight": 400,
+      "align": "left",
+      "field": "chip",
+      "format": "totalTime",
+      "maxWidth": 230
+    },
+    {
+      "x": 650,
+      "y": 1164,
+      "size": 34.075,
+      "weight": 400,
+      "align": "right",
+      "field": "rank",
+      "format": "rank",
+      "label": "Overall position",
+      "maxWidth": 275
+    },
+    {
+      "x": 713,
+      "y": 1164,
+      "size": 34.075,
+      "weight": 400,
+      "align": "left",
+      "field": "rank",
+      "format": "rank",
+      "maxWidth": 230
+    }
+  ]
+}
