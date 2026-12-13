@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "renderProfile": "raceRosterRevQc2026",
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 REV Quezon City Half Marathon.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#000000",
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -10.34482759,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "protectedArtwork": [
+    [
+      400,
+      92,
+      2510,
+      300
+    ],
+    [
+      0,
+      2220,
+      780,
+      330
+    ],
+    [
+      2520,
+      2220,
+      780,
+      330
+    ]
+  ],
+  "photos": {
+    "main": {
+      "x": 0.44,
+      "y": 0.79,
+      "height": 0.28,
+      "maxWidth": 0.2,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.55,
+      "y": 0.83,
+      "height": 0.31,
+      "maxWidth": 0.28,
+      "alignBottom": false,
+      "opacity": 0.32
+    },
+    "action": {
+      "x": 0.66,
+      "y": 0.81,
+      "height": 0.2,
+      "maxWidth": 0.13,
+      "alignBottom": true,
+      "opacity": 0.83
+    }
+  },
+  "text": [
+    {
+      "y": 916.665511,
+      "size": 212.0,
+      "color": "#000000",
+      "x": 1647.9352117,
+      "maxWidth": 3295.8704233,
+      "weight": 700,
+      "field": "runner"
+    },
+    {
+      "y": 1065.6976994,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 1153.1272883,
+      "weight": 400,
+      "align": "left",
+      "text": "has completed the"
+    },
+    {
+      "y": 1065.6976994,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 1747.4866633,
+      "weight": 700,
+      "align": "left",
+      "field": "distance",
+      "prefix": "",
+      "suffix": " of the"
+    },
+    {
+      "y": 1165.0976994,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 680.8694758,
+      "weight": 700,
+      "align": "left",
+      "text": "REV* Tri-City Half Marathon 2026 - Quezon City"
+    },
+    {
+      "y": 1165.0976994,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2199.3069758,
+      "weight": 400,
+      "align": "left",
+      "text": "with a time of"
+    },
+    {
+      "y": 1326.5283836,
+      "size": 106.0,
+      "color": "#000000",
+      "x": 1648.7112461,
+      "maxWidth": 1864.7764053,
+      "weight": 700,
+      "field": "chip",
+      "format": "time"
+    },
+    {
+      "y": 1509.2090181,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 689.9166302,
+      "maxWidth": 829.3495239,
+      "weight": 700,
+      "field": "gun",
+      "format": "time"
+    },
+    {
+      "y": 1618.4770936,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 689.9166302,
+      "maxWidth": 829.3495239,
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "y": 1509.2090181,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2690.3803182,
+      "maxWidth": 829.3495239,
+      "weight": 700,
+      "field": "agePlace",
+      "format": "rank"
+    },
+    {
+      "y": 1618.4770936,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2690.3803182,
+      "maxWidth": 829.3495239,
+      "weight": 400,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "y": 1702.4770936,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2690.3803182,
+      "maxWidth": 829.3495239,
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "y": 1509.2090181,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 1356.3924938,
+      "maxWidth": 829.3495239,
+      "weight": 700,
+      "field": "rank",
+      "format": "rank"
+    },
+    {
+      "y": 1618.4770936,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 1356.3924938,
+      "maxWidth": 829.3495239,
+      "weight": 400,
+      "text": "Overall place"
+    },
+    {
+      "y": 672.7058548,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 1648.7112461,
+      "maxWidth": 3295.8704233,
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "y": 1618.4770936,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2002.2638279,
+      "maxWidth": 829.3495239,
+      "weight": 400,
+      "text": "Gender Place"
+    },
+    {
+      "y": 1509.2090181,
+      "size": 70.0,
+      "color": "#000000",
+      "x": 2002.2638279,
+      "maxWidth": 829.3495239,
+      "weight": 700,
+      "field": "genderPlace",
+      "format": "rank"
+    }
+  ]
+}
