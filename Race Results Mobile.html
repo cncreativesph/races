@@ -3725,6 +3725,7 @@ if (photographersNote) {
 			  ? photo.resultsStatus.trim()
 			  : '';
 
+			const availabilityNotifications = photo.availabilityNotifications === true;
 			let resultsButton = null;
 			
 			const normalizedPhotogs = Array.isArray(photo.listOfPhotogs)
@@ -3760,8 +3761,9 @@ if (photographersNote) {
 				else if (resultsStatus === 'No Result') {
 				  resultsButton = document.createElement('button');
 				  resultsButton.className = 'register-button no-results';
-				  resultsButton.textContent = 'NO RESULTS';
-				  resultsButton.disabled = true;
+				  resultsButton.textContent = availabilityNotifications ? 'RESULTS UNAVAILABLE' : 'NO RESULTS';
+				  resultsButton.disabled = !availabilityNotifications;
+				  if (availabilityNotifications) resultsButton.onclick = () => window.openRaceNotification(photo, 'results', 'in-progress', undefined, 'RACE RESULTS');
 				}
 
 				// assemble
@@ -3800,7 +3802,7 @@ if (photographersNote) {
     String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run';
   const funRunAvailable = String(photo.personalizationMode || '').trim().toLowerCase() === 'fun-run' &&
     String(photo.personalizationStatus || '').trim().toLowerCase() === 'available';
-  const showFinisherPhoto = pendingPersonalization || funRunAvailable ||
+  const showFinisherPhoto = availabilityNotifications || pendingPersonalization || funRunAvailable ||
     (typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim() !== '');
   if (showFinisherPhoto) {
     const finisherButton = document.createElement('button');
@@ -3818,6 +3820,10 @@ if (photographersNote) {
     finisherIcon.innerHTML = '<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>';
     finisherButton.prepend(finisherIcon);
     finisherButton.addEventListener('click', () => {
+      if (availabilityNotifications) {
+        window.openRaceNotification(photo, 'results', 'in-progress', undefined, 'PERSONALIZE MY PHOTO');
+        return;
+      }
       if (isAndroidPersonalizationRestricted()) {
         window.openFinisherAppPrompt();
         return;
@@ -3829,11 +3835,13 @@ if (photographersNote) {
     });
     resultsAction.appendChild(finisherButton);
   }
-  if (!pendingPersonalization && ((typeof photo.resultsURL === 'string' && photo.resultsURL.trim()) || photo.certificateWithoutResultsLink === true) && window.pixheroHasCertificateAsset(photo.certificate) && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim()) {
+  if (availabilityNotifications || (!pendingPersonalization && ((typeof photo.resultsURL === 'string' && photo.resultsURL.trim()) || photo.certificateWithoutResultsLink === true) && window.pixheroHasCertificateAsset(photo.certificate) && typeof photo.resultsCsv === 'string' && photo.resultsCsv.trim())) {
     const certificateButton = document.createElement('button');
     certificateButton.type = 'button'; certificateButton.className = 'register-button certificate-trigger';
     certificateButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4M6 7h12M6 10h4"/><circle cx="12" cy="15" r="4"/><path d="m9 18-1 4 4-2 4 2-1-4"/></svg>Digital Certificate';
-    certificateButton.onclick = () => window.openCertificateEditor(photo);
+    certificateButton.onclick = () => availabilityNotifications
+      ? window.openRaceNotification(photo, 'results', 'in-progress', undefined, 'DIGITAL CERTIFICATE')
+      : window.openCertificateEditor(photo);
     resultsAction.appendChild(certificateButton);
   }
   if (resultsAction.childElementCount) bottomSection.appendChild(resultsAction);
@@ -8346,6 +8354,7 @@ function placement(value){
 <form novalidate>
 <header><h2 id="race-notification-heading">RACE PHOTOS</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <p data-event></p>
+<p data-availability-note hidden>This feature is unavailable for this race. Leave your details to be notified if it becomes available.</p>
 <section data-lookup>
 <label>Full name *<input type="search" name="lookupQuery" autocomplete="name" maxlength="90" required placeholder="Enter the full name you used upon registration"></label>
 <label>Email address *<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required placeholder="Enter email address"></label>
@@ -8372,7 +8381,7 @@ function placement(value){
   const identity=window.pixheroRaceIdentity,lookup=form.querySelector('[data-lookup]');
   const choices=document.createElement('div');choices.dataset.matches='';feedback.after(choices);
   const runnerIdentity=identity.mount(lookup,()=>{confirmedPhoto=null;completed=false;runnerIdentity.hide();identity.fields(lookup,true);message('');update();name.focus();});
-  function showPending(){completed=true;runnerIdentity.show(name.value.trim());identity.fields(lookup,false);message(current.kind==='results'?"Results are coming soon! We'll update you once the results are available so you can personalize your race photo.":"Race photos are coming soon! We're still processing the race photos. We'll update you once they're available.",'pending-success');update();}
+  function showPending(){completed=true;runnerIdentity.show(name.value.trim());identity.fields(lookup,false);message(current.availabilityTitle?"You're on the list! We'll email you if the feature becomes available.":current.kind==='results'?"Results are coming soon! We'll update you once the results are available so you can personalize your race photo.":"Race photos are coming soon! We're still processing the race photos. We'll update you once they're available.",'pending-success');update();}
 
   function safeUrl(value){
     if(typeof value!=='string'||!value.trim())return '';
@@ -8407,7 +8416,7 @@ function placement(value){
   name.addEventListener('input',clearInputFeedback);email.addEventListener('input',clearInputFeedback);
   form.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(dialog.open)return;session++;current=null;busy=false;completed=false;form.reset();message('');update();});
-  window.openRaceNotification=(photo,kind,status,selectedPhotoUrl)=>{
+  window.openRaceNotification=(photo,kind,status,selectedPhotoUrl,availabilityTitle='')=>{
     // Pending personalization uses the same app-only access rule as the editor.
     if(kind==='results' && !window.canAccessFinisherPersonalization()){
       window.openFinisherAppPrompt();
@@ -8419,10 +8428,11 @@ function placement(value){
     const raceDate=String(photo.dateP||'').trim();
     const displayDate=raceDate?formatDate(raceDate):'';
     const label=[raceName,displayDate].filter(Boolean).join('  ·  ');
-    current={raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,csv:typeof photo.resultsCsv==='string'?photo.resultsCsv.trim():'',url:kind==='photos'?(selectedPhotoUrl === undefined ? photoDestination(photo) : safeUrl(selectedPhotoUrl)):''};
-    dialog.querySelector('h2').textContent=kind==='photos'?'RACE PHOTOS':'PERSONALIZE MY PHOTO';
+    current={availabilityTitle,raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,csv:typeof photo.resultsCsv==='string'?photo.resultsCsv.trim():'',url:kind==='photos'?(selectedPhotoUrl === undefined ? photoDestination(photo) : safeUrl(selectedPhotoUrl)):''};
+    dialog.querySelector('h2').textContent=availabilityTitle || (kind==='photos'?'RACE PHOTOS':'PERSONALIZE MY PHOTO');
+    form.querySelector('[data-availability-note]').hidden=!availabilityTitle;
     form.querySelector('[data-event]').textContent=label;
-    find.textContent=kind==='photos'?'Find my race photos':'Find my result';
+    find.textContent=availabilityTitle?'Notify me':kind==='photos'?'Find my race photos':'Find my result';
     const saved=status!=='available'&&identity.get(label,'pending-'+kind);if(saved){name.value=saved.name;email.value=saved.email;showPending();}update();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   };
   form.addEventListener('submit',async e=>{

@@ -1,5 +1,50 @@
 [
   {
+    "nameP": "IRUNPH Pasko Run 2",
+    "locationP": "Filinvest City Events Grounds, Alabang",
+    "dateP": "December 13, 2026",
+    "organizer": "TV8 Media Productions",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "No Result",
+    "resultsURL": "",
+    "personalizationStatus": "unavailable",
+    "availabilityNotifications": true
+  },
+  {
+    "nameP": "OYM TRILOGY - LEG 3",
+    "locationP": "Ayala Triangle Gardens, Makati",
+    "dateP": "December 13, 2026",
+    "organizer": "ON YOUR MARK",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "No Result",
+    "resultsURL": "",
+    "personalizationStatus": "unavailable",
+    "availabilityNotifications": true
+  },
+  {
+    "nameP": "MX3 Run for Life",
+    "locationP": "Mall of Asia, Pasay City",
+    "dateP": "December 12, 2026",
+    "organizer": "RSRJ EVENTS MANAGEMENT",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://myruntime.com/results/mx3-run-for-life-2026",
+    "resultsCsv": "2026 MX3 Run for Life.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#B23B96",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "GARMIN RUN PHILIPPINES",
     "locationP": "Mall of Asia",
     "dateP": "December 13, 2026",
