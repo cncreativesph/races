@@ -8022,7 +8022,7 @@ function placement(value){
      }
      const found=matchingRows(loadedRows,query);
      const restored=saved&&identity.selectSaved(found,saved);if(restored){confirmPhotoResult(restored,email,true);return;}
-     feedback.textContent=found.length?'Which name belongs to you? Select your official result below.':('No match found. Check the full name you used upon registration.'+(loadedRows.skipped?' Skipped '+loadedRows.skipped+' incomplete or differently sized row(s).':''));
+     feedback.textContent=found.length?'Which name belongs to you? Select your official result below.':'No match found. Check the full name you used upon registration.';
      found.forEach(row=>{
        const btn=document.createElement('button');btn.type='button';
        btn.textContent=[row.runner,row.bib?'Bib '+row.bib:'',row.distance,row.chip].filter(Boolean).join(' · ');
