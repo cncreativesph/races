@@ -9687,7 +9687,7 @@ function releaseCompatibilityPose(){if(compatibilityPose)closeLiteModel(compatib
 function requestedPoseCount(job){return job?.targetedPose?1:2;}
 async function getModel(job){
  const {vision,PoseLandmarker}=await getVisionRuntime();
- return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:requestedPoseCount(job),outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+ return PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:requestedPoseCount(job),outputSegmentationMasks:true,minPoseDetectionConfidence:.40,minPosePresenceConfidence:.40});
 }
 
 // Keep a single worker and its WASM runtime alive for the certificate.
@@ -9724,7 +9724,7 @@ function getAnalysisWorker(){
     if(!faceModel)faceModel=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',minDetectionConfidence:.58,minSuppressionThreshold:.3});
    }else{
     if(!poseModel){
-     poseModel=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses,outputSegmentationMasks:true,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45});
+     poseModel=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},canvas:new OffscreenCanvas(1,1),runningMode:'IMAGE',numPoses,outputSegmentationMasks:true,minPoseDetectionConfidence:.40,minPosePresenceConfidence:.40});
      poseCount=numPoses;
     }else if(poseCount!==numPoses){await poseModel.setOptions({numPoses});poseCount=numPoses;}
    }
@@ -9931,7 +9931,7 @@ function resolveSubjectHead(points,values,W,H,face){
  const primary=estimateVisibleHead(points,values,W,H);if(primary)return primary;
  const r=Math.max(2,Math.round(Math.min(W,H)*.016));
  const supported=p=>landmarkMaskSupport(p,values,W,H,r);
- const facial=points.slice(0,11).filter(p=>p&&Math.min(p.visibility??1,p.presence??1)>=.25&&supported(p));
+ const facial=points.slice(0,11).filter(p=>p&&Math.min(p.visibility??1,p.presence??1)>=.22&&supported(p));
  let box=null;
  if(face&&supported({x:face.x+face.w/2,y:face.y+face.h/2})){
   const cx=face.x+face.w/2,cy=face.y+face.h/2;
@@ -9962,7 +9962,7 @@ function resolveSubjectHead(points,values,W,H,face){
 function fullBody(points,head,values,W,H){
  if(!head||head.top<=.001)return false;
  const r=Math.max(2,Math.round(Math.min(W,H)*.018));
- const ok=(i,t=.18)=>{const p=points[i];return !!p&&Math.min(p.visibility??1,p.presence??1)>=t&&landmarkMaskSupport(p,values,W,H,i>=27?Math.max(r,Math.round(Math.min(W,H)*.032)):r);};
+ const ok=(i,t=.16)=>{const p=points[i];return !!p&&Math.min(p.visibility??1,p.presence??1)>=t&&landmarkMaskSupport(p,values,W,H,i>=27?Math.max(r,Math.round(Math.min(W,H)*.032)):r);};
  // A missing predicted joint is not a reason to reject a visible body.
  // Both shoes must nevertheless be visible, as required for Photo 1.
  if(![11,12].some(i=>ok(i))||![23,24].some(i=>ok(i))||![25,26].some(i=>ok(i)))return false;
@@ -9980,7 +9980,7 @@ function canReviewFullBody(head,values,W,H){
  let top=H,bottom=-1,left=W,right=-1,count=0;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(values[y*W+x]>.55){top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x);count++;}
  const headHeight=Math.max(2,(head.bottom-head.top)*H);
- if(count<8||bottom-top<headHeight*2.6||right<=left)return false;
+ if(count<8||bottom-top<headHeight*2.45||right<=left)return false;
  // A mask that exits the bottom or top frame is not a complete body.
  if(top<1||bottom>=H-1)return false;
  return true;
@@ -10390,35 +10390,7 @@ try{
    }
   }
   if(chosen==null){
-  function usableFullBody(candidate){
-    return candidate.ranked.some(({i})=>{
-      const m=candidate.masks[i],p=candidate.poses[i];
-      if(!m?.width||!m.height)return false;
-      const values=m.getAsFloat32Array();
-      const head=resolveSubjectHead(p,values,m.width,m.height,job.selectedFace||job.faceBox);
-      return !!head&&fullBody(p,head,values,m.width,m.height);
-    });
-  }
-  // A wide frame can hide shoes from the model even when the photo shows
-  // them. Retry once around a known subject, retaining the bottom edge.
-  const needsCloserPass=!result.ranked.length||(strict&&result.ranked.length===1&&!usableFullBody(result));
-  if(needsCloserPass&&!job.compatSlow&&!(job.detectedFaces?.length>1)){
-    const i=result.ranked[0]?.i;
-    const face=job.faceBox||(i!==undefined?poseFaceBox(result.poses[i],result.masks[i]):null);
-    if(face){
-      // Preserve the entire width and bottom for a full-body photo, so a
-      // raised hand or an outward shoe is never cut by a face-based crop.
-      const target=targetedSubjectFrame(face,[face],w,h);
-      const top=Math.min(Math.max(0,Math.floor((face.y-face.h*1.55)*h)),Math.floor(h*.42));
-      const wide={x:0,y:top,width:w,height:h-top};
-      const frame=strict?wide:(wide.height<initial.height*.90?wide:target);
-      if(frame.width*frame.height < initial.width*initial.height*.96){
-        const retry=await analyze(frame,true);
-        if(retry.ranked.length&&(!result.ranked.length||!strict||usableFullBody(retry)))result=retry;
-      }
-    }
-  }
-
+   // Validate the first result without a second automatic pose pass.
    const choices=result.ranked.length>1?verifiedRunnerChoices([],result):[];
    if(choices.length>1){
     const selected=await selectRunner(choices,result);
