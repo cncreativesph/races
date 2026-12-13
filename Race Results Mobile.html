@@ -4894,12 +4894,20 @@ for(const el of nodes){
 #finisher-editor .finisher-layout-field > .finisher-hint-ring {z-index:1;pointer-events:none;}
 #finisher-editor .finisher-splits-option {position:relative;--hint-accent:#b69aff;--hint-bright:#eee3ff;}
 #finisher-editor .finisher-splits-option > .finisher-hint-ring {z-index:1;pointer-events:none;}
+#finisher-editor [data-splits-settings] {margin-top:12px;padding:12px;border:1px solid var(--card-border,#303030);border-radius:14px;background:var(--light-green,#202020);}
+#finisher-editor [data-splits-settings] label {margin:0;}
+#finisher-editor [data-split-opacity] {grid-column:1/-1;}
+#finisher-editor [data-splits-settings] input[type="color"] {height:44px;padding:8px 10px;cursor:pointer;}
+#finisher-editor [data-splits-settings] input[type="color"]::-webkit-color-swatch-wrapper {padding:0;}
+#finisher-editor [data-splits-settings] input[type="color"]::-webkit-color-swatch {border:1px solid rgba(255,255,255,.16);border-radius:6px;}
+#finisher-editor [data-splits-settings] input[type="color"]::-moz-color-swatch {border:1px solid rgba(255,255,255,.16);border-radius:6px;}
+#finisher-editor [data-reset-splits] {grid-column:1/-1;width:100%;background:var(--surface-hover,#292929);color:var(--text-primary,#F3F3F3);border:1px solid var(--control-border,#484848);}
 #finisher-editor [data-compact-options] {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 #finisher-editor [data-compact-options] label {margin:0}
 #finisher-editor [data-compact-opacity] {grid-column:1/-1;width:100%;min-width:0;}
 #finisher-editor .finisher-opacity-row {display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:12px;align-items:center;width:100%;min-width:0;}
-#finisher-editor [data-compact-options] input[type="range"] {display:block;width:100%;min-width:0;max-width:none;min-height:30px;margin:0;padding:0;border:0;border-radius:0;background:transparent;appearance:auto;-webkit-appearance:auto;accent-color:#93C5FD;cursor:pointer;}
-#finisher-editor [data-compact-gradient-value] {display:block;margin:0;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-secondary,#A8A8A8);white-space:nowrap;}
+#finisher-editor :is([data-compact-options],[data-splits-settings]) input[type="range"] {display:block;width:100%;min-width:0;max-width:none;min-height:30px;margin:0;padding:0;border:0;border-radius:0;background:transparent;appearance:auto;-webkit-appearance:auto;accent-color:#93C5FD;cursor:pointer;}
+#finisher-editor :is([data-compact-gradient-value],[data-split-opacity-value]) {display:block;margin:0;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-secondary,#A8A8A8);white-space:nowrap;}
 #finisher-editor .finisher-crop-open {background:#007F78;color:#FFFFFF;border:1px solid #007F78;font-weight:700}
 #finisher-editor .finisher-crop-controls [data-reset-crop] {background:#EAB308;color:#111827;border:1px solid #EAB308;font-weight:700}
 #finisher-editor .finisher-crop-editor {display:grid;gap:8px;min-width:0}
@@ -5190,15 +5198,27 @@ window.pixheroRaceIdentity=(()=>{
  const fields = form.elements;
  let raceSplits=[];
  const splitsControls=document.createElement('div');splitsControls.hidden=true;
- splitsControls.innerHTML=`<label class="finisher-watermark-option finisher-splits-option"><span>Include race splits</span><input type="checkbox" name="showSplits" checked><span class="finisher-hint-ring" aria-hidden="true"></span></label><div data-splits-settings><label>Bar color <input type="color" name="splitsColor" value="#ffffff"></label><label>Text color <input type="color" name="splitsText" value="#ffffff"></label><label>Opacity <input type="range" name="splitsOpacity" min="10" max="100" value="100"></label><button type="button" data-reset-splits>Reset split colors</button></div>`;
+ splitsControls.innerHTML=`<label class="finisher-watermark-option finisher-splits-option"><span>Include race splits</span><input type="checkbox" name="showSplits" checked><span class="finisher-hint-ring" aria-hidden="true"></span></label><div class="finisher-fields" data-splits-settings role="group" aria-label="Race split appearance">
+   <label>Bar color<input type="color" name="splitsColor" value="#ffffff"></label>
+   <label>Text color<input type="color" name="splitsText" value="#ffffff"></label>
+   <label data-split-opacity>Split opacity<span class="finisher-opacity-row"><input type="range" name="splitsOpacity" min="10" max="100" step="1" value="100" aria-label="Split opacity"><small data-split-opacity-value aria-hidden="true">100%</small></span></label>
+   <button type="button" data-reset-splits>Reset split style</button>
+ </div>`;
  form.querySelector('[data-route-toggle]').after(splitsControls);
  const splitSettings=splitsControls.querySelector('[data-splits-settings]');
+ const splitOpacityValue=splitSettings.querySelector('[data-split-opacity-value]');
+ function syncSplitOpacity(){
+   const value=fields.splitsOpacity.value+'%';
+   splitOpacityValue.textContent=value;
+   fields.splitsOpacity.setAttribute('aria-valuetext',value);
+ }
+ fields.splitsOpacity.addEventListener('input',syncSplitOpacity);
  let previousSplitLayout='classic';
  function syncSplitVisibility(){splitSettings.hidden=!fields.showSplits.checked;const option=fields.resultsLayout.querySelector('option[value="splits-only"]');if(option)option.disabled=!fields.showSplits.checked;}
  fields.showSplits.addEventListener('input',()=>{if(!fields.showSplits.checked){if(fields.resultsLayout.value==='splits-only'){fields.resultsLayout.value=previousSplitLayout;resetOnLayoutChange();}gallery.querySelectorAll('.finisher-photo-item').forEach(item=>{item._selectedSections?.delete(SPLITS_SECTION);if(item._activeHandleSection===SPLITS_SECTION){item.querySelector('[data-result-section="16"]')?._cancelGesture?.();item._activeHandleSection=undefined;}});}syncSplitVisibility();render(true);});
  fields.resultsLayout.addEventListener('input',()=>{if(fields.resultsLayout.value!=='splits-only')previousSplitLayout=fields.resultsLayout.value;});
- function resetSplitColors(){fields.splitsColor.value=validRouteColor(categoryColor)||'#ffffff';if(!/^#[0-9a-f]{6}$/i.test(fields.splitsColor.value))fields.splitsColor.value='#ffffff';fields.splitsText.value='#ffffff';fields.splitsOpacity.value='100';}
- splitsControls.querySelector('button').onclick=()=>{resetSplitColors();render(true);};
+ function resetSplitColors(){fields.splitsColor.value=validRouteColor(categoryColor)||'#ffffff';if(!/^#[0-9a-f]{6}$/i.test(fields.splitsColor.value))fields.splitsColor.value='#ffffff';fields.splitsText.value='#ffffff';fields.splitsOpacity.value='100';syncSplitOpacity();}
+ splitSettings.querySelector('[data-reset-splits]').onclick=()=>{resetSplitColors();render(true);};
  function setRaceSplits(rows){raceSplits=rows||[];fields.resultsLayout.querySelector('option[value="splits-only"]')?.remove();if(fields.resultsLayout.value==='')fields.resultsLayout.value=isFunRun?'fun-bold':'classic';splitsControls.hidden=!raceSplits.length;fields.showSplits.checked=true;previousSplitLayout=fields.resultsLayout.value;resetSplitColors();if(raceSplits.length)fields.resultsLayout.prepend(new Option('Splits Only','splits-only'));syncSplitVisibility();}
  function photoCheckpointSplits(splitMap){
    return Object.entries(splitMap).map(([index,v])=>{
