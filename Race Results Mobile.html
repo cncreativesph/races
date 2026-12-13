@@ -3700,11 +3700,8 @@ if (photographersNote) {
               officialButton.className = `photographer-button ${statusPhotographerClass} mr-1 mb-1.5`;
               officialButton.textContent = statusPhotographerName;
               officialButton.addEventListener('click', () => {
-                const raceLabel=[photo.nameP||'Race',photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  ');
-                const needsConfirmation=newPhotoStatus==='available'&&window.pixheroRaceIdentity.needsConfirmation(raceLabel,'photos');
-                if (!needsConfirmation&&((statusPhotographerName === 'Official Photographers' && newPhotoStatus === 'available') ||
-                    (statusPhotographerName === 'Humble Runner' && !window.PIXHERO_PHOTO_ACCESS.humbleRunnerPopup))) {
-                  // Bypass the form and notification API while direct access is enabled.
+                if (newPhotoStatus === 'available') {
+                  // Available albums always open directly, even after a pending notification.
                   if (!statusPhotographerUrl) {
                     window.alert('The race photo link is not available yet. Please try again later.');
                     return;
