@@ -6,10 +6,9 @@
     "organizer": "TV8 Media Productions",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsStatus": "No Result",
+    "resultsStatus": "Pending",
     "resultsURL": "",
-    "personalizationStatus": "unavailable",
-    "availabilityNotifications": true
+    "personalizationStatus": "in-progress"
   },
   {
     "nameP": "OYM TRILOGY - LEG 3",
@@ -18,10 +17,9 @@
     "organizer": "ON YOUR MARK",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsStatus": "No Result",
+    "resultsStatus": "Pending",
     "resultsURL": "",
-    "personalizationStatus": "unavailable",
-    "availabilityNotifications": true
+    "personalizationStatus": "in-progress"
   },
   {
     "nameP": "MX3 Run for Life",
@@ -221,6 +219,7 @@
     "nameP": "PCSO Charity Run",
     "locationP": "Ayala, Makati",
     "dateP": "October 18, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -426,6 +425,7 @@
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Ayala, Makati",
     "dateP": "September 13, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -455,6 +455,7 @@
     "nameP": "Sante Barley Trilogy Run Asia - Leg 3",
     "locationP": "Mall of Asia",
     "dateP": "September 6, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -511,6 +512,7 @@
     "nameP": "Decathlon Run",
     "locationP": "Mall of Asia",
     "dateP": "August 30, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -539,6 +541,7 @@
     "nameP": "Mercury Suki Dash",
     "locationP": "Filinvest, Alabang",
     "dateP": "August 30, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -570,6 +573,7 @@
     "nameP": "Great UP Run",
     "locationP": "UP Diliman",
     "dateP": "August 23, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -656,6 +660,7 @@
     "nameP": "MILO Marathon Walk, Run, & Roll",
     "locationP": "UP Diliman",
     "dateP": "July 26, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner"
     ],
@@ -761,6 +766,7 @@
     "nameP": "Pride Run",
     "locationP": "Mall of Asia",
     "dateP": "June 21, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -825,6 +831,7 @@
     "nameP": "SpongeBob Run",
     "locationP": "Ayala, Makati City",
     "dateP": "May 31, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner"
     ],
@@ -994,6 +1001,7 @@
     "nameP": "QuakerFit Run",
     "locationP": "Ayala, Makati City",
     "dateP": "April 26, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Genuine Sole",
       "PH RunninG Overload",
@@ -1068,6 +1076,7 @@
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Mall of Asia",
     "dateP": "March 29, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN Creatives X Stories",
       "Genuine Sole",
@@ -1194,6 +1203,7 @@
     "nameP": "FCC Women's Run PH",
     "locationP": "Mall of Asia",
     "dateP": "March 8, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole",
@@ -1225,6 +1235,7 @@
     "nameP": "SANTE BARLEY TRILOGY RUN ASIA - LEG 1",
     "locationP": "Mall of Asia",
     "dateP": "March 15, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole",
@@ -1255,6 +1266,7 @@
     "nameP": "AYALA PHILIPPINE MARATHON",
     "locationP": "Ayala, Makati City",
     "dateP": "February 22, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN Creatives X Stories",
       "Humble Runner",
@@ -1287,6 +1299,7 @@
     "nameP": "DORAEMON RUN",
     "locationP": "Mall of Asia",
     "dateP": "February 15, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN Creatives X Stories",
       "Genuine Sole",
@@ -1317,6 +1330,7 @@
     "nameP": "HOME CREDIT TAKBO PARA SA LIFE",
     "locationP": "Mall of Asia",
     "dateP": "February 1, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN CreativeS",
       "Genuine Sole",
@@ -1377,6 +1391,7 @@
     "nameP": "DAILYFIX POWER RUN",
     "locationP": "Mall of Asia",
     "dateP": "January 11, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN CreativeS",
       "Humble Runner",
@@ -1410,6 +1425,7 @@
     "nameP": "TZU CHI CHARITY RUN",
     "locationP": "Bridgetowne, Pasig City",
     "dateP": "February 8, 2026",
+    "organizer": "RUNRIO",
     "resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936",
     "resultsCsv": "2026 Tzu Chi Charity Run.csv",
     "finisherFields": [
@@ -1491,6 +1507,7 @@
     "nameP": "ARMYNAVY RUN",
     "locationP": "Ayala, Makati",
     "dateP": "February 8, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN CreativeS",
       "Genuine Sole",
@@ -2744,6 +2761,7 @@
     "nameP": "Yakult 10-Miler Run",
     "locationP": "Mall of Asia",
     "dateP": "October 18, 2026",
+    "organizer": "HYVESPORTS",
     "listOfPhotogs": [
       "Humble Runner",
       "Genuine Sole"
@@ -2833,6 +2851,7 @@
     "nameP": "The Music Run Manila",
     "locationP": "Mall of Asia",
     "dateP": "September 13, 2026",
+    "organizer": "HYVESPORTS",
     "listOfPhotogs": [
       "Humble Runner"
     ],
@@ -2846,6 +2865,7 @@
     "nameP": "CAR-FREE SUNDAYS AT AYALA AVE. TURNS 3",
     "locationP": "Ayala, Makati",
     "dateP": "September 6, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Humble Runner"
     ],
@@ -2859,6 +2879,7 @@
     "nameP": "PUMA Clark City Half Marathon",
     "locationP": "Clark, Pampanga",
     "dateP": "August 23, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "CN Creatives"
     ],
@@ -2885,6 +2906,7 @@
     "nameP": "Colorfest ACER Electric AI Night Run",
     "locationP": "Mall of Asia",
     "dateP": "August 1, 2026",
+    "organizer": "HYVESPORTS",
     "listOfPhotogs": [
       "CN Creatives",
       "Genuine Sole"
@@ -2899,6 +2921,7 @@
     "nameP": "PUMA Philippine Half Marathon",
     "locationP": "SM City Iloilo",
     "dateP": "July 12, 2026",
+    "organizer": "RUNRIO",
     "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4",
     "categoryColor": "#E32678",
     "categoryTextColor": "#FFFFFF",
@@ -2919,6 +2942,7 @@
     "nameP": "Singlife Cebu International Marathon",
     "locationP": "SM Seaside City, Cebu",
     "dateP": "July 12, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
       "Various Photographers"
     ],
@@ -2988,6 +3012,7 @@
     "nameP": "The Music Run Manila",
     "locationP": "Filinvest, Alabang",
     "dateP": "May 9, 2026",
+    "organizer": "HYVESPORTS",
     "listOfPhotogs": [
       "AR Sports PH",
       "Humble Runner",
@@ -3006,6 +3031,7 @@
     "nameP": "ALL WOMEN’S RUN ASIA: SHINE HALF MARATHON",
     "locationP": "Filinvest, Alabang",
     "dateP": "March 29, 2026",
+    "organizer": "HYVESPORTS",
     "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
   },
   {

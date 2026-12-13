@@ -3340,18 +3340,25 @@ function renderRaces() {
   
 			raceList.innerHTML = '';
 			
+			const isPriorityRace = race => /^(?:HYVESPORTS?|RUNRIO)$/i.test(String(race.organizer || '').replace(/[^a-z0-9]/gi, ''));
+			const raceStartMinute = race => {
+			  const value = String(race.startTimeP || race.startTime || race.dateP || '');
+			  const m = value.replace(/T(?=\d{1,2}:)/, ' ').match(/\b(\d{1,2}):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM)?\b/i);
+			  if (!m) return Infinity;
+			  const hour = Number(m[1]), minute = Number(m[2]), period = m[3]?.toUpperCase();
+			  if (period) return hour >= 1 && hour <= 12 ? (hour % 12 + (period === 'PM' ? 12 : 0)) * 60 + minute : Infinity;
+			  return hour < 24 ? hour * 60 + minute : Infinity;
+			};
 			photosToDisplay.sort((a, b) => {
 			  const da = parseYMDToLocalMidnight(a.dateP);
 			  const db = parseYMDToLocalMidnight(b.dateP);
-
 			  const ta = da ? da.getTime() : -Infinity;
 			  const tb = db ? db.getTime() : -Infinity;
-
-			  if (ta !== tb) return tb - ta; // DESC
-
-			  const na = (a.nameP || '').toLowerCase();
-			  const nb = (b.nameP || '').toLowerCase();
-			  return na.localeCompare(nb); // ASC
+			  if (ta !== tb) return tb - ta;
+			  const priority = Number(isPriorityRace(b)) - Number(isPriorityRace(a));
+			  if (priority) return priority;
+			  const startA = raceStartMinute(a), startB = raceStartMinute(b);
+			  return startA === startB ? 0 : startA - startB;
 			});
 			
 			const perPage = state.pagination.perPage;
