@@ -67,8 +67,8 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 .journey-splits-table tbody tr>th,.journey-split-elapsed{font-size:12px;white-space:nowrap}
 .journey-splits-table tr>:last-child{text-align:right}
 .journey-split-pace{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:6px;align-items:center;padding-right:8px;font-size:12px;white-space:nowrap}
-.journey-split-track{height:8px;border-radius:6px;background:#30333a;overflow:hidden}
-.journey-split-fill{display:block;height:100%;border-radius:inherit;background:var(--gold)}
+.journey-split-track{height:14px;overflow:hidden}
+.journey-split-fill{display:block;height:100%;border-radius:4px;background:var(--gold)}
 @media(max-width:360px){.journey-splits-table col.journey-split-km{width:3.15rem}.journey-splits-table col.journey-split-time{width:4.3rem}.journey-split-pace{grid-template-columns:4rem minmax(0,1fr);gap:4px;padding-right:4px}}
 </style><script data-cfasync="false">
       (function () {
@@ -169,12 +169,16 @@ function renderJourneySplits(splits){
    const computed=official>0?null:contiguous&&km!==null&&prevKm!==null&&km>prevKm&&t!==null&&prevTime!==null&&t>prevTime?(t-prevTime)/(km-prevKm):null;
    return {distance,elapsed,rate:official>0?official:computed,calculated:computed!==null};
  });
- const best=Math.min(...rows.map(r=>r.rate>0?r.rate:Infinity));
+ // Compare pace within this race, using the same precision as the labels.
+ const paces=rows.filter(r=>Number.isFinite(r.rate)&&r.rate>0).map(r=>Math.round(r.rate));
+ const fastest=Math.min(...paces),slowest=Math.max(...paces);
+ const range=Math.max(16,slowest-fastest);
+ const barWidth=rate=>100-75*(Math.round(rate)-fastest)/range;
  const dash='&mdash;';
  return '<div class="journey-splits"><h3 class="journey-splits-title">Race splits</h3><table class="journey-splits-table" aria-label="Race checkpoint splits"><colgroup><col class="journey-split-km"><col><col class="journey-split-time"></colgroup><thead><tr><th scope="col">KM</th><th scope="col">Pace</th><th scope="col">Elapsed</th></tr></thead><tbody>'+
    rows.map(r=>{
      const label=r.rate>0?esc(pace(r.rate).padStart(8,'0')):dash;
-     const bar=r.rate>0?'<span class="journey-split-fill" style="width:'+Math.min(100,100*best/r.rate).toFixed(2)+'%"></span>':'';
+     const bar=Number.isFinite(r.rate)&&r.rate>0?'<span class="journey-split-fill" style="width:'+barWidth(r.rate).toFixed(2)+'%"></span>':'';
      return '<tr><th scope="row">'+(r.distance?esc(r.distance.replace(/\s*km$/i,'')):dash)+'</th><td><div class="journey-split-pace"><span'+(r.calculated?' title="Pace derived from checkpoint times"':'')+'>'+label+'</span><span class="journey-split-track" aria-hidden="true">'+bar+'</span></div></td><td class="journey-split-elapsed">'+(r.elapsed?esc(r.elapsed):dash)+'</td></tr>';
    }).join('')+'</tbody></table>'+
    '</div>';
