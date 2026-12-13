@@ -5,15 +5,17 @@
     "dateP": "December 13, 2026",
     "organizer": "HYVESPORTS",
     "listOfPhotogs": [
-      "Official Photographers"
+      "Humble Runner",
+	  "Genuine Sole"
     ],
     "photogsURL": [
-      ""
+      "https://findmyshots.com/s/2026-garmin-run-marathon-series-philippines-humble",
+	  "https://findmyshots.com/s/2026-garmin-run-marathon-series-philippines-genuin"
     ],
-    "notesP": "Photos and results are in progress",
-    "photoStatus": "in-progress",
-    "resultsStatus": "Pending",
-    "resultsURL": "",
+    "notesP": "Photos are available. Use both bib number and selfie recognition, whichever displays more photos",
+    "photoStatus": "Available",
+    "resultsStatus": "Available",
+    "resultsURL": "https://sporthive.com/events/s/1b8c7d6b-c0e0-4099-97c8-d5dde6c16078",
     "personalizationStatus": "in-progress",
     "finisherFields": [
       "distance",
@@ -28,7 +30,9 @@
     "watermarkPortraitDark": "2026 Garmin Portrait Black.png",
     "watermarkPortraitWhite": "2026 Garmin Portrait White.png",
     "watermarkLandscapeDark": "2026 Garmin Landscape Black.png",
-    "watermarkLandscapeWhite": "2026 Garmin Landscape White.png"
+    "watermarkLandscapeWhite": "2026 Garmin Landscape White.png",
+    "resultsCsv": "2026 Garmin Run.csv",
+    "certificate": "2026 Garmin Run.json"
   },
   {
     "nameP": "REV QUEZON CITY HALF MARATHON",
