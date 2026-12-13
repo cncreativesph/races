@@ -5193,14 +5193,31 @@ window.pixheroRaceIdentity=(()=>{
  function resetSplitColors(){fields.splitsColor.value=validRouteColor(categoryColor)||'#ffffff';if(!/^#[0-9a-f]{6}$/i.test(fields.splitsColor.value))fields.splitsColor.value='#ffffff';fields.splitsText.value='#ffffff';fields.splitsOpacity.value='100';}
  splitsControls.querySelector('button').onclick=()=>{resetSplitColors();render(true);};
  function setRaceSplits(rows){raceSplits=rows||[];fields.resultsLayout.querySelector('option[value="splits-only"]')?.remove();if(fields.resultsLayout.value==='')fields.resultsLayout.value=isFunRun?'fun-bold':'classic';splitsControls.hidden=!raceSplits.length;fields.showSplits.checked=true;previousSplitLayout=fields.resultsLayout.value;resetSplitColors();if(raceSplits.length)fields.resultsLayout.prepend(new Option('Splits Only','splits-only'));syncSplitVisibility();}
+ function photoCheckpointSplits(splitMap){
+   return Object.entries(splitMap).map(([index,v])=>{
+     const km=Number(v.distance),time=String(v.time||'').trim(),t=/^\d+:\d{2}:\d{2}$/.test(time)?parseFunRunTime(time):null;
+     const p=String(v.pace||'').trim().match(/^(\d+):([0-5]\d)(?:\s*\/km)?$/i);
+     let seconds=p?Number(p[1])*60+Number(p[2]):0;
+     if(!seconds&&t!==null){
+       const first=Number(index)===1,prior=splitMap[Number(index)-1];
+       const prevKm=first?0:Number(prior?.distance),prevTime=first?0:(/^\d+:\d{2}:\d{2}$/.test(String(prior?.time||'').trim())?parseFunRunTime(prior.time):null);
+       if(Number.isFinite(km)&&Number.isFinite(prevKm)&&prevKm>=0&&km>prevKm&&prevTime!==null&&t>prevTime)seconds=Math.round((t-prevTime)/(km-prevKm));
+     }
+     const pace=seconds>0?String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):'';
+     return {distance:km,pace,seconds,time:t===null?'':time};
+   }).filter(v=>Number.isFinite(v.distance)&&v.distance>0&&Number.isFinite(v.seconds)&&v.seconds>0&&v.time).sort((a,b)=>a.distance-b.distance);
+ }
  function drawSplits(ctx,w,h,only=false){
  if(!raceSplits.length||!fields.showSplits.checked)return;
  const columns=Math.ceil(raceSplits.length/(only?18:12)),count=Math.ceil(raceSplits.length/columns),land=w>h;
  const bw=w*(only?.86:land?.46:.65),bh=Math.min(h*(only?.68:.37),bw*(count+2)*.075),x=only?(w-bw)/2:w*.045,y=only?(h-bh)/2:h*.12;
- const cell=bw/columns,rh=bh/(count+2),font=Math.min(rh*.38,cell*.075),fast=Math.min(...raceSplits.map(r=>r.seconds));
+ const cell=bw/columns,rh=bh/(count+2),font=Math.min(rh*.38,cell*.075);
+ // Use the same per-race pace scale as My Race Journey.
+ const paces=raceSplits.map(r=>Math.round(r.seconds)),fastest=Math.min(...paces),slowest=Math.max(...paces);
+ const range=Math.max(16,slowest-fastest);
  beginResultSection(ctx,SPLITS_SECTION,w,h,x,y,bw,bh);ctx.globalAlpha=Number(fields.splitsOpacity.value)/100;ctx.fillStyle=fields.splitsText.value;ctx.shadowColor='#000';ctx.shadowBlur=font*.15;ctx.textAlign='left';ctx.font=`bold ${font*1.35}px Arial`;ctx.fillText('RACE SPLITS',x,y+rh*.65);
  for(let c=0;c<columns;c++){const xx=x+c*cell;ctx.font=`${font*.8}px Arial`;ctx.fillText('KM',xx,y+rh*1.55);ctx.fillText('PACE /KM',xx+cell*.22,y+rh*1.55);ctx.fillText('TIME',xx+cell*.77,y+rh*1.55);}
- raceSplits.forEach((r,i)=>{const c=Math.floor(i/count),j=i%count,xx=x+c*cell,yy=y+rh*(j+2.45);ctx.fillStyle=fields.splitsText.value;ctx.font=`${font}px Arial`;ctx.fillText(String(r.distance),xx,yy);ctx.fillText(r.pace,xx+cell*.22,yy-rh*.13);ctx.fillText(r.time,xx+cell*.77,yy);ctx.fillStyle=fields.splitsColor.value;const bar=cell*.49*fast/r.seconds;ctx.beginPath();ctx.roundRect(xx+cell*.22,yy+rh*.03,bar,rh*.20,rh*.1);ctx.fill();});endResultSection(ctx);
+ raceSplits.forEach((r,i)=>{const c=Math.floor(i/count),j=i%count,xx=x+c*cell,yy=y+rh*(j+2.45);ctx.fillStyle=fields.splitsText.value;ctx.font=`${font}px Arial`;ctx.fillText(String(r.distance),xx,yy);ctx.fillText(r.pace,xx+cell*.22,yy-rh*.13);ctx.fillText(r.time,xx+cell*.77,yy);ctx.fillStyle=fields.splitsColor.value;const bar=cell*.49*(1-.75*(paces[i]-fastest)/range);ctx.beginPath();ctx.roundRect(xx+cell*.22,yy+rh*.03,bar,rh*.27,rh*.08);ctx.fill();});endResultSection(ctx);
  }
 
  let isFunRun = false;
@@ -7887,7 +7904,7 @@ function parseRaceCsv(text,aia=false) {
     i=end;
     const row={};
     const splitMap={};splitRecord(lines[best.i],sep).cells.forEach((header,j)=>{const m=header.trim().match(/^Split\s+(\d+)\s+(Distance|Pace|Time)$/i);if(m)(splitMap[m[1]]??={})[m[2].toLowerCase()]=parsed.cells[j];});
-    row.splits=Object.values(splitMap).map(v=>{const p=String(v.pace||'').match(/^(\d+):(\d{2})(?:\s*\/km)?$/i),t=String(v.time||'').match(/^\d+:\d{2}:\d{2}$/);return {distance:Number(v.distance),pace:p?p[1].padStart(2,'0')+':'+p[2]:'',seconds:p?Number(p[1])*60+Number(p[2]):0,time:t?v.time:''};}).filter(v=>v.distance>0&&v.seconds>0&&v.time).sort((a,b)=>a.distance-b.distance);
+    row.splits=photoCheckpointSplits(splitMap);
     for(const field of Object.keys(aliases))row[field]=parsed.cells[map[field]]||'';
     row.resultCategory=parsed.cells[map.resultCategory]||'';
     // Correct extreme imported timing discrepancies before displaying results.
