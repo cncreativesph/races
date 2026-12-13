@@ -33,7 +33,12 @@
     "watermarkLandscapeDark": "2026 Garmin Landscape Black.png",
     "watermarkLandscapeWhite": "2026 Garmin Landscape White.png",
     "resultsCsv": "2026 Garmin Run.csv",
-    "certificate": "2026 Garmin Run.json"
+    "certificate": "2026 Garmin Run.json",
+    "routeGpx": {
+      "5KM": "2026 Garmin Run Philippines 5KM.gpx",
+      "10KM": "2026 Garmin Run Philippines 10KM.gpx",
+      "21KM": "2026 Garmin Run Philippines 21KM.gpx"
+    }
   },
   {
     "nameP": "REV QUEZON CITY HALF MARATHON",
@@ -67,7 +72,12 @@
       "ageGroup"
     ],
     "categoryColor": "#F07256",
-    "categoryTextColor": "#000000"
+    "categoryTextColor": "#000000",
+    "routeGpx": {
+      "5KM": "2026 REV Quezon City Half Marathon 5KM.gpx",
+      "10KM": "2026 REV Quezon City Half Marathon 10KM.gpx",
+      "21KM": "2026 REV Quezon City Half Marathon 21KM.gpx"
+    }
   },
   {
     "nameP": "The Gift of Running",
