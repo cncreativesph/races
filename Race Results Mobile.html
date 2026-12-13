@@ -8594,6 +8594,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #certificate-editor h2{font:900 16px/1.3 'Poppins',sans-serif;margin:0}
 #certificate-editor button{display:block;min-height:44px;border:1px solid var(--control-border,#484848);border-radius:10px;background:var(--surface-hover,#292929);color:var(--text-primary,#eee);font:700 12px/1.4 'Poppins',sans-serif;padding:9px 12px;cursor:pointer;text-align:center;text-decoration:none}
 #certificate-editor button:disabled{opacity:.45;cursor:default}
+#certificate-editor .cert-card button[data-choose]{background:#6d28d9;border-color:#8b5cf6;color:#fff}
+#certificate-editor .cert-card button[data-certificate-original]{background:#3b2b15;border-color:#bd8731;color:#ffe2a0}
+#certificate-editor .cert-card button:is([data-choose],[data-certificate-original]):focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 #certificate-editor .cert-primary{background:#7c3aed;color:#fff;border-color:#7c3aed;width:100%;box-sizing:border-box}
 #certificate-editor label{display:grid;gap:6px;font-size:12px}
@@ -10300,6 +10303,22 @@ async function refineCutoutMask(photo,mask,sx,sy,sw,sh,job){
  }catch(error){if(job.cancelled)throw error;return null;}
  finally{releaseCanvas(guide);if(!keep)releaseCanvas(refined);}
 }
+// Lift shadow detail only in the small pose-analysis frame. The source used
+// for the certificate and the number of inference passes are unchanged.
+function liftCertificateAnalysisShadows(pixels,width,height){
+ const data=pixels.data,step=Math.max(1,Math.floor(Math.min(width,height)/40));let dark=0,count=0;
+ for(let y=Math.floor(step/2);y<height;y+=step)for(let x=Math.floor(step/2);x<width;x+=step){
+  const i=(y*width+x)*4,luma=(54*data[i]+183*data[i+1]+19*data[i+2])>>8;
+  if(luma<48)dark++;count++;
+ }
+ if(!count||dark/count<.68)return false;
+ const lift=Uint8Array.from({length:256},(_,i)=>{const t=Math.sqrt(i/255);return Math.round(64*t*(1-t));});
+ for(let i=0;i<data.length;i+=4){
+  const luma=(54*data[i]+183*data[i+1]+19*data[i+2])>>8,d=lift[luma];
+  data[i]+=d;data[i+1]+=d;data[i+2]+=d;
+ }
+ return true;
+}
 async function cutout(image,strict,job,releaseImage){
 let model,source,mc,c,preview,res,refinedMask,accepted=false;
 function releasePose(){
@@ -10316,7 +10335,14 @@ try{
    analysisJob.targetedPose=targeted;
    ratio=Math.min(1,(certificateMobile?640:960)/Math.max(frame.width,frame.height));
    source=document.createElement('canvas');source.width=Math.max(1,Math.round(frame.width*ratio));source.height=Math.max(1,Math.round(frame.height*ratio));
-   source.getContext('2d').drawImage(image,frame.x,frame.y,frame.width,frame.height,0,0,source.width,source.height);
+   const poseContext=source.getContext('2d',{willReadFrequently:true});
+   poseContext.drawImage(image,frame.x,frame.y,frame.width,frame.height,0,0,source.width,source.height);
+   if(job.slot==='main'||job.slot==='background'){
+    try{
+     const pixels=poseContext.getImageData(0,0,source.width,source.height);
+     if(liftCertificateAnalysisShadows(pixels,source.width,source.height))poseContext.putImageData(pixels,0,0);
+    }catch{} // If pixel access is unavailable, analyze the original frame.
+   }
    try{res=await detectInWorker(source,analysisJob);}
    catch(e){
     if(analysisJob.cancelled||e.timedOut||e.noFallback)throw e;
