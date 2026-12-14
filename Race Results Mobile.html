@@ -3449,7 +3449,13 @@ function renderRaces() {
   
 			raceList.innerHTML = '';
 			
-			const isPriorityRace = race => /^(?:HYVESPORTS?|RUNRIO)$/i.test(String(race.organizer || '').replace(/[^a-z0-9]/gi, ''));
+			const isPriorityRace = race => {
+			  if (!/^(?:HYVESPORTS?|RUNRIO)$/i.test(String(race.organizer || '').replace(/[^a-z0-9]/gi, ''))) return false;
+			  return Array.isArray(race.listOfPhotogs) && race.listOfPhotogs.some(photographer => {
+			    const name = String(photographer || '').trim().toLowerCase().replace(/\s+/g, ' ');
+			    return name === 'official photographers' || normalizePhotographerName(photographer) === 'Humble Runner';
+			  });
+			};
 			const raceStartMinute = race => {
 			  const value = String(race.startTimeP || race.startTime || race.dateP || '');
 			  const m = value.replace(/T(?=\d{1,2}:)/, ' ').match(/\b(\d{1,2}):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM)?\b/i);
