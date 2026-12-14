@@ -1,5 +1,24 @@
 [
   {
+    "nameP": "Singlife Cagayan de Oro Marathon",
+    "locationP": "SM City CDO Uptown, Cagayan de Oro City",
+    "dateP": "December 13, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress",
+    "categoryColor": "#28BFA2",
+    "categoryTextColor": "#000000",
+    "routeGpx": {
+      "5KM": "2026 Singlife Cagayan de Oro Marathon 5KM.gpx",
+      "10KM": "2026 Singlife Cagayan de Oro Marathon 10KM.gpx",
+      "21KM": "2026 Singlife Cagayan de Oro Marathon 21KM.gpx",
+      "42KM": "2026 Singlife Cagayan de Oro Marathon 42KM.gpx"
+    }
+  },
+  {
     "nameP": "IRUNPH Pasko Run 2",
     "locationP": "Filinvest City Events Grounds, Alabang",
     "dateP": "December 13, 2026",
