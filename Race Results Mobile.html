@@ -5332,19 +5332,19 @@ window.pixheroRaceIdentity=(()=>{
    beginResultSection(ctx,SPLITS_SECTION,w,h,x,y,bw,blockHeight);
    ctx.globalAlpha=Number(fields.splitsOpacity.value)/100;ctx.fillStyle=fields.splitsText.value;
    ctx.shadowColor='#000';ctx.shadowBlur=font*.15;ctx.textAlign='left';ctx.font=titleFont;
-   ctx.fillText('RACE SPLITS',x,y+rh*.65);
+   photoInkText(ctx,'RACE SPLITS',x,y+rh*.65);
    ctx.font=headerFont;
    for(let c=0;c<columns;c++){
      const xx=x+c*stride;
-     ctx.fillText('KM',xx,y+rh*1.55);ctx.fillText('PACE /KM',xx+paceX,y+rh*1.55);ctx.fillText('TIME',xx+timeX,y+rh*1.55);
+     photoInkText(ctx,'KM',xx,y+rh*1.55);photoInkText(ctx,'PACE /KM',xx+paceX,y+rh*1.55);photoInkText(ctx,'TIME',xx+timeX,y+rh*1.55);
    }
    raceSplits.forEach((r,i)=>{
      const c=Math.floor(i/count),j=i%count,xx=x+c*stride,yy=y+rh*(j+2.45);
      ctx.fillStyle=fields.splitsText.value;ctx.font=rowFont;
-     ctx.fillText(String(r.distance),xx,yy);ctx.fillText(r.pace,xx+paceX,sideBySide?yy:yy-rh*.13);ctx.fillText(r.time,xx+timeX,yy);
+     photoInkText(ctx,String(r.distance),xx,yy);photoInkText(ctx,r.pace,xx+paceX,sideBySide?yy:yy-rh*.13);photoInkText(ctx,r.time,xx+timeX,yy);
      ctx.fillStyle=fields.splitsColor.value;
      const bar=maxBar*(1-.75*(paces[i]-fastest)/range);
-     ctx.beginPath();ctx.roundRect(xx+barX,sideBySide?yy-digitAscent:yy+rh*.03,bar,barHeight,Math.min(barHeight*.3,bar/2));ctx.fill();
+     const by=sideBySide?yy-digitAscent:yy+rh*.03;photoInkRect(ctx,xx+barX,by,bar,barHeight);ctx.beginPath();ctx.roundRect(xx+barX,by,bar,barHeight,Math.min(barHeight*.3,bar/2));ctx.fill();
    });
    endResultSection(ctx);
  }
@@ -5671,7 +5671,7 @@ window.pixheroRaceIdentity=(()=>{
      return [{x:left-pad*w,y:top-pad*h,w:w*(1+2*pad),h:h*(1+2*pad)}];
    });
  }
- function watermarkOverlap(mark,w,h){
+ function watermarkOverlap(mark,w,h,padding=.008){
    if(!mark||!fields.includeWatermark.checked)return ()=>0;
    const size=48,stride=size+1;
    let mask=watermarkMasks.get(mark);
@@ -5690,8 +5690,8 @@ window.pixheroRaceIdentity=(()=>{
    const mw=scale*mark.naturalWidth/w,mh=scale*mark.naturalHeight/h;
    const mx=(1-mw)/2,my=(1-mh)/2,clamp=value=>Math.max(0,Math.min(size,value));
    return box=>{
-     const x1=clamp(Math.floor((box.x-mx-.008)/mw*size)),x2=clamp(Math.ceil((box.x+box.w-mx+.008)/mw*size));
-     const y1=clamp(Math.floor((box.y-my-.008)/mh*size)),y2=clamp(Math.ceil((box.y+box.h-my+.008)/mh*size));
+     const x1=clamp(Math.floor((box.x-mx-padding)/mw*size)),x2=clamp(Math.ceil((box.x+box.w-mx+padding)/mw*size));
+     const y1=clamp(Math.floor((box.y-my-padding)/mh*size)),y2=clamp(Math.ceil((box.y+box.h-my+padding)/mh*size));
      return (mask[y2*stride+x2]-mask[y1*stride+x2]-mask[y2*stride+x1]+mask[y1*stride+x1])*mw*mh/(size*size);
    };
  }
@@ -5829,6 +5829,7 @@ window.pixheroRaceIdentity=(()=>{
    ctx.globalAlpha=Number(fields.routeOpacity.value)/100;ctx.strokeStyle=fields.routeColor.value==='race'?raceRouteColor():routePalette[fields.routeColor.value]||raceRouteColor();ctx.lineWidth=stroke;ctx.lineCap='round';ctx.lineJoin='round';
    const hintExtrema=ctx.canvas.classList.contains('finisher-live-preview')?{}:null;
    const hintRoutePoints=hintExtrema?[]:null;
+   if(ctx.canvas._overlayInk&&ctx.globalAlpha>0)ctx.canvas._inkRoute={x,y,scale,stroke,segments:g.segments};
    const hintStride=Math.max(1,Math.ceil(g.segments.reduce((sum,group)=>sum+group.length,0)/160));
    const matrix=hintExtrema?ctx.getTransform():null;
    ctx.beginPath();for(const group of g.segments){group.forEach((p,i)=>{
@@ -5867,15 +5868,31 @@ window.pixheroRaceIdentity=(()=>{
  function sectionTransform(i){
    return ensureTransformsForLayout()[i];
  }
+ // Measure ink in untransformed photo coordinates, independently of the edit handles.
+ function photoInkRect(ctx,x,y,w,h,id=ctx.canvas._inkSection){
+   if(id==null||!ctx.canvas._overlayInk||!(w>0&&h>0)||ctx.globalAlpha<=0)return;
+   (ctx.canvas._overlayInk[id]??=[]).push({x:x/ctx.canvas.width,y:y/ctx.canvas.height,w:w/ctx.canvas.width,h:h/ctx.canvas.height});
+ }
+ function photoInkText(ctx,value,x,y,limit,id=ctx.canvas._inkSection){
+   if(value&&id!=null&&ctx.canvas._overlayInk&&ctx.globalAlpha>0){
+     const m=ctx.measureText(value),scale=limit===undefined?1:Math.min(1,limit/Math.max(1,m.width));
+     const a=m.actualBoundingBoxAscent||0,d=m.actualBoundingBoxDescent||0;
+     const left=m.actualBoundingBoxLeft,right=m.actualBoundingBoxRight;
+     const fallback=ctx.textAlign==='center'?m.width/2:ctx.textAlign==='right'?m.width:0;
+     photoInkRect(ctx,x-(Number.isFinite(left)?left:fallback)*scale,y-a,(Number.isFinite(left+right)?left+right:m.width)*scale,a+d,id);
+   }
+   if(limit===undefined)ctx.fillText(value,x,y);else ctx.fillText(value,x,y,limit);
+ }
  function beginResultSection(ctx,i,w,h,x,y,bw,bh){
    const t=i===FIXED_FOOTER?{x:0,y:0,z:1}:sectionTransform(i),b={x:x/w,y:y/h,w:Math.max(1,bw)/w,h:Math.max(1,bh)/h};
    if(i===ROUTE_SECTION)b.aspect=w/h;
    if(ctx.canvas._resultBounds)ctx.canvas._resultBounds[i]=b;
+   ctx.canvas._inkSection=i;
    ctx.save();ctx.translate(x+t.x*w,y+t.y*h);ctx.scale(t.z,t.z);
    if(i===ROUTE_SECTION&&t.angle){ctx.translate(bw/2,bh/2);ctx.rotate(t.angle*Math.PI/180);ctx.translate(-bw/2,-bh/2);}
    ctx.translate(-x,-y);
  }
- function endResultSection(ctx){ctx.restore();}
+ function endResultSection(ctx){ctx.canvas._inkSection=null;ctx.restore();}
  // Both regular and fun-run layouts publish actual transformed element bounds
  // to the same hint-placement engine; this also works after drag and resize.
  function resultHintBounds(ctx,w,h,x,y,bw,bh){
@@ -6498,6 +6515,129 @@ window.pixheroRaceIdentity=(()=>{
    const dx=correction(minX,maxX),dy=correction(minY,maxY);
    for(const n of next)Object.assign(n.t,{x:n.x+dx,y:n.y+dy,z:n.z});
  }
+ // No collision padding: only the painted text, dividers, bars, icons and route stroke.
+ const OVERLAY_TOUCH=1e-10;
+ function overlayTransformSnapshot(ids){return new Map(ids.map(i=>[i,{...sectionTransform(i)}]));}
+ function overlayUnion(parts){
+   const x=Math.min(...parts.map(r=>r.x)),y=Math.min(...parts.map(r=>r.y));
+   return {x,y,w:Math.max(...parts.map(r=>r.x+r.w))-x,h:Math.max(...parts.map(r=>r.y+r.h))-y};
+ }
+ function overlayShape(live,id,t){
+   const base=live._resultBounds[id];
+   if(id===ROUTE_SECTION&&base&&live._inkRoute){
+     const data=live._inkRoute,W=live.width,H=live.height,z=t.z,c=Math.cos((t.angle||0)*Math.PI/180),s=Math.sin((t.angle||0)*Math.PI/180);
+     const cx=base.x*W+base.w*W/2,cy=base.y*H+base.h*H/2;
+     const px=(base.x+t.x+base.w*z/2)*W,py=(base.y+t.y+base.h*z/2)*H;
+     const rx=data.stroke*z/2/W,ry=data.stroke*z/2/H,segments=[];
+     const point=p=>{const x=data.x+p.x*data.scale-cx,y=data.y+p.y*data.scale-cy;return {x:(px+z*(x*c-y*s))/W,y:(py+z*(x*s+y*c))/H};};
+     for(const group of data.segments)for(let j=1;j<group.length;j++){
+       const a=point(group[j-1]),b=point(group[j]);
+       const box={x:Math.min(a.x,b.x)-rx,y:Math.min(a.y,b.y)-ry,w:Math.abs(a.x-b.x)+2*rx,h:Math.abs(a.y-b.y)+2*ry};
+       segments.push({a,b,box});
+     }
+     return {parts:[],box:transformedBounds(base,t),segments,rx,ry};
+   }
+   let parts=live._overlayInk[id];
+   if(!parts?.length){if(id===FIXED_FOOTER||!base)return null;parts=[base];}
+   if(base&&id!==FIXED_FOOTER)parts=parts.map(r=>({x:base.x+t.x+(r.x-base.x)*t.z,y:base.y+t.y+(r.y-base.y)*t.z,w:r.w*t.z,h:r.h*t.z}));
+   return {parts,box:overlayUnion(parts)};
+ }
+ function overlayIds(live){
+   const managed=live._resultBounds.flatMap((b,i)=>b?[i]:[]);
+   return managed.concat(Object.keys(live._overlayInk).filter(s=>s==='credit'||s==='header'));
+ }
+ // Clip a normalized route segment to the visible rectangle expanded only by half the stroke.
+ function overlayRouteHitsRect(seg,r,rx,ry){
+   if(overlapArea(seg.box,r)<=OVERLAY_TOUCH)return false;
+   let lo=0,hi=1;
+   for(const [k,span,pad] of [['x','w',rx],['y','h',ry]]){
+     const d=seg.b[k]-seg.a[k],l=r[k]-pad,h=r[k]+r[span]+pad;
+     if(Math.abs(d)<1e-12){if(seg.a[k]<=l||seg.a[k]>=h)return false;continue;}
+     const u=(l-seg.a[k])/d,v=(h-seg.a[k])/d;
+     lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+     if(lo>hi)return false;
+   }
+   return true;
+ }
+ function overlayContact(a,b){
+   if(!a||!b||overlapArea(a.box,b.box)<=OVERLAY_TOUCH)return 0;
+   if(a.segments||b.segments){
+     const route=a.segments?a:b,other=a.segments?b:a;
+     let area=0;
+     for(const r of other.parts)for(const seg of route.segments)if(overlayRouteHitsRect(seg,r,route.rx,route.ry))area+=overlapArea(seg.box,r);
+     return area;
+   }
+   let area=0;for(const r of a.parts)for(const q of b.parts)area+=overlapArea(r,q);
+   return area;
+ }
+ function overlayWatermarkContact(live,s){
+   if(!live._inkWatermark||!s)return 0;
+   const parts=s.segments?s.segments.map(x=>x.box):s.parts;
+   return parts.reduce((a,b)=>a+live._inkWatermark(b),0);
+ }
+ function overlayContacts(live,indices){
+   const moving=new Set(indices),ids=overlayIds(live),identity={x:0,y:0,z:1,angle:0};
+   const shapes=ids.map(id=>overlayShape(live,id,typeof id==='number'&&id!==FIXED_FOOTER?sectionTransform(id):identity));
+   const scores=new Map();
+   for(let i=0;i<ids.length;i++){
+     if(moving.has(ids[i]))scores.set('logo:'+ids[i],overlayWatermarkContact(live,shapes[i]));
+     for(let j=i+1;j<ids.length;j++)if(moving.has(ids[i])||moving.has(ids[j]))scores.set(i+':'+j,overlayContact(shapes[i],shapes[j]));
+   }
+   return scores;
+ }
+ function guardOverlayMotion(live,indices,from){
+   if(!live._overlayInk)return false;
+   const to=overlayTransformSnapshot(indices),apply=ratio=>{
+     for(const i of indices){
+       const a=from.get(i),b=to.get(i),t=sectionTransform(i);
+       for(const k of ['x','y','z'])t[k]=a[k]+(b[k]-a[k])*ratio;
+       t.angle=normalizeMapAngle((a.angle||0)+angleDelta(a.angle||0,b.angle||0)*ratio);
+     }
+   };
+   apply(0);
+   const initial=overlayContacts(live,indices);
+   const acceptable=()=>[...overlayContacts(live,indices)].every(([key,value])=>value<=Math.max(OVERLAY_TOUCH,initial.get(key)||0)+OVERLAY_TOUCH);
+   apply(1);if(acceptable())return false;
+   let low=0,high=1;
+   for(let i=0;i<12;i++){const ratio=(low+high)/2;apply(ratio);if(acceptable())low=ratio;else high=ratio;}
+   apply(low);return true;
+ }
+ function settleOverlayInk(live){
+   // If a layout/reflow places a map or splits on another element, prefer the current scale
+   // and move just that overlay. Retain the user's position when it already fits.
+   let changed=false;
+   const identity={x:0,y:0,z:1,angle:0};
+   for(const id of [SPLITS_SECTION,ROUTE_SECTION]){
+     const base=live._resultBounds[id];if(!base)continue;
+     const t=sectionTransform(id),original=overlayShape(live,id,t);
+     if(!original)continue;
+     const other=overlayIds(live).filter(x=>x!==id&&(id!==SPLITS_SECTION||x!==ROUTE_SECTION)).map(x=>overlayShape(live,x,typeof x==='number'&&x!==FIXED_FOOTER?sectionTransform(x):identity)).filter(Boolean);
+     const obstructed=s=>other.some(r=>overlayContact(s,r)>OVERLAY_TOUCH)||overlayWatermarkContact(live,s)>OVERLAY_TOUCH;
+     if(!obstructed(original))continue;
+     const old={...t},anchor=original.box;
+     let found=false;
+     for(const scale of [1,.94,.86,.76,.64,.52,.4]){
+       t.z=Math.max(.35,old.z*scale);t.x=old.x;t.y=old.y;
+       const box=overlayShape(live,id,t).box;
+       if(box.w>1||box.h>1)continue;
+       const clamp=(p,max)=>Math.min(max,Math.max(0,p)),maxX=1-box.w,maxY=1-box.h,steps=12;
+       const gx=[clamp(anchor.x,maxX)],gy=[clamp(anchor.y,maxY)];
+       for(let i=0;i<=steps;i++){gx.push(maxX*i/steps);gy.push(maxY*i/steps);}
+       for(const {box:b} of other){
+         gx.push(clamp(b.x-box.w,maxX),clamp(b.x+b.w,maxX));
+         gy.push(clamp(b.y-box.h,maxY),clamp(b.y+b.h,maxY));
+       }
+       const candidates=[...new Set(gx)].flatMap(x=>[...new Set(gy)].map(y=>({x,y,d:(x-anchor.x)**2+(y-anchor.y)**2}))).sort((a,b)=>a.d-b.d);
+       for(const q of candidates){
+         t.x=old.x+q.x-box.x;t.y=old.y+q.y-box.y;
+         if(!obstructed(overlayShape(live,id,t))){found=true;changed=true;break;}
+       }
+       if(found)break;
+     }
+     if(!found)Object.assign(t,old);
+   }
+   return changed;
+ }
  // Magnetic alignment in displayed CSS pixels. The raw drag is kept separate
  // from the displayed snap, so slow movement can still pull away from a guide.
  const MAGNET_ENTER_PX=10,MAGNET_RELEASE_PX=18;
@@ -6561,6 +6701,7 @@ window.pixheroRaceIdentity=(()=>{
      const center=()=>{const [a,b]=Array.from(pointers.values());if(!a)return null;return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.hypot(a.px-b.px,a.py-b.py),angle:Math.atan2(b.py-a.py,b.px-a.px)*180/Math.PI,px:(a.px+b.px)/2,py:(a.py+b.py)/2}:{...a,span:0};};
      const update=(before,after,factor,ids,state=magnet,rotation=null)=>{
        if(!live._resultBounds?.[i])return;
+       const original=overlayTransformSnapshot(ids);
        // Undo only the previous visual correction before applying new raw movement.
        for(const id of ids){if(!live._resultBounds[id])continue;const t=sectionTransform(id);t.x-=state.dx||0;t.y-=state.dy||0;}
        // Keep unsnapped rotation separate from its displayed value so the
@@ -6573,6 +6714,7 @@ window.pixheroRaceIdentity=(()=>{
        moveResultGroup(live._resultBounds,ids,before,after,factor);
        const rect=frame.getBoundingClientRect();
        magnetResultGroup(live._resultBounds,ids,live._creditBounds,rect.width,rect.height,state);
+       if(guardOverlayMotion(live,ids,original)){state.dx=state.dy=0;state.x=state.y=state.angleLock=null;state.angleRaw=sectionTransform(i).angle||0;}
        if(before.x!==after.x||before.y!==after.y||factor!==1||rotation)markPhotoToolsUsed(ids);
        moved=true;render();updateAlignmentGuides(item,live,i);
      };
@@ -6643,8 +6785,9 @@ window.pixheroRaceIdentity=(()=>{
      moveHandle.addEventListener('keydown',e=>{
        const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
        if(!d||moveHandle.hidden||activeResultGesture)return;e.preventDefault();const r=frame.getBoundingClientRect(),step=e.shiftKey?10:2;
-       const ids=indices();
+       const ids=indices(),original=overlayTransformSnapshot(ids);
        moveResultGroup(live._resultBounds,ids,{x:0,y:0},{x:d[0]*step/Math.max(1,r.width),y:d[1]*step/Math.max(1,r.height)},1);
+       guardOverlayMotion(live,ids,original);
        markPhotoToolsUsed(ids);render(true);hideAlignmentGuides(item);
      });
      if(i===ROUTE_SECTION){
@@ -7015,7 +7158,9 @@ window.pixheroRaceIdentity=(()=>{
    const live=item.querySelector('.finisher-live-preview');
    const units=Math.max(1,Math.min(400,Math.floor(g.outputWidth/g.rw)));
    if(live.width!==units*g.rw||live.height!==units*g.rh){live.width=units*g.rw;live.height=units*g.rh;}
-   drawPhoto(image,mark,cropPositions[index],live,null,lockRoute);syncRouteControls();item._syncResultControls?.();
+   drawPhoto(image,mark,cropPositions[index],live,null,lockRoute);
+   if(!activeResultGesture&&!resultsEditing()&&settleOverlayInk(live))drawPhoto(image,mark,cropPositions[index],live,live._routePlacement,lockRoute);
+   syncRouteControls();item._syncResultControls?.();
    live.hidden=false;setPreviewDirty(true);
    return item;
  }
@@ -7261,6 +7406,7 @@ window.pixheroRaceIdentity=(()=>{
    if(!visible)fields.dogName.value='';
  }
  function drawPaw(ctx,x,y,u,color='#fff'){
+   photoInkRect(ctx,x,y,19*u,17*u);
    ctx.save();ctx.translate(x,y);ctx.scale(u,u);ctx.fillStyle=color;
    for(const [cx,cy,rx,ry,angle] of [[2.7,5.4,2.1,3,-.46],[7.1,2.8,2.1,3,-.13],[12,2.8,2.1,3,.13],[16.4,5.4,2.1,3,.46]]){
      ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,angle,0,Math.PI*2);ctx.fill();
@@ -7279,6 +7425,20 @@ window.pixheroRaceIdentity=(()=>{
  const hiddenOfficialStats=new Set();
  const officialStatLabels=Object.freeze({distance:'Distance',chipTime:'Chip time',gunTime:'Gun time',averagePace:'Average pace',overallRank:'Overall place',genderPlace:'Gender place',ageGroupPlace:'Age group place'});
  const usesOfficialStatPicker=()=>!!csvFile&&!isFunRun;
+ const photoOverlayName=()=>usesOfficialStatPicker()&&hiddenOfficialStats.has('name')?'':fields.runner.value.trim().toUpperCase();
+ function reflowOfficialPhotoStats(){
+   const layout=fields.resultsLayout.value;
+   // Drop stale stat offsets so visible rows repack; keep map, splits and unrelated edits.
+   const indices=layout==='classic'?[1]:layout==='performance-bar'||layout==='finisher-card'?[0]:layout.startsWith('compact-')?[7,8,9,10,11,12,13,14,15]:[];
+   if(!indices.length)return;
+   if(activeResultGesture){activeResultGesture._cancelGesture?.();activeResultGesture=null;}
+   const transforms=ensureTransformsForLayout(layout);
+   for(const i of indices)transforms[i]={x:0,y:0,z:1,angle:0};
+ }
+ function syncOfficialNameValue(){
+   const nameValue=officialStatRows.querySelector('[data-official-stat="name"]')?.closest('label').querySelector('b');
+   if(nameValue)nameValue.textContent=fields.runner.value.trim();
+ }
  function officialStatKeysForLayout(){
    const layout=fields.resultsLayout.value;
    if(layout==='splits-only')return ['distance'];
@@ -7298,19 +7458,19 @@ window.pixheroRaceIdentity=(()=>{
  function syncOfficialStatPicker(){
    if(!usesOfficialStatPicker()){officialStatPicker.hidden=true;return;}
    const shown=officialStatKeysForLayout();
-   const keys=enabledFields.filter(k=>shown.includes(k)&&officialStatLabels[k]&&String(fields[fieldMap[k]].value||'').trim());
+   const keys=['name',...enabledFields.filter(k=>shown.includes(k)&&officialStatLabels[k]&&String(fields[fieldMap[k]].value||'').trim())];
    officialStatPicker.hidden=!keys.length;
    const rows=document.createDocumentFragment();
    for(const key of keys){
      const label=document.createElement('label');label.className='finisher-stat-toggle';
      const input=document.createElement('input');input.type='checkbox';input.dataset.officialStat=key;input.checked=!hiddenOfficialStats.has(key);
-     const title=document.createElement('span');title.textContent=officialStatLabels[key];
-     const value=document.createElement('b');value.textContent=String(fields[fieldMap[key]].value).trim();
+     const title=document.createElement('span');title.textContent=key==='name'?'Name':officialStatLabels[key];
+     const value=document.createElement('b');value.textContent=String(fields[key==='name'?'runner':fieldMap[key]].value).trim();
      if(key==='ageGroupPlace'&&fieldEnabled('ageGroup')&&fields.ageGroup.value.trim())value.textContent+=' · '+fields.ageGroup.value.trim();
      label.classList.toggle('is-shown',input.checked);
      input.addEventListener('change',()=>{
        if(input.checked)hiddenOfficialStats.delete(key);else hiddenOfficialStats.add(key);
-       label.classList.toggle('is-shown',input.checked);updateOfficialStatCount();render(true);
+       label.classList.toggle('is-shown',input.checked);updateOfficialStatCount();reflowOfficialPhotoStats();render(true);
      });
      label.append(input,title,value);rows.append(label);
    }
@@ -7499,6 +7659,7 @@ window.pixheroRaceIdentity=(()=>{
  };
  function compactIcon(ctx,key,x,y,size,color='#DFFF00'){
    if(!compactIcons[key])return;
+   photoInkRect(ctx,x,y,size,size);
    ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(compactIcons[key]));ctx.restore();
  }
  function scoreDistance(value){
@@ -7513,28 +7674,32 @@ window.pixheroRaceIdentity=(()=>{
    const pace=fieldEnabled('averagePace')?String(values.averagePace||'').trim():'';
    const rank=fieldEnabled('overallRank')?String(values.overallRank||'').trim():'';
    const cells=(card?[["DISTANCE",distance],["AVG PACE",pace],["OVERALL",rank]]:[["DISTANCE",distance],["OFFICIAL TIME",chip],["PACE",pace]]).filter(a=>a[1]);
-   if(!card&&!cells.length&&usesOfficialStatPicker())return;
+   const name=photoOverlayName(),showBarName=!card&&usesOfficialStatPicker()&&!!name;
+   if(!card&&!cells.length&&usesOfficialStatPicker()&&!showBarName)return;
    const compactCard=card&&usesOfficialStatPicker()&&!chip,trim=compactCard?53:0;
-   const ph=(card?163-trim:65)*scale, x=left,y=ruleY-ph-10*scale;
+   const nameTrim=card&&usesOfficialStatPicker()&&!name?29:0,barNameHeight=showBarName?24:0;
+   const H=card?163-trim-nameTrim-(usesOfficialStatPicker()&&!cells.length?53:0):(cells.length||!usesOfficialStatPicker()?65:0)+barNameHeight;
+   const ph=H*scale, x=left,y=ruleY-ph-10*scale;
    beginResultSection(ctx,0,w,h,x,y,pw,ph);
    recordResultHint(ctx,w,h,0,'RESULTS PANEL',x,y,pw,ph);
    ctx.translate(x,y);ctx.scale(scale,scale);
-   const W=card?260:340,H=card?163-trim:65;
+   const W=card?260:340;
    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,8);else ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='rgba(0,0,0,0.70)';ctx.fillRect(0,0,W,H);
    const text=(value,x,y,size,max,color='#fff',bold=false)=>{if(!value)return;ctx.font=`${bold?700:400} ${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color;ctx.fillText(String(value),x,y,Math.max(1,max));};
    if(card){
      ctx.fillStyle=panelBadgeColor;ctx.fillRect(0,0,116,24);
      text(rankBadge(rank).replace(/-/g,' '),58,16,10,108,categoryTextColor,true);
      if(!compactCard){text('OFFICIAL TIME',188,16,10,136);text(chip,130,66,40,244,'#fff',true);}
-     ctx.fillStyle='#fff';ctx.fillRect(0,81-trim,W,29);
-     text(fields.runner.value.trim().toUpperCase(),130,100-trim,15,248,'#000',true);
+     if(!nameTrim){ctx.fillStyle='#fff';ctx.fillRect(0,81-trim,W,29);text(name,130,100-trim,15,248,'#000',true);}
    }
+   if(showBarName)text(name,170,17,14,324,'#fff',true);
    const cw=W/Math.max(1,cells.length);
-   cells.forEach(([label,value],i)=>{const cx=(i+.5)*cw; text(label,cx,card?128-trim:23,9,cw-10);text(value,cx,card?148-trim:44,card?13:16,cw-10,'#fff',true);if(i){ctx.fillStyle='#555';ctx.fillRect(i*cw,card?118-trim:13,.7,card?35:39);}});
+   const cellTrim=trim+nameTrim;
+   cells.forEach(([label,value],i)=>{const cx=(i+.5)*cw; text(label,cx,card?128-cellTrim:23+barNameHeight,9,cw-10);text(value,cx,card?148-cellTrim:44+barNameHeight,card?13:16,cw-10,'#fff',true);if(i){ctx.fillStyle='#555';ctx.fillRect(i*cw,card?118-cellTrim:13+barNameHeight,.7,card?35:39);}});
    endResultSection(ctx);
  }
  function drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,layout,drawManualRoute){
-   const name=fields.runner.value.trim().toUpperCase(), dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
+   const name=photoOverlayName(), dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
    const chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
    const iconNames={'CHIP TIME':'timer','GUN TIME':'clock','OVERALL PACE':'gauge','OVERALL PLACE':'trophy','GENDER PLACE':'user','AGE GROUP PLACE':'users'};
@@ -7549,7 +7714,7 @@ window.pixheroRaceIdentity=(()=>{
    let v=u;
    const font=(size,weight=400)=>`${weight} ${size*v}px "Inter", Arial, sans-serif`;
    const measure=(value,size,weight=400)=>{ctx.font=font(size,weight);return ctx.measureText(String(value)).width;};
-   const line=(value,x,y,size,weight=400,limit=width,color=compactTextColor)=>{if(!value)return;ctx.font=font(size,weight);ctx.fillStyle=color;ctx.fillText(String(value),x,y,Math.max(1,limit));};
+   const line=(value,x,y,size,weight=400,limit=width,color=compactTextColor)=>{if(!value)return;ctx.font=font(size,weight);ctx.fillStyle=color;photoInkText(ctx,String(value),x,y,Math.max(1,limit));};
    const rowUnitsForStat=stat=>stat.sub?68:56;
    const blockHeightUnits=list=>list.reduce((sum,stat)=>sum+rowUnitsForStat(stat),0)+(list.length?6:0);
    const statWidth=stat=>Math.max(15,measure(stat.label,10),measure(stat.value,16,800),measure(stat.sub||'',9));
@@ -7562,9 +7727,27 @@ window.pixheroRaceIdentity=(()=>{
      return {gap,widths};
    };
    const identityUnits=26+(name?30:0)+(dog?23:0);
-   const statsUnits = layout==='compact-grid' ? Math.max(blockHeightUnits(stats.filter(s=>(isAia2026?['CHIP TIME','GUN TIME','OVERALL PLACE']:['CHIP TIME','OVERALL PACE','GENDER PLACE']).includes(s.raw))), blockHeightUnits(stats.filter(s=>(isAia2026?['GENDER PLACE','AGE GROUP PLACE']:['GUN TIME','OVERALL PLACE','AGE GROUP PLACE']).includes(s.raw))))
-                     : layout==='compact-horizontal' ? Math.max(blockHeightUnits(stats.filter(s=>['CHIP TIME','GUN TIME'].includes(s.raw))), blockHeightUnits(stats.filter(s=>['OVERALL PLACE','OVERALL PACE'].includes(s.raw))), blockHeightUnits(stats.filter(s=>['GENDER PLACE','AGE GROUP PLACE'].includes(s.raw))))
-                     : blockHeightUnits(stats);
+   // Keep the template's original groups until a runner hides an applicable stat.
+   const groupKeys=layout==='compact-grid'
+     ? (isAia2026?[['CHIP TIME','GUN TIME','OVERALL PLACE'],['GENDER PLACE','AGE GROUP PLACE']]:[['CHIP TIME','OVERALL PACE','GENDER PLACE'],['GUN TIME','OVERALL PLACE','AGE GROUP PLACE']])
+     : layout==='compact-horizontal'?[['CHIP TIME','GUN TIME'],['OVERALL PLACE','OVERALL PACE'],['GENDER PLACE','AGE GROUP PLACE']]:null;
+   let groups=groupKeys?.map(keys=>keys.flatMap(key=>stats.filter(stat=>stat.raw===key)));
+   let packedRowUnits=null;
+   if(groups&&usesOfficialStatPicker()&&[...hiddenOfficialStats].some(key=>key!=='name'&&key!=='distance')){
+     const ordered=[];
+     const rowCount=Math.max(...groupKeys.map(keys=>keys.length));
+     for(let row=0;row<rowCount;row++){
+       for(const keys of groupKeys){
+         const stat=stats.find(item=>item.raw===keys[row]);
+         if(stat)ordered.push(stat);
+       }
+     }
+     const columns=Math.min(groups.length,ordered.length);
+     groups=Array.from({length:columns},(_,col)=>ordered.filter((_,i)=>i%columns===col));
+     packedRowUnits=Array.from({length:Math.ceil(ordered.length/Math.max(1,columns))},(_,row)=>Math.max(...ordered.slice(row*columns,(row+1)*columns).map(rowUnitsForStat)));
+   }
+   const statsUnits=packedRowUnits?packedRowUnits.reduce((a,b)=>a+b,0)+(packedRowUnits.length?6:0)
+     :groups?Math.max(0,...groups.map(blockHeightUnits)):blockHeightUnits(stats);
    const totalUnits=identityUnits+statsUnits+8;
    const fit=Math.min(1,Math.max(.1,(ruleY-left)/Math.max(1,totalUnits*u)));
    v=u*fit;
@@ -7588,13 +7771,13 @@ window.pixheroRaceIdentity=(()=>{
    if(watermark&&fields.includeWatermark.checked){const factor=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*factor,mh=watermark.naturalHeight*factor;ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
    drawManualRoute?.();
    const hintStats=ctx.canvas.classList.contains('finisher-live-preview')?ctx.canvas._hintStats:null;
-   const drawStatList=(sectionIndex,list,x,y,maxWidth)=>{
+   const drawStatList=(sectionIndex,list,x,y,maxWidth,rowUnits)=>{
      if(!list.length)return {width:0,height:0};
      const sectionHeight=blockHeightUnits(list)*v;
      const sectionWidth=Math.min(maxWidth||width,Math.max(listWidthUnits(list),26*v));
 
      let yy=y;
-     for(const stat of list){
+     for(const [row,stat] of list.entries()){
        const id=statSection(stat.raw),rowWidth=Math.max(13*v,Math.min(maxWidth||width,statWidth(stat)));
        beginResultSection(ctx,id,w,h,x,yy,rowWidth,(stat.sub?56:43)*v);
        compactIcon(ctx,stat.icon,x,yy,13*v,compactTextColor);
@@ -7606,9 +7789,15 @@ window.pixheroRaceIdentity=(()=>{
          recordResultHint(ctx,w,h,id,stat.raw,x,yy,rowWidth,(stat.sub?56:43)*v);
        }
        endResultSection(ctx);
-       yy+=rowUnitsForStat(stat)*v;
+       yy+=(rowUnits?.[row]??rowUnitsForStat(stat))*v;
      }
      return {width:sectionWidth,height:sectionHeight};
+   };
+   const drawStatGroups=(groups,gapUnits,y)=>{
+     if(!groups.length)return;
+     const {gap,widths}=fitGroups(groups,gapUnits);
+     let x=left;
+     groups.forEach((group,i)=>{drawStatList(i+1,group,x,y,widths[i],packedRowUnits);x+=widths[i]+gap;});
    };
    if(layout==='performance-bar'||layout==='finisher-card'){
      v=u;
@@ -7620,26 +7809,14 @@ window.pixheroRaceIdentity=(()=>{
    const bw=Math.min(width,measure(badge,11,700)+30*v),bh=21*v;
    beginResultSection(ctx,1,w,h,left,y,bw,bh);
    if(hintStats)recordCategoryHint(ctx,w,h,left,y,bw,bh);
-   ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();ctx.moveTo(left+bh/2,y);ctx.arcTo(left+bw,y,left+bw,y+bh,bh/2);ctx.arcTo(left+bw,y+bh,left,y+bh,bh/2);ctx.arcTo(left,y+bh,left,y,bh/2);ctx.arcTo(left,y,left+bw,y,bh/2);ctx.closePath();ctx.fill();
+   photoInkRect(ctx,left,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();ctx.moveTo(left+bh/2,y);ctx.arcTo(left+bw,y,left+bw,y+bh,bh/2);ctx.arcTo(left+bw,y+bh,left,y+bh,bh/2);ctx.arcTo(left,y+bh,left,y,bh/2);ctx.arcTo(left,y,left+bw,y,bh/2);ctx.closePath();ctx.fill();
    compactIcon(ctx,'route',left+6*v,y+4*v,13*v,categoryTextColor);line(badge,left+23*v,y+14.5*v,11,700,bw-29*v,categoryTextColor);
    endResultSection(ctx);
    y+=26*v;
-   if(name){beginResultSection(ctx,0,w,h,left,y,Math.min(width,measure(name,17,800)+34*v),23*v);let nx=left;if(isAia2026&&aiaCountryCode(fields.countryCode.value)){const flag=aiaFlag(fields.countryCode.value),fh=14*v;if(flag){const fw=Math.min(28*v,fh*flag.naturalWidth/flag.naturalHeight);ctx.drawImage(flag,left,y+2*v,fw,fh);nx+=fw+5*v;}else{const code=aiaCountryCode(fields.countryCode.value);line(code,left,y+15*v,10,700);nx+=measure(code,10,700)+5*v;}}line(name,nx,y+17*v,17,800,width-(nx-left));endResultSection(ctx);y+=30*v;}
+   if(name){beginResultSection(ctx,0,w,h,left,y,Math.min(width,measure(name,17,800)+34*v),23*v);let nx=left;if(isAia2026&&aiaCountryCode(fields.countryCode.value)){const flag=aiaFlag(fields.countryCode.value),fh=14*v;if(flag){const fw=Math.min(28*v,fh*flag.naturalWidth/flag.naturalHeight);photoInkRect(ctx,left,y+2*v,fw,fh);ctx.drawImage(flag,left,y+2*v,fw,fh);nx+=fw+5*v;}else{const code=aiaCountryCode(fields.countryCode.value);line(code,left,y+15*v,10,700);nx+=measure(code,10,700)+5*v;}}line(name,nx,y+17*v,17,800,width-(nx-left));endResultSection(ctx);y+=30*v;}
    if(dog){beginResultSection(ctx,4,w,h,left,y,Math.min(width,measure(dog,12,700)+17*v),19*v);drawPaw(ctx,left,y+1*v,.65*v,compactTextColor);line(dog,left+17*v,y+13*v,12,700,width-17*v);endResultSection(ctx);y+=23*v;}
-   if(layout==='compact-grid'){
-     const groupA=stats.filter(s=>(isAia2026?['CHIP TIME','GUN TIME','OVERALL PLACE']:['CHIP TIME','OVERALL PACE','GENDER PLACE']).includes(s.raw));
-     const groupB=stats.filter(s=>(isAia2026?['GENDER PLACE','AGE GROUP PLACE']:['GUN TIME','OVERALL PLACE','AGE GROUP PLACE']).includes(s.raw));
-     const {gap,widths}=fitGroups([groupA,groupB],30);
-     drawStatList(1,groupA,left,y,widths[0]);
-     drawStatList(2,groupB,left+widths[0]+gap,y,widths[1]);
-   }else if(layout==='compact-horizontal'){
-     const group1=stats.filter(s=>['CHIP TIME','GUN TIME'].includes(s.raw));
-     const group2=['OVERALL PLACE','OVERALL PACE'].flatMap(label=>stats.filter(s=>s.raw===label));
-     const group3=stats.filter(s=>['GENDER PLACE','AGE GROUP PLACE'].includes(s.raw));
-     const {gap,widths}=fitGroups([group1,group2,group3],22);
-     drawStatList(1,group1,left,y,widths[0]);
-     drawStatList(2,group2,left+widths[0]+gap,y,widths[1]);
-     drawStatList(3,group3,left+widths[0]+gap+widths[1]+gap,y,widths[2]);
+   if(groups){
+     drawStatGroups(groups,layout==='compact-grid'?30:22,y);
    }else{
      drawStatList(1,stats,left,y,Math.min(width,Math.max(120*v,listWidthUnits(stats)+10*v)));
    }
@@ -7653,7 +7830,7 @@ window.pixheroRaceIdentity=(()=>{
    const footerWidth=footerOptions.showDivider||centerFooter||alignRaceNameTop?width:Math.max(hasRaceName?Math.min(width,measure(raceName,13,800)):0,segments.length?Math.min(eventWidth,segments.reduce((sum,[,text])=>sum+measure(text,8,400)+19*v,0)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||segments.length;
    if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*v-footerTop));
-   if(footerOptions.showDivider){ctx.fillStyle=dividerColor;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));}
+   if(footerOptions.showDivider){ctx.fillStyle=dividerColor;photoInkRect(ctx,left,ruleY,width,Math.max(1,.5*v));ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));}
    if(hasRaceName){ctx.save();if(centerFooter)ctx.textAlign='center';line(raceName,centerFooter?w/2:left,raceNameY,13,800,raceNameLimit);ctx.restore();}
    if(segments.length){const fixed=segments.length*13*v+(segments.length-1)*6*v,total=segments.reduce((sum,[,text])=>sum+measure(text,8,400),0),available=Math.max(1,eventWidth-fixed);let x=centerFooter?(w-Math.min(eventWidth,fixed+Math.min(total,available)))/2:left;segments.forEach(([icon,text])=>{const tw=Math.min(measure(text,8,400),available*measure(text,8,400)/Math.max(1,total));compactIcon(ctx,icon,x,eventY-8*v,9*v,compactTextColor);line(text,x+13*v,eventY,8,400,tw);x+=13*v+tw+6*v;});}
    if(hasFooter)endResultSection(ctx);
@@ -7662,7 +7839,7 @@ window.pixheroRaceIdentity=(()=>{
    cx+=w*creditOptions.x/100;cy+=h*creditOptions.y/100;
    if(creditOptions.x!==0){const before=align==='left'?0:align==='center'?creditWidth/2:creditWidth;cx=Math.max(before,Math.min(w-creditWidth+before,cx));}if(creditOptions.y!==0)cy=Math.max(creditSize*v,Math.min(h-2*v,cy));
    ctx.save();ctx.textAlign=align;
-   line(credit,cx,cy,creditSize,700,creditWidth);
+   ctx.font=font(creditSize,700);ctx.fillStyle=compactTextColor;photoInkText(ctx,credit,cx,cy,creditWidth,'credit');
    if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);
    ctx.restore();
  }
@@ -7681,7 +7858,7 @@ window.pixheroRaceIdentity=(()=>{
    const font=(size,weight=700,italic=false)=>`${italic?'italic ':''}${weight} ${size*v}px "Inter",Arial,sans-serif`;
    const measure=(str,size,weight=700,italic=false)=>{ctx.font=font(size,weight,italic);return ctx.measureText(str).width;};
    const text=(str,x,y,size,weight=700,limit=width,fill=color,align='left',italic=false)=>{
-     if(!str)return;ctx.save();ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.font=font(size,weight,italic);ctx.fillStyle=fill;ctx.fillText(str,x,y,Math.max(1,limit));ctx.restore();
+     if(!str)return;ctx.save();ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.font=font(size,weight,italic);ctx.fillStyle=fill;photoInkText(ctx,str,x,y,Math.max(1,limit));ctx.restore();
    };
    if(dir!=='none'&&opacity>0){
      const vectors={'bottom-top':[0,h,0,0],'top-bottom':[0,0,0,h],'left-right':[0,0,w,0],'right-left':[w,0,0,0]};
@@ -7703,7 +7880,7 @@ window.pixheroRaceIdentity=(()=>{
    };
    const pill=(label,x,y,max,align='left')=>{
      const bh=22*v,bw=Math.min(max,Math.max(bh,measure(label,11,800)+20*v)),bx=align==='center'?x-bw/2:x;
-     ctx.save();ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(bx+bh/2,y);ctx.arcTo(bx+bw,y,bx+bw,y+bh,bh/2);ctx.arcTo(bx+bw,y+bh,bx,y+bh,bh/2);ctx.arcTo(bx,y+bh,bx,y,bh/2);ctx.arcTo(bx,y,bx+bw,y,bh/2);ctx.closePath();ctx.fill();ctx.restore();
+     photoInkRect(ctx,bx,y,bw,bh);ctx.save();ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(bx+bh/2,y);ctx.arcTo(bx+bw,y,bx+bw,y+bh,bh/2);ctx.arcTo(bx+bw,y+bh,bx,y+bh,bh/2);ctx.arcTo(bx,y+bh,bx,y,bh/2);ctx.arcTo(bx,y,bx+bw,y,bh/2);ctx.closePath();ctx.fill();ctx.restore();
      text(label,bx+bw/2,y+15*v,11,800,bw-10*v,ink,'center');
      recordCategoryHint(ctx,w,h,bx,y,bw,bh);
    };
@@ -7775,7 +7952,7 @@ window.pixheroRaceIdentity=(()=>{
    const footerTop=footerOptions.showDivider?ruleY:hasRaceName?raceNameY-14*v:eventY-10*v;
    if(footerOptions.showDivider||hasRaceName||hasLocationDate){
      beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,width,Math.max(1,eventY-footerTop+4*v));
-     if(footerOptions.showDivider){ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));ctx.globalAlpha=1;}
+     if(footerOptions.showDivider){ctx.fillStyle=color;ctx.globalAlpha=.75;photoInkRect(ctx,left,ruleY,width,Math.max(1,.5*v));ctx.fillRect(left,ruleY,width,Math.max(1,.5*v));ctx.globalAlpha=1;}
      if(hasRaceName)text(raceName.toUpperCase(),x,raceNameY,13,800,width,color,align);
      if(hasLocationDate)text(raceLocationDate,x,eventY,8,400,inlineCredit&&!centered?width*.55:width,color,align);
      endResultSection(ctx);
@@ -7785,7 +7962,7 @@ window.pixheroRaceIdentity=(()=>{
    const ca=centered&&creditOptions.position==='bottom-right'?'center':alignment;
    let cx=ca==='left'?left:ca==='center'?w/2:w-left,cy=vertical==='top'?left+creditSize*v:vertical==='middle'?h/2+creditSize*v/2:creditY;
    cx+=w*creditOptions.x/100;cy+=h*creditOptions.y/100;
-   ctx.save();ctx.textAlign=ca;text(credit,cx,cy,creditSize,700,creditWidth,color,ca);
+   ctx.save();ctx.textAlign=ca;ctx.textBaseline='alphabetic';ctx.font=font(creditSize,700);ctx.fillStyle=color;photoInkText(ctx,credit,cx,cy,creditWidth,'credit');
    ctx.font=font(creditSize,700);ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,cx,cy,creditWidth,w,h,creditSize*v);ctx.restore();
    if(!manualMap)drawManualRoute?.();
  }
@@ -7795,7 +7972,7 @@ window.pixheroRaceIdentity=(()=>{
    const source=cropSource(picture.naturalWidth,picture.naturalHeight,crop);
    // Auto is sampled once per uploaded photo; subsequent renders reuse that choice.
    if(availableWatermarkVersions.length)watermark=selectCachedWatermark(picture,crop);
-   target._resultBounds=[];target._creditBounds=null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
+   target._resultBounds=[];target._creditBounds=null;target._overlayInk={};target._inkSection=null;target._inkRoute=null;target._inkWatermark=watermark&&fields.includeWatermark.checked?watermarkOverlap(watermark,w,h,0):null;target._routePlacement=null;target._hintStats=[];target._hintCategoryBounds=null;target._hintRouteExtrema=null;target._hintRoutePoints=[];target._hintFaces=photoFaces.get(picture)?.faces?.length?routeFaceBounds(picture,source):[];
    const hasRoute=fields.includeRoute.checked&&routeGeometry;
    const manualRoute=hasRoute&&(isFunRun||sectionTransform(ROUTE_SECTION).baseBounds||lockedRoutePlacement());
    // Always use the original unzoomed photo for the one-time automatic placement.
@@ -7815,7 +7992,7 @@ window.pixheroRaceIdentity=(()=>{
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
-   if(fields.resultsLayout.value==='splits-only'&&raceSplits.length){ctx.fillStyle=fields.splitsText.value;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=w*.003;ctx.font=`bold ${w*.035}px Arial`;ctx.fillText(raceName,w/2,h*.08,w*.9);ctx.fillText(fields.runner.value.toUpperCase(),w/2,h*.14,w*.9);ctx.font=`${w*.024}px Arial`;if(values.distance)ctx.fillText(values.distance,w/2,h*.19);ctx.fillText('POWERED BY PIXHERO APP',w/2,h*.95);ctx.shadowBlur=0;drawSplits(ctx,w,h,true);return;}
+   if(fields.resultsLayout.value==='splits-only'&&raceSplits.length){ctx.fillStyle=fields.splitsText.value;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=w*.003;ctx.font=`bold ${w*.035}px Arial`;photoInkText(ctx,raceName,w/2,h*.08,w*.9,'header');const name=photoOverlayName();if(name)photoInkText(ctx,name,w/2,h*.14,w*.9,'header');ctx.font=`${w*.024}px Arial`;if(values.distance)photoInkText(ctx,values.distance,w/2,h*(name ? .19 : .14),undefined,'header');photoInkText(ctx,'POWERED BY PIXHERO APP',w/2,h*.95,undefined,'credit');ctx.shadowBlur=0;drawSplits(ctx,w,h,true);return;}
    if(isFunRun){
      drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,fields.resultsLayout.value,manualRoute?drawRoute:null);
      if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
@@ -7826,7 +8003,7 @@ window.pixheroRaceIdentity=(()=>{
      if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
      return;
    }
-   const name=fields.runner.value.trim().toUpperCase(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
+   const name=photoOverlayName(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
    const creditOptions=footerOptions[landscape?'landscape':'portrait'];
    const hasRaceName=footerOptions.showRaceName && !!raceName;
@@ -7854,7 +8031,7 @@ window.pixheroRaceIdentity=(()=>{
    if(manualRoute)drawRoute();
    const font=size=>size*u+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';
    const line=(value,x,y,size,limit=width,color='#fff')=>{
-     ctx.font=font(size); ctx.fillStyle=color; ctx.fillText(value,x,y,limit);
+     ctx.font=font(size); ctx.fillStyle=color; photoInkText(ctx,value,x,y,limit);
    };
    const textWidth=(text,size)=>{ctx.font=font(size);return ctx.measureText(text).width;};
    const identityWidth=Math.min(width,Math.max(textWidth(badge,15)+20*u,textWidth(name,26)+(isAia2026?42*u:0),dogName?textWidth(dogName,18)+20*u:0));
@@ -7864,21 +8041,21 @@ window.pixheroRaceIdentity=(()=>{
    ctx.fillStyle=DEFAULT_CATEGORY_COLOR;
    if(categoryColor) ctx.fillStyle=categoryColor;
    ctx.beginPath();
-   ctx.arc(left+bh/2,badgeY+bh/2,bh/2,Math.PI/2,3*Math.PI/2);
+   photoInkRect(ctx,left,badgeY,bw,bh);ctx.arc(left+bh/2,badgeY+bh/2,bh/2,Math.PI/2,3*Math.PI/2);
    ctx.arc(left+bw-bh/2,badgeY+bh/2,bh/2,3*Math.PI/2,Math.PI/2);ctx.closePath();ctx.fill();
    line(badge,left+10*u,badgeY+16.5*u,15,bw-20*u,categoryTextColor);
    if(isAia2026 && name && aiaCountryCode(fields.countryCode.value)){
      const flag=aiaFlag(fields.countryCode.value), flagH=18*u;
      if(flag){
        const flagW=Math.min(36*u,flagH*flag.naturalWidth/flag.naturalHeight);
-       ctx.drawImage(flag,left,nameY-flagH,flagW,flagH);
+       photoInkRect(ctx,left,nameY-flagH,flagW,flagH);ctx.drawImage(flag,left,nameY-flagH,flagW,flagH);
        line(name,left+flagW+6*u,nameY,26,Math.max(1,width-flagW-6*u));
      }else{
        const code=aiaCountryCode(fields.countryCode.value);ctx.font=font(13);
        const codeW=ctx.measureText(code).width;
        line(code,left,nameY-3*u,13);line(name,left+codeW+6*u,nameY,26,Math.max(1,width-codeW-6*u));
      }
-   }else line(name,left,nameY,26);
+   }else if(name)line(name,left,nameY,26);
    if(dogName){
      drawPaw(ctx,left,dogY-15*u,.82*u);
      line(dogName,left+20*u,dogY,18,Math.max(1,width-20*u));
@@ -7948,7 +8125,7 @@ window.pixheroRaceIdentity=(()=>{
    const footerWidth=footerOptions.showDivider||centerFooter||alignRaceNameTop?width:Math.max(hasRaceName?Math.min(width,textWidth(raceName,19)):0,hasLocationDate?Math.min(eventWidth,textWidth(raceLocationDate,10)):0);
    const hasFooter=footerOptions.showDivider||hasRaceName||hasLocationDate;
    if(hasFooter)beginResultSection(ctx,FIXED_FOOTER,w,h,left,footerTop,footerWidth,Math.max(1,(hasLocationDate?eventY:hasRaceName?raceNameY:ruleY)+3*u-footerTop));
-   if(footerOptions.showDivider){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(left,ruleY,width,Math.max(1,u));}
+   if(footerOptions.showDivider){ctx.fillStyle='rgba(255,255,255,.8)';photoInkRect(ctx,left,ruleY,width,Math.max(1,u));ctx.fillRect(left,ruleY,width,Math.max(1,u));}
    ctx.save();
    if(centerFooter)ctx.textAlign='center';
    if(hasRaceName) line(raceName,centerFooter?w/2:left,raceNameY,19,raceNameLimit);
@@ -7967,7 +8144,7 @@ window.pixheroRaceIdentity=(()=>{
    if(creditOptions.y!==0) creditBaseline=Math.max(creditSize*u,Math.min(h-2*u,creditBaseline));
    ctx.save();
    ctx.textAlign=align;
-   line(credit,creditX,creditBaseline,creditSize,creditWidth);
+   ctx.font=font(creditSize);ctx.fillStyle='#fff';photoInkText(ctx,credit,creditX,creditBaseline,creditWidth,'credit');
    if(ctx.canvas._resultBounds)ctx.canvas._creditBounds=textAlignmentBounds(ctx,credit,creditX,creditBaseline,creditWidth,w,h,creditSize*u);
    ctx.restore();
    if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
@@ -8410,6 +8587,7 @@ function placement(value){
  };
  form.addEventListener('input',e=>{
    if(e.target===fields.photo||e.target.matches('[data-official-stat]'))return;
+   if(e.target===fields.runner)syncOfficialNameValue();
    if(e.target===fields.includeWatermark)syncWatermarkOption();
    if(e.target===fields.resultsLayout){resetOnLayoutChange();return;}
    if(e.target===fields.funRunCategory&&isFunRun){fields.distance.value=fields.funRunCategory.value;selectedDogCategory=selectedDistance='';syncDogField();syncFunRunTiming();}
