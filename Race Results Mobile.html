@@ -9165,7 +9165,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 <button type="button" data-pixel-soften aria-pressed="false"><span class="cert-pixel-radio" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9.5 6 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-4.5-8-7-11.5Z"/><path d="M8.5 15a3.5 3.5 0 0 0 3.5 3.5" opacity=".65"/></svg><span>Soften</span></button>
 </div><label>Brush size <span data-brush-value>20</span><input type="range" min="5" max="100" value="20" data-brush></label>
 <label data-pixel-strength-wrap hidden><span data-pixel-strength-label>Soften strength</span> <span data-pixel-strength-value>20%</span><input type="range" min="5" max="100" step="5" value="20" data-pixel-strength aria-label="Soften strength"></label></div>
-<p class="cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Brush to remove unwanted pixels.</span></p>
+<p class="cert-pixel-hint" data-pixel-hint><span data-pixel-hint-copy>Drag to remove unwanted pixels.</span></p>
 <div class="cert-pixel-zone"><div class="cert-pixel-tools" role="group" aria-label="Photo editing history"><button type="button" data-pixel-undo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3"/></svg>Undo</button><button type="button" data-pixel-redo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v3" transform="translate(24 0) scale(-1 1)"/></svg>Redo</button><button type="button" data-pixel-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7"/></svg>Reset</button></div><div data-pixel-scroll><canvas data-pixel-canvas></canvas></div><div class="cert-pixel-coach" data-pixel-coach hidden aria-hidden="true"><div class="cert-pixel-gesture"><span class="cert-pixel-arrow"></span><span class="cert-pixel-finger"></span><span class="cert-pixel-finger"></span><span class="cert-pixel-arrow"></span></div>Pinch to zoom</div></div><small data-pixel-status role="status"></small></div>
 <button type="button" data-edit hidden>Edit the Photo</button>
 <div data-adjust class="cert-stack" hidden>
@@ -11111,9 +11111,8 @@ function hitPhoto(p){if(routeLayer&&Math.hypot(p.x-routeLayer.x*cfg.width,p.y-ro
 let pixelState=null,pixelEpoch=0,pixelDrafts=null,pixelSelected='main',pixelWorking=false;
 const pixelCanvas=q('[data-pixel-canvas]'),pixelPanel=q('[data-pixel-panel]'),pixelScroll=q('[data-pixel-scroll]');
 const pixelPointers=new Map();
-let pixelPinch=null,pixelGestureBlocked=false,pixelTouch=null;
+let pixelPinch=null,pixelGestureBlocked=false;
 const pixelCoachedCuts=new WeakSet(),pixelCoach=q('[data-pixel-coach]');
-const PIXEL_TOUCH_HOLD_MS=240,PIXEL_TOUCH_SLOP=5;
 function syncPixelCoach(){pixelCoach.hidden=!pixelState||pixelCoachedCuts.has(pixelState.cut);}
 function dismissPixelCoach(s){pixelCoachedCuts.add(s.cut);syncPixelCoach();}
 function pixelScrollBy(dx,dy){
@@ -11126,7 +11125,7 @@ function pixelScrollBy(dx,dy){
 function pixelLock(locked){pixelWorking=locked;for(const sel of ['[data-pixel-select]','[data-pixel-apply]','[data-pixel-cancel]','[data-pixel-erase]','[data-pixel-restore]','[data-pixel-soften]','[data-brush]','[data-pixel-strength]','[data-pixel-reset]'])q(sel).disabled=locked;pixelHistoryButtons();}
 function pixelHistoryButtons(){const s=pixelState;q('[data-pixel-undo]').disabled=pixelWorking||!s?.undo.length;q('[data-pixel-redo]').disabled=pixelWorking||!s?.redo.length;}
 function releasePixelState(){
- pixelEpoch++;pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;pixelTouch=null;pixelCoach.hidden=true;
+ pixelEpoch++;pixelPointers.clear();pixelPinch=null;pixelGestureBlocked=false;pixelCoach.hidden=true;
  if(pixelState){releaseCanvas(pixelState.source);releaseCanvas(pixelState.work);pixelState=null;}
  releaseCanvas(pixelCanvas);pixelCanvas.style.width='100%';pixelScroll.scrollLeft=pixelScroll.scrollTop=0;
 }
@@ -11190,7 +11189,7 @@ function syncPixelStrength(mode){
  q('[data-pixel-strength-label]').textContent=label;slider.setAttribute('aria-label',label);
  slider.value=String(pixelBrushStrengths[mode]);q('[data-pixel-strength-value]').textContent=slider.value+'%';
 }
-function pixelMode(mode){if(!pixelBrushModes.includes(mode))mode='erase';if(pixelState)pixelState.mode=mode;for(const m of pixelBrushModes)q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));q('[data-pixel-hint-copy]').textContent=(matchMedia('(pointer:coarse)').matches?'Touch and hold, then brush to ':'Brush to ')+({erase:'remove unwanted pixels.',restore:'restore erased or softened pixels.',soften:'gradually fade imperfect edges.'})[mode];syncPixelStrength(mode);}
+function pixelMode(mode){if(!pixelBrushModes.includes(mode))mode='erase';if(pixelState)pixelState.mode=mode;for(const m of pixelBrushModes)q('[data-pixel-'+m+']').setAttribute('aria-pressed',String(m===mode));q('[data-pixel-hint-copy]').textContent='Drag to '+({erase:'remove unwanted pixels.',restore:'restore erased or softened pixels.',soften:'gradually fade imperfect edges.'})[mode];syncPixelStrength(mode);}
 for(const m of pixelBrushModes)q('[data-pixel-'+m+']').onclick=()=>{if(!pixelWorking)pixelMode(m);};
 q('[data-pixel-strength]').oninput=()=>{const mode=pixelState?.mode;if(mode!=='soften'&&mode!=='restore')return;pixelBrushStrengths[mode]=clamp(Number(q('[data-pixel-strength]').value)||20,5,100);q('[data-pixel-strength-value]').textContent=pixelBrushStrengths[mode]+'%';};
 q('[data-brush]').oninput=()=>q('[data-brush-value]').textContent=q('[data-brush]').value;
@@ -11252,24 +11251,18 @@ function pixelZoomAt(zoom,u,v,cx,cy){
 }
 pixelCanvas.onpointerdown=e=>{
  const state=pixelState;if(!state||pixelWorking||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{pixelCanvas.setPointerCapture(e.pointerId);}catch{}pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pixelPointers.size>=2){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;pixelPinch=pinchSnapshot();return;}
- if(pixelGestureBlocked)return;state.pointer=e.pointerId;state.start={x:e.clientX,y:e.clientY,event:e};state.last=null;state.strokeBefore=null;state.strokeBounds=null;
- if(e.pointerType==='touch'){pixelTouch={id:e.pointerId,time:performance.now(),x:e.clientX,y:e.clientY,phase:'pending'};}
- else{pixelTouch=null;pixelStroke(e);}
+ if(pixelPointers.size>=2){cancelPixelStroke();pixelGestureBlocked=true;pixelPinch=pinchSnapshot();return;}
+ if(pixelGestureBlocked)return;state.pointer=e.pointerId;state.start=e.pointerType==='touch'?e:null;state.last=null;state.strokeBefore=null;state.strokeBounds=null;
+ if(!state.start)pixelStroke(e);
 };
 pixelCanvas.onpointermove=e=>{
  if(!pixelState||!pixelPointers.has(e.pointerId)||pixelWorking)return;e.preventDefault();pixelPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pixelPointers.size>=2){const [a,b]=pixelPointers.values();if(!pixelPinch)pixelPinch=pinchSnapshot();const p=pixelPinch;if(p)pixelZoomAt(p.zoom*Math.hypot(a.x-b.x,a.y-b.y)/p.dist,p.u,p.v,(a.x+b.x)/2,(a.y+b.y)/2);return;}
  const state=pixelState;if(pixelGestureBlocked||state.pointer!==e.pointerId)return;
- const gesture=pixelTouch;
- if(gesture&&gesture.id===e.pointerId){
-  const distance=Math.hypot(e.clientX-state.start.x,e.clientY-state.start.y);
-  if(gesture.phase==='pending'){
-   if(distance<PIXEL_TOUCH_SLOP)return;
-   if(performance.now()-gesture.time<PIXEL_TOUCH_HOLD_MS){gesture.phase='navigate';}
-   else{gesture.phase='brush';pixelStroke(state.start.event);}
-  }
-  if(gesture.phase==='navigate'){pixelScrollBy(gesture.x-e.clientX,gesture.y-e.clientY);gesture.x=e.clientX;gesture.y=e.clientY;return;}
+ // Start on the first drag, not a timer. A second finger cancels this stroke.
+ if(state.start){
+  if(e.clientX===state.start.clientX&&e.clientY===state.start.clientY)return;
+  pixelStroke(state.start);state.start=null;
  }
  pixelStroke(e);
 };
@@ -11277,18 +11270,17 @@ function pixelEndPointer(e){
  if(!pixelPointers.has(e.pointerId))return;
  const state=pixelState;
  if(state&&state.pointer===e.pointerId){
-  if(e.type==='pointerup'&&!pixelGestureBlocked&&!pixelWorking&&(!pixelTouch||pixelTouch.phase==='brush'))pixelCommitStroke();
+  if(e.type==='pointerup'&&!pixelGestureBlocked&&!pixelWorking)pixelCommitStroke();
   else cancelPixelStroke();
  }
- if(pixelTouch?.id===e.pointerId)pixelTouch=null;
  pixelPointers.delete(e.pointerId);if(pixelPointers.size>=2)pixelPinch=pinchSnapshot();else pixelPinch=null;if(!pixelPointers.size)pixelGestureBlocked=false;
 }
 pixelCanvas.onpointerup=pixelCanvas.onpointercancel=pixelCanvas.onlostpointercapture=pixelEndPointer;
-// Cancel a pending stroke if another finger lands outside the canvas during a page gesture.
-document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&pixelPointers.size&&!pixelPointers.has(e.pointerId)&&e.target!==pixelCanvas){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;}},true);
+// Cancel the current stroke if another finger lands outside the canvas.
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&pixelPointers.size&&!pixelPointers.has(e.pointerId)&&e.target!==pixelCanvas){cancelPixelStroke();pixelGestureBlocked=true;}},true);
 pixelCanvas.oncontextmenu=e=>e.preventDefault();
 // Desktop trackpad pinch/wheel equivalent; ordinary wheel can scroll the editing zone.
-pixelScroll.addEventListener('wheel',e=>{if(!pixelState||pixelWorking)return;e.preventDefault();if(pixelPointers.size){cancelPixelStroke();pixelTouch=null;pixelGestureBlocked=true;}if(e.ctrlKey||e.metaKey){const r=pixelCanvas.getBoundingClientRect();pixelZoomAt(pixelState.zoom*Math.exp(-e.deltaY*.008),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX,e.clientY);}else pixelScrollBy(e.deltaX,e.deltaY);},{passive:false});
+pixelScroll.addEventListener('wheel',e=>{if(!pixelState||pixelWorking)return;e.preventDefault();if(pixelPointers.size){cancelPixelStroke();pixelGestureBlocked=true;}if(e.ctrlKey||e.metaKey){const r=pixelCanvas.getBoundingClientRect();pixelZoomAt(pixelState.zoom*Math.exp(-e.deltaY*.008),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.clientX,e.clientY);}else pixelScrollBy(e.deltaX,e.deltaY);},{passive:false});
 function pixelHistory(from,to){const s=pixelState;if(!s||pixelWorking||!s[from].length)return;cancelPixelStroke();pixelPush(s[to],pixelAlpha(s));applyPixelAlpha(s,s[from].pop());s.dirty=true;pixelHistoryButtons();}
 q('[data-pixel-undo]').onclick=()=>pixelHistory('undo','redo');q('[data-pixel-redo]').onclick=()=>pixelHistory('redo','undo');
 q('[data-pixel-reset]').onclick=async()=>{const s=pixelState;if(!s||pixelWorking)return;cancelPixelStroke();const version=session;pixelLock(true);q('[data-mode]').disabled=true;try{const before=pixelAlpha(s),obj=await pixelBitmap(s.cut.initialBlob);try{if(pixelState!==s||version!==session)return;const x=s.work.getContext('2d');x.clearRect(0,0,s.work.width,s.work.height);x.drawImage(obj.image,0,0);pixelPush(s.undo,before);s.redo.length=0;s.dirty=true;pixelRender();}finally{obj.release();}}catch(e){if(version===session)q('[data-pixel-status]').textContent=e.message;}finally{if(version===session&&pixelDrafts){pixelLock(false);q('[data-mode]').disabled=false;}}};
