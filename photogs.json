@@ -90,6 +90,8 @@
     ],
     "categoryColor": "#0C6EB7",
     "categoryTextColor": "#F5F5F5",
+	      "watermarkPosition": "upper-left",
+    "watermarkToggleEdge": "Right",
     "watermarkPortraitDark": "2026 Garmin Portrait Black.png",
     "watermarkPortraitWhite": "2026 Garmin Portrait White.png",
     "watermarkLandscapeDark": "2026 Garmin Landscape Black.png",
