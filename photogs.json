@@ -1,67 +1,5 @@
 [
   {
-    "nameP": "Singlife Cagayan de Oro Marathon",
-    "locationP": "SM City CDO Uptown, Cagayan de Oro City",
-    "dateP": "December 13, 2026",
-    "organizer": "RUNRIO",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress",
-    "categoryColor": "#28BFA2",
-    "categoryTextColor": "#000000",
-    "routeGpx": {
-      "5KM": "2026 Singlife Cagayan de Oro Marathon 5KM.gpx",
-      "10KM": "2026 Singlife Cagayan de Oro Marathon 10KM.gpx",
-      "21KM": "2026 Singlife Cagayan de Oro Marathon 21KM.gpx",
-      "42KM": "2026 Singlife Cagayan de Oro Marathon 42KM.gpx"
-    }
-  },
-  {
-    "nameP": "IRUNPH Pasko Run 2",
-    "locationP": "Filinvest City Events Grounds, Alabang",
-    "dateP": "December 13, 2026",
-    "organizer": "TV8 Media Productions",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress"
-  },
-  {
-    "nameP": "OYM TRILOGY - LEG 3",
-    "locationP": "Ayala Triangle Gardens, Makati",
-    "dateP": "December 13, 2026",
-    "organizer": "ON YOUR MARK",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress"
-  },
-  {
-    "nameP": "MX3 Run for Life",
-    "locationP": "Mall of Asia, Pasay City",
-    "dateP": "December 12, 2026",
-    "organizer": "RSRJ EVENTS MANAGEMENT",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://myruntime.com/results/mx3-run-for-life-2026",
-    "resultsCsv": "2026 MX3 Run for Life.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#B23B96",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
     "nameP": "GARMIN RUN PHILIPPINES",
     "locationP": "Mall of Asia",
     "dateP": "December 13, 2026",
@@ -144,6 +82,157 @@
     }
   },
   {
+    "nameP": "Singlife Cagayan de Oro Marathon",
+    "locationP": "SM City CDO Uptown, Cagayan de Oro City",
+    "dateP": "December 13, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress",
+    "categoryColor": "#28BFA2",
+    "categoryTextColor": "#000000",
+    "routeGpx": {
+      "5KM": "2026 Singlife Cagayan de Oro Marathon 5KM.gpx",
+      "10KM": "2026 Singlife Cagayan de Oro Marathon 10KM.gpx",
+      "21KM": "2026 Singlife Cagayan de Oro Marathon 21KM.gpx",
+      "42KM": "2026 Singlife Cagayan de Oro Marathon 42KM.gpx"
+    }
+  },
+  {
+    "nameP": "IRUNPH Pasko Run 2",
+    "locationP": "Filinvest City Events Grounds, Alabang",
+    "dateP": "December 13, 2026",
+    "organizer": "TV8 Media Productions",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress"
+  },
+  {
+    "nameP": "OYM TRILOGY - LEG 3",
+    "locationP": "Ayala Triangle Gardens, Makati",
+    "dateP": "December 13, 2026",
+    "organizer": "ON YOUR MARK",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Pending",
+    "resultsURL": "",
+    "personalizationStatus": "in-progress"
+  },
+  {
+    "nameP": "MX3 Run for Life",
+    "locationP": "Mall of Asia, Pasay City",
+    "dateP": "December 12, 2026",
+    "organizer": "RSRJ EVENTS MANAGEMENT",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://myruntime.com/results/mx3-run-for-life-2026",
+    "resultsCsv": "2026 MX3 Run for Life.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#B23B96",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "National MILO Marathon - Finals",
+    "locationP": "Clark Parade Grounds, Pampanga",
+    "dateP": "December 6, 2026",
+    "listOfPhotogs": [
+      "Official Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/2026-national-milo-marathon-finals-clark-city-humb"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 National MILO Marathon Finals - Clark City.csv",
+    "categoryColor": "#099F3B",
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+      "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
+      "5KM": "2026 MILO National Marathon Finals 5KM.gpx",
+      "10KM": "2026 MILO National Marathon Finals 10KM.gpx",
+      "21KM": "2026 MILO National Marathon Finals 21KM.gpx",
+      "42KM": "2026 MILO National Marathon Finals 42KM.gpx"
+    },
+    "watermarkPosition": "upper-left",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Milo Portrait.png",
+    "watermarkLandscapeDark": "2026 Milo Landscape.png",
+    "watermarkPortraitWhite": "",
+    "watermarkLandscapeWhite": "",
+    "personalizationStatus": "available",
+    "photoStatus": "available",
+    "notesP": "Photos are available. Personalization and Certificates are also available",
+    "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx",
+    "certificate": {
+      "10KM": "2026 National MILO Marathon Finals - Clark City 10KM.json",
+      "21KM": "2026 National MILO Marathon Finals - Clark City 21KM.json",
+      "42KM": "2026 National MILO Marathon Finals - Clark City 42KM.json"
+    }
+  },
+  {
+    "nameP": "McDonald's Stripes Run",
+    "locationP": "Mall of Asia",
+    "dateP": "December 6, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-humblerunner",
+      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole"
+    ],
+    "finisherFields": [
+      "distance"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "",
+    "categoryColor": "#FDB815",
+    "categoryTextColor": "#572438",
+    "routeGpx": {
+      "1KM": "2026 Stripes Run 1KM.gpx",
+      "1KM Duo Stripes": "2026 Stripes Run 1KM Duo Stripes.gpx",
+      "1KM Fur Stripes": "2026 Stripes Run 1KM Fur Stripes.gpx",
+      "3KM": "2026 Stripes Run 3KM.gpx",
+      "3KM Family Stripes": "2026 Stripes Run 3KM Family Stripes.gpx",
+      "5KM": "2026 Stripes Run 5KM.gpx",
+      "10KM": "2026 Stripes Run 10KM.gpx",
+      "15KM": "2026 Stripes Run 15KM.gpx"
+    },
+    "watermarkPosition": "upper-left",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Mcdo Portrait.png",
+    "watermarkLandscapeDark": "2026 Mcdo Landscape.png",
+    "watermarkPortraitWhite": "",
+    "watermarkLandscapeWhite": "",
+    "personalizationMode": "fun-run",
+    "personalizationStatus": "available",
+    "photoStatus": "available",
+    "notesP": "You can now download and personalize your race photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
     "nameP": "The Gift of Running",
     "locationP": "Filinvest, Alabang",
     "dateP": "December 6, 2026",
@@ -178,6 +267,355 @@
     "categoryTextColor": "#F5F5F5"
   },
   {
+    "nameP": "Xiaomi Pop Run",
+    "locationP": "Parqal, Paranaque",
+    "dateP": "December 5, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/xiaomi-pop-run-humblerunner",
+      "https://findmyshots.com/s/xiaomi-pop-run-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Xiaomi.csv",
+    "categoryColor": "#DF72B9",
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+      "5KM": "2026 Xiaomi POP Run 5KM.gpx",
+      "10KM": "2026 Xiaomi POP Run 10KM.gpx"
+    },
+    "watermarkPosition": "upper-left",
+    "watermarkToggleEdge": "Right",
+    "watermarkPortraitDark": "2026 Xiaomi Portrait Black.png",
+    "watermarkLandscapeDark": "2026 Xiaomi Landscape Black.png",
+    "watermarkPortraitWhite": "2026 Xiaomi Portrait White.png",
+    "watermarkLandscapeWhite": "2026 Xiaomi Landscape White.png",
+    "personalizationStatus": "available",
+    "photoStatus": "Available",
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/p9pewxgquhvbd5zt",
+    "certificate": "2026 Xiaomi Pop Run.json"
+  },
+  {
+    "nameP": "HELLO KITTY RUN",
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Hello Kitty.csv",
+    "locationP": "Mall of Asia",
+    "dateP": "November 29, 2026",
+    "categoryColor": "#FF69B4",
+    "watermarkPortrait": "2026 Hello Kitty Portrait.png",
+    "watermarkLandscape": "2026 Hello Kitty Landscape.png",
+    "resultsPositionPortrait": -3,
+    "resultsPositionLandscape": -5,
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hello-kitty-run-2026-humblerunner",
+      "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "routeGpx": {
+      "10KM": "2026 Hello Kitty Run 10KM.gpx",
+      "5KM": "2026 Hello Kitty Run 5KM.gpx",
+      "3KM": "2026 Hello Kitty Run 3KM.gpx",
+      "1KM": "2026 Hello Kitty Run 1KM.gpx"
+    },
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb",
+    "certificate": "2026 Hello Kitty Run.json"
+  },
+  {
+    "nameP": "QC Eco Run",
+    "locationP": "Quezon City Hall, Quezon City",
+    "dateP": "November 29, 2026",
+    "listOfPhotogs": [
+      "Running Photographers"
+    ],
+    "photogsURL": [
+      "https://qcecorun.myruntime.com/photos/qc-eco-run-2026/running-photographers"
+    ],
+    "notesP": "",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://qcecorun.myruntime.com/results/qc-eco-run-2026#/",
+    "resultsCsv": "2026 QC Eco Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#1E6696",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "AIA Rock ‘n’ Roll Manila",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "November 29, 2026",
+    "listOfPhotogs": [
+      "Sportograf"
+    ],
+    "photogsURL": [
+      "https://www.sportograf.com/en/event/20089"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "resultsCsv": "2026 RockNRoll.csv",
+    "categoryColor": "#B24342",
+    "categoryTextColor": "#FFFFFF",
+    "watermarkPortrait": "2026 RockNRoll Portrait.png",
+    "watermarkLandscape": "2026 RockNRoll Landscape.png",
+    "routeGpx": {
+      "21KM": "2026 AIA Rock n Roll Manila 21KM.gpx",
+      "42KM": "2026 AIA Rock n Roll Manila 42KM.gpx"
+    },
+    "notesP": "",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
+  },
+  {
+    "nameP": "Run BGC",
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Run BGC.csv",
+    "locationP": "Bonifacio High Street, Taguig City",
+    "dateP": "November 29, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/run-bgc-2026-humblerunner"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "categoryColor": "#04959A",
+    "watermarkPortrait": "2026 Run BGC Portrait.png",
+    "watermarkLandscape": "2026 Run BGC Landscape.png",
+    "resultsPositionPortrait": -5,
+    "resultsPositionLandscape": -12,
+    "resultsScalePortrait": 100,
+    "resultsScaleLandscape": 100,
+    "showRaceName": false,
+    "showDate": false,
+    "showLocation": false,
+    "showDivider": false,
+    "poweredByPositionPortrait": "bottom-center",
+    "poweredByPositionLandscape": "bottom-center",
+    "poweredByOffsetXLandscape": 0,
+    "poweredByOffsetYLandscape": 7,
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q",
+    "routeGpx": {
+      "10KM": "2026 Run BGC 10KM.gpx",
+      "1KM Dog": "2026 Run BGC 1KM Dog.gpx",
+      "5KM": "2026 Run BGC 5KM.gpx",
+      "16KM": "2026 Run BGC 16KM.gpx"
+    },
+    "certificate": "2026 Run BGC.json",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "PalawanPay Trilogy Marathon MANILA",
+    "locationP": "Mall of Asia",
+    "dateP": "November 28, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://humblerunnerphoto.com/palawanpay",
+      "https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 PalawanPay.csv",
+    "categoryColor": "#FFD857",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew",
+    "certificate": "2026 PalawanPay Trilogy Marathon MANILA.json"
+  },
+  {
+    "nameP": "SANTE BARLEY TRILOGY RUN ASIA - NATIONAL FINALS",
+    "locationP": "Mall of Asia",
+    "dateP": "November 22, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-national-finals?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
+      "https://findmyshots.com/s/qiLRtPM7"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 TRA Finals.csv",
+    "certificate": "2026 Trilogy Run Asia National Finals.json",
+    "categoryColor": "#2C7803",
+    "categoryTextColor": "#FFFFFF",
+    "watermarkPortrait": "2026 TRA Finals Portrait.png",
+    "watermarkLandscape": "2026 TRA Finals Landscape.png",
+    "routeGpx": {
+      "21KM": "2026 TRA Finals 21KM.gpx",
+      "10KM": "2026 TRA Finals 10KM.gpx",
+      "42KM": "2026 TRA Finals 42KM.gpx",
+      "5KM": "2026 TRA Finals 5KM.gpx"
+    },
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
+  },
+  {
+    "nameP": "Nike After Dark Tour",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "November 21, 2026",
+    "listOfPhotogs": [
+      "FREE PHOTOS BY CN CREATIVES"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/nike-after-dark-tour-ph-manila-2026"
+    ],
+    "notesP": "All photos are FREE courtesy of NIKE",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://www.nikeapp-exp.com/afterdarktour/results/manila/"
+  },
+  {
+    "nameP": "RUN ORTIGAS",
+    "locationP": "Ortigas East, Pasig",
+    "dateP": "November 15, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/run-ortigas-2026-humblerunner"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 Run Ortigas.csv",
+    "categoryColor": "#FFD400",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "2026 Run Ortigas Portrait.png",
+    "watermarkLandscape": "2026 Run Ortigas Landscape.png",
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4",
+    "certificate": "2026 Run Ortigas.json",
+    "routeGpx": {
+      "5KM": "2026 Run Ortigas 5KM.gpx",
+      "1KM Fur Baby": "2026 Run Ortigas 1KM Fur Baby.gpx",
+      "10KM": "2026 Run Ortigas 10KM.gpx",
+      "21KM": "2026 Run Ortigas 21KM.gpx"
+    }
+  },
+  {
+    "nameP": "HOKA MIDNIGHT RUN ASIA",
+    "locationP": "Clark Parade Grounds, Pampanga",
+    "dateP": "November 14, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-humblerunner",
+      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-genuinesole"
+    ],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "organizer": "RUNRIO",
+    "resultsCsv": "2026 HOKA Clark.csv",
+    "categoryColor": "#C4FF01",
+    "categoryTextColor": "#000000",
+    "watermarkPortrait": "RUNRIO Portrait.png",
+    "watermarkLandscape": "RUNRIO Landscape.png",
+    "routeGpx": {
+      "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx",
+      "5KM": "2026 HOKA CLARK MIDNIGHT RUN 5KM.gpx"
+    },
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby",
+    "certificate": "2026 HOKA Clark Midnight Run.json"
+  },
+  {
     "nameP": "HI-PRECISION RUN FOR YOUR LIFE",
     "locationP": "Filinvest, Alabang",
     "dateP": "November 8, 2026",
@@ -209,6 +647,21 @@
     "watermarkLandscape": "2026 Hi-Precision Landscape.png",
     "watermarkPortrait": "2026 Hi-Precision Portrait.png",
     "certificate": "2026 Hi-Precision Run for Your Life.json"
+  },
+  {
+    "nameP": "MCDONALD'S STRIPES RUN",
+    "locationP": "Clark, Pampanga",
+    "dateP": "November 7, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/mcdonalds-stripes-run-purple-edition-clark-humbler",
+      ""
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
   },
   {
     "nameP": "Lactacyd Women's Run PH",
@@ -277,6 +730,35 @@
     "poweredByPositionLandscape": "bottom-center",
     "elementsOffsetYPortrait": -3,
     "elementsOffsetYLandscape": -3
+  },
+  {
+    "nameP": "Yakult 10-Miler Run",
+    "locationP": "Mall of Asia",
+    "dateP": "October 18, 2026",
+    "organizer": "HYVESPORTS",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-humblerunner",
+      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-genuinesole"
+    ],
+    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
+    "resultsStatus": "Pending",
+    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/"
+  },
+  {
+    "nameP": "Clark City Marathon Finale",
+    "locationP": "Clark, Pampanga",
+    "dateP": "October 18, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/clark-city-marathon-finale"
+    ],
+    "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2026"
   },
   {
     "nameP": "PUMA Manila Half Marathon",
@@ -385,6 +867,34 @@
     "categoryTextColor": "#F7F7F7"
   },
   {
+    "nameP": "Pokemon RUN 30 - Day 1 and 2",
+    "locationP": "Mall of Asia",
+    "dateP": "October 3, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/pokemon-run-30-humblerunner",
+      "https://findmyshots.com/s/pokemon-run-30-genuinesole"
+    ],
+    "notesP": "Use bib number or facial recognition, whichever displays more photos",
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
+    "nameP": "Pokemon RUN 30 - Race Pack Collection",
+    "locationP": "Mall of Asia",
+    "dateP": "September 28, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/pokemon-run-30-humblerunner"
+    ],
+    "notesP": "Use facial recognition to see your photos"
+  },
+  {
     "nameP": "Disney Run Philippines",
     "locationP": "Mall of Asia",
     "dateP": "September 27, 2026",
@@ -443,6 +953,74 @@
     "categoryTextColor": "#F8E8D8"
   },
   {
+    "nameP": "Disney Run Race Pack Collection",
+    "locationP": "Mall of Asia",
+    "dateP": "September 21, 2026",
+    "listOfPhotogs": [
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581"
+    ]
+  },
+  {
+    "nameP": "Singlife One Clark International Marathon",
+    "locationP": "Clark Parade Grounds, Pampanga",
+    "dateP": "September 20, 2026",
+    "listOfPhotogs": [
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-cnc",
+      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu",
+    "certificate": {
+      "42KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
+      "21KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
+      "10KM": "2026 Singlife One Clark International Marathon 10K and 5K.json",
+      "5KM": "2026 Singlife One Clark International Marathon 10K and 5K.json"
+    },
+    "categoryColor": "#E75427",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 Singlife One Clark International Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
+  },
+  {
+    "nameP": "Sagisag Half Marathon",
+    "locationP": "Mall of Asia",
+    "dateP": "September 19, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/",
+    "resultsCsv": "2026 Sagisag Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#7A070D",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Ayala, Makati",
     "dateP": "September 13, 2026",
@@ -473,6 +1051,20 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "The Music Run Manila",
+    "locationP": "Mall of Asia",
+    "dateP": "September 13, 2026",
+    "organizer": "HYVESPORTS",
+    "listOfPhotogs": [
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/the-music-run-manila-humblerunner"
+    ],
+    "resultsStatus": "No Result",
+    "resultsURL": ""
+  },
+  {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 3",
     "locationP": "Mall of Asia",
     "dateP": "September 6, 2026",
@@ -500,6 +1092,20 @@
     "personalizationStatus": "available",
     "categoryColor": "#2C7703",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "CAR-FREE SUNDAYS AT AYALA AVE. TURNS 3",
+    "locationP": "Ayala, Makati",
+    "dateP": "September 6, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/car-free-sundays-at-ayala-ave-turns-3-humblerunner"
+    ],
+    "resultsStatus": "No Result",
+    "resultsURL": ""
   },
   {
     "nameP": "Spider-Man Web Warriors Run",
@@ -620,6 +1226,79 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "Zeus Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "August 23, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/",
+    "resultsCsv": "2026 Zeus Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FCB503",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "IRUNPH Agri Run",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "August 23, 2026",
+    "listOfPhotogs": [
+      ""
+    ],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026",
+    "resultsCsv": "2026 IRUNPH Agri Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#205C2F",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "PUMA Clark City Half Marathon",
+    "locationP": "Clark, Pampanga",
+    "dateP": "August 23, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [
+      "CN Creatives"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-clark-cn"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg",
+    "categoryColor": "#0039D6",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 PUMA Clark City Half Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
+  },
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "UP Diliman",
     "dateP": "August 16, 2026",
@@ -650,6 +1329,29 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "Bulacan Marathon",
+    "locationP": "Pulilan, Bulacan",
+    "dateP": "August 9, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/bulacan-marathon"
+    ],
+    "resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/",
+    "resultsCsv": "2026 Bulacan Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#030639",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "EastWest Dream Run",
     "locationP": "Filinvest, Alabang",
     "dateP": "August 2, 2026",
@@ -678,6 +1380,44 @@
     "categoryTextColor": "#E4D7F4"
   },
   {
+    "nameP": "Kik’s Fun Run",
+    "locationP": "Mall of Asia",
+    "dateP": "August 1, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/",
+    "resultsCsv": "2026 Kik’s Fun Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#020102",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Colorfest ACER Electric AI Night Run",
+    "locationP": "Mall of Asia",
+    "dateP": "August 1, 2026",
+    "organizer": "HYVESPORTS",
+    "listOfPhotogs": [
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/colorfest-electric-night-run-cncreatives",
+      "https://findmyshots.com/events/colorfest-electric-night-run?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/colorfest-electric-night-run-2026#/"
+  },
+  {
     "nameP": "MILO Marathon Walk, Run, & Roll",
     "locationP": "UP Diliman",
     "dateP": "July 26, 2026",
@@ -695,6 +1435,75 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#08A13B",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Takbo para sa Kalikasan - Water Run",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "July 26, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/",
+    "resultsCsv": "2026 Takbo para sa Kalikasan - Water Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#022447",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "I Am a Patriot: Takbo Para sa Bayan",
+    "locationP": "Mall of Asia",
+    "dateP": "July 25, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/",
+    "resultsCsv": "2026 I Am a Patriot - Takbo Para sa Bayan.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#000048",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Angat Bayanihan Run",
+    "locationP": "Ayala, Makati",
+    "dateP": "July 19, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://momentping.com/run/angat-bayanihan-run-2026"
+    ],
+    "resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/",
+    "resultsCsv": "2026 Angat Bayanihan Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FE069C",
     "categoryTextColor": "#FFFFFF"
   },
   {
@@ -727,33 +1536,52 @@
     "categoryTextColor": "#000000"
   },
   {
-    "nameP": "REV Tri-City Half Marathon",
-    "locationP": "Quirino, Grandstand",
-    "dateP": "April 12, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "AR Sports PH",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://photos.humblerunnerphoto.com/galleries/rev-manila-half-marathon",
-      "https://photos.arsportsph.com/galleries/rev-manila-half-marathon",
-      "https://photos.phrunningoverload.com/galleries/rev-manila-half-marathon"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/efttfjdrbqe75cbe",
-    "resultsCsv": "2026 REV Tri-City Half Marathon - Quirino Grandstand.csv",
+    "nameP": "PUMA Philippine Half Marathon",
+    "locationP": "SM City Iloilo",
+    "dateP": "July 12, 2026",
+    "organizer": "RUNRIO",
+    "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4",
+    "categoryColor": "#E32678",
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 PUMA Philippine Half Marathon.csv",
+    "personalizationStatus": "available",
     "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
       "overallRank",
+      "averagePace",
       "genderPlace",
       "ageGroupPlace",
       "ageGroup"
+    ]
+  },
+  {
+    "nameP": "Singlife Cebu International Marathon",
+    "locationP": "SM Seaside City, Cebu",
+    "dateP": "July 12, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [
+      "Various Photographers"
     ],
+    "photogsURL": [
+      "https://findmyshots.com/events/singlife-cebu-international-marathon-2026?organization=smoothfinishphotography"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5",
+    "categoryColor": "#29498E",
+    "categoryTextColor": "#F0F2FA",
+    "resultsCsv": "2026 Singlife Cebu International Marathon.csv",
     "personalizationStatus": "available",
-    "categoryColor": "#F07256",
-    "categoryTextColor": "#000000"
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "REV Tri-City Half Marathon",
@@ -784,6 +1612,34 @@
     "categoryTextColor": "#000000"
   },
   {
+    "nameP": "Rexona 10 Miler Series",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "June 28, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/rexona10miler-humblerunner",
+      "https://findmyshots.com/s/rexona10miler-genuinesole"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/unen5jf6pjx6wfa7",
+    "resultsCsv": "2026 Rexona 10 Miler Series - Quirino Grandstand.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#0048FF",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "Pride Run",
     "locationP": "Mall of Asia",
     "dateP": "June 21, 2026",
@@ -811,6 +1667,56 @@
     "personalizationStatus": "available",
     "categoryColor": "#C4BAF7",
     "categoryTextColor": "#00030A"
+  },
+  {
+    "nameP": "Wilcon 10-Miler Run",
+    "locationP": "Parqal, Paranaque",
+    "dateP": "June 21, 2026",
+    "listOfPhotogs": [
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
+    ],
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026",
+    "resultsCsv": "2026 Wilcon 10-Miler Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#1B5B41",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Just One Fun Run",
+    "locationP": "Vermosa, Cavite",
+    "dateP": "June 20, 2026",
+    "listOfPhotogs": [
+      "CN Creatives",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/just-one-fun-run",
+      "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
+      "https://photos.genuinesole.com/galleries/just-one-fun-run"
+    ],
+    "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/",
+    "resultsCsv": "2026 Just One Fun Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#DBC4EC",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Galaxy Manila Marathon",
@@ -849,6 +1755,33 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "Galaxy Manila Marathon - Kit Claiming",
+    "locationP": "Mall of Asia",
+    "dateP": "June 9, 2026",
+    "listOfPhotogs": [
+      "RUNRIO"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/galaxymanilamarathon-cncreatives"
+    ]
+  },
+  {
+    "nameP": "BPI Best Life Run",
+    "locationP": "Ayala, Makati City",
+    "dateP": "June 7, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "Genuine Sole",
+      "CN Creatives"
+    ],
+    "photogsURL": [
+      "https://findmyshots.com/s/bpibestliferun2026-humblerunner",
+      "http://findmyshots.com/events/bpi-bestliferun-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14",
+      "https://findmyshots.com/s/freephotosbpi"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/pgnru5c7sxx6mzd2/"
+  },
+  {
     "nameP": "SpongeBob Run",
     "locationP": "Ayala, Makati City",
     "dateP": "May 31, 2026",
@@ -876,6 +1809,22 @@
     "categoryTextColor": "#000000"
   },
   {
+    "nameP": "JCI Manila Colorfest Carnival Run",
+    "locationP": "Mall of Asia",
+    "dateP": "May 31, 2026",
+    "listOfPhotogs": [
+      "PH Running Overload",
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.phrunningoverload.com/galleries/jci-manila-colorfest-carnival-run",
+      "https://photos.cncreatives.com/galleries/jci-manila-colorfest-carnival-run",
+      "https://photos.genuinesole.com/galleries/jci-colorfest-2026"
+    ],
+    "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/"
+  },
+  {
     "nameP": "Sparkle Run",
     "locationP": "Quirino Grandstand, Manila",
     "dateP": "May 30, 2026",
@@ -900,6 +1849,70 @@
     "personalizationStatus": "available",
     "categoryColor": "#00B0F0",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Takbo para sa Kalikasan - Fire Run",
+    "locationP": "Quirino Grandstand, Manila",
+    "dateP": "May 24, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/",
+    "resultsCsv": "2026 Takbo para sa Kalikasan - Fire Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#F80302",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
+    "locationP": "Quirino Grandstand",
+    "dateP": "May 24, 2026",
+    "listOfPhotogs": [],
+    "photogsURL": [
+      ""
+    ],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026",
+    "resultsCsv": "2026 Takbo para sa Kalikasan - Fire Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#F80302",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Poseidon Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "May 23, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/",
+    "resultsCsv": "2026 Poseidon Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#00AABC",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Sante Barley Trilogy Run Asia - Leg 2",
@@ -957,6 +1970,48 @@
     "categoryTextColor": "#364563"
   },
   {
+    "nameP": "The Music Run Manila",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "May 9, 2026",
+    "organizer": "HYVESPORTS",
+    "listOfPhotogs": [
+      "AR Sports PH",
+      "Humble Runner",
+      "CN Creatives",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.arsportsph.com/galleries/the-music-run-manila",
+      "https://photos.humblerunnerphoto.com/galleries/the-music-run-manila",
+      "https://photos.cncreatives.com/galleries/the-music-run-manila",
+      "https://photos.genuinesole.com/galleries/the-music-run-2026"
+    ],
+    "resultsStatus": "No Result"
+  },
+  {
+    "nameP": "Popeye Run Manila",
+    "locationP": "CCP Complex, Pasay City",
+    "dateP": "May 9, 2026",
+    "listOfPhotogs": [
+      "Run Zion"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
+    ],
+    "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/",
+    "resultsCsv": "2026 Popeye Run Manila.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#017EAC",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "Star Wars Night Run",
     "locationP": "Mall of Asia",
     "dateP": "May 3, 2026",
@@ -987,36 +2042,6 @@
     "personalizationStatus": "available",
     "categoryColor": "#000000",
     "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "Southstar Drug Run for Wellness",
-    "locationP": "UP DILIMAN",
-    "dateP": "April 26, 2026",
-    "listOfPhotogs": [
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://photos.arsportsph.com/galleries/southstar2026"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/3np5gq22c3kb64mu",
-    "resultsCsv": "2026 Southstar Drug Run for Wellness.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#003BA8",
-    "categoryTextColor": "#FFFFFF",
-    "routeGpx": {
-      "5KM": "2026 Southstar Drug Run for Wellness 5KM.gpx",
-      "10KM": "2026 Southstar Drug Run for Wellness 10KM.gpx"
-    }
   },
   {
     "nameP": "QuakerFit Run",
@@ -1050,6 +2075,36 @@
     "categoryTextColor": "#000000",
     "watermarkLandscape": "2026 Quaker Landscape.png",
     "watermarkPortrait": "2026 Quaker Portrait.png"
+  },
+  {
+    "nameP": "Southstar Drug Run for Wellness",
+    "locationP": "UP DILIMAN",
+    "dateP": "April 26, 2026",
+    "listOfPhotogs": [
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.arsportsph.com/galleries/southstar2026"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/3np5gq22c3kb64mu",
+    "resultsCsv": "2026 Southstar Drug Run for Wellness.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#003BA8",
+    "categoryTextColor": "#FFFFFF",
+    "routeGpx": {
+      "5KM": "2026 Southstar Drug Run for Wellness 5KM.gpx",
+      "10KM": "2026 Southstar Drug Run for Wellness 10KM.gpx"
+    }
   },
   {
     "nameP": "TECNO CAMON 50 Series Earth Day Run",
@@ -1094,6 +2149,58 @@
     "watermarkLandscape": "2026 Earth Day Run Manila Landscape.png"
   },
   {
+    "nameP": "REV Tri-City Half Marathon",
+    "locationP": "Quirino, Grandstand",
+    "dateP": "April 12, 2026",
+    "listOfPhotogs": [
+      "Humble Runner",
+      "AR Sports PH",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://photos.humblerunnerphoto.com/galleries/rev-manila-half-marathon",
+      "https://photos.arsportsph.com/galleries/rev-manila-half-marathon",
+      "https://photos.phrunningoverload.com/galleries/rev-manila-half-marathon"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/efttfjdrbqe75cbe",
+    "resultsCsv": "2026 REV Tri-City Half Marathon - Quirino Grandstand.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#F07256",
+    "categoryTextColor": "#000000"
+  },
+  {
+    "nameP": "Hades Olympus Run",
+    "locationP": "Mall of Asia",
+    "dateP": "April 5, 2026",
+    "listOfPhotogs": [
+      "Various Photographers"
+    ],
+    "photogsURL": [
+      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
+    ],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026",
+    "resultsCsv": "2026 Hades Olympus Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FC0100",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "Mall of Asia",
     "dateP": "March 29, 2026",
@@ -1129,32 +2236,28 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
-    "nameP": "Rexona 10 Miler Series",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "June 28, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/rexona10miler-humblerunner",
-      "https://findmyshots.com/s/rexona10miler-genuinesole"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/unen5jf6pjx6wfa7",
-    "resultsCsv": "2026 Rexona 10 Miler Series - Quirino Grandstand.csv",
+    "nameP": "IRUNPH Sub60 10K Edition",
+    "locationP": "UP Diliman",
+    "dateP": "March 29, 2026",
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/",
+    "resultsCsv": "2026 IRUNPH Sub60 10K Edition.csv",
     "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
       "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
+      "averagePace"
     ],
     "personalizationStatus": "available",
-    "categoryColor": "#0048FF",
-    "categoryTextColor": "#FFFFFF"
+    "categoryColor": "#F19D20",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "ALL WOMEN’S RUN ASIA: SHINE HALF MARATHON",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "March 29, 2026",
+    "organizer": "HYVESPORTS",
+    "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
   },
   {
     "nameP": "GCASH Run",
@@ -1189,36 +2292,69 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
-    "nameP": "National MILO Marathon - Pasay Leg",
+    "nameP": "Flight Run",
     "locationP": "Mall of Asia",
-    "dateP": "March 1, 2026",
+    "dateP": "March 21, 2026",
+    "resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026",
+    "resultsCsv": "2026 Flight Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#1735B9",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "SANTE BARLEY TRILOGY RUN ASIA - LEG 1",
+    "locationP": "Mall of Asia",
+    "dateP": "March 15, 2026",
+    "organizer": "RUNRIO",
     "listOfPhotogs": [
-      "CN Creatives X Stories",
       "Humble Runner",
       "Genuine Sole",
       "PH RunninG Overload",
       "AR Sports PH"
     ],
     "photogsURL": [
-      "https://photos.cncreatives.com/galleries/national-milo-marathon",
-      "https://photos.humblerunnerphoto.com/galleries/national-milo-marathon",
-      "https://photos.genuinesole.com/galleries/50th-national-milo-marathon-pasay-leg",
-      "https://photos.phrunningoverload.com/galleries/national-milo-marathon",
-      "https://photos.arsportsph.com/galleries/national-milo-marathon"
+      "https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-asia-leg-1",
+      "https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
+      "https://photos.arsportsph.com/galleries/sant-barley-trilogy-run-asia-2026-manila-leg-1"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/fe4njmgcq6ck5ymk",
-    "resultsCsv": "2026 National MILO Marathon - Pasay Leg.csv",
+    "resultsURL": "https://results.raceroster.com/v3/events/hp6jpem9yjq5v7ej",
+    "resultsCsv": "2026 Sante Barley Trilogy Run Asia - Leg 1.csv",
     "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
       "overallRank",
-      "averagePace",
-      "genderPlace"
+      "genderPlace",
+      "ageGroup"
     ],
     "personalizationStatus": "available",
-    "categoryColor": "#099F3B",
+    "categoryColor": "#2C7703",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Smoke10 Half Marathon",
+    "locationP": "Clark, Pampanga",
+    "dateP": "March 15, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026",
+    "resultsCsv": "2026 Smoke10 Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#5D0002",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "FCC Women's Run PH",
@@ -1253,34 +2389,138 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
-    "nameP": "SANTE BARLEY TRILOGY RUN ASIA - LEG 1",
+    "nameP": "IRUN Bulacan",
+    "locationP": "Malolos, Bulacan",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/",
+    "resultsCsv": "2026 IRUN Bulacan.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#DDC174",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "SM2SM Run",
+    "locationP": "SM Seaside City Cebu",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/",
+    "resultsCsv": "2026 SM2SM Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#4C5CBE",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "HeartBeat Run: Stride to the Beat of Hope",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/",
+    "resultsCsv": "2026 HeartBeat Run - Stride to the Beat of Hope.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FF0020",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "TCS CLARK ANIMO INTERNATIONAL MARATHON",
+    "locationP": "Clark, Pampanga",
+    "dateP": "March 8, 2026",
+    "resultsURL": "https://results.raceroster.com/v3/events/kayjfggdsfqhf7uv"
+  },
+  {
+    "nameP": "Pet Express: Doggie Run",
     "locationP": "Mall of Asia",
-    "dateP": "March 15, 2026",
-    "organizer": "RUNRIO",
+    "dateP": "March 7, 2026",
+    "resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/",
+    "resultsCsv": "2026 Pet Express - Doggie Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#1E4D66",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
+    "locationP": "Vermosa, Cavite",
+    "dateP": "March 7, 2026",
     "listOfPhotogs": [
+      "CN Creatives",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
+      "https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
+      "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026",
+    "resultsCsv": "2026 Pinoy Fitness SUB1 10K Sunset Challenge.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#EC202B",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "National MILO Marathon - Pasay Leg",
+    "locationP": "Mall of Asia",
+    "dateP": "March 1, 2026",
+    "listOfPhotogs": [
+      "CN Creatives X Stories",
       "Humble Runner",
       "Genuine Sole",
       "PH RunninG Overload",
       "AR Sports PH"
     ],
     "photogsURL": [
-      "https://photos.humblerunnerphoto.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
-      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-asia-leg-1",
-      "https://photos.phrunningoverload.com/galleries/sante-barley-trilogy-run-asia-manila-leg-1-2026",
-      "https://photos.arsportsph.com/galleries/sant-barley-trilogy-run-asia-2026-manila-leg-1"
+      "https://photos.cncreatives.com/galleries/national-milo-marathon",
+      "https://photos.humblerunnerphoto.com/galleries/national-milo-marathon",
+      "https://photos.genuinesole.com/galleries/50th-national-milo-marathon-pasay-leg",
+      "https://photos.phrunningoverload.com/galleries/national-milo-marathon",
+      "https://photos.arsportsph.com/galleries/national-milo-marathon"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/hp6jpem9yjq5v7ej",
-    "resultsCsv": "2026 Sante Barley Trilogy Run Asia - Leg 1.csv",
+    "resultsURL": "https://results.raceroster.com/v3/events/fe4njmgcq6ck5ymk",
+    "resultsCsv": "2026 National MILO Marathon - Pasay Leg.csv",
     "finisherFields": [
       "distance",
       "chipTime",
       "gunTime",
       "overallRank",
-      "genderPlace",
-      "ageGroup"
+      "averagePace",
+      "genderPlace"
     ],
     "personalizationStatus": "available",
-    "categoryColor": "#2C7703",
+    "categoryColor": "#099F3B",
     "categoryTextColor": "#FFFFFF"
   },
   {
@@ -1317,6 +2557,57 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "ISUZU Bulacan Half Marathon",
+    "locationP": "Waltermart Plaridel, Bulacan",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://teammalofit.myruntime.com/results/bhm2026",
+    "resultsCsv": "2026 ISUZU Bulacan Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#1D4D8A",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Cavite Half Marathon",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026",
+    "resultsCsv": "2026 Cavite Half Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#BE2110",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Clark Ultramarathon",
+    "locationP": "Clark, Pampanga",
+    "dateP": "February 22, 2026",
+    "resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026",
+    "resultsCsv": "2026 Clark Ultramarathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#F87322",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "DORAEMON RUN",
     "locationP": "Mall of Asia",
     "dateP": "February 15, 2026",
@@ -1348,6 +2639,75 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "February 15, 2026",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/TBR2026",
+      "https://photos.arsportsph.com/galleries/tbr-inlife-dream-marathon-2026",
+      "https://photos.genuinesole.com/galleries/tbr-inlife-dream-marathon-2026"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+  },
+  {
+    "nameP": "ARMYNAVY RUN",
+    "locationP": "Ayala, Makati",
+    "dateP": "February 8, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.genuinesole.com/galleries/army-navy-run-2026-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/armynavy-run",
+      "https://photos.arsportsph.com/galleries/armynavy-run",
+      "https://photos.humblerunnerphoto.com/galleries/armynavy-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/544ghhfy6cfcmfqc",
+    "resultsCsv": "2026 ArmyNavy Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#33705A",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "TZU CHI CHARITY RUN",
+    "locationP": "Bridgetowne, Pasig City",
+    "dateP": "February 8, 2026",
+    "organizer": "RUNRIO",
+    "resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936",
+    "resultsCsv": "2026 Tzu Chi Charity Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "genderPlace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#11644F",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "HOME CREDIT TAKBO PARA SA LIFE",
     "locationP": "Mall of Asia",
     "dateP": "February 1, 2026",
@@ -1376,6 +2736,58 @@
     "personalizationStatus": "available",
     "categoryColor": "#2AD3EA",
     "categoryTextColor": "#000000"
+  },
+  {
+    "nameP": "7-ELEVEN 711 RUN 2026",
+    "locationP": "Filinvest, Alabang",
+    "dateP": "February 1, 2026",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/7-eleven-run-2026",
+      "https://photos.genuinesole.com/galleries/7-eleven-run-series-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/711-run-2026",
+      "https://photos.arsportsph.com/galleries/7-eleven-run-2026"
+    ],
+    "resultsURL": "https://live.run711.com/results/run-7eleven-2026-manila"
+  },
+  {
+    "nameP": "ANGEL'S BURGER Great UP RUN",
+    "locationP": "UP DILIMAN",
+    "dateP": "January 25, 2026",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH",
+      "Humble Runner"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun",
+      "https://photos.genuinesole.com/galleries/angels-burger-the-great-up-run-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/great-up-run",
+      "https://photos.arsportsph.com/galleries/the-great-up-run2026",
+      "https://photos.humblerunnerphoto.com/galleries/angels-burger-great-up-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2m4sacq6ehrf2r7k",
+    "resultsCsv": "2026 Angel's Burger Great UP Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#014623",
+    "categoryTextColor": "#FAFFFE"
   },
   {
     "nameP": "AYALA TACBO",
@@ -1443,670 +2855,6 @@
     "categoryTextColor": "#000000"
   },
   {
-    "nameP": "TZU CHI CHARITY RUN",
-    "locationP": "Bridgetowne, Pasig City",
-    "dateP": "February 8, 2026",
-    "organizer": "RUNRIO",
-    "resultsURL": "https://results.raceroster.com/v3/events/37ycvqypeahr9936",
-    "resultsCsv": "2026 Tzu Chi Charity Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "genderPlace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#11644F",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "GALAXY EARTH DAY RUN",
-    "locationP": "Mall of Asia",
-    "dateP": "April 27, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioedr",
-      "https://photos.humblerunnerphoto.com/galleries/2025EDRByHR",
-      "https://photos.genuinesole.com/galleries/earth-day-run-2025-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/usmxpfqngmxvsn29",
-    "resultsCsv": "2025 Galaxy Earth Day Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#FEC006",
-    "categoryTextColor": "#000000"
-  },
-  {
-    "nameP": "ANGEL'S BURGER Great UP RUN",
-    "locationP": "UP DILIMAN",
-    "dateP": "January 25, 2026",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Genuine Sole",
-      "PH Running Overload",
-      "AR Sports PH",
-      "Humble Runner"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/thegreatuprun",
-      "https://photos.genuinesole.com/galleries/angels-burger-the-great-up-run-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/great-up-run",
-      "https://photos.arsportsph.com/galleries/the-great-up-run2026",
-      "https://photos.humblerunnerphoto.com/galleries/angels-burger-great-up-run"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/2m4sacq6ehrf2r7k",
-    "resultsCsv": "2026 Angel's Burger Great UP Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#014623",
-    "categoryTextColor": "#FAFFFE"
-  },
-  {
-    "nameP": "ARMYNAVY RUN",
-    "locationP": "Ayala, Makati",
-    "dateP": "February 8, 2026",
-    "organizer": "RUNRIO",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Genuine Sole",
-      "PH Running Overload",
-      "AR Sports PH",
-      "Humble Runner"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.genuinesole.com/galleries/army-navy-run-2026-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/armynavy-run",
-      "https://photos.arsportsph.com/galleries/armynavy-run",
-      "https://photos.humblerunnerphoto.com/galleries/armynavy-run"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/544ghhfy6cfcmfqc",
-    "resultsCsv": "2026 ArmyNavy Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#33705A",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "QC Eco Run",
-    "locationP": "Quezon City Hall, Quezon City",
-    "dateP": "November 29, 2026",
-    "listOfPhotogs": [
-      "Running Photographers"
-    ],
-    "photogsURL": [
-      "https://qcecorun.myruntime.com/photos/qc-eco-run-2026/running-photographers"
-    ],
-    "notesP": "",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://qcecorun.myruntime.com/results/qc-eco-run-2026#/",
-    "resultsCsv": "2026 QC Eco Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#1E6696",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "Sagisag Half Marathon",
-    "locationP": "Mall of Asia",
-    "dateP": "September 19, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/sagisag-half-marathon-manila-leg-2026#/",
-    "resultsCsv": "2026 Sagisag Half Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#7A070D",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Zeus Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "August 23, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-zeus-6213/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/zeus-olympus-run-2026#/",
-    "resultsCsv": "2026 Zeus Olympus Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#FCB503",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "IRUNPH Agri Run",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "August 23, 2026",
-    "listOfPhotogs": [
-      ""
-    ],
-    "photogsURL": [
-      ""
-    ],
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-agri-run-2026",
-    "resultsCsv": "2026 IRUNPH Agri Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#205C2F",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Bulacan Marathon",
-    "locationP": "Pulilan, Bulacan",
-    "dateP": "August 9, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/bulacan-marathon"
-    ],
-    "resultsURL": "https://teammalofit.myruntime.com/results/bulacanmarathon#/",
-    "resultsCsv": "2026 Bulacan Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#030639",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Angat Bayanihan Run",
-    "locationP": "Ayala, Makati",
-    "dateP": "July 19, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/angat-bayanihan-run-2026"
-    ],
-    "resultsURL": "https://myruntime.com/results/angat-bayanihan-run-2026#/",
-    "resultsCsv": "2026 Angat Bayanihan Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#FE069C",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "Takbo para sa Kalikasan - Water Run",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "July 26, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/takbo-para-sa-kalikasan-water-run-2026"
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/water-run-2026#/",
-    "resultsCsv": "2026 Takbo para sa Kalikasan - Water Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#022447",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Takbo para sa Kalikasan - Fire Run",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "May 24, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026#/",
-    "resultsCsv": "2026 Takbo para sa Kalikasan - Fire Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#F80302",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Kik’s Fun Run",
-    "locationP": "Mall of Asia",
-    "dateP": "August 1, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/kicks-fun-run-2026-6180/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/kiks-fun-run-2026#/",
-    "resultsCsv": "2026 Kik’s Fun Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#020102",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "I Am a Patriot: Takbo Para sa Bayan",
-    "locationP": "Mall of Asia",
-    "dateP": "July 25, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/i-am-a-patriot-takbo-para-sa-bayan-6159/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/i-am-a-patriot-takbo-para-sa-bayan-2026#/",
-    "resultsCsv": "2026 I Am a Patriot - Takbo Para sa Bayan.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#000048",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Wilcon 10-Miler Run",
-    "locationP": "Parqal, Paranaque",
-    "dateP": "June 21, 2026",
-    "listOfPhotogs": [
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/wilcon-10-miler-run-2026"
-    ],
-    "resultsURL": "https://mnlcityrun.myruntime.com/results/wilcon-10-miler-run-2026",
-    "resultsCsv": "2026 Wilcon 10-Miler Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#1B5B41",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Just One Fun Run",
-    "locationP": "Vermosa, Cavite",
-    "dateP": "June 20, 2026",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/just-one-fun-run",
-      "https://photos.humblerunnerphoto.com/galleries/just-one-fun-run-by-humble-runner3",
-      "https://photos.genuinesole.com/galleries/just-one-fun-run"
-    ],
-    "resultsURL": "https://runjustone.myruntime.com/results/just-one-fun-run-2026#/",
-    "resultsCsv": "2026 Just One Fun Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#DBC4EC",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Popeye Run Manila",
-    "locationP": "CCP Complex, Pasay City",
-    "dateP": "May 9, 2026",
-    "listOfPhotogs": [
-      "Run Zion"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/media/set/?set=a.1276786921315596&type=3"
-    ],
-    "resultsURL": "https://empower.myruntime.com/results/popeye-run-manila#/",
-    "resultsCsv": "2026 Popeye Run Manila.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#017EAC",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Hades Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "April 5, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-hades-6043/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/hades-olympus-run-2026",
-    "resultsCsv": "2026 Hades Olympus Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#FC0100",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Poseidon Olympus Run",
-    "locationP": "Mall of Asia",
-    "dateP": "May 23, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://raceresults.rsrjeventsmanagement.com/events/olympus-run-series-2026-poseidon-6087/photos"
-    ],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/poseidon-olympus-run-2026#/",
-    "resultsCsv": "2026 Poseidon Olympus Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#00AABC",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "IRUNPH Sub60 10K Edition",
-    "locationP": "UP Diliman",
-    "dateP": "March 29, 2026",
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-sub60-challenge-2026#/",
-    "resultsCsv": "2026 IRUNPH Sub60 10K Edition.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#F19D20",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Flight Run",
-    "locationP": "Mall of Asia",
-    "dateP": "March 21, 2026",
-    "resultsURL": "https://rsrjevents.myruntime.com/results/flight-run-2026",
-    "resultsCsv": "2026 Flight Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#1735B9",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Smoke10 Half Marathon",
-    "locationP": "Clark, Pampanga",
-    "dateP": "March 15, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/smoke10-half-marathon-2026",
-    "resultsCsv": "2026 Smoke10 Half Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#5D0002",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "IRUN Bulacan",
-    "locationP": "Malolos, Bulacan",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/irun-bulacan-2026#/",
-    "resultsCsv": "2026 IRUN Bulacan.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#DDC174",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "SM2SM Run",
-    "locationP": "SM Seaside City Cebu",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://myruntime.com/results/sm2sm-half-marathon-2026#/",
-    "resultsCsv": "2026 SM2SM Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#4C5CBE",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "HeartBeat Run: Stride to the Beat of Hope",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://mnlcityrun.myruntime.com/results/heart-beat-run-2026-stride-to-the-beat-of-hope#/",
-    "resultsCsv": "2026 HeartBeat Run - Stride to the Beat of Hope.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#FF0020",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Pet Express: Doggie Run",
-    "locationP": "Mall of Asia",
-    "dateP": "March 7, 2026",
-    "resultsURL": "https://myruntime.com/results/pet-express-doggie-run-2026#/",
-    "resultsCsv": "2026 Pet Express - Doggie Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#1E4D66",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "Pinoy Fitness SUB1 10K Sunset Challenge",
-    "locationP": "Vermosa, Cavite",
-    "dateP": "March 7, 2026",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge",
-      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge",
-      "https://photos.phrunningoverload.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge-vermosa",
-      "https://photos.arsportsph.com/galleries/pinoy-fitness-sub1-10k-sunset-challenge"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2026",
-    "resultsCsv": "2026 Pinoy Fitness SUB1 10K Sunset Challenge.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#EC202B",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "ISUZU Bulacan Half Marathon",
-    "locationP": "Waltermart Plaridel, Bulacan",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://teammalofit.myruntime.com/results/bhm2026",
-    "resultsCsv": "2026 ISUZU Bulacan Half Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#1D4D8A",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "Cavite Half Marathon",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://myruntime.com/results/cavite-half-marathon-2026",
-    "resultsCsv": "2026 Cavite Half Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#BE2110",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "Clark Ultramarathon",
-    "locationP": "Clark, Pampanga",
-    "dateP": "February 22, 2026",
-    "resultsURL": "https://smoke10events.myruntime.com/results/clark-ultramarathon-2026",
-    "resultsCsv": "2026 Clark Ultramarathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#F87322",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
     "nameP": "CEBU MARATHON",
     "locationP": "SM Seaside City Cebu - CCLEX",
     "dateP": "January 11, 2026",
@@ -2142,23 +2890,6 @@
     "categoryTextColor": "#F5F5F5"
   },
   {
-    "nameP": "CAPAS MARATHON",
-    "locationP": "New Clark City, Tarlac",
-    "dateP": "December 14, 2025",
-    "resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025",
-    "resultsCsv": "2025 Capas Marathon.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#222222",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
     "nameP": "ATHENA OLYMPUS RUN",
     "locationP": "Mall of Asia",
     "dateP": "January 4, 2026",
@@ -2186,6 +2917,23 @@
     "categoryTextColor": "#F5F5F5"
   },
   {
+    "nameP": "CAPAS MARATHON",
+    "locationP": "New Clark City, Tarlac",
+    "dateP": "December 14, 2025",
+    "resultsURL": "https://smoke10events.myruntime.com/results/capas-marathon-2025",
+    "resultsCsv": "2025 Capas Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#222222",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "TAKBO PARA SA KALIKASAN - EARTH RUN",
     "locationP": "Quirino Grandstand",
     "dateP": "December 14, 2025",
@@ -2205,879 +2953,6 @@
     "personalizationStatus": "available",
     "categoryColor": "#07340D",
     "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "TAKBO PARA SA KALIKASAN - FIRE RUN",
-    "locationP": "Quirino Grandstand",
-    "dateP": "May 24, 2026",
-    "listOfPhotogs": [],
-    "photogsURL": [
-      ""
-    ],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/fire-run-2026",
-    "resultsCsv": "2026 Takbo para sa Kalikasan - Fire Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#F80302",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "MX3 Run for Life",
-    "locationP": "Mall of Asia",
-    "dateP": "November 23, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025",
-    "resultsCsv": "2025 MX3 Run for Life.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#5C2F8A",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "TAKBO PARA SA KALIKASAN - Air run",
-    "locationP": "Mall of Asia",
-    "dateP": "November 16, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025",
-    "resultsCsv": "2025 Takbo para sa Kalikasan - Air Run.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#4D008C",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "IRUNPH - LEG 2",
-    "locationP": "UP DILIMAN",
-    "dateP": "November 9, 2025",
-    "listOfPhotogs": [],
-    "photogsURL": [],
-    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2",
-    "resultsCsv": "2025 IRUNPH - Leg 2.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#19232C",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "May 25, 2025",
-    "listOfPhotogs": [
-      "Genuine Sole",
-      "CN Creatives",
-      "Pinoy Fitness"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
-      "https://photos.cncreatives.com/galleries/2025PF21K",
-      "https://photos.pinoyfitness.com/pages/events"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025",
-    "resultsCsv": "2025 Pinoy Fitness 21K Sunset Challenge.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#234D80",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
-    "locationP": "Vermosa, Imus, Cavite",
-    "dateP": "March 8, 2025",
-    "listOfPhotogs": [
-      "Genuine Sole",
-      "CN Creatives",
-      "Pinoy Fitness"
-    ],
-    "photogsURL": [
-      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
-      "https://photos.cncreatives.com/galleries/2025pfsub1",
-      "https://photos.pinoyfitness.com/pages/events"
-    ],
-    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025",
-    "resultsCsv": "2025 Pinoy Fitness SUB1 10K Challenge.csv",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace"
-    ],
-    "personalizationStatus": "available",
-    "categoryColor": "#EC202B",
-    "categoryTextColor": "#F5F5F5"
-  },
-  {
-    "nameP": "National MILO Marathon - Finals",
-    "locationP": "Clark Parade Grounds, Pampanga",
-    "dateP": "December 6, 2026",
-    "listOfPhotogs": [
-      "Official Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/2026-national-milo-marathon-finals-clark-city-humb"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 National MILO Marathon Finals - Clark City.csv",
-    "categoryColor": "#099F3B",
-    "categoryTextColor": "#FFFFFF",
-    "routeGpx": {
-      "3KM": "2026 MILO National Marathon Finals 3KM.gpx",
-      "5KM": "2026 MILO National Marathon Finals 5KM.gpx",
-      "10KM": "2026 MILO National Marathon Finals 10KM.gpx",
-      "21KM": "2026 MILO National Marathon Finals 21KM.gpx",
-      "42KM": "2026 MILO National Marathon Finals 42KM.gpx"
-    },
-    "watermarkPosition": "upper-left",
-    "watermarkToggleEdge": "Right",
-    "watermarkPortraitDark": "2026 Milo Portrait.png",
-    "watermarkLandscapeDark": "2026 Milo Landscape.png",
-    "watermarkPortraitWhite": "",
-    "watermarkLandscapeWhite": "",
-    "personalizationStatus": "available",
-    "photoStatus": "available",
-    "notesP": "Photos are available. Personalization and Certificates are also available",
-    "resultsURL": "https://results.raceroster.com/v3/events/9ps6j42hyus44pjx",
-    "certificate": {
-      "10KM": "2026 National MILO Marathon Finals - Clark City 10KM.json",
-      "21KM": "2026 National MILO Marathon Finals - Clark City 21KM.json",
-      "42KM": "2026 National MILO Marathon Finals - Clark City 42KM.json"
-    }
-  },
-  {
-    "nameP": "McDonald's Stripes Run",
-    "locationP": "Mall of Asia",
-    "dateP": "December 6, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-humblerunner",
-      "https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole"
-    ],
-    "finisherFields": [
-      "distance"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "",
-    "categoryColor": "#FDB815",
-    "categoryTextColor": "#572438",
-    "routeGpx": {
-      "1KM": "2026 Stripes Run 1KM.gpx",
-      "1KM Duo Stripes": "2026 Stripes Run 1KM Duo Stripes.gpx",
-      "1KM Fur Stripes": "2026 Stripes Run 1KM Fur Stripes.gpx",
-      "3KM": "2026 Stripes Run 3KM.gpx",
-      "3KM Family Stripes": "2026 Stripes Run 3KM Family Stripes.gpx",
-      "5KM": "2026 Stripes Run 5KM.gpx",
-      "10KM": "2026 Stripes Run 10KM.gpx",
-      "15KM": "2026 Stripes Run 15KM.gpx"
-    },
-    "watermarkPosition": "upper-left",
-    "watermarkToggleEdge": "Right",
-    "watermarkPortraitDark": "2026 Mcdo Portrait.png",
-    "watermarkLandscapeDark": "2026 Mcdo Landscape.png",
-    "watermarkPortraitWhite": "",
-    "watermarkLandscapeWhite": "",
-    "personalizationMode": "fun-run",
-    "personalizationStatus": "available",
-    "photoStatus": "available",
-    "notesP": "You can now download and personalize your race photos",
-    "resultsStatus": "No Result",
-    "resultsURL": ""
-  },
-  {
-    "nameP": "Xiaomi Pop Run",
-    "locationP": "Parqal, Paranaque",
-    "dateP": "December 5, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/xiaomi-pop-run-humblerunner",
-      "https://findmyshots.com/s/xiaomi-pop-run-genuinesole"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 Xiaomi.csv",
-    "categoryColor": "#DF72B9",
-    "categoryTextColor": "#FFFFFF",
-    "routeGpx": {
-      "5KM": "2026 Xiaomi POP Run 5KM.gpx",
-      "10KM": "2026 Xiaomi POP Run 10KM.gpx"
-    },
-    "watermarkPosition": "upper-left",
-    "watermarkToggleEdge": "Right",
-    "watermarkPortraitDark": "2026 Xiaomi Portrait Black.png",
-    "watermarkLandscapeDark": "2026 Xiaomi Landscape Black.png",
-    "watermarkPortraitWhite": "2026 Xiaomi Portrait White.png",
-    "watermarkLandscapeWhite": "2026 Xiaomi Landscape White.png",
-    "personalizationStatus": "available",
-    "photoStatus": "Available",
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/p9pewxgquhvbd5zt",
-    "certificate": "2026 Xiaomi Pop Run.json"
-  },
-  {
-    "nameP": "AIA Rock ‘n’ Roll Manila",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "November 29, 2026",
-    "listOfPhotogs": [
-      "Sportograf"
-    ],
-    "photogsURL": [
-      "https://www.sportograf.com/en/event/20089"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "resultsCsv": "2026 RockNRoll.csv",
-    "categoryColor": "#B24342",
-    "categoryTextColor": "#FFFFFF",
-    "watermarkPortrait": "2026 RockNRoll Portrait.png",
-    "watermarkLandscape": "2026 RockNRoll Landscape.png",
-    "routeGpx": {
-      "21KM": "2026 AIA Rock n Roll Manila 21KM.gpx",
-      "42KM": "2026 AIA Rock n Roll Manila 42KM.gpx"
-    },
-    "notesP": "",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://www.multisportaustralia.com.au/races/rock-n-roll-running-series-manilla-2026"
-  },
-  {
-    "nameP": "PalawanPay Trilogy Marathon MANILA",
-    "locationP": "Mall of Asia",
-    "dateP": "November 28, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://humblerunnerphoto.com/palawanpay",
-      "https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 PalawanPay.csv",
-    "categoryColor": "#FFD857",
-    "categoryTextColor": "#000000",
-    "watermarkPortrait": "RUNRIO Portrait.png",
-    "watermarkLandscape": "RUNRIO Landscape.png",
-    "notesP": "Use bib number or facial recognition, whichever displays more photos",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/y9jmbfyeqkme9yew",
-    "certificate": "2026 PalawanPay Trilogy Marathon MANILA.json"
-  },
-  {
-    "nameP": "Run BGC",
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 Run BGC.csv",
-    "locationP": "Bonifacio High Street, Taguig City",
-    "dateP": "November 29, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/run-bgc-2026-humblerunner"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "categoryColor": "#04959A",
-    "watermarkPortrait": "2026 Run BGC Portrait.png",
-    "watermarkLandscape": "2026 Run BGC Landscape.png",
-    "resultsPositionPortrait": -5,
-    "resultsPositionLandscape": -12,
-    "resultsScalePortrait": 100,
-    "resultsScaleLandscape": 100,
-    "showRaceName": false,
-    "showDate": false,
-    "showLocation": false,
-    "showDivider": false,
-    "poweredByPositionPortrait": "bottom-center",
-    "poweredByPositionLandscape": "bottom-center",
-    "poweredByOffsetXLandscape": 0,
-    "poweredByOffsetYLandscape": 7,
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/2n7tf4gjad552n6q",
-    "routeGpx": {
-      "10KM": "2026 Run BGC 10KM.gpx",
-      "1KM Dog": "2026 Run BGC 1KM Dog.gpx",
-      "5KM": "2026 Run BGC 5KM.gpx",
-      "16KM": "2026 Run BGC 16KM.gpx"
-    },
-    "certificate": "2026 Run BGC.json",
-    "categoryTextColor": "#FFFFFF"
-  },
-  {
-    "nameP": "HELLO KITTY RUN",
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 Hello Kitty.csv",
-    "locationP": "Mall of Asia",
-    "dateP": "November 29, 2026",
-    "categoryColor": "#FF69B4",
-    "watermarkPortrait": "2026 Hello Kitty Portrait.png",
-    "watermarkLandscape": "2026 Hello Kitty Landscape.png",
-    "resultsPositionPortrait": -3,
-    "resultsPositionLandscape": -5,
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/hello-kitty-run-2026-humblerunner",
-      "https://findmyshots.com/s/hello-kitty-run-2026-genuinesole"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "routeGpx": {
-      "10KM": "2026 Hello Kitty Run 10KM.gpx",
-      "5KM": "2026 Hello Kitty Run 5KM.gpx",
-      "3KM": "2026 Hello Kitty Run 3KM.gpx",
-      "1KM": "2026 Hello Kitty Run 1KM.gpx"
-    },
-    "notesP": "Use bib number or facial recognition, whichever displays more photos",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/2qarzadbeuv9hrcb",
-    "certificate": "2026 Hello Kitty Run.json"
-  },
-  {
-    "nameP": "Nike After Dark Tour",
-    "locationP": "Quirino Grandstand, Manila",
-    "dateP": "November 21, 2026",
-    "listOfPhotogs": [
-      "FREE PHOTOS BY CN CREATIVES"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/events/nike-after-dark-tour-ph-manila-2026"
-    ],
-    "notesP": "All photos are FREE courtesy of NIKE",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://www.nikeapp-exp.com/afterdarktour/results/manila/"
-  },
-  {
-    "nameP": "SANTE BARLEY TRILOGY RUN ASIA - NATIONAL FINALS",
-    "locationP": "Mall of Asia",
-    "dateP": "November 22, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-national-finals?photographerId=3201b560-f10a-4aaf-8366-b76545267581",
-      "https://findmyshots.com/s/qiLRtPM7"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 TRA Finals.csv",
-    "certificate": "2026 Trilogy Run Asia National Finals.json",
-    "categoryColor": "#2C7803",
-    "categoryTextColor": "#FFFFFF",
-    "watermarkPortrait": "2026 TRA Finals Portrait.png",
-    "watermarkLandscape": "2026 TRA Finals Landscape.png",
-    "routeGpx": {
-      "21KM": "2026 TRA Finals 21KM.gpx",
-      "10KM": "2026 TRA Finals 10KM.gpx",
-      "42KM": "2026 TRA Finals 42KM.gpx",
-      "5KM": "2026 TRA Finals 5KM.gpx"
-    },
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/x67ejbsc3sa72tx7"
-  },
-  {
-    "nameP": "HOKA MIDNIGHT RUN ASIA",
-    "locationP": "Clark Parade Grounds, Pampanga",
-    "dateP": "November 14, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-humblerunner",
-      "https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-genuinesole"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 HOKA Clark.csv",
-    "categoryColor": "#C4FF01",
-    "categoryTextColor": "#000000",
-    "watermarkPortrait": "RUNRIO Portrait.png",
-    "watermarkLandscape": "RUNRIO Landscape.png",
-    "routeGpx": {
-      "21KM": "2026 HOKA CLARK MIDNIGHT RUN 21KM.gpx",
-      "5KM": "2026 HOKA CLARK MIDNIGHT RUN 5KM.gpx"
-    },
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/zkc77h9rdefnhnby",
-    "certificate": "2026 HOKA Clark Midnight Run.json"
-  },
-  {
-    "nameP": "RUN ORTIGAS",
-    "locationP": "Ortigas East, Pasig",
-    "dateP": "November 15, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/run-ortigas-2026-humblerunner"
-    ],
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ],
-    "organizer": "RUNRIO",
-    "resultsCsv": "2026 Run Ortigas.csv",
-    "categoryColor": "#FFD400",
-    "categoryTextColor": "#000000",
-    "watermarkPortrait": "2026 Run Ortigas Portrait.png",
-    "watermarkLandscape": "2026 Run Ortigas Landscape.png",
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://results.raceroster.com/v3/events/qsg4ehvzp7m5mde4",
-    "certificate": "2026 Run Ortigas.json",
-    "routeGpx": {
-      "5KM": "2026 Run Ortigas 5KM.gpx",
-      "1KM Fur Baby": "2026 Run Ortigas 1KM Fur Baby.gpx",
-      "10KM": "2026 Run Ortigas 10KM.gpx",
-      "21KM": "2026 Run Ortigas 21KM.gpx"
-    }
-  },
-  {
-    "nameP": "MCDONALD'S STRIPES RUN",
-    "locationP": "Clark, Pampanga",
-    "dateP": "November 7, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/mcdonalds-stripes-run-purple-edition-clark-humbler",
-      ""
-    ],
-    "notesP": "Use bib number or facial recognition, whichever displays more photos",
-    "resultsStatus": "No Result",
-    "resultsURL": ""
-  },
-  {
-    "nameP": "Clark City Marathon Finale",
-    "locationP": "Clark, Pampanga",
-    "dateP": "October 18, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://momentping.com/run/clark-city-marathon-finale"
-    ],
-    "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2026"
-  },
-  {
-    "nameP": "Yakult 10-Miler Run",
-    "locationP": "Mall of Asia",
-    "dateP": "October 18, 2026",
-    "organizer": "HYVESPORTS",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-humblerunner",
-      "https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-genuinesole"
-    ],
-    "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
-    "resultsStatus": "Pending",
-    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/"
-  },
-  {
-    "nameP": "Pokemon RUN 30 - Day 1 and 2",
-    "locationP": "Mall of Asia",
-    "dateP": "October 3, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/pokemon-run-30-humblerunner",
-      "https://findmyshots.com/s/pokemon-run-30-genuinesole"
-    ],
-    "notesP": "Use bib number or facial recognition, whichever displays more photos",
-    "resultsStatus": "No Result",
-    "resultsURL": ""
-  },
-  {
-    "nameP": "Pokemon RUN 30 - Race Pack Collection",
-    "locationP": "Mall of Asia",
-    "dateP": "September 28, 2026",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/pokemon-run-30-humblerunner"
-    ],
-    "notesP": "Use facial recognition to see your photos"
-  },
-  {
-    "nameP": "Singlife One Clark International Marathon",
-    "locationP": "Clark Parade Grounds, Pampanga",
-    "dateP": "September 20, 2026",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-cnc",
-      "https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/pjndqad9ztbtuazu",
-    "certificate": {
-      "42KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
-      "21KM": "2026 Singlife One Clark International Marathon 42k and 21K.json",
-      "10KM": "2026 Singlife One Clark International Marathon 10K and 5K.json",
-      "5KM": "2026 Singlife One Clark International Marathon 10K and 5K.json"
-    },
-    "categoryColor": "#E75427",
-    "categoryTextColor": "#FFFFFF",
-    "resultsCsv": "2026 Singlife One Clark International Marathon.csv",
-    "personalizationStatus": "available",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ]
-  },
-  {
-    "nameP": "Disney Run Race Pack Collection",
-    "locationP": "Mall of Asia",
-    "dateP": "September 21, 2026",
-    "listOfPhotogs": [
-      "Humble Runner"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/events/disney-run-philippines-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581"
-    ]
-  },
-  {
-    "nameP": "The Music Run Manila",
-    "locationP": "Mall of Asia",
-    "dateP": "September 13, 2026",
-    "organizer": "HYVESPORTS",
-    "listOfPhotogs": [
-      "Humble Runner"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/the-music-run-manila-humblerunner"
-    ],
-    "resultsStatus": "No Result",
-    "resultsURL": ""
-  },
-  {
-    "nameP": "CAR-FREE SUNDAYS AT AYALA AVE. TURNS 3",
-    "locationP": "Ayala, Makati",
-    "dateP": "September 6, 2026",
-    "organizer": "RUNRIO",
-    "listOfPhotogs": [
-      "Humble Runner"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/car-free-sundays-at-ayala-ave-turns-3-humblerunner"
-    ],
-    "resultsStatus": "No Result",
-    "resultsURL": ""
-  },
-  {
-    "nameP": "PUMA Clark City Half Marathon",
-    "locationP": "Clark, Pampanga",
-    "dateP": "August 23, 2026",
-    "organizer": "RUNRIO",
-    "listOfPhotogs": [
-      "CN Creatives"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-clark-cn"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/ezn6gw9z2udhb7dg",
-    "categoryColor": "#0039D6",
-    "categoryTextColor": "#FFFFFF",
-    "resultsCsv": "2026 PUMA Clark City Half Marathon.csv",
-    "personalizationStatus": "available",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ]
-  },
-  {
-    "nameP": "Colorfest ACER Electric AI Night Run",
-    "locationP": "Mall of Asia",
-    "dateP": "August 1, 2026",
-    "organizer": "HYVESPORTS",
-    "listOfPhotogs": [
-      "CN Creatives",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/colorfest-electric-night-run-cncreatives",
-      "https://findmyshots.com/events/colorfest-electric-night-run?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14"
-    ],
-    "resultsURL": "https://registration.hyvesport.com/results/colorfest-electric-night-run-2026#/"
-  },
-  {
-    "nameP": "PUMA Philippine Half Marathon",
-    "locationP": "SM City Iloilo",
-    "dateP": "July 12, 2026",
-    "organizer": "RUNRIO",
-    "resultsURL": "https://results.raceroster.com/v3/events/w6zm4s2x9wjp2hy4",
-    "categoryColor": "#E32678",
-    "categoryTextColor": "#FFFFFF",
-    "resultsCsv": "2026 PUMA Philippine Half Marathon.csv",
-    "personalizationStatus": "available",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ]
-  },
-  {
-    "nameP": "Singlife Cebu International Marathon",
-    "locationP": "SM Seaside City, Cebu",
-    "dateP": "July 12, 2026",
-    "organizer": "RUNRIO",
-    "listOfPhotogs": [
-      "Various Photographers"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/events/singlife-cebu-international-marathon-2026?organization=smoothfinishphotography"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/34qgaph327e3a6f5",
-    "categoryColor": "#29498E",
-    "categoryTextColor": "#F0F2FA",
-    "resultsCsv": "2026 Singlife Cebu International Marathon.csv",
-    "personalizationStatus": "available",
-    "finisherFields": [
-      "distance",
-      "chipTime",
-      "gunTime",
-      "overallRank",
-      "averagePace",
-      "genderPlace",
-      "ageGroupPlace",
-      "ageGroup"
-    ]
-  },
-  {
-    "nameP": "Galaxy Manila Marathon - Kit Claiming",
-    "locationP": "Mall of Asia",
-    "dateP": "June 9, 2026",
-    "listOfPhotogs": [
-      "RUNRIO"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/galaxymanilamarathon-cncreatives"
-    ]
-  },
-  {
-    "nameP": "BPI Best Life Run",
-    "locationP": "Ayala, Makati City",
-    "dateP": "June 7, 2026",
-    "listOfPhotogs": [
-      "Humble Runner",
-      "Genuine Sole",
-      "CN Creatives"
-    ],
-    "photogsURL": [
-      "https://findmyshots.com/s/bpibestliferun2026-humblerunner",
-      "http://findmyshots.com/events/bpi-bestliferun-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14",
-      "https://findmyshots.com/s/freephotosbpi"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/pgnru5c7sxx6mzd2/"
-  },
-  {
-    "nameP": "JCI Manila Colorfest Carnival Run",
-    "locationP": "Mall of Asia",
-    "dateP": "May 31, 2026",
-    "listOfPhotogs": [
-      "PH Running Overload",
-      "CN Creatives",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.phrunningoverload.com/galleries/jci-manila-colorfest-carnival-run",
-      "https://photos.cncreatives.com/galleries/jci-manila-colorfest-carnival-run",
-      "https://photos.genuinesole.com/galleries/jci-colorfest-2026"
-    ],
-    "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/"
-  },
-  {
-    "nameP": "The Music Run Manila",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "May 9, 2026",
-    "organizer": "HYVESPORTS",
-    "listOfPhotogs": [
-      "AR Sports PH",
-      "Humble Runner",
-      "CN Creatives",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.arsportsph.com/galleries/the-music-run-manila",
-      "https://photos.humblerunnerphoto.com/galleries/the-music-run-manila",
-      "https://photos.cncreatives.com/galleries/the-music-run-manila",
-      "https://photos.genuinesole.com/galleries/the-music-run-2026"
-    ],
-    "resultsStatus": "No Result"
-  },
-  {
-    "nameP": "ALL WOMEN’S RUN ASIA: SHINE HALF MARATHON",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "March 29, 2026",
-    "organizer": "HYVESPORTS",
-    "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
-  },
-  {
-    "nameP": "TCS CLARK ANIMO INTERNATIONAL MARATHON",
-    "locationP": "Clark, Pampanga",
-    "dateP": "March 8, 2026",
-    "resultsURL": "https://results.raceroster.com/v3/events/kayjfggdsfqhf7uv"
-  },
-  {
-    "nameP": "7-ELEVEN 711 RUN 2026",
-    "locationP": "Filinvest, Alabang",
-    "dateP": "February 1, 2026",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/7-eleven-run-2026",
-      "https://photos.genuinesole.com/galleries/7-eleven-run-series-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/711-run-2026",
-      "https://photos.arsportsph.com/galleries/7-eleven-run-2026"
-    ],
-    "resultsURL": "https://live.run711.com/results/run-7eleven-2026-manila"
   },
   {
     "nameP": "PUMA CLARK CITY HALF MARATHON",
@@ -3154,80 +3029,6 @@
     "resultsURL": "https://results.raceroster.com/v3/events/cb6shdt2zmjp3f6g"
   },
   {
-    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 3",
-    "locationP": "Mall of Asia",
-    "dateP": "July 13, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports ph"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/TrilogyRunAsia",
-      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg3",
-      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-3-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025TRALeg3",
-      "https://photos.arsportsph.com/galleries/2025TRALeg3"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
-  },
-  {
-    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 2",
-    "locationP": "Mall of Asia",
-    "dateP": "May 18, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports ph"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/TrilogyRunAsia",
-      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg2",
-      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-2-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025TRALeg2",
-      "https://photos.arsportsph.com/galleries/2025TRALeg2"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
-  },
-  {
-    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
-    "locationP": "Mall of Asia",
-    "dateP": "May 18, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/TrilogyRunAsia",
-      "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
-      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv"
-  },
-  {
-    "nameP": "FCC WOMEN’S RUN PH",
-    "locationP": "Mall of Asia",
-    "dateP": "March 9, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/womensrunph",
-      "https://photos.arsportsph.com/galleries/2025WRPHbyAR",
-      "https://photos.genuinesole.com/galleries/fcc-womens-run-2025-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx"
-  },
-  {
     "nameP": "MINIONS RUN PHilippines",
     "locationP": "Mall of Asia",
     "dateP": "November 30, 2025",
@@ -3280,6 +3081,25 @@
     "resultsURL": "https://mannypacquiaorun.com/results"
   },
   {
+    "nameP": "MX3 Run for Life",
+    "locationP": "Mall of Asia",
+    "dateP": "November 23, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://rsrjevents.myruntime.com/results/mx3-run-for-life-2025",
+    "resultsCsv": "2025 MX3 Run for Life.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#5C2F8A",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "REXONA 10 MILER - LEG 6",
     "locationP": "UP Diliman",
     "dateP": "November 23, 2025",
@@ -3302,325 +3122,23 @@
     "resultsURL": "https://results.raceroster.com/v3/events/4a5zp45a3xdk3y5e"
   },
   {
-    "nameP": "REXONA 10 MILER - LEG 5",
-    "locationP": "AYALA, MAKATI",
-    "dateP": "September 14, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/rexona10miler",
-      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg5ByHR",
-      "https://photos.genuinesole.com/galleries/rexona-10-miler-makati-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/RexonaLeg5ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt"
-  },
-  {
-    "nameP": "REXONA 10 MILER - LEG 4",
-    "locationP": "PARQAL, PARANAQUE",
-    "dateP": "August 3, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/rexona10miler",
-      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg4ByHR",
-      "https://photos.genuinesole.com/galleries/rexona-10-miler-paranaque-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/RexonaLeg4ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm"
-  },
-  {
-    "nameP": "REXONA 10 MILER - LEG 3",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "July 6, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/rexona10miler",
-      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg3ByHR",
-      "https://photos.genuinesole.com/galleries/rexona-10-miler-muntinlupa-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/RexonaLeg3ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn"
-  },
-  {
-    "nameP": "REXONA 10 MILER - LEG 2",
+    "nameP": "TAKBO PARA SA KALIKASAN - Air run",
     "locationP": "Mall of Asia",
-    "dateP": "May 4, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole"
+    "dateP": "November 16, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2025",
+    "resultsCsv": "2025 Takbo para sa Kalikasan - Air Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
     ],
-    "photogsURL": [
-      "https://www.facebook.com/rexona10miler",
-      "https://photos.humblerunnerphoto.com/galleries/Leg2RexonaByHR",
-      "https://photos.genuinesole.com/galleries/rexona-10-miler-pasay-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759"
-  },
-  {
-    "nameP": "REXONA 10 MILER - LEG 1",
-    "locationP": "QUIRINO GRANDSTAND, MANILA",
-    "dateP": "April 6, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/rexona10miler",
-      "https://photos.humblerunnerphoto.com/galleries/Leg1RexonaByHR",
-      "https://photos.genuinesole.com/galleries/rexona-10-miler-manila",
-      "https://photos.phrunningoverload.com/galleries/RexonaLeg1ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw"
-  },
-  {
-    "nameP": "DECATHLON 8TH ANNIVERSARY RUN",
-    "locationP": "Mall of Asia",
-    "dateP": "August 2, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/Decathlon8th"
-    ],
-    "resultsURL": ""
-  },
-  {
-    "nameP": "HOKA MIDNIGHT RUN ASIA",
-    "locationP": "Mall of Asia",
-    "dateP": "September 7, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload",
-      "AR Sports ph"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/hoka-midnight-run-asia",
-      "https://photos.humblerunnerphoto.com/galleries/hoka-midnight-run-asia",
-      "https://photos.genuinesole.com/galleries/hoka-midnight-run-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/hoka-midnight-run-asia",
-      "https://photos.arsportsph.com/galleries/hoka-midnight-run-asia"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4"
-  },
-  {
-    "nameP": "SUNNIES RUN",
-    "locationP": "AYALA, MAKATI",
-    "dateP": "August 31, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/share/p/1Fwv4KcAiR/",
-      "https://photos.humblerunnerphoto.com/galleries/sunnies-run",
-      "https://photos.genuinesole.com/galleries/sunnies-run-2025",
-      "https://photos.phrunningoverload.com/galleries/sunnies-run"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk"
-  },
-  {
-    "nameP": "XIAOMI POP RUN",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "August 30, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/XiaomiPhilippines",
-      "https://photos.humblerunnerphoto.com/galleries/2025Xiaomi",
-      "https://photos.genuinesole.com/galleries/xiaomi-pop-run-2025"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb"
-  },
-  {
-    "nameP": "Great UP RUN",
-    "locationP": "UP DILIMAN",
-    "dateP": "August 24, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/thegreatuprun/",
-      "https://photos.humblerunnerphoto.com/galleries/2025GreatUPRun2",
-      "https://photos.genuinesole.com/galleries/the-great-up-run-2-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025GreatUPRun2"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp"
-  },
-  {
-    "nameP": "Great UP RUN",
-    "locationP": "UP DILIMAN",
-    "dateP": "March 30, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/thegreatuprun/",
-      "https://photos.arsportsph.com/galleries/GreatUPRunByAR",
-      "https://photos.genuinesole.com/galleries/the-great-up-run-2025-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s"
-  },
-  {
-    "nameP": "GCASH ECO RUN",
-    "locationP": "AYALA, MAKATI",
-    "dateP": "March 23, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.humblerunnerphoto.com/galleries/gcash-eco-run",
-      "https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
-  },
-  {
-    "nameP": "GALAXY MANILA MARATHON",
-    "locationP": "Mall of Asia",
-    "dateP": "August 10, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload",
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/2025ManilaMarathon",
-      "https://photos.humblerunnerphoto.com/galleries/2025ManilaMarathonHR",
-      "https://photos.genuinesole.com/galleries/galaxy-manila-marathon-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025ManilaMarathonPRO",
-      "https://photos.arsportsph.com/galleries/2025ManilaMarathonAR"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4",
-    "routeGpx": {
-      "5KM": "2025 Galaxy Manila Marathon 5KM.gpx",
-      "10KM": "2025 Galaxy Manila Marathon 10KM.gpx",
-      "21KM": "2025 Galaxy Manila Marathon 21KM.gpx"
-    }
-  },
-  {
-    "nameP": "RUNRIO PRIDE RUN",
-    "locationP": "Mall of Asia",
-    "dateP": "June 29, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runriopriderun",
-      "https://photos.humblerunnerphoto.com/galleries/2025PrideRun",
-      "https://photos.genuinesole.com/galleries/pride-run-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/PrideRun2025"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5"
-  },
-  {
-    "nameP": "Southstar Drug X Maxicare Run for Wellness",
-    "locationP": "UP DILIMAN",
-    "dateP": "June 22, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.humblerunnerphoto.com/galleries/SSDxMaxicare2025",
-      "https://photos.genuinesole.com/galleries/southstar-drug-and-maxicare-run-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025RunForWellness"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf"
-  },
-  {
-    "nameP": "EastWest Dream Run",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "June 15, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "AR Sports PH"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.humblerunnerphoto.com/galleries/EastwestRun2025",
-      "https://photos.genuinesole.com/galleries/eastwest-bank-dream-run-2025-by-gsp",
-      "https://photos.arsportsph.com/galleries/2025EastwestRun"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez"
-  },
-  {
-    "nameP": "BPI #BestLifeRun Corporate Race",
-    "locationP": "AYALA, MAKATI",
-    "dateP": "June 8, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.humblerunnerphoto.com/galleries/2025BPI",
-      "https://photos.genuinesole.com/galleries/bpi-best-life-run-2025",
-      "https://photos.phrunningoverload.com/galleries/2025BPIBLR"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/uw5b349c57spzyvh"
-  },
-  {
-    "nameP": "LAZADA RUN",
-    "locationP": "MALL OF ASIA",
-    "dateP": "June 1, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "AR Sports PH",
-      "PH Running Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.humblerunnerphoto.com/galleries/LazadaRun2025",
-      "https://photos.genuinesole.com/galleries/lazada-run-ph-2025-by-gsp",
-      "https://photos.arsportsph.com/galleries/2025LazadaRun",
-      "https://photos.phrunningoverload.com/galleries/2025LazadaRun"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7"
+    "personalizationStatus": "available",
+    "categoryColor": "#4D008C",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Run Ortigas",
@@ -3651,6 +3169,25 @@
       "https://findmyshots.com/events/3920d12f-22a8-4a73-b8b4-d18f1151aaee?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
     "resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s"
+  },
+  {
+    "nameP": "IRUNPH - LEG 2",
+    "locationP": "UP DILIMAN",
+    "dateP": "November 9, 2025",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph2025-leg-2",
+    "resultsCsv": "2025 IRUNPH - Leg 2.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#19232C",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "HUAWEI Active Rings Run",
@@ -3778,84 +3315,6 @@
     "resultsURL": "https://results.raceroster.com/v3/events/rmf7339xj32vasj4"
   },
   {
-    "nameP": "MILO NATIONAL MARATHON",
-    "locationP": "Mall of Asia",
-    "dateP": "March 2, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.arsportsph.com/galleries/2025MILOByAR",
-      "https://photos.genuinesole.com/galleries/national-milo-marathon-2025-mnl-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/2025MILObyPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact"
-  },
-  {
-    "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "February 15, 2026",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/TBR2026",
-      "https://photos.arsportsph.com/galleries/tbr-inlife-dream-marathon-2026",
-      "https://photos.genuinesole.com/galleries/tbr-inlife-dream-marathon-2026"
-    ],
-    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
-  },
-  {
-    "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "February 16, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/2025TBR",
-      "https://photos.arsportsph.com/galleries/tbr-dream-marathon",
-      "https://photos.genuinesole.com/galleries/tbr-2025-by-gsp"
-    ],
-    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
-  },
-  {
-    "nameP": "THE BULL RUNNER TBR GARMIN DREAM MARATHON",
-    "locationP": "FILINVEST, ALABANG",
-    "dateP": "February 18, 2024",
-    "listOfPhotogs": [
-      "CN CreativeS"
-    ],
-    "photogsURL": [
-      "https://photos.cncreatives.com/galleries/2024TBR"
-    ],
-    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
-  },
-  {
-    "nameP": "Pokemon RUN",
-    "locationP": "Mall of Asia",
-    "dateP": "February 9, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "AR Sports PH",
-      "Genuine Sole"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/runrioinc",
-      "https://photos.arsportsph.com/galleries/2025PokemonRun",
-      "https://photos.genuinesole.com/galleries/pokemon-run-by-gsp"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k"
-  },
-  {
     "nameP": "CHOW FUN RUN",
     "locationP": "Mall of Asia",
     "dateP": "October 11, 2025",
@@ -3900,6 +3359,535 @@
     "resultsURL": "https://results.raceroster.com/v3/events/7ts3gv6dpmqptpqc"
   },
   {
+    "nameP": "REXONA 10 MILER - LEG 5",
+    "locationP": "AYALA, MAKATI",
+    "dateP": "September 14, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg5ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-makati-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg5ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt"
+  },
+  {
+    "nameP": "HOKA MIDNIGHT RUN ASIA",
+    "locationP": "Mall of Asia",
+    "dateP": "September 7, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/hoka-midnight-run-asia",
+      "https://photos.humblerunnerphoto.com/galleries/hoka-midnight-run-asia",
+      "https://photos.genuinesole.com/galleries/hoka-midnight-run-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/hoka-midnight-run-asia",
+      "https://photos.arsportsph.com/galleries/hoka-midnight-run-asia"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4"
+  },
+  {
+    "nameP": "SUNNIES RUN",
+    "locationP": "AYALA, MAKATI",
+    "dateP": "August 31, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/share/p/1Fwv4KcAiR/",
+      "https://photos.humblerunnerphoto.com/galleries/sunnies-run",
+      "https://photos.genuinesole.com/galleries/sunnies-run-2025",
+      "https://photos.phrunningoverload.com/galleries/sunnies-run"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk"
+  },
+  {
+    "nameP": "XIAOMI POP RUN",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "August 30, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/XiaomiPhilippines",
+      "https://photos.humblerunnerphoto.com/galleries/2025Xiaomi",
+      "https://photos.genuinesole.com/galleries/xiaomi-pop-run-2025"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb"
+  },
+  {
+    "nameP": "Great UP RUN",
+    "locationP": "UP DILIMAN",
+    "dateP": "August 24, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun/",
+      "https://photos.humblerunnerphoto.com/galleries/2025GreatUPRun2",
+      "https://photos.genuinesole.com/galleries/the-great-up-run-2-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025GreatUPRun2"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp"
+  },
+  {
+    "nameP": "GALAXY MANILA MARATHON",
+    "locationP": "Mall of Asia",
+    "dateP": "August 10, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2025ManilaMarathon",
+      "https://photos.humblerunnerphoto.com/galleries/2025ManilaMarathonHR",
+      "https://photos.genuinesole.com/galleries/galaxy-manila-marathon-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025ManilaMarathonPRO",
+      "https://photos.arsportsph.com/galleries/2025ManilaMarathonAR"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/v2fzjfn2j9e2jmx4",
+    "routeGpx": {
+      "5KM": "2025 Galaxy Manila Marathon 5KM.gpx",
+      "10KM": "2025 Galaxy Manila Marathon 10KM.gpx",
+      "21KM": "2025 Galaxy Manila Marathon 21KM.gpx"
+    }
+  },
+  {
+    "nameP": "REXONA 10 MILER - LEG 4",
+    "locationP": "PARQAL, PARANAQUE",
+    "dateP": "August 3, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg4ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-paranaque-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg4ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm"
+  },
+  {
+    "nameP": "DECATHLON 8TH ANNIVERSARY RUN",
+    "locationP": "Mall of Asia",
+    "dateP": "August 2, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/Decathlon8th"
+    ],
+    "resultsURL": ""
+  },
+  {
+    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 3",
+    "locationP": "Mall of Asia",
+    "dateP": "July 13, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg3",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-3-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025TRALeg3",
+      "https://photos.arsportsph.com/galleries/2025TRALeg3"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
+  },
+  {
+    "nameP": "REXONA 10 MILER - LEG 3",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "July 6, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/RexonaLeg3ByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-muntinlupa-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg3ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn"
+  },
+  {
+    "nameP": "RUNRIO PRIDE RUN",
+    "locationP": "Mall of Asia",
+    "dateP": "June 29, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runriopriderun",
+      "https://photos.humblerunnerphoto.com/galleries/2025PrideRun",
+      "https://photos.genuinesole.com/galleries/pride-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/PrideRun2025"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5"
+  },
+  {
+    "nameP": "Southstar Drug X Maxicare Run for Wellness",
+    "locationP": "UP DILIMAN",
+    "dateP": "June 22, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/SSDxMaxicare2025",
+      "https://photos.genuinesole.com/galleries/southstar-drug-and-maxicare-run-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025RunForWellness"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf"
+  },
+  {
+    "nameP": "EastWest Dream Run",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "June 15, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "AR Sports PH"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/EastwestRun2025",
+      "https://photos.genuinesole.com/galleries/eastwest-bank-dream-run-2025-by-gsp",
+      "https://photos.arsportsph.com/galleries/2025EastwestRun"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez"
+  },
+  {
+    "nameP": "BPI #BestLifeRun Corporate Race",
+    "locationP": "AYALA, MAKATI",
+    "dateP": "June 8, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/2025BPI",
+      "https://photos.genuinesole.com/galleries/bpi-best-life-run-2025",
+      "https://photos.phrunningoverload.com/galleries/2025BPIBLR"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/uw5b349c57spzyvh"
+  },
+  {
+    "nameP": "LAZADA RUN",
+    "locationP": "MALL OF ASIA",
+    "dateP": "June 1, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "AR Sports PH",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/LazadaRun2025",
+      "https://photos.genuinesole.com/galleries/lazada-run-ph-2025-by-gsp",
+      "https://photos.arsportsph.com/galleries/2025LazadaRun",
+      "https://photos.phrunningoverload.com/galleries/2025LazadaRun"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7"
+  },
+  {
+    "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "May 25, 2025",
+    "listOfPhotogs": [
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pinoy-fitness-21k-challenge-2025-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025PF21K",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-21k-challenge-2025",
+    "resultsCsv": "2025 Pinoy Fitness 21K Sunset Challenge.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#234D80",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 2",
+    "locationP": "Mall of Asia",
+    "dateP": "May 18, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload",
+      "AR Sports ph"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/2025TRALeg2",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-2-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025TRALeg2",
+      "https://photos.arsportsph.com/galleries/2025TRALeg2"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
+  },
+  {
+    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
+    "locationP": "Mall of Asia",
+    "dateP": "May 18, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv"
+  },
+  {
+    "nameP": "REXONA 10 MILER - LEG 2",
+    "locationP": "Mall of Asia",
+    "dateP": "May 4, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/Leg2RexonaByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-pasay-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759"
+  },
+  {
+    "nameP": "GALAXY EARTH DAY RUN",
+    "locationP": "Mall of Asia",
+    "dateP": "April 27, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioedr",
+      "https://photos.humblerunnerphoto.com/galleries/2025EDRByHR",
+      "https://photos.genuinesole.com/galleries/earth-day-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/usmxpfqngmxvsn29",
+    "resultsCsv": "2025 Galaxy Earth Day Run.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FEC006",
+    "categoryTextColor": "#000000"
+  },
+  {
+    "nameP": "REXONA 10 MILER - LEG 1",
+    "locationP": "QUIRINO GRANDSTAND, MANILA",
+    "dateP": "April 6, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH Running Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/rexona10miler",
+      "https://photos.humblerunnerphoto.com/galleries/Leg1RexonaByHR",
+      "https://photos.genuinesole.com/galleries/rexona-10-miler-manila",
+      "https://photos.phrunningoverload.com/galleries/RexonaLeg1ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw"
+  },
+  {
+    "nameP": "Great UP RUN",
+    "locationP": "UP DILIMAN",
+    "dateP": "March 30, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/thegreatuprun/",
+      "https://photos.arsportsph.com/galleries/GreatUPRunByAR",
+      "https://photos.genuinesole.com/galleries/the-great-up-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s"
+  },
+  {
+    "nameP": "GCASH ECO RUN",
+    "locationP": "AYALA, MAKATI",
+    "dateP": "March 23, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.humblerunnerphoto.com/galleries/gcash-eco-run",
+      "https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
+  },
+  {
+    "nameP": "FCC WOMEN’S RUN PH",
+    "locationP": "Mall of Asia",
+    "dateP": "March 9, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/womensrunph",
+      "https://photos.arsportsph.com/galleries/2025WRPHbyAR",
+      "https://photos.genuinesole.com/galleries/fcc-womens-run-2025-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx"
+  },
+  {
+    "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
+    "locationP": "Vermosa, Imus, Cavite",
+    "dateP": "March 8, 2025",
+    "listOfPhotogs": [
+      "Genuine Sole",
+      "CN Creatives",
+      "Pinoy Fitness"
+    ],
+    "photogsURL": [
+      "https://photos.genuinesole.com/galleries/pf-sub-1-10k-challenge-by-gsp",
+      "https://photos.cncreatives.com/galleries/2025pfsub1",
+      "https://photos.pinoyfitness.com/pages/events"
+    ],
+    "resultsURL": "https://pinoyfitness.myruntime.com/results/pf-sub1-10k-challenge-2025",
+    "resultsCsv": "2025 Pinoy Fitness SUB1 10K Challenge.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#EC202B",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
+    "nameP": "MILO NATIONAL MARATHON",
+    "locationP": "Mall of Asia",
+    "dateP": "March 2, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.arsportsph.com/galleries/2025MILOByAR",
+      "https://photos.genuinesole.com/galleries/national-milo-marathon-2025-mnl-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/2025MILObyPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact"
+  },
+  {
+    "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "February 16, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2025TBR",
+      "https://photos.arsportsph.com/galleries/tbr-dream-marathon",
+      "https://photos.genuinesole.com/galleries/tbr-2025-by-gsp"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+  },
+  {
+    "nameP": "Pokemon RUN",
+    "locationP": "Mall of Asia",
+    "dateP": "February 9, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "AR Sports PH",
+      "Genuine Sole"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/runrioinc",
+      "https://photos.arsportsph.com/galleries/2025PokemonRun",
+      "https://photos.genuinesole.com/galleries/pokemon-run-by-gsp"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k"
+  },
+  {
     "nameP": "7-ELEVEN 711 RUN",
     "locationP": "FILINVEST, ALABANG",
     "dateP": "February 2, 2025",
@@ -3914,5 +3902,17 @@
       "https://photos.arsportsph.com/galleries/2025Run711byAR"
     ],
     "resultsURL": "https://run711.com/results"
+  },
+  {
+    "nameP": "THE BULL RUNNER TBR GARMIN DREAM MARATHON",
+    "locationP": "FILINVEST, ALABANG",
+    "dateP": "February 18, 2024",
+    "listOfPhotogs": [
+      "CN CreativeS"
+    ],
+    "photogsURL": [
+      "https://photos.cncreatives.com/galleries/2024TBR"
+    ],
+    "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
   }
 ]
