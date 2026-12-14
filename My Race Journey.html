@@ -268,8 +268,96 @@ function renderJourneySplits(splits){
    }).join('')+'</tbody></table>'+
    '</div>';
 }
-function renderRaceCard(r,removed=false){return `<article class="card"><div class="row"><b>${esc(r.race)}</b>${removed?`<button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button>`:`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small>${esc(r.day)} · ${esc(r.location)} · ${esc(r.org)}</small><div class="grid">${metric('Distance',r.dist)}${metric(r.chip?'Chip time':'Gun time',r.chip||r.gun)}</div><details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary><div class="grid">${[['Gun time',r.gun],['Overall pace',r.pace],['Overall place',r.overall],['Gender place',r.gender],['Age group',r.agePlace?r.age:''],['Age group place',r.agePlace]].filter(x=>x[1]&&x[1]!=='—').map(x=>metric(...x)).join('')}</div>${renderJourneySplits(r.splits)}</details></article>`}
-function render(){$('switch').hidden=true;let rs=active(),s=stats(rs),lifetime=tab==='overview'&&$('year').value!=='all'?stats(selected(),'all'):s;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='overview')$('view').innerHTML=`<section><h2>Official Race Statistics</h2><div class="grid">${metric('Total distance',fmt(s.km)+' KM')}${metric('Official races',s.count)}${s.timed?durationMetric(s.total):metric('Total race time','—')}${metric('Overall race pace',s.avg)}${metric('Longest race',fmt(s.longest)+' KM')}</div></section><section><h3>ACHIEVEMENTS</h3>${achievementGroups(s,lifetime).map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.lifetime?lifetime:s)).join('')}</div></div>`).join('')||'Your journey is just beginning.'}</section><section><h3>Official Personal Bests</h3>${Object.entries(s.pb).sort((a,b)=>Number(b[0])-Number(a[0])).map(([k,r])=>`<div class="pb"><span class="distance">${k}K</span><div><b>${esc(r.chip)}</b><small>${esc(r.race)}</small></div></div>`).join('')||'No chip times available.'}</section><section><h3>Races by Organizer</h3>${Object.entries(s.org).sort((a,b)=>a[0]==='OTHERS'?1:b[0]==='OTHERS'?-1:b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section><section><h3>Monthly Official Race Distance</h3><div class="bars">${s.months.map((v,i)=>`<div class="bar" title="${fmt(v)} KM"><i style="height:${v/Math.max(1,...s.months)*100}px"></i>${'JFMAMJJASOND'[i]}</div>`).join('')}</div></section>`;else $('view').innerHTML=`<section class="race-filters"><div class="filter-top"><b>My Races</b></div><div class="filter-controls"><label for="orgFilter">Organizer</label><select id="orgFilter"><option>All</option>${Object.keys(s.org).sort((a,b)=>a==='OTHERS'?1:b==='OTHERS'?-1:a.localeCompare(b)).map(o=>`<option ${o===organizer?'selected':''}>${esc(o)}</option>`).join('')}</select></div><button disabled class="manual"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Add Race Manually · Coming Soon</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}</section>${rs.filter(r=>organizer==='All'||r.org===organizer).map(r=>renderRaceCard(r)).join('')}`;if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY OFFICIAL RACE RECAP');return}$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;if($('orgFilter'))$('orgFilter').onchange=e=>{organizer=e.target.value;render()};document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let d=$('removeDialog');d.returnValue='cancel';d.onclose=()=>{if(d.returnValue==='remove'){let p=prefs();const race=selected(true).find(r=>r.id===b.dataset.remove);p.removed=[...new Set([...p.removed,...(race?.aliases||[b.dataset.remove])])];write(profileKey(),p);render()}};d.showModal()})}$('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;render()}};$('year').onchange=()=>{organizer='All';render()};$('refresh').onclick=()=>search(true);function restorePanel(){const removedIds=new Set(prefs().removed);const removed=selected(true).filter(r=>r.aliases.some(id=>removedIds.has(id)));$('view').innerHTML=`<div class="journey-removed" role="region" aria-labelledby="removedRacesTitle"><h2 id="removedRacesTitle">Manage Removed Races</h2>${removed.map(r=>renderRaceCard(r,true)).join('')||'<p class="card journey-removed-empty">No removed races.</p>'}</div>`;$('switch').hidden=false;$('switch').onclick=render;document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{let p=prefs();let target=selected(true).find(r=>r.id===b.dataset.restore);p.removed=p.removed.filter(x=>!(target?.aliases||[b.dataset.restore]).includes(x));write(profileKey(),p);render()})};$('changeRunner').onclick=()=>{const d=$('changeRunnerDialog');d.returnValue='cancel';d.showModal()};$('changeRunnerDialog').onclose=()=>{if($('changeRunnerDialog').returnValue!=='continue')return;write('journey-confirmed-profile',null);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('matches').hidden=true;if($('recap').open)$('recap').close();$('status').classList.remove('search-error');$('status').textContent='';showIdentity(true);$('identityToggleRow').hidden=true;$('name').value='';$('email').value='';photo=null;previewPhoto=null;$('photo').value='';document.querySelectorAll('.clear-field').forEach(b=>b.hidden=true);tab='overview';organizer='All';$('name').focus();window.scrollTo(0,0)};let opts=['Official statistics','Personal bests','Races by organizer','Monthly chart','Achievements'];$('recapOptions').innerHTML=opts.map((o,i)=>`<label class="check"><input type="checkbox" checked data-opt="${i+1}">${o}</label>`).join('');const isIOSRecap=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let recapPlacement={x:.5,y:1,scale:.65},badgePlacement={x:1,y:0,scale:.9},recapBounds=null,badgeBounds=null,photoBounds=null,photoPlacement={x:.5,y:.5,scale:1},selectedGroup='badges',photoHandleOffset={x:0,y:0},defaultStatsPending=true;let recapGestureMoving=false,recapFrame=0,previewPhoto=null,gestureStats=null,badgeFrame=0;const recapCreditText='Powered by PixHero',recapCreditX=24,recapCreditY=70,recapMargin=12;
+
+let journeyPhotoCatalog=null,journeyPhotoCatalogRequest=null;
+function getJourneyPhotoCatalog(){
+ if(journeyPhotoCatalogRequest)return journeyPhotoCatalogRequest;
+ journeyPhotoCatalogRequest=fetchText('photogs.json').then(value=>{
+  const data=JSON.parse(value), byDate=new Map();
+  if(!Array.isArray(data))throw Error('Invalid photo catalog');
+  for(const p of data){const day=date(p.dateP||'');if(!day)continue;if(!byDate.has(day))byDate.set(day,[]);byDate.get(day).push(p);}
+  journeyPhotoCatalog=byDate;return byDate;
+ }).catch(()=>{journeyPhotoCatalogRequest=null;return null});
+ return journeyPhotoCatalogRequest;
+}
+const journeyRaceKey=value=>norm(value).replace(/\b20\d{2}\b/g,' ').replace(/\s+/g,' ').trim();
+function journeyRaceConfig(r){
+ const candidates=journeyPhotoCatalog?.get(r.day)||[];
+ const officialId=value=>{try{const u=new URL(value);const m=u.hostname==='results.raceroster.com'&&u.pathname.match(/^\/v3\/events\/([^/]+)/i);return m?m[1].toLowerCase():'';}catch{return '';}};
+ const id=officialId(r.source), matchesId=id?candidates.filter(p=>officialId(p.resultsURL)===id):[];
+ if(matchesId.length===1)return matchesId[0];
+ const key=journeyRaceKey(r.race), hits=candidates.filter(p=>key&&journeyRaceKey(p.nameP)===key);
+ if(hits.length===1)return hits[0];
+ const location=norm(r.location), exact=hits.filter(p=>location&&norm(p.locationP)===location);
+ return exact.length===1?exact[0]:null;
+}
+function journeyAlbum(p,bib){
+ if(String(p.photoStatus||'').trim().toLowerCase()==='in-progress')return '';
+ const allowed=['OFFICIAL PHOTOGRAPHERS','HUMBLE RUNNER','CN CREATIVES'];
+ for(const label of allowed){
+  for(let i=0;i<(p.listOfPhotogs||[]).length;i++){
+   if(norm(p.listOfPhotogs[i])!==label||!p.photogsURL?.[i])continue;
+   try{
+    let u=new URL(p.photogsURL[i]);
+    if(u.protocol!=='https:'||u.username||u.password)continue;
+    if(u.href==='https://findmyshots.com/s/2026-garmin-run-marathon-series-philippines-humble')u=new URL('https://findmyshots.com/events/2026-garmin-run-marathon-series-philippines?photographerId=3201b560-f10a-4aaf-8366-b76545267581');
+    if(u.hostname==='findmyshots.com'&&/^\/events\/[^/]+\/?$/.test(u.pathname)){
+     if(!u.searchParams.get('photographerId')&&!u.searchParams.get('organization')&&!u.searchParams.get('organizationHandle'))continue;
+     if(bib){u.searchParams.set('raceBib',bib);u.searchParams.set('searchQueryType','EXACT');}
+    }
+    return u.href;
+   }catch{}
+  }
+ }
+ return '';
+}
+const journeyActionIcons={
+ photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m3 16 5-4 4 3 4-5 5 6"/>',
+ personalize:'<path d="M16 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8"/><path d="M18 2v6m-3-3h6"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m3 17 5-5 4 4 4-4 5 5"/>',
+ certificate:'<path d="M8 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4M6 7h12M6 10h4"/><circle cx="12" cy="15" r="4"/><path d="m9 18-1 4 4-2 4 2-1-4"/>'
+};
+function journeyActions(r){
+ const p=journeyRaceConfig(r);if(!p)return '';
+ const status=String(p.personalizationStatus||'').trim().toLowerCase(), csv=String(p.resultsCsv||'').trim();
+ const actions=[], album=journeyAlbum(p,String(r.bib||'').trim());
+ const route=kind=>'/racesmbl#'+new URLSearchParams({journeyAction:kind,race:String(p.nameP),day:String(r.day)});
+ if(album)actions.push(['photos','VIEW MY PHOTOS',album]);
+ if(csv&&status!=='in-progress'&&String(p.personalizationMode||'').toLowerCase()!=='fun-run')actions.push(['personalize','PERSONALIZE MY PHOTO',route('personalize')]);
+ const validAsset=value=>typeof value==='string'&&/^[^/\\:?#]+\.json$/i.test(value.trim());
+ const assets=p.certificate, km=r.km?String(r.km)+'KM':'';
+ const cert=validAsset(assets)||(assets&&typeof assets==='object'&&km&&validAsset(assets[km]));
+ if(csv&&status!=='in-progress'&&cert&&(String(p.resultsURL||'').trim()||p.certificateWithoutResultsLink===true))actions.push(['certificate','DIGITAL CERTIFICATE',route('certificate')]);
+ return actions.map(([kind,label,url])=>'<a class="journey-action journey-action-'+kind+'" href="'+esc(url)+'"'+(kind==='photos'?' target="_blank" rel="noopener noreferrer"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+journeyActionIcons[kind]+'</svg>'+label+'</a>').join('');
+}
+let journeyActionRows=new Map();
+$('view').addEventListener('click',e=>{
+ const link=e.target.closest?.('.journey-action-personalize,.journey-action-certificate');
+ if(!link)return;
+ const row=journeyActionRows.get(link.closest('[data-journey-actions]')?.dataset.journeyActions);
+ if(!row||!profile.email)return;
+ try{
+  const key=new URL(link.href).hash;
+  sessionStorage.setItem('pixhero.journey.action',JSON.stringify({key,expires:Date.now()+120000,name:row.name,email:profile.email,bib:row.bib,distance:row.dist,chip:row.chip,gun:row.gun}));
+ }catch{}
+});
+function hydrateJourneyActions(rs){
+ journeyActionRows=new Map(rs.map(r=>[r.id,r]));
+ if(journeyPhotoCatalog)return;
+ const slots=[...$('view').querySelectorAll('[data-journey-actions]')];
+ if(!slots.length)return;
+ const current=new Map(rs.map(r=>[r.id,r]));
+ void getJourneyPhotoCatalog().then(catalog=>{
+  if(!catalog)return;
+  for(const slot of slots){
+   const row=current.get(slot.dataset.journeyActions);
+   if(!slot.isConnected||!row)continue;
+   slot.innerHTML=journeyActions(row);slot.hidden=!slot.childElementCount;
+  }
+ });
+}
+
+function renderRaceCard(r,removed=false){return `<article class="card"><div class="row"><b>${esc(r.race)}</b>${removed?`<button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button>`:`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small>${esc(r.day)} · ${esc(r.location)} · ${esc(r.org)}</small><div class="grid">${metric('Distance',r.dist)}${metric(r.chip?'Chip time':'Gun time',r.chip||r.gun)}</div><details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary><div class="grid">${[['Gun time',r.gun],['Overall pace',r.pace],['Overall place',r.overall],['Gender place',r.gender],['Age group',r.agePlace?r.age:''],['Age group place',r.agePlace]].filter(x=>x[1]&&x[1]!=='—').map(x=>metric(...x)).join('')}</div>${renderJourneySplits(r.splits)}</details>${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
+function render(){$('switch').hidden=true;let rs=active(),s=stats(rs),lifetime=tab==='overview'&&$('year').value!=='all'?stats(selected(),'all'):s;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='overview')$('view').innerHTML=`<section><h2>Official Race Statistics</h2><div class="grid">${metric('Total distance',fmt(s.km)+' KM')}${metric('Official races',s.count)}${s.timed?durationMetric(s.total):metric('Total race time','—')}${metric('Overall race pace',s.avg)}${metric('Longest race',fmt(s.longest)+' KM')}</div></section><section><h3>ACHIEVEMENTS</h3>${achievementGroups(s,lifetime).map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.lifetime?lifetime:s)).join('')}</div></div>`).join('')||'Your journey is just beginning.'}</section><section><h3>Official Personal Bests</h3>${Object.entries(s.pb).sort((a,b)=>Number(b[0])-Number(a[0])).map(([k,r])=>`<div class="pb"><span class="distance">${k}K</span><div><b>${esc(r.chip)}</b><small>${esc(r.race)}</small></div></div>`).join('')||'No chip times available.'}</section><section><h3>Races by Organizer</h3>${Object.entries(s.org).sort((a,b)=>a[0]==='OTHERS'?1:b[0]==='OTHERS'?-1:b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section><section><h3>Monthly Official Race Distance</h3><div class="bars">${s.months.map((v,i)=>`<div class="bar" title="${fmt(v)} KM"><i style="height:${v/Math.max(1,...s.months)*100}px"></i>${'JFMAMJJASOND'[i]}</div>`).join('')}</div></section>`;else $('view').innerHTML=`<section class="race-filters"><div class="filter-top"><b>My Races</b></div><div class="filter-controls"><label for="orgFilter">Organizer</label><select id="orgFilter"><option>All</option>${Object.keys(s.org).sort((a,b)=>a==='OTHERS'?1:b==='OTHERS'?-1:a.localeCompare(b)).map(o=>`<option ${o===organizer?'selected':''}>${esc(o)}</option>`).join('')}</select></div><button disabled class="manual"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Add Race Manually · Coming Soon</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}</section>${rs.filter(r=>organizer==='All'||r.org===organizer).map(r=>renderRaceCard(r)).join('')}`;if(tab==='races')hydrateJourneyActions(rs);if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY OFFICIAL RACE RECAP');return}$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;if($('orgFilter'))$('orgFilter').onchange=e=>{organizer=e.target.value;render()};document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let d=$('removeDialog');d.returnValue='cancel';d.onclose=()=>{if(d.returnValue==='remove'){let p=prefs();const race=selected(true).find(r=>r.id===b.dataset.remove);p.removed=[...new Set([...p.removed,...(race?.aliases||[b.dataset.remove])])];write(profileKey(),p);render()}};d.showModal()})}$('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;render()}};$('year').onchange=()=>{organizer='All';render()};$('refresh').onclick=()=>search(true);function restorePanel(){const removedIds=new Set(prefs().removed);const removed=selected(true).filter(r=>r.aliases.some(id=>removedIds.has(id)));$('view').innerHTML=`<div class="journey-removed" role="region" aria-labelledby="removedRacesTitle"><h2 id="removedRacesTitle">Manage Removed Races</h2>${removed.map(r=>renderRaceCard(r,true)).join('')||'<p class="card journey-removed-empty">No removed races.</p>'}</div>`;$('switch').hidden=false;$('switch').onclick=render;document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{let p=prefs();let target=selected(true).find(r=>r.id===b.dataset.restore);p.removed=p.removed.filter(x=>!(target?.aliases||[b.dataset.restore]).includes(x));write(profileKey(),p);render()})};$('changeRunner').onclick=()=>{const d=$('changeRunnerDialog');d.returnValue='cancel';d.showModal()};$('changeRunnerDialog').onclose=()=>{if($('changeRunnerDialog').returnValue!=='continue')return;write('journey-confirmed-profile',null);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('matches').hidden=true;if($('recap').open)$('recap').close();$('status').classList.remove('search-error');$('status').textContent='';showIdentity(true);$('identityToggleRow').hidden=true;$('name').value='';$('email').value='';photo=null;previewPhoto=null;$('photo').value='';document.querySelectorAll('.clear-field').forEach(b=>b.hidden=true);tab='overview';organizer='All';$('name').focus();window.scrollTo(0,0)};let opts=['Official statistics','Personal bests','Races by organizer','Monthly chart','Achievements'];$('recapOptions').innerHTML=opts.map((o,i)=>`<label class="check"><input type="checkbox" checked data-opt="${i+1}">${o}</label>`).join('');const isIOSRecap=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let recapPlacement={x:.5,y:1,scale:.65},badgePlacement={x:1,y:0,scale:.9},recapBounds=null,badgeBounds=null,photoBounds=null,photoPlacement={x:.5,y:.5,scale:1},selectedGroup='badges',photoHandleOffset={x:0,y:0},defaultStatsPending=true;let recapGestureMoving=false,recapFrame=0,previewPhoto=null,gestureStats=null,badgeFrame=0;const recapCreditText='Powered by PixHero',recapCreditX=24,recapCreditY=70,recapMargin=12;
 let recapCreditBounds=null;
 function measureRecapCredit(ctx){
  ctx.save();ctx.font='400 21px Poppins, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
@@ -387,4 +475,13 @@ resumeJourney();window.addEventListener('pageshow',e=>{if(e.persisted&&read('jou
  nav.addEventListener('contextmenu',e=>e.preventDefault());handle.addEventListener('dblclick',reset);handle.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();reset()}else if(['ArrowUp','ArrowDown','End'].includes(e.key)){e.preventDefault();apply(e.key==='End'?maxClearance():applied+(e.key==='ArrowUp'?10:-10));save()}});
  const measure=()=>{const height=nav.getBoundingClientRect().height;if(height>0)root.style.setProperty('--journey-nav-height',height+'px');if(!drag)apply(preferred)};measure();window.addEventListener('resize',measure);if('ResizeObserver'in window){const observer=new ResizeObserver(measure);observer.observe(nav);if(header)observer.observe(header)}if('MutationObserver'in window)new MutationObserver(measure).observe(dashboard,{attributes:true,attributeFilter:['hidden']});
 })();
-</script></body></html>
+</script><style id="journey-race-actions">
+.journey-race-actions{display:grid;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid #343740}
+.journey-race-actions[hidden]{display:none!important}
+.journey-race-actions .journey-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 12px;border-radius:999px;font:700 12px/1.3 Poppins,sans-serif;text-align:center;text-decoration:none;color:#fff}
+.journey-action svg{width:17px;height:17px;flex:none}
+.journey-action-photos{background:#0b67cd}
+.journey-action-personalize{background:#7a38df}
+.journey-race-actions .journey-action-certificate{background:#d4a72a;color:#151515}
+.journey-action:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style></body></html>
