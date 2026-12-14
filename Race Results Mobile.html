@@ -3372,6 +3372,9 @@ function renderRaces() {
   }
 
   // Render photos - show all data without filtering
+  const journeyEmbedded=window.parent!==window && new URLSearchParams(location.search).get('journeyEditor')==='1';
+  const reportJourneyEditor=type=>{if(journeyEmbedded)window.parent.postMessage({type},location.origin);};
+  if(journeyEmbedded)document.documentElement.classList.add('pixhero-journey-embedded');
   let pendingJourneyAction = (() => {
     if (!APP_FEATURES_ENABLED) return null;
     const params = new URLSearchParams(location.hash.slice(1));
@@ -3402,6 +3405,7 @@ function renderRaces() {
   }
   function renderPhotos() {
   if (!Array.isArray(state.photos) || state.photos.length === 0) {
+  reportJourneyEditor('pixhero-journey-editor-unavailable');
   raceList.innerHTML = `
   <div class="p-4 text-center text-gray-500">
   <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3438,6 +3442,7 @@ function renderRaces() {
                 return key === action.day;
               });
               if (found.length === 1) {actionPhoto = found[0]; photosToDisplay = found; state.pagination.page = 1;}
+              else reportJourneyEditor('pixhero-journey-editor-unavailable');
               try {history.replaceState(history.state,'',location.pathname+location.search);} catch {}
             }
             let routedJourneyRunner=action?.runner||null;
@@ -3902,9 +3907,23 @@ if (photographersNote) {
   if (photo === actionPhoto) {
     const trigger = resultsAction.querySelector(action.kind === 'certificate' ? '.certificate-trigger' : '.finisher-trigger');
     if (trigger) {
-      const open = () => setTimeout(() => { if (!trigger.isConnected) return; if (action.runner) trigger.click(); else window.alert('Go back to My Journey and open this race again.'); },0);
+      const open = () => setTimeout(() => {
+        if(!trigger.isConnected || !action.runner){
+          if(journeyEmbedded)reportJourneyEditor('pixhero-journey-editor-unavailable');
+          else if(trigger.isConnected)window.alert('Go back to My Journey and open this race again.');
+          return;
+        }
+        trigger.click();
+        if(journeyEmbedded){
+          const editor=document.getElementById(action.kind==='certificate'?'certificate-editor':'finisher-editor');
+          if(editor?.open){
+            editor.addEventListener('close',()=>reportJourneyEditor('pixhero-journey-editor-close'),{once:true});
+            reportJourneyEditor('pixhero-journey-editor-ready');
+          }else reportJourneyEditor('pixhero-journey-editor-unavailable');
+        }
+      },0);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',open,{once:true}); else open();
-    }
+    }else reportJourneyEditor('pixhero-journey-editor-unavailable');
   }
   }
 
@@ -11609,4 +11628,9 @@ html.mobile-compact #bib-photo-editor [data-result-picker] h3 {font-size:12.5px}
 })();
 </script>
 <style>[data-journey-selected] .pixhero-runner-identity button{display:none!important}</style>
+<style id="journey-embedded-editor">
+html.pixhero-journey-embedded,html.pixhero-journey-embedded body{background:transparent!important;overflow:hidden!important}
+html.pixhero-journey-embedded body > :not(dialog){visibility:hidden!important;pointer-events:none!important}
+html.pixhero-journey-embedded :is(#finisher-editor,#certificate-editor)::backdrop{background:transparent!important}
+</style>
 </body></html>
