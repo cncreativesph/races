@@ -107,9 +107,17 @@
     "organizer": "TV8 Media Productions",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress"
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-pasko-run-2",
+    "personalizationStatus": "available",
+    "resultsCsv": "2026 IRUNPH Pasko Run 2.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ]
   },
   {
     "nameP": "OYM TRILOGY - LEG 3",
@@ -118,9 +126,17 @@
     "organizer": "ON YOUR MARK",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress"
+    "resultsURL": "https://myruntime.com/results/oym-trilogy-leg3-2026",
+    "personalizationStatus": "available",
+    "resultsCsv": "2026 OYM Trilogy Leg 3.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ]
   },
   {
     "nameP": "MX3 Run for Life",
