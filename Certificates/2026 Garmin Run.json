@@ -9,7 +9,7 @@
     "x": 64,
     "y": 64,
     "width": 1235,
-    "height": 1646.6667
+    "height": 1746.9274193548388
   },
   "fontFamily": "Helvetica, Arial, sans-serif",
   "textColor": "#000000",
@@ -21,15 +21,15 @@
   ],
   "nameRules": [
     [
-      348,
-      841,
-      667,
+      348.05,
+      813.7,
+      666.89,
       4
     ],
     [
-      348,
-      927,
-      667,
+      348.05,
+      899.48,
+      666.89,
       4
     ]
   ],
@@ -38,13 +38,13 @@
       64,
       64,
       1235,
-      325
+      480
     ],
     [
       64,
-      1586,
+      1680,
       1235,
-      125
+      131
     ]
   ],
   "photos": {
@@ -76,7 +76,7 @@
   "text": [
     {
       "x": 681.5,
-      "y": 789,
+      "y": 759.6,
       "size": 34.075,
       "weight": 400,
       "align": "center",
@@ -85,7 +85,7 @@
     },
     {
       "x": 681.5,
-      "y": 908,
+      "y": 881.7,
       "size": 68.15,
       "weight": 500,
       "align": "center",
@@ -95,7 +95,7 @@
     },
     {
       "x": 681.5,
-      "y": 995,
+      "y": 964.5,
       "size": 34.075,
       "weight": 400,
       "align": "center",
@@ -107,7 +107,7 @@
     },
     {
       "x": 681.5,
-      "y": 1045,
+      "y": 1015.6,
       "size": 34.075,
       "weight": 400,
       "align": "center",
@@ -115,46 +115,75 @@
       "maxWidth": 667
     },
     {
-      "x": 650,
-      "y": 1112,
+      "x": 649.5,
+      "y": 1083.7,
       "size": 34.075,
       "weight": 400,
       "align": "right",
       "field": "chip",
       "format": "totalTime",
-      "label": "Total time",
-      "maxWidth": 275
+      "record": 0,
+      "maxWidth": 266,
+      "label": "Total time"
     },
     {
-      "x": 713,
-      "y": 1112,
+      "x": 713.5,
+      "y": 1083.7,
       "size": 34.075,
       "weight": 400,
       "align": "left",
       "field": "chip",
       "format": "totalTime",
-      "maxWidth": 230
+      "record": 0,
+      "maxWidth": 238
     },
     {
-      "x": 650,
-      "y": 1164,
+      "x": 649.5,
+      "y": 1136.809375,
       "size": 34.075,
       "weight": 400,
       "align": "right",
       "field": "rank",
       "format": "rank",
-      "label": "Overall position",
-      "maxWidth": 275
+      "record": 1,
+      "maxWidth": 266,
+      "label": "Overall position"
     },
     {
-      "x": 713,
-      "y": 1164,
+      "x": 713.5,
+      "y": 1136.809375,
       "size": 34.075,
       "weight": 400,
       "align": "left",
       "field": "rank",
       "format": "rank",
-      "maxWidth": 230
+      "record": 1,
+      "maxWidth": 238
+    },
+    {
+      "x": 649.5,
+      "y": 1189.91875,
+      "size": 34.075,
+      "weight": 400,
+      "align": "right",
+      "field": "genderPlace",
+      "format": "rank",
+      "record": 2,
+      "maxWidth": 266,
+      "labelField": "gender"
+    },
+    {
+      "x": 713.5,
+      "y": 1189.91875,
+      "size": 34.075,
+      "weight": 400,
+      "align": "left",
+      "field": "genderPlace",
+      "format": "rank",
+      "record": 2,
+      "maxWidth": 238
     }
-  ]
+  ],
+  "layoutRevision": 2,
+  "recordLineHeight": 53.109375
 }

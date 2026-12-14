@@ -7923,6 +7923,7 @@ function parseRaceCsv(text,aia=false) {
     rank:'overall place|overall rank|overall position|overall|rank overall|place overall|position overall|place|rank|position|pos',
     chip:'chip time|net time|chip|net|net finish time|chip finish time|time net|time chip',
     gun:'gun time|gun|gross time|clock time|official gun time|time gun|gross finish time',
+    gender:'gender|sex',
     genderPlace:'gender place|gender rank|gender position|sex rank|sex place|place gender|rank gender|gender pos|gender pl',
     ageGroup:'age group|age category|age division|age bracket|age grp|ag',
     agePlace:'age group place|age group rank|age group position|division rank|division place|ag place|ag rank|ag pos|age rank|age place',
@@ -9513,7 +9514,7 @@ function garminCertificateField(t,r){
    const km=certDistance(r.distance).match(/^(\d+(?:\.\d+)?)KM$/);
    value=km?km[1]+' Km':String(r.distance||'').trim();
  }
- return value?(t.label||String(t.prefix||'')+value+String(t.suffix||'')):'';
+ return value?(t.labelField?String(r[t.labelField]||'').trim():(t.label||String(t.prefix||'')+value+String(t.suffix||''))):'';
 }
 function textValue(t){if(cfg?.renderProfile==='raceRosterRevQc2026'&&t.format==='rank')return String(row[t.field]||'').trim().match(/^([0-9]+)(?=\s*(?:of\b|\/|$))/i)?.[1]||'';if(cfg?.renderProfile==='raceRosterRevQc2026'&&t.format==='time')return String(row[t.field]||'').trim().replace(/^00:(?=[0-5]\d:[0-5]\d$)/,'').replace(/^0([1-9]:)/,'$1');if(cfg?.renderProfile==='sporthiveGarmin2026'&&t.format)return garminCertificateField(t,row);if(t.field==='ageGroup'&&!row.agePlace)return '';if(t.field==='agePlace'&&!row.agePlace)return '';if(t.requires&&!row[t.requires])return '';let v=t.field?row[t.field]:t.text;if(t.field==='distance')v=distance(v);if(['chip','gun'].includes(t.field))v=displayTime(v);return String(v??'').trim()?String(t.prefix||'')+String(v)+String(t.suffix||''):'';}
 const CERT_SHORT_EDGE=4000;
@@ -9572,7 +9573,7 @@ function optimizeRoute(frame){
  const ys=[.15,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85];
  for(const r of logos){ys.push((r[1]+r[3]+h/2+H*.025)/H,(r[1]-h/2-H*.025)/H);}
  const textRects=[];ctx.save();
- for(const t of cfg.text){const v=textValue(t);if(!v)continue;let fs=t.size;ctx.font=(t.weight||400)+' '+fs+'px '+(t.font||cfg.fontFamily||'Arial');let tw=ctx.measureText(v).width;if(t.maxWidth&&tw>t.maxWidth){fs*=t.maxWidth/tw;tw=t.maxWidth;}const align=t.align||'center';textRects.push([t.x-(align==='center'?tw/2:['right','end'].includes(align)?tw:0)-fs*.12,t.y-fs,tw+fs*.24,fs*1.25]);}ctx.restore();
+ for(const t of garminCertificateLayout(cfg,row).text){const v=textValue(t);if(!v)continue;let fs=t.size;ctx.font=(t.weight||400)+' '+fs+'px '+(t.font||cfg.fontFamily||'Arial');let tw=ctx.measureText(v).width;if(t.maxWidth&&tw>t.maxWidth){fs*=t.maxWidth/tw;tw=t.maxWidth;}const align=t.align||'center';textRects.push([t.x-(align==='center'?tw/2:['right','end'].includes(align)?tw:0)-fs*.12,t.y-fs,tw+fs*.24,fs*1.25]);}ctx.restore();
  const overlap=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
  const candidates=[];
  for(const cx of centers)for(const y of ys){const cy=clamp(y,h/(2*H)+.015,1-h/(2*H)-.015),box=[cx*W-w/2,cy*H-h/2,w,h];let cost=0;
@@ -9734,17 +9735,29 @@ function protectedPixelOverlay(){
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;let delta=0;const bg=[];for(let c=0;c<3;c++){const horizontal=at(0,j,c)*(1-i/(w-1))+at(w-1,j,c)*i/(w-1),vertical=at(i,0,c)*(1-j/(h-1))+at(i,h-1,c)*j/(h-1);bg[c]=(horizontal+vertical)/2;delta+=Math.pow(src[k+c]-bg[c],2);}const a=Math.max(0,Math.min(1,(Math.sqrt(delta/3)-12)/38));d[k+3]=Math.round(src[k+3]*a);if(a>.05)for(let c=0;c<3;c++)d[k+c]=Math.max(0,Math.min(255,(src[k+c]-(1-a)*bg[c])/a));}ox.putImageData(im,x,y);}
  protectedPixelCache=out;return out;}catch(e){releaseCanvas(out);return null;}finally{releaseCanvas(base);}
 }
+function garminCertificateLayout(config,result){
+ if(config.renderProfile!=='sporthiveGarmin2026'||config.layoutRevision!==2)return {text:config.text,rules:config.nameRules};
+ const values=config.text.filter(t=>Number.isInteger(t.record)&&!t.label&&!t.labelField);
+ const index=new Map(values.filter(t=>garminCertificateField(t,result)).map((t,i)=>[t.record,i]));
+ const line=config.recordLineHeight;
+ const shift=(values.length-index.size)*line/2;
+ return {
+   text:config.text.filter(t=>!Number.isInteger(t.record)||index.has(t.record)).map(t=>({...t,y:t.y+shift+(Number.isInteger(t.record)?(index.get(t.record)-t.record)*line:0)})),
+   rules:config.nameRules.map(([x,y,w,h])=>[x,y+shift,w,h])
+ };
+}
 function finishDraw(frame){const {ctx}=frame;
+const layout=garminCertificateLayout(cfg,row);
 if(cfg.renderProfile==='sporthiveGarmin2026'){
  ctx.save();
  ctx.fillStyle='rgba(255,255,255,0.95)';
  ctx.fillRect(...cfg.panel);
  ctx.fillStyle='#52D1D9';
- for(const rule of cfg.nameRules)ctx.fillRect(...rule);
+ for(const rule of layout.rules)ctx.fillRect(...rule);
  ctx.restore();
 }
 if(foreground)ctx.drawImage(foreground,0,0);else {const mask=protectedPixelOverlay();if(mask)ctx.drawImage(mask,0,0);}
-for(const t of cfg.text){const v=textValue(t);if(!v)continue;ctx.fillStyle=t.color||cfg.textColor||'#fff';ctx.textAlign=t.align||'center';ctx.textBaseline='alphabetic';let size=t.size;const font=t.font||cfg.fontFamily||'Arial';ctx.font=(t.weight||400)+' '+size+'px '+font;if(t.maxWidth&&ctx.measureText(v).width>t.maxWidth){size*=t.maxWidth/ctx.measureText(v).width;ctx.font=(t.weight||400)+' '+size+'px '+font;}if(isMiloFinalsLayout(cfg)&&visibleLayers().length){
+for(const t of layout.text){const v=textValue(t);if(!v)continue;ctx.fillStyle=t.color||cfg.textColor||'#fff';ctx.textAlign=t.align||'center';ctx.textBaseline='alphabetic';let size=t.size;const font=t.font||cfg.fontFamily||'Arial';ctx.font=(t.weight||400)+' '+size+'px '+font;if(t.maxWidth&&ctx.measureText(v).width>t.maxWidth){size*=t.maxWidth/ctx.measureText(v).width;ctx.font=(t.weight||400)+' '+size+'px '+font;}if(isMiloFinalsLayout(cfg)&&visibleLayers().length){
  const m=ctx.measureText(v),a=t.align||'center',x=t.x-(a==='center'?m.width/2:['right','end'].includes(a)?m.width:0),y=t.y-size*.85;
  const intersects=visibleLayers().some(([,l])=>{const w=l.cut.width*l.scale,h=l.cut.height*l.scale,hw=(Math.abs(Math.cos(l.rotation))*w+Math.abs(Math.sin(l.rotation))*h)/2,hh=(Math.abs(Math.sin(l.rotation))*w+Math.abs(Math.cos(l.rotation))*h)/2,cx=l.x*cfg.width,cy=l.y*cfg.height;return x<cx+hw&&x+m.width>cx-hw&&y<cy+hh&&t.y+size*.2>cy-hh;});
  if(intersects){ctx.save();ctx.strokeStyle='rgba(231,250,239,.94)';ctx.lineWidth=size*.13;ctx.lineJoin='round';ctx.strokeText(v,t.x,t.y);ctx.restore();}
