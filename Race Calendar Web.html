@@ -2792,6 +2792,12 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
 		  "Davao"
 		];
 
+      const MARATHON_MAJORS = 'Philippine Marathon Majors';
+      function isMarathonMajorsSearch(value) {
+        const q = String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        return q === MARATHON_MAJORS.toLowerCase() || q === 'pmm' || q === 'marathon majors';
+      }
+
       function generateSearchSuggestions() {
   const searchTerm = searchInput.value.toLowerCase().trim();
   if (!searchTerm) {
@@ -2815,6 +2821,12 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
   const dataForSuggestions = isPhotosView
     ? baseData
     : baseData.filter(item => raceIsUpcoming(parseRaceDates(item.date), today));
+
+  if (!isPhotosView && dataForSuggestions.some(item => item.series === MARATHON_MAJORS) &&
+      (MARATHON_MAJORS.toLowerCase().includes(searchTerm.replace(/\s+/g, ' ')) ||
+       isMarathonMajorsSearch(searchTerm))) {
+    suggestions.add(MARATHON_MAJORS);
+  }
 
   const LOCATION_GROUP_SUGGESTIONS = [
     "NCR",
@@ -2888,7 +2900,7 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
     limitedSuggestions.forEach(suggestion => {
       const item = document.createElement('div');
       item.className = 'suggestion-item';
-      item.textContent = String(suggestion).toUpperCase();
+      item.textContent = suggestion === MARATHON_MAJORS ? MARATHON_MAJORS : String(suggestion).toUpperCase();
 
       item.addEventListener('click', () => {
         const picked = String(suggestion);
@@ -2896,6 +2908,11 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
         resetPaginationForSearch();
         state.pagination.page = 1;
         clearSearchError();
+
+        if (!isPhotosView && picked === MARATHON_MAJORS && favoritesOnly) {
+          favoritesOnly = false;
+          updateFavoritesControl();
+        }
 
         if (LOCATION_SUGGESTIONS.includes(picked)) {
 		  resetFiltersOnly();
@@ -3705,7 +3722,9 @@ return data.filter(item => {
 			}
 
                 // Search term filter
-                if (state.searchTerm) {
+                if (isMarathonMajorsSearch(state.searchTerm)) {
+                    if (item.series !== MARATHON_MAJORS) return false;
+                } else if (state.searchTerm) {
                     const searchLower = state.searchTerm.toLowerCase();
 					
                     const rawSearch = state.searchTerm.trim();
@@ -3946,8 +3965,7 @@ updateFavoritesControl();
         
         searchInput.addEventListener('input', (e) => {
             generateSearchSuggestions();
-			 const searchError = document.getElementById('searchError');
-			searchError.style.display = 'none';
+            clearSearchError();
         });
         
 		searchInput.addEventListener('input', () => {
@@ -4018,7 +4036,12 @@ updateFavoritesControl();
 		  searchErrorOverlay.classList.add('hidden');
 
 
-		  const lowerValue = value.toLowerCase();
+		  if (state.view !== 'photos' && isMarathonMajorsSearch(value) && favoritesOnly) {
+            favoritesOnly = false;
+            updateFavoritesControl();
+          }
+
+          const lowerValue = value.toLowerCase();
 			const matchedLocation = LOCATION_SUGGESTIONS.find(label =>
 			  label.toLowerCase().includes(lowerValue)
 			);
