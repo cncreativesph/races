@@ -429,11 +429,13 @@
     "locationP": "Bonifacio High Street, Taguig City",
     "dateP": "November 29, 2026",
     "listOfPhotogs": [
-      "Various Photographers"
+      "Official Photographers"
     ],
     "photogsURL": [
-      "https://findmyshots.com/s/run-bgc-2026-humblerunner"
+      "https://findmyshots.com/events/run-bgc-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581"
     ],
+    "photoStatus": "available",
+    "photoBibLookup": true,
     "finisherFields": [
       "distance",
       "chipTime",
