@@ -11428,6 +11428,8 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 
 #bib-photo-editor {width:min(calc(100% - 8px),470px);height:fit-content;border-radius:16px}
 #bib-photo-editor [data-result-picker] button{border:1px solid #53897F}
+#bib-photo-editor .bib-photo-meta{display:grid;gap:7px;min-width:0}
+#bib-photo-editor .bib-photo-meta p{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary,#A8A8A8);overflow-wrap:anywhere}
 #bib-photo-editor [data-close]{min-width:32px;width:32px;height:32px;min-height:32px;padding:5px;background:none;border:0;color:inherit}
 #bib-photo-editor [data-result-picker] > p {display:block}
 #bib-photo-editor [data-result-picker] {margin-top:4px;padding:12px;background:#323232;border:1px solid #535353;border-radius:12px;color:#F3F8FF;min-width:0}
@@ -11451,7 +11453,10 @@ html.mobile-compact #bib-photo-editor [data-result-picker] h3 {font-size:12.5px}
 <dialog id="bib-photo-editor" aria-labelledby="bib-photo-heading">
 <form>
 <header><h2 id="bib-photo-heading">RACE PHOTOS</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<div class="bib-photo-meta">
 <p data-event></p>
+<p data-album-by></p>
+</div>
 <section data-lookup>
 <label>BIB#<input name="bib" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required placeholder="Enter your bib number"></label>
 <button type="submit" data-find>Find my photos</button>
@@ -11520,7 +11525,8 @@ html.mobile-compact #bib-photo-editor [data-result-picker] h3 {font-size:12.5px}
     abort();clear();
     const key=[photo.nameP,photo.dateP].join(' · ');
     current={album:album.href,key,csv:String(photo.resultsCsv||'').trim(),missing:false};
-    form.querySelector('[data-event]').textContent=[photo.nameP,photo.dateP?formatDate(photo.dateP):'',photographer].filter(Boolean).join(' · ');
+    form.querySelector('[data-event]').textContent=[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join(' · ');
+    form.querySelector('[data-album-by]').textContent='Album by: '+photographer;
     input.setCustomValidity('');
     const saved=keyOf(identity.get(key,'bib-photo')?.bib);
     input.value=valid(saved)?saved:'';
