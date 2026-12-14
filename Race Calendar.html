@@ -1970,6 +1970,9 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
             return races.sort((a, b) => {
                 const dateA = firstDates.get(a), dateB = firstDates.get(b);
                 if (dateA && dateB && +dateA !== +dateB) return dateA - dateB;
+                if (dateA && dateB && Boolean(dateA.monthOnly) !== Boolean(dateB.monthOnly)) {
+                    return dateA.monthOnly ? -1 : 1;
+                }
                 if (dateA && !dateB) return -1;
                 if (!dateA && dateB) return 1;
                 return (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase());
@@ -2630,6 +2633,15 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
         function parseRaceDates(value) {
             if (typeof value !== 'string' || !value.trim()) return [];
             const raw = value.trim().replace(/\s+/g, ' ');
+            // Month-only entries use the first internally for sorting, not as a race day.
+            const monthOnly = raw.match(/^([a-z]+)\.?\s*,?\s+(\d{4})$/i);
+            if (monthOnly) {
+                const name = monthOnly[1].toLowerCase();
+                const month = RACE_MONTHS.findIndex(m => m.toLowerCase() === name ||
+                    m.slice(0, 3).toLowerCase() === name || (m === 'September' && name === 'sept'));
+                const anchor = raceCivilDate(Number(monthOnly[2]), month, 1);
+                return anchor ? [Object.assign(anchor, { monthOnly: true })] : [];
+            }
             // Keep support for unambiguous ISO and existing US-style numeric dates.
             let match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
             if (match) {
@@ -2665,14 +2677,15 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
         }
 
         function raceMonth(d) { return RACE_MONTHS[d.getUTCMonth()]; }
-        function raceWeekday(d) { return RACE_WEEKDAYS[d.getUTCDay()]; }
-        function raceFullDate(d) { return `${raceMonth(d)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; }
+        function raceWeekday(d) { return d.monthOnly ? '' : RACE_WEEKDAYS[d.getUTCDay()]; }
+        function raceFullDate(d) { return d.monthOnly ? `${raceMonth(d)} ${d.getUTCFullYear()}` : `${raceMonth(d)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; }
 
         function formatDate(dateStr) {
             if (!dateStr) return '';
             const dates = parseRaceDates(dateStr);
             if (!dates.length) return dateStr;
             const first = dates[0], last = dates[dates.length - 1];
+            if (first.monthOnly) return raceFullDate(first);
             if (dates.length === 1) return `${raceFullDate(first)} (${raceWeekday(first)})`;
             const consecutive = (last - first) / RACE_DAY_MS === dates.length - 1;
             const separator = consecutive ? ' to ' : ' & ';
@@ -2685,6 +2698,10 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
 
         function raceIsUpcoming(dates, today) {
             if (!dates.length) return false;
+            if (dates[0].monthOnly) {
+                const month = dates[0];
+                return today < new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
+            }
             // Preserve existing single-day behavior; multi-day events stay through the last day.
             return dates.length === 1 ? dates[0] > today : dates[dates.length - 1] >= today;
         }
@@ -2709,6 +2726,7 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
             return dates.some(d => {
                 const month = raceMonth(d), shortMonth = month.slice(0, 3);
                 const m = d.getUTCMonth() + 1, day = d.getUTCDate(), y = d.getUTCFullYear();
+                if (d.monthOnly) return [raceFullDate(d), month, shortMonth, String(y)].some(contains);
                 const yy = String(y).slice(-2), mm = String(m).padStart(2, '0'), dd = String(day).padStart(2, '0');
                 const labels = [raceFullDate(d), month, shortMonth, raceWeekday(d),
                     `${month} ${day}`, `${month} ${day} ${y}`, `${shortMonth} ${day}`,
@@ -2941,7 +2959,7 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
         suggestions.add(formatted);
         suggestions.add(month);
         suggestions.add(year);
-        suggestions.add(weekday);
+        if (weekday) suggestions.add(weekday);
       }
     });
   });
