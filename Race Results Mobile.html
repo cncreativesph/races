@@ -1617,10 +1617,11 @@ window.pixheroFinishTime=(()=>{
   update(backing,false);
  }
  function mark(backing,valid,help=''){
-  for(const e of inputs(backing)){
-   if(valid)e.removeAttribute('aria-invalid');else e.setAttribute('aria-invalid','true');
-   if(!valid&&help)e.setAttribute('aria-describedby',help);else e.removeAttribute('aria-describedby');
-  }
+  inputs(backing).forEach((el,index)=>{
+   const invalid=!valid&&outOfRange(el,index);
+   if(invalid)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+   if(invalid&&help)el.setAttribute('aria-describedby',help);else el.removeAttribute('aria-describedby');
+  });
  }
  const rangeMessages=['Hours must be 0–99.','Minutes must be 0–59.','Seconds must be 0–59.'];
  function outOfRange(el,index){

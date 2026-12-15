@@ -252,10 +252,11 @@ window.pixheroFinishTime=(()=>{
   update(backing,false);
  }
  function mark(backing,valid,help=''){
-  for(const e of inputs(backing)){
-   if(valid)e.removeAttribute('aria-invalid');else e.setAttribute('aria-invalid','true');
-   if(!valid&&help)e.setAttribute('aria-describedby',help);else e.removeAttribute('aria-describedby');
-  }
+  inputs(backing).forEach((el,index)=>{
+   const invalid=!valid&&outOfRange(el,index);
+   if(invalid)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+   if(invalid&&help)el.setAttribute('aria-describedby',help);else el.removeAttribute('aria-describedby');
+  });
  }
  const rangeMessages=['Hours must be 0–99.','Minutes must be 0–59.','Seconds must be 0–59.'];
  function outOfRange(el,index){
@@ -357,7 +358,8 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #view .card .journey-no-chip-time [data-pixhero-time] input[data-time-part]::placeholder{
  font-family:inherit;font-size:var(--journey-card-value-size);font-weight:var(--journey-card-value-weight);letter-spacing:0;
 }
-#view .journey-no-chip-time .journey-finish-save{background:#007aff;border:0;color:white;font-weight:800;min-height:44px}
+#view .journey-no-chip-time .journey-finish-save{position:relative;isolation:isolate;display:inline-grid;place-items:center;height:44px;min-height:44px;padding:0 12px;background:transparent;border:0;color:white;font-weight:800}
+#view .journey-no-chip-time .journey-finish-save::before{content:'';position:absolute;inset:5px 0;z-index:-1;border-radius:9px;background:#007aff;pointer-events:none}
 #journeyNoChipDialog{--journey-manual-hint-size:12px}
 #journeyNoChipClose:focus-visible,#journeyManualClose:focus-visible{outline:2px solid var(--text-primary,#f3f3f3);outline-offset:2px}
 #journeyNoChipForm p{margin:0}
@@ -1958,18 +1960,30 @@ function journeyNoChipTimeForm(finish=''){
  const p=window.pixheroFinishTime.parts(finish).map(v=>v?String(v).padStart(2,'0'):'');
  return '<div class="journey-no-chip-time">'+(finish?'':'<p>No official finish time is available for this entry. Add your time manually.</p>')+'<form data-no-chip-time><div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small role="status" hidden></small></form></div>';
 }
+function validateJourneyCardFinish(form,requireTime=false){
+ const input=form.elements.finish,status=form.querySelector('[role="status"]');
+ const rangeError=window.pixheroFinishTime.error(input),chip=rangeError?'':journeyManualFinish(input.value);
+ const error=rangeError||(requireTime&&!chip?'Enter a finish time greater than zero.':'');
+ window.pixheroFinishTime.mark(input,!error);
+ status.textContent=error;status.hidden=!error;
+ return {chip,error};
+}
+$('view').addEventListener('input',e=>{
+ const input=e.target;
+ if(input.matches('[data-time-value][name="finish"]')&&input.form?.matches('[data-no-chip-time]'))validateJourneyCardFinish(input.form);
+});
 $('view').addEventListener('submit',e=>{
  const form=e.target;if(!form.matches('[data-no-chip-time]'))return;
  e.preventDefault();
  const input=form.elements.finish,status=form.querySelector('[role="status"]');
  const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry,entries=journeyManualRows();
  const row=journeyAllRaceRows().find(r=>r.id===id&&r.manualReason==='untimed');
- const rangeError=window.pixheroFinishTime.error(input),chip=rangeError?'':journeyManualFinish(input.value);
- const error=text=>{status.textContent=text;status.hidden=false;window.pixheroFinishTime.focus(input);};
- if(!row||prefs().removed.includes(id))return error('This race is no longer available to edit.');
- if(!chip){window.pixheroFinishTime.mark(input,false);return error(rangeError||'Enter a finish time greater than zero.');}
+ const report=text=>{status.textContent=text;status.hidden=false;window.pixheroFinishTime.focus(input);};
+ if(!row||prefs().removed.includes(id))return report('This race is no longer available to edit.');
+ const {chip,error}=validateJourneyCardFinish(form,true);
+ if(error){window.pixheroFinishTime.focus(input);return;}
  try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:pace(seconds(chip)/r.km)}:r)));}
- catch{return error('Couldn’t save your finish time. Try again.');}
+ catch{return report('Couldn’t save your finish time. Try again.');}
  render();focusJourneyRace(id);
 });
 
