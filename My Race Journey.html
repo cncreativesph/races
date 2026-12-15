@@ -2227,6 +2227,13 @@ window.pixheroHasCertificateAsset = function(value) {
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
 }
 #finisher-editor::backdrop {background:rgba(0,0,0,.72)}
+#finisher-editor[data-journey-selected]:has([data-photo-editor]:not([hidden])) {
+  inset-inline:8px;width:auto;height:auto;max-height:none;margin:0;border-radius:16px;
+}
+#finisher-editor[data-journey-selected] [data-photo-editor] {
+  padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+#finisher-editor[data-journey-selected] [data-photo-editor] input:not([type=checkbox]):not([type=range]):not([type=color]) {margin:0}
 #finisher-editor *, #finisher-editor input, #finisher-editor button {font-family:'Poppins',sans-serif}
 #finisher-editor form {display:grid;gap:16px;padding:0 16px 20px}
 #finisher-editor header {
@@ -2619,8 +2626,8 @@ window.pixheroRaceIdentity=(()=>{
 <div class="finisher-fields" data-stat-edit-grid>
 <label>Distance<input name="distance" placeholder="5KM" maxlength="20"></label>
 <label data-fun-run-category hidden>Race category *<select name="funRunCategory" disabled></select></label>
-<label data-fun-run-time hidden>Finish time (optional)<input name="funRunTime" type="text" placeholder="HH:MM:SS" maxlength="10" autocomplete="off" spellcheck="false" aria-describedby="fun-run-time-help" disabled><small id="fun-run-time-help" data-fun-time-help>HH:MM:SS or MM:SS</small></label>
-<label data-fun-run-pace hidden>Avg pace<input name="funRunPace" type="text" placeholder="—" readonly disabled></label>
+<label data-fun-run-time hidden>Finish time (optional)<input name="funRunTime" type="text" placeholder="HH:MM:SS" maxlength="10" autocomplete="off" spellcheck="false" disabled><small id="fun-run-time-help" data-fun-time-help hidden>Enter a valid finish time or leave blank.</small></label>
+<label data-fun-run-pace hidden>Average pace<input name="funRunPace" type="text" placeholder="—" readonly disabled></label>
 <label>Chip time<input type="text" name="chip" placeholder="00:56:37" autocomplete="off" spellcheck="false"></label>
 <label>Gun time<input type="text" name="gun" placeholder="00:56:44" autocomplete="off" spellcheck="false"></label>
 <label data-pace>Avg pace<input name="pace" placeholder="11:21/km" maxlength="16"></label>
@@ -2788,7 +2795,9 @@ window.pixheroRaceIdentity=(()=>{
    const valid=validFunRunTime(),timing=funRunTiming();
    fields.funRunPace.value=timing?.pace||'';
    fields.funRunTime.setAttribute('aria-invalid',String(!valid));
-   form.querySelector('[data-fun-time-help]').textContent=valid?'HH:MM:SS or MM:SS':'Enter a valid finish time or leave blank.';
+   form.querySelector('[data-fun-time-help]').hidden=valid;
+   if(valid)fields.funRunTime.removeAttribute('aria-describedby');
+   else fields.funRunTime.setAttribute('aria-describedby','fun-run-time-help');
  }
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
@@ -4829,7 +4838,7 @@ window.pixheroRaceIdentity=(()=>{
  const manualResultGrid=form.querySelector('[data-stat-edit-grid]');
  const hiddenOfficialStats=new Set();
  const officialStatLabels=Object.freeze({distance:'Distance',chipTime:'Chip time',gunTime:'Gun time',averagePace:'Avg pace',overallRank:'Overall place',genderPlace:'Gender place',ageGroupPlace:'Age group place'});
- let journeyBibForPhoto='';
+ let journeyBibForPhoto='',journeyPhotoRunnerName='';
  const usesOfficialStatPicker=()=>!!(csvFile||journeyBibForPhoto)&&!isFunRun;
  const photoOverlayName=()=>usesOfficialStatPicker()&&hiddenOfficialStats.has('name')?'':fields.runner.value.trim().toUpperCase();
  function reflowOfficialPhotoStats(){
@@ -5769,6 +5778,7 @@ function placement(value){
  function fillResult(row){
    setRaceSplits(row.splits);
    fields.runner.value=row.runner||'';
+   if(dialog.hasAttribute('data-journey-selected'))journeyPhotoRunnerName=fields.runner.value.trim()||journeyPhotoRunnerName;
    if(isAia2026){fields.countryCode.value=row.representing||'';fields.aiaGender.value=row.aiaGender||'';aiaFlag(fields.countryCode.value);}
    for(const key of enabledFields){
      const inputName=fieldMap[key];
@@ -5847,7 +5857,7 @@ function placement(value){
  }
  function getRecent(key){refreshRecent();return [...(recentCache[key]||[])];}
  function rememberRecent(input,key){
-   if(!input||!['names','emails'].includes(key))return;
+   if(!input||!['names','emails'].includes(key)||(input===fields.runner&&dialog.hasAttribute('data-journey-selected')))return;
    const value=String(input.value||'').trim();
    if(!normalizeRecent(key,[value]).length||(key==='emails'&&input.validity&&!input.validity.valid))return;
    refreshRecent();
@@ -5862,7 +5872,7 @@ function placement(value){
    const panel=document.createElement('div');panel.className='finisher-recent';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label',key==='names'?'Saved name suggestions':'Saved email suggestions');input.insertAdjacentElement('afterend',panel);recentPanels.push(panel);
    function show(){
      hideRecentSuggestions();panel.replaceChildren();
-     if(document.activeElement!==input||input.disabled)return;
+     if(document.activeElement!==input||input.disabled||input.readOnly||(input===fields.runner&&dialog.hasAttribute('data-journey-selected')))return;
      const query=input.value.trim().toLowerCase();
      const matches=getRecent(key).filter(v=>v.toLowerCase()!==query&&(!query||v.toLowerCase().includes(query))).sort((a,b)=>Number(b.toLowerCase().startsWith(query))-Number(a.toLowerCase().startsWith(query))).slice(0,RECENT_LIMIT);
      if(!matches.length)return;
@@ -5899,6 +5909,7 @@ function placement(value){
    stopLookup();loadedRows=null;autoRacePace=true;
    fields.photo.value='';selectedPhotos=[];cropPositions=[];cropFocusIndex=null;status.textContent='';clearPreview();
    const journey=appearance.journeyRunner,direct=journey?.manualResult;
+   journeyPhotoRunnerName=journey?.name||'';
    dialog.toggleAttribute('data-journey-manual',!!direct);
    journeyBibForPhoto=direct?.manualCopy==='bib'?String(direct.bib||'').trim():'';
    isFunRun=direct?direct.manualCopy==='untimed':String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
@@ -5972,8 +5983,7 @@ function placement(value){
    raceLocationDate=[raceLocation,raceDate].filter(Boolean).join(' - ');
    form.querySelector('[data-event]').textContent=journeyBibForPhoto?raceLabel+' · Results for bib '+journeyBibForPhoto:raceLabel;
    dialog.toggleAttribute('data-journey-selected',!!journey);
-   fields.runner.readOnly=fields.lookupQuery.readOnly=!!journey;
-   form.querySelector('[data-custom-runner-name]').hidden=!!journey;
+   fields.lookupQuery.readOnly=!!journey;
    if(direct){
      fields.lookupQuery.value=journey.name;fields.email.value=journey.email;
      identity.fields(lookup,false);lookup.hidden=true;photoEditor.hidden=false;
@@ -6051,7 +6061,7 @@ function placement(value){
    if(dialog.hasAttribute('data-journey-manual')||submitting||(csvFile&&!matchedCollection))return;
    rememberRecent(fields.runner,'names');rememberRecent(fields.email,'emails');
    const session=editorSession,matched=matchedCollection;
-   const data=matched?{...matched.data,category:matched.data.category||fields.distance.value.trim()}:{full_name:fields.runner.value.trim(),email:fields.email.value.trim(),race_name:raceLabel,category:fields.distance.value.trim()};
+   const data=matched?{...matched.data,category:matched.data.category||fields.distance.value.trim()}:{full_name:(journeyPhotoRunnerName||fields.runner.value).trim(),email:fields.email.value.trim(),race_name:raceLabel,category:fields.distance.value.trim()};
    submitting=true;
    try {
      if(matched){
