@@ -1173,6 +1173,11 @@ function journeyHasOfficialDistance(r,official){
  const config=journeyRaceConfig(r);
  return official.some(o=>o.day===r.day&&o.km===r.km&&(config?journeyManualMatch(o,config,r.day):journeyRaceKey(o.race)===journeyRaceKey(r.race)&&journeyVenueMatchKey(o.location)===journeyVenueMatchKey(r.location)));
 }
+function journeyGpsDistance(r){
+ const km=r.manualReason==='untimed'?r.screenshotStats?.recordedKm:undefined;
+ return Number.isFinite(km)&&km>0&&km<=1000?km:0;
+}
+function journeyMileageKm(r){return journeyGpsDistance(r)||Number(r.km);}
 function journeyPersonalDistanceRows(year=$('year').value){
  return journeyResolvedRaceRows().manual.filter(r=>{
   const km=Number(r.km),month=Number(r.day.slice(5,7))-1;
@@ -1186,7 +1191,8 @@ function journeyIncludePersonalDistance(s,year=$('year').value,rows=journeyPerso
  let badgeKm=s.km,badgeLongest=s.longest;
  for(const r of rows){
   const km=Number(r.km),month=Number(r.day.slice(5,7))-1;
-  months[month]+=km;badgeKm+=km;badgeLongest=Math.max(badgeLongest,km);
+  const mileage=journeyMileageKm(r);
+  months[month]+=mileage;badgeKm+=mileage;badgeLongest=Math.max(badgeLongest,km);
   const distance=distanceClass(km);if(distance)distances[distance]=(distances[distance]||0)+1;
  }
  return {...s,months,distances,badgeKm,badgeLongest,personalDistanceCount:rows.length};
@@ -1196,7 +1202,9 @@ function journeyRaceSummary(rows){
  const pb={};
  for(const r of rows){
   const distance=Number(r.km),hasDistance=Number.isFinite(distance)&&distance>0,time=seconds(r.chip);
-  if(hasDistance){km+=distance;longest=Math.max(longest,distance);}
+  const mileage=journeyMileageKm(r);
+  if(Number.isFinite(mileage)&&mileage>0)km+=mileage;
+  if(hasDistance)longest=Math.max(longest,distance);
   if(time>0){
    timed++;total+=time;
    if(hasDistance){
@@ -1810,12 +1818,12 @@ journeyManualForm.addEventListener('submit',async e=>{
 
 function journeyScreenshotMetrics(r){
  const s=r.manualReason==='personal'||r.manualReason==='untimed'?r.screenshotStats:null;
- const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace;
+ const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace, gps=journeyGpsDistance(r);
  return [
   ['Calories',Number.isInteger(value)&&value>=0?new Intl.NumberFormat('en').format(value)+' Cal':''],
   ['Elevation Gain',typeof gain==='string'&&/^\d{1,5} (?:m|ft)$/.test(gain)?gain:''],
   ['Avg Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':''],
-  ['GPS Recorded Distance',Number.isFinite(s?.recordedKm)&&s.recordedKm>0&&s.recordedKm<=1000?s.recordedKm+' km':'']
+  ['GPS Recorded Distance',gps?gps+' km':'']
  ].concat(typeof avg==='string'&&/^\d{1,3}:[0-5]\d\/km$/.test(avg)?[['Avg Pace',avg]]:[]);
 }
 function renderRaceCard(r,removed=false,deadline=0){
