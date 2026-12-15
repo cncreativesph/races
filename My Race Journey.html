@@ -312,13 +312,41 @@ function getJourneyPhotoCatalog(){
 const journeyRaceKey=value=>norm(value).replace(/\b20\d{2}\b/g,' ').replace(/\s+/g,' ').trim();
 function journeyRaceConfig(r){
  const candidates=journeyPhotoCatalog?.get(r.day)||[];
- const officialId=value=>{try{const u=new URL(value);const m=u.hostname==='results.raceroster.com'&&u.pathname.match(/^\/v3\/events\/([^/]+)/i);return m?m[1].toLowerCase():'';}catch{return '';}};
+ const officialId=value=>{
+  try{
+   const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return '';
+   const host=u.hostname.toLowerCase().replace(/^www\./,''),path=u.pathname.replace(/\/+$/,'');
+   if(host==='results.raceroster.com'){
+    const rr=path.match(/^\/v3\/events\/([a-z0-9]+)(?:\/|$)/i)||path.match(/^\/v2\/([a-z0-9]+)\/results(?:\/|$)/i);
+    return rr?'raceroster:'+rr[1].toLowerCase():'';
+   }
+   if(host==='sporthive.com'){
+    const sport=path.match(/^\/events\/s\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:\/race\/[a-f0-9-]+)?$/i);
+    return sport?'sporthive:'+sport[1].toLowerCase():'';
+   }
+   const isTimedResults=(host==='myruntime.com'||host.endsWith('.myruntime.com')||host==='registration.hyvesport.com'||host==='registration.yakult10miler.com')&&/^\/results\/[^/]+$/i.test(path);
+   const isRaceTech=host==='racetechph.com'&&/^\/uploadedresult\/[^/]+$/i.test(path);
+   if(!isTimedResults&&!isRaceTech)return '';
+   for(const k of [...u.searchParams.keys()])if(/^utm_/i.test(k)||/^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);
+   u.searchParams.sort();return host+path+u.search+(u.hash==='#/'?'':u.hash);
+  }catch{return '';}
+ };
  const id=officialId(r.source), matchesId=id?candidates.filter(p=>officialId(p.resultsURL)===id):[];
  if(matchesId.length===1)return matchesId[0];
  const key=journeyRaceKey(r.race), hits=candidates.filter(p=>key&&journeyRaceKey(p.nameP)===key);
  if(hits.length===1)return hits[0];
  const location=norm(r.location), exact=hits.filter(p=>location&&norm(p.locationP)===location);
- return exact.length===1?exact[0]:null;
+ if(exact.length===1)return exact[0];
+ if(hits.length||matchesId.length||!location)return null;
+ const organizerKey=v=>norm(v).replace(/^HYVE SPORTS?$/,'HYVESPORTS').replace(/^HYVESPORT$/,'HYVESPORTS');
+ const organizer=organizerKey(r.org);
+ if(!organizer||['OTHERS','UNKNOWN','UNLISTED','TBA','TBD','NA','N A'].includes(organizer))return null;
+ const similar=candidates.filter(p=>{
+  if(organizerKey(p.organizer)!==organizer||norm(p.locationP)!==location)return false;
+  const other=officialId(p.resultsURL);
+  return !id||!other||id===other;
+ });
+ return similar.length===1?similar[0]:null;
 }
 function journeyAlbum(p,bib){
  if(String(p.photoStatus||'').trim().toLowerCase()==='in-progress')return '';
