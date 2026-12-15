@@ -203,7 +203,87 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 html.mobile-compact #journeyRaceQuery::placeholder{font-size:10.5px}
 html.mobile-compact #journeyRaceSuggestions button{font-size:10.5px;padding:9.6px 12.8px}
 
-main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:none}html.pixhero-app-mode #openRecap{bottom:calc(var(--journey-recap-gap) + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard{padding-bottom:calc(var(--journey-recap-gap) + 65px + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard:has(#openRecap[hidden]){padding-bottom:calc(var(--journey-native-clearance) + var(--journey-nav-extra))}</style></head><body><main><div class="sticky-journey"><header><small>PIXHERO</small><h1>MY RACE JOURNEY</h1><p class="muted">Every race. Every finish line. Your entire official race journey.</p></header><div class="dashboard-toolbar" id="runnerToolbar" hidden><div class="runner-identity"><b id="runner"></b><button id="changeRunner">Change</button></div><button type="button" id="switch" class="journey-removed-back" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>Back to My Races</span></button><button id="refresh" aria-label="Refresh results" title="Refresh results"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a8 8 0 0 1 13 2l1 3M4 12l1 3a8 8 0 0 0 13 2"/></svg><span>Refresh</span></button><select id="year" aria-label="Race year"></select></div><nav id="nav" aria-label="My Race Journey views"><button type="button" data-tab="races">My Races</button><button type="button" data-tab="overview">Achievements</button></nav></div><div id="identityToggleRow" hidden><button type="button" id="identityToggle" aria-controls="login" aria-expanded="false"><span>Show Full Name &amp; Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><section id="login" hidden><form id="form"><label for="name">Full name *</label><div class="identity-field"><input id="name" type="search" required autocomplete="name" maxlength="90" placeholder="Enter the full name you used upon registration"><button type="button" class="clear-field" data-clear="name" aria-label="Clear full name" hidden>×</button></div><div id="savedNames" class="finisher-recent" hidden></div><label for="email">Email address *</label><div class="identity-field"><input id="email" aria-describedby="journeyEmailError" required type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Enter email address"><button type="button" class="clear-field" data-clear="email" aria-label="Clear email" hidden>×</button></div><p id="journeyEmailError" class="error" role="status" hidden></p><div id="savedEmails" class="finisher-recent" hidden></div><button class="gold wide">FIND MY RACE JOURNEY</button><div id="noMatchError" role="status" aria-live="polite"></div></form><p class="muted journey-discover">Discover your official race results from 2026 onwards.</p></section><div id="status" role="status" aria-live="polite"></div><section id="matches" hidden><h2>Which names belong to you?</h2><p>Select all names you used to register.</p><div id="choices"></div><button id="confirm" class="gold wide">VIEW MY RACE JOURNEY</button></section><div id="dashboard" hidden><div id="view"></div><p id="journeyRestoreToast" role="status" hidden></p><button class="gold wide" id="openRecap" hidden>CREATE MY OFFICIAL RACE RECAP</button></div><dialog id="recap" aria-labelledby="recapTitle"><div class="recap-modal-header"><h2 id="recapTitle">CREATE MY OFFICIAL RACE RECAP</h2><button id="closeRecap" type="button" aria-label="Close">×</button></div><div class="recap-modal-body"><label for="photo">Upload runner photo *</label><input id="photo" type="file" accept="image/*" required><div id="recapOptions" hidden></div><div id="recapAdjust" hidden><div class="recap-layout-fields"><label>Dimension<select id="ratio" aria-label="Photo dimensions"><option value="1620" selected>2:3 PORTRAIT</option><option value="1920">9:16 STORY</option><option value="1350">4:5 PORTRAIT</option><option value="1080">1:1 SQUARE</option><option value="1620x1080">3:2 LANDSCAPE</option><option value="1920x1080">16:9 LANDSCAPE</option><option value="1350x1080">5:4 LANDSCAPE</option></select></label><label>Results Color<select id="style" aria-label="Results Color"><option value="Photo Edition">GOLD ACCENT</option><option value="Minimalist">WHITE ACCENT</option></select></label><label style="grid-column:1/-1">Badge Layout<select id="badgeLayout" aria-label="Badge Layout"><option value="2" selected>2 COLUMNS</option><option value="3">3 COLUMNS</option><option value="4">4 COLUMNS</option><option value="5">5 COLUMNS</option></select></label></div><div class="row"><button id="resetRecap" type="button">Reset position</button></div><p id="iosSaveHint" hidden>Press and hold the photo to save it.</p></div><div id="recapStage" hidden><canvas id="poster" hidden></canvas><img id="iosRecapImage" alt="Your personalized race recap" hidden><div id="recapGuides" aria-hidden="true"><span id="magneticX" class="magnetic-guide vertical" hidden></span><span id="magneticY" class="magnetic-guide horizontal" hidden></span><div id="photoGuide" class="element-guide photo-guide"><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="photo-pinch-hint"><span class="finisher-crop-gesture"><span class="finisher-pinch-arrow"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-arrow"></span></span><strong>Pinch to zoom</strong></span></div><div id="statsGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div><div id="badgesGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div></div></div><button id="download" class="gold wide" disabled>DOWNLOAD RECAP</button></div></dialog></main><dialog id="removeDialog" class="journey-restore-dialog" aria-labelledby="removeTitle" aria-describedby="journeyRemoveQuestion"><form method="dialog"><header><h2 id="removeTitle" tabindex="-1" autofocus>REMOVE THIS RACE</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header><div class="journey-restore-body"><div id="journeyRemovePreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyRemoveQuestion">You can restore it for 7 days before it’s permanently removed from My Journey.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="gold" value="remove">Remove</button></div></div></form></dialog><dialog id="restoreDialog" class="journey-restore-dialog" aria-labelledby="restoreTitle"><form method="dialog">
+main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:none}html.pixhero-app-mode #openRecap{bottom:calc(var(--journey-recap-gap) + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard{padding-bottom:calc(var(--journey-recap-gap) + 65px + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard:has(#openRecap[hidden]){padding-bottom:calc(var(--journey-native-clearance) + var(--journey-nav-extra))}</style>
+<style id="pixhero-compact-time-style">
+[data-pixhero-time]{display:grid;gap:3px;min-width:0}
+[data-pixhero-time][hidden]{display:none!important}
+[data-pixhero-time] .pixhero-time-row{display:flex;align-items:center;flex-wrap:nowrap;gap:3px;max-width:100%}
+[data-pixhero-time] .pixhero-time-colon{font:600 11px/1 Poppins,sans-serif;color:#a8adb7;flex:none}
+[data-pixhero-time] .pixhero-time-box{position:relative;display:flex;align-items:center;min-width:0;width:59px;height:44px;flex:0 1 59px;cursor:text}
+[data-pixhero-time] .pixhero-time-box:first-child{width:54px;flex-basis:54px}
+[data-pixhero-time] .pixhero-time-box:first-child:has(input[data-three-digits]){width:63px;flex-basis:63px}
+[data-pixhero-time] .pixhero-time-box::before{content:'';position:absolute;inset:5px 0;border:1px solid #484848;border-radius:8px;background:#202020;pointer-events:none}
+[data-pixhero-time] .pixhero-time-box:focus-within::before{outline:2px solid #ffce19;outline-offset:1px}
+[data-pixhero-time] .pixhero-time-box:has(input[aria-invalid="true"])::before{border-color:#f87171}
+:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]{position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;min-width:0;margin:0;padding:0 24px 0 6px;background:transparent;border:0;border-radius:8px;box-shadow:none;outline:none;color:#f3f3f3;font:400 16px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
+:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]:focus{outline:none;box-shadow:none}
+[data-pixhero-time] .pixhero-time-unit{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#bfc2c8;font:400 10px/1 Poppins,sans-serif;pointer-events:none}
+#finisher-editor [data-fun-run-time]{font:400 13px/1.5 Poppins,sans-serif}
+#finisher-editor [data-fun-run-pace] input{min-height:34px;height:34px;margin:5px 0 0;padding:4px 7px}
+#finisher-editor :has(>[data-fun-run-time]:not([hidden])){grid-template-columns:minmax(178px,auto) minmax(0,1fr);column-gap:9px}
+#finisher-editor input[data-time-part]::placeholder,#journeyManual input[data-time-part]::placeholder,#view input[data-time-part]::placeholder{color:#a0a4aa;opacity:1;font-size:16px}
+</style>
+<script id="pixhero-compact-time-script">
+window.pixheroFinishTime=(()=>{
+ const box=el=>el.closest('[data-pixhero-time]');
+ const inputs=el=>[...box(el).querySelectorAll('[data-time-part]')];
+ const valueOf=group=>group.querySelector('[data-time-value]');
+ const pad=s=>String(s||0).padStart(2,'0');
+ function parts(value){
+  const m=String(value||'').trim().match(/^(\d{1,3}):([0-5]?\d)(?::([0-5]?\d))?$/);
+  if(!m)return ['','',''];
+  const total=m[3]===undefined?Number(m[1])*60+Number(m[2]):Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
+  return [Math.floor(total/3600)||'',pad(Math.floor(total/60)%60),pad(total%60)].map(String);
+ }
+ function update(backing,notify){
+  const p=inputs(backing);
+  p[0].toggleAttribute('data-three-digits',p[0].value.length===3);
+  const values=p.map(e=>e.value);
+  backing.value=values.some(Boolean)?values.map(pad).join(':'):'';
+  if(notify)backing.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ function set(backing,value){
+  const p=parts(value);
+  inputs(backing).forEach((e,i)=>{e.value=p[i]?(i===0?pad(p[i]):p[i]):'';});
+  mark(backing,true);
+  update(backing,false);
+ }
+ function mark(backing,valid,help=''){
+  for(const e of inputs(backing)){
+   if(valid)e.removeAttribute('aria-invalid');else e.setAttribute('aria-invalid','true');
+   if(!valid&&help)e.setAttribute('aria-describedby',help);else e.removeAttribute('aria-describedby');
+  }
+ }
+ function focus(backing){
+  const p=inputs(backing);
+  (p.slice(1).find(e=>Number(e.value)>59)||p[1])?.focus();
+ }
+ document.addEventListener('input',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]')||e.isComposing)return;
+  e.stopPropagation();
+  el.value=el.value.replace(/\D/g,'').slice(0,el.maxLength);
+  update(valueOf(box(el)),true);
+ },true);
+ document.addEventListener('compositionend',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]'))return;
+  el.value=el.value.replace(/\D/g,'').slice(0,el.maxLength);
+  update(valueOf(box(el)),true);
+ },true);
+ document.addEventListener('paste',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]'))return;
+  const raw=e.clipboardData?.getData('text')?.trim();
+  if(!raw?.includes(':')||!parts(raw).some(Boolean))return;
+  e.preventDefault();
+  const backing=valueOf(box(el));set(backing,raw);update(backing,true);
+ },true);
+ document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.matches?.('[data-time-part]')&&el.value)el.value=pad(el.value);
+ });
+ return {parts,set,mark,focus};
+})();
+</script>
+</head><body><main><div class="sticky-journey"><header><small>PIXHERO</small><h1>MY RACE JOURNEY</h1><p class="muted">Every race. Every finish line. Your entire official race journey.</p></header><div class="dashboard-toolbar" id="runnerToolbar" hidden><div class="runner-identity"><b id="runner"></b><button id="changeRunner">Change</button></div><button type="button" id="switch" class="journey-removed-back" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>Back to My Races</span></button><button id="refresh" aria-label="Refresh results" title="Refresh results"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a8 8 0 0 1 13 2l1 3M4 12l1 3a8 8 0 0 0 13 2"/></svg><span>Refresh</span></button><select id="year" aria-label="Race year"></select></div><nav id="nav" aria-label="My Race Journey views"><button type="button" data-tab="races">My Races</button><button type="button" data-tab="overview">Achievements</button></nav></div><div id="identityToggleRow" hidden><button type="button" id="identityToggle" aria-controls="login" aria-expanded="false"><span>Show Full Name &amp; Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><section id="login" hidden><form id="form"><label for="name">Full name *</label><div class="identity-field"><input id="name" type="search" required autocomplete="name" maxlength="90" placeholder="Enter the full name you used upon registration"><button type="button" class="clear-field" data-clear="name" aria-label="Clear full name" hidden>×</button></div><div id="savedNames" class="finisher-recent" hidden></div><label for="email">Email address *</label><div class="identity-field"><input id="email" aria-describedby="journeyEmailError" required type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Enter email address"><button type="button" class="clear-field" data-clear="email" aria-label="Clear email" hidden>×</button></div><p id="journeyEmailError" class="error" role="status" hidden></p><div id="savedEmails" class="finisher-recent" hidden></div><button class="gold wide">FIND MY RACE JOURNEY</button><div id="noMatchError" role="status" aria-live="polite"></div></form><p class="muted journey-discover">Discover your official race results from 2026 onwards.</p></section><div id="status" role="status" aria-live="polite"></div><section id="matches" hidden><h2>Which names belong to you?</h2><p>Select all names you used to register.</p><div id="choices"></div><button id="confirm" class="gold wide">VIEW MY RACE JOURNEY</button></section><div id="dashboard" hidden><div id="view"></div><p id="journeyRestoreToast" role="status" hidden></p><button class="gold wide" id="openRecap" hidden>CREATE MY OFFICIAL RACE RECAP</button></div><dialog id="recap" aria-labelledby="recapTitle"><div class="recap-modal-header"><h2 id="recapTitle">CREATE MY OFFICIAL RACE RECAP</h2><button id="closeRecap" type="button" aria-label="Close">×</button></div><div class="recap-modal-body"><label for="photo">Upload runner photo *</label><input id="photo" type="file" accept="image/*" required><div id="recapOptions" hidden></div><div id="recapAdjust" hidden><div class="recap-layout-fields"><label>Dimension<select id="ratio" aria-label="Photo dimensions"><option value="1620" selected>2:3 PORTRAIT</option><option value="1920">9:16 STORY</option><option value="1350">4:5 PORTRAIT</option><option value="1080">1:1 SQUARE</option><option value="1620x1080">3:2 LANDSCAPE</option><option value="1920x1080">16:9 LANDSCAPE</option><option value="1350x1080">5:4 LANDSCAPE</option></select></label><label>Results Color<select id="style" aria-label="Results Color"><option value="Photo Edition">GOLD ACCENT</option><option value="Minimalist">WHITE ACCENT</option></select></label><label style="grid-column:1/-1">Badge Layout<select id="badgeLayout" aria-label="Badge Layout"><option value="2" selected>2 COLUMNS</option><option value="3">3 COLUMNS</option><option value="4">4 COLUMNS</option><option value="5">5 COLUMNS</option></select></label></div><div class="row"><button id="resetRecap" type="button">Reset position</button></div><p id="iosSaveHint" hidden>Press and hold the photo to save it.</p></div><div id="recapStage" hidden><canvas id="poster" hidden></canvas><img id="iosRecapImage" alt="Your personalized race recap" hidden><div id="recapGuides" aria-hidden="true"><span id="magneticX" class="magnetic-guide vertical" hidden></span><span id="magneticY" class="magnetic-guide horizontal" hidden></span><div id="photoGuide" class="element-guide photo-guide"><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="photo-pinch-hint"><span class="finisher-crop-gesture"><span class="finisher-pinch-arrow"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-arrow"></span></span><strong>Pinch to zoom</strong></span></div><div id="statsGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div><div id="badgesGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div></div></div><button id="download" class="gold wide" disabled>DOWNLOAD RECAP</button></div></dialog></main><dialog id="removeDialog" class="journey-restore-dialog" aria-labelledby="removeTitle" aria-describedby="journeyRemoveQuestion"><form method="dialog"><header><h2 id="removeTitle" tabindex="-1" autofocus>REMOVE THIS RACE</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header><div class="journey-restore-body"><div id="journeyRemovePreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyRemoveQuestion">You can restore it for 7 days before it’s permanently removed from My Journey.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="gold" value="remove">Remove</button></div></div></form></dialog><dialog id="restoreDialog" class="journey-restore-dialog" aria-labelledby="restoreTitle"><form method="dialog">
 <header><h2 id="restoreTitle" tabindex="-1" autofocus>RESTORE THIS RACE</h2><button type="submit" id="journeyRestoreClose" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <div class="journey-restore-body" id="journeyRestoreOptions">
  <section class="journey-restore-picker" aria-labelledby="journeyRestoreSavedHeading">
@@ -261,6 +341,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 .journey-no-chip-time form{display:grid;gap:8px}
 .journey-no-chip-time label{display:grid;gap:4px;font-size:12px}
 .journey-no-chip-time input{font-size:16px;min-width:0}
+#view .journey-no-chip-time .journey-finish-save{background:#007aff;border:0;color:white;font-weight:800;min-height:44px}
 #journeyNoChipDialog{--journey-manual-hint-size:12px}
 #journeyNoChipClose:focus-visible,#journeyManualClose:focus-visible{outline:2px solid var(--text-primary,#f3f3f3);outline-offset:2px}
 #journeyNoChipForm p{margin:0}
@@ -316,7 +397,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
    <label data-manual-personal hidden>Location<input id="journeyManualLocation" type="text" autocomplete="off" autocapitalize="words" maxlength="140" placeholder="Enter a location"></label>
    <label data-manual-personal hidden>Distance *<input id="journeyManualDistance" type="text" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="e.g. 10 KM"></label>
    <label id="journeyManualRaceDistanceGroup" hidden>Distance *<select id="journeyManualRaceDistance" disabled><option value="">Select a race first</option></select></label>
-   <label data-manual-timing hidden><span id="journeyManualTimeLabel">Finish time *</span><input id="journeyManualTime" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="hh:mm:ss"></label>
+   <div data-manual-timing data-pixhero-time role="group" aria-labelledby="journeyManualTimeLabel" hidden><span id="journeyManualTimeLabel">Finish time *</span><input id="journeyManualTime" type="hidden" data-time-value><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div>
    <label data-manual-timing hidden>Avg Pace<output id="journeyManualPace" for="journeyManualDistance journeyManualRaceDistance journeyManualTime">—</output></label>
    <button id="journeyManualSubmit" type="submit">Search result</button>
    </div>
@@ -1428,7 +1509,9 @@ $('journeyShotFile').addEventListener('change',async e=>{
   put('Date',p.day&&(p.assumedYear||p.day<=latestDate)?p.day:'');
   put('Location',p.location);
   put('Distance',p.km?p.km+' KM':'');
-  put('Time',p.time);journeyShotMovingValue=p.kind==='moving'?(p.time||''):'';
+  window.pixheroFinishTime.set($('journeyManualTime'),p.time);
+  if($('journeyManualTime').value)filled.push('Time');
+  journeyShotMovingValue=p.kind==='moving'?$('journeyManualTime').value:'';
   journeyShotTimeLabel();journeyManualPace();
   status.textContent=filled.length||Object.values(journeyShotStats).some(v=>v!=='')?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
@@ -1448,7 +1531,8 @@ function journeyManualMode(){
  for(const [field,required] of Object.entries({Race:chosen&&mode!=='personal',Bib:mode==='bib'||mode==='untimed',Time:mode==='untimed'||mode==='personal',Name:mode==='personal',Date:mode==='personal',Distance:mode==='personal'}))$('journeyManual'+field).required=required;
  for(const el of journeyManualForm.querySelectorAll('[data-manual-personal]'))el.hidden=mode!=='personal';
  for(const el of journeyManualForm.querySelectorAll('[data-manual-timing]'))el.hidden=search;
- for(const id of ['Race','Bib','Name','Date','Location','Distance','Time']) $('journeyManual'+id).value='';
+ for(const id of ['Race','Bib','Name','Date','Location','Distance']) $('journeyManual'+id).value='';
+ window.pixheroFinishTime.set($('journeyManualTime'),'');
  $('journeyManualSubmit').textContent=search?'Search result':'Add to My Races';
  journeyManualDistances();
  if(chosen&&!deleted&&mode!=='personal'&&!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
@@ -1516,7 +1600,7 @@ journeyManualDialog.addEventListener('close',()=>{
 });
 journeyManualReason.addEventListener('change',journeyManualMode);
 journeyManualRace.addEventListener('input',()=>{
- if(journeyManualSelection){$('journeyManualBib').value='';$('journeyManualTime').value='';}
+ if(journeyManualSelection){$('journeyManualBib').value='';window.pixheroFinishTime.set($('journeyManualTime'),'');}
  journeyManualSelection=null;journeyManualResetResult();journeyManualSyncDetails();journeyManualDistances();journeyManualSuggest();
  if(journeyManualReason.value!=='deleted-official'&&!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
 });
@@ -1533,10 +1617,11 @@ $('journeyManualDistance').addEventListener('input',journeyManualPace);
 $('journeyManualRaceDistance').addEventListener('change',journeyManualPace);
 $('journeyManualDistance').addEventListener('blur',e=>{const km=journeyManualKm(e.target.value);if(km)e.target.value=km+' KM';journeyManualPace();});
 $('journeyManualTime').addEventListener('input',e=>{
- const value=e.target.value;if(e.inputType!=='deleteContentBackward'&&e.target.selectionStart===value.length)e.target.value=journeyManualTimeDisplay(value);
- if(e.target.value!==journeyShotMovingValue)journeyShotMovingValue='';journeyShotTimeLabel();journeyManualPace();
+ const input=e.target;
+ window.pixheroFinishTime.mark(input,!input.value||!!journeyManualFinish(input.value));
+ if(input.value!==journeyShotMovingValue)journeyShotMovingValue='';
+ journeyShotTimeLabel();journeyManualPace();
 });
-$('journeyManualTime').addEventListener('blur',e=>{const finish=journeyManualFinish(e.target.value);if(finish)e.target.value=finish;journeyManualPace();});
 journeyManualForm.addEventListener('submit',async e=>{
  e.preventDefault();
  if(journeyManualAbort)return;
@@ -1595,7 +1680,7 @@ journeyManualForm.addEventListener('submit',async e=>{
  if(!race)return journeyManualError('Enter an activity or race name.',$('journeyManualName'));
  if(!journeySearchDate(day)||day>$('journeyManualDate').max)return journeyManualError('Choose a valid date that is not in the future.',$('journeyManualDate'));
  if(!km)return personal?journeyManualError('Enter a distance greater than zero in kilometers.',$('journeyManualDistance')):journeyManualError($('journeyManualRaceDistance').disabled?'No distance is available for this race yet.':'Choose a distance for this race.',$('journeyManualRaceDistance'));
- if(!chip)return journeyManualError('Enter a finish time in hh:mm:ss format.',$('journeyManualTime'));
+ if(!chip){const input=$('journeyManualTime');window.pixheroFinishTime.mark(input,false);window.pixheroFinishTime.focus(input);return journeyManualError('Enter a valid finish time.');}
  journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:journeyManualPaceValue(km,chip),splits:[],source:choice?.p.resultsURL||'',...(personal&&journeyShotStats?{screenshotStats:journeyShotStats}:{}),...(personal&&chip===journeyShotMovingValue?{screenshotMovingTime:true}:{})},mode,choice);
 });
 
@@ -1853,12 +1938,9 @@ journeyNoChipForm.addEventListener('submit',e=>{
  focusJourneyRace(id);
 });
 function journeyNoChipTimeForm(finish=''){
- return '<div class="journey-no-chip-time">'+(finish?'':'<p>No official finish time is available for this entry. Add your time manually.</p>')+'<form data-no-chip-time><label>Finish Time *<input name="finish" required inputmode="numeric" placeholder="hh:mm:ss" maxlength="9" value="'+esc(finish)+'"></label><div class="journey-no-chip-actions"><button type="submit">Save Finish Time</button></div><small role="status" hidden></small></form></div>';
+ const p=window.pixheroFinishTime.parts(finish).map(v=>v?String(v).padStart(2,'0'):'');
+ return '<div class="journey-no-chip-time">'+(finish?'':'<p>No official finish time is available for this entry. Add your time manually.</p>')+'<form data-no-chip-time><div data-pixhero-time role="group" aria-label="Finish Time"><span>Finish Time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small role="status" hidden></small></form></div>';
 }
-$('view').addEventListener('input',e=>{
- const input=e.target;if(input.name!=='finish'||!input.closest('[data-no-chip-time]'))return;
- if(e.inputType!=='deleteContentBackward'&&input.selectionStart===input.value.length)input.value=journeyManualTimeDisplay(input.value);
-});
 $('view').addEventListener('submit',e=>{
  const form=e.target;if(!form.matches('[data-no-chip-time]'))return;
  e.preventDefault();
@@ -1866,9 +1948,9 @@ $('view').addEventListener('submit',e=>{
  const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry,entries=journeyManualRows();
  const row=journeyAllRaceRows().find(r=>r.id===id&&r.manualReason==='untimed');
  const chip=journeyManualFinish(input.value);
- const error=text=>{status.textContent=text;status.hidden=false;input.focus();};
+ const error=text=>{status.textContent=text;status.hidden=false;window.pixheroFinishTime.focus(input);};
  if(!row||prefs().removed.includes(id))return error('This race is no longer available to edit.');
- if(!chip)return error('Enter a finish time in hh:mm:ss format.');
+ if(!chip){window.pixheroFinishTime.mark(input,false);return error('Enter a valid finish time.');}
  try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:pace(seconds(chip)/r.km)}:r)));}
  catch{return error('Couldn’t save your finish time. Try again.');}
  render();focusJourneyRace(id);
@@ -2626,7 +2708,7 @@ window.pixheroRaceIdentity=(()=>{
 <div class="finisher-fields" data-stat-edit-grid>
 <label>Distance<input name="distance" placeholder="5KM" maxlength="20"></label>
 <label data-fun-run-category hidden>Race category *<select name="funRunCategory" disabled></select></label>
-<label data-fun-run-time hidden>Finish time (optional)<input name="funRunTime" type="text" placeholder="HH:MM:SS" maxlength="10" autocomplete="off" spellcheck="false" disabled><small id="fun-run-time-help" data-fun-time-help hidden>Enter a valid finish time or leave blank.</small></label>
+<div data-fun-run-time data-pixhero-time role="group" aria-labelledby="fun-run-time-label" hidden><span id="fun-run-time-label">Finish time (optional)</span><input name="funRunTime" type="hidden" data-time-value><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span><small id="fun-run-time-help" data-fun-time-help hidden>Enter a valid finish time or leave blank.</small></div>
 <label data-fun-run-pace hidden>Average pace<input name="funRunPace" type="text" placeholder="—" readonly disabled></label>
 <label>Chip time<input type="text" name="chip" placeholder="00:56:37" autocomplete="off" spellcheck="false"></label>
 <label>Gun time<input type="text" name="gun" placeholder="00:56:44" autocomplete="off" spellcheck="false"></label>
@@ -2794,10 +2876,8 @@ window.pixheroRaceIdentity=(()=>{
  function syncFunRunTiming(){
    const valid=validFunRunTime(),timing=funRunTiming();
    fields.funRunPace.value=timing?.pace||'';
-   fields.funRunTime.setAttribute('aria-invalid',String(!valid));
+   window.pixheroFinishTime.mark(fields.funRunTime,valid,'fun-run-time-help');
    form.querySelector('[data-fun-time-help]').hidden=valid;
-   if(valid)fields.funRunTime.removeAttribute('aria-describedby');
-   else fields.funRunTime.setAttribute('aria-describedby','fun-run-time-help');
  }
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
@@ -5966,9 +6046,9 @@ function placement(value){
    const categories=direct&&isFunRun?[direct.distance]:Array.isArray(appearance.funRunCategories)?appearance.funRunCategories:Object.keys(appearance.routeGpx||{});
    funCategory.replaceChildren(new Option('Select your race category',''),...Array.from(new Set(categories.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))).map(v=>new Option(v,v)));
    funCategory.value='';if(isFunRun)fields.distance.value='';
-   for(const input of [fields.funRunTime,fields.funRunPace]){
-     input.value='';input.disabled=!isFunRun||input===fields.funRunPace;input.closest('label').hidden=!isFunRun;
-   }
+   window.pixheroFinishTime.set(fields.funRunTime,'');
+   fields.funRunTime.closest('[data-fun-run-time]').hidden=!isFunRun;
+   fields.funRunPace.closest('label').hidden=!isFunRun;
    syncFunRunTiming();
    selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
    fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
@@ -5987,7 +6067,7 @@ function placement(value){
    if(direct){
      fields.lookupQuery.value=journey.name;fields.email.value=journey.email;
      identity.fields(lookup,false);lookup.hidden=true;photoEditor.hidden=false;
-     if(isFunRun){funCategory.value=direct.distance;fields.funRunTime.value=direct.chip||'';}
+     if(isFunRun){funCategory.value=direct.distance;window.pixheroFinishTime.set(fields.funRunTime,direct.chip||'');}
      const splitMap={};
      if(journeyBibForPhoto)for(const [distance,pace,time,i] of (direct.splitRows||[]))if(Number.isInteger(i))splitMap[i]={distance,pace,time};
      fillResult({...direct,splits:photoCheckpointSplits(splitMap)});syncFunRunTiming();syncCompactUi();

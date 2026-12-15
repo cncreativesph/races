@@ -1568,6 +1568,86 @@ html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info 
 @keyframes pixheroJourneyGlow{0%,100%{border-color:#ffdc58;box-shadow:0 5px 15px #0008,0 0 3px #ffce1955}50%{border-color:#fff0a8;box-shadow:0 5px 15px #0008,0 0 9px #ffce19,0 0 19px #ffce1966}}
 @media(prefers-reduced-motion:reduce){#pixheroJourneyLink{animation:none;box-shadow:0 0 6px #ffce1966}}
 </style>
+
+<style id="pixhero-compact-time-style">
+[data-pixhero-time]{display:grid;gap:3px;min-width:0}
+[data-pixhero-time][hidden]{display:none!important}
+[data-pixhero-time] .pixhero-time-row{display:flex;align-items:center;flex-wrap:nowrap;gap:3px;max-width:100%}
+[data-pixhero-time] .pixhero-time-colon{font:600 11px/1 Poppins,sans-serif;color:#a8adb7;flex:none}
+[data-pixhero-time] .pixhero-time-box{position:relative;display:flex;align-items:center;min-width:0;width:59px;height:44px;flex:0 1 59px;cursor:text}
+[data-pixhero-time] .pixhero-time-box:first-child{width:54px;flex-basis:54px}
+[data-pixhero-time] .pixhero-time-box:first-child:has(input[data-three-digits]){width:63px;flex-basis:63px}
+[data-pixhero-time] .pixhero-time-box::before{content:'';position:absolute;inset:5px 0;border:1px solid #484848;border-radius:8px;background:#202020;pointer-events:none}
+[data-pixhero-time] .pixhero-time-box:focus-within::before{outline:2px solid #ffce19;outline-offset:1px}
+[data-pixhero-time] .pixhero-time-box:has(input[aria-invalid="true"])::before{border-color:#f87171}
+:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]{position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;min-width:0;margin:0;padding:0 24px 0 6px;background:transparent;border:0;border-radius:8px;box-shadow:none;outline:none;color:#f3f3f3;font:400 16px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
+:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]:focus{outline:none;box-shadow:none}
+[data-pixhero-time] .pixhero-time-unit{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#bfc2c8;font:400 10px/1 Poppins,sans-serif;pointer-events:none}
+#finisher-editor [data-fun-run-time]{font:400 13px/1.5 Poppins,sans-serif}
+#finisher-editor [data-fun-run-pace] input{min-height:34px;height:34px;margin:5px 0 0;padding:4px 7px}
+#finisher-editor :has(>[data-fun-run-time]:not([hidden])){grid-template-columns:minmax(178px,auto) minmax(0,1fr);column-gap:9px}
+#finisher-editor input[data-time-part]::placeholder,#journeyManual input[data-time-part]::placeholder,#view input[data-time-part]::placeholder{color:#a0a4aa;opacity:1;font-size:16px}
+</style>
+<script id="pixhero-compact-time-script">
+window.pixheroFinishTime=(()=>{
+ const box=el=>el.closest('[data-pixhero-time]');
+ const inputs=el=>[...box(el).querySelectorAll('[data-time-part]')];
+ const valueOf=group=>group.querySelector('[data-time-value]');
+ const pad=s=>String(s||0).padStart(2,'0');
+ function parts(value){
+  const m=String(value||'').trim().match(/^(\d{1,3}):([0-5]?\d)(?::([0-5]?\d))?$/);
+  if(!m)return ['','',''];
+  const total=m[3]===undefined?Number(m[1])*60+Number(m[2]):Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
+  return [Math.floor(total/3600)||'',pad(Math.floor(total/60)%60),pad(total%60)].map(String);
+ }
+ function update(backing,notify){
+  const p=inputs(backing);
+  p[0].toggleAttribute('data-three-digits',p[0].value.length===3);
+  const values=p.map(e=>e.value);
+  backing.value=values.some(Boolean)?values.map(pad).join(':'):'';
+  if(notify)backing.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ function set(backing,value){
+  const p=parts(value);
+  inputs(backing).forEach((e,i)=>{e.value=p[i]?(i===0?pad(p[i]):p[i]):'';});
+  mark(backing,true);
+  update(backing,false);
+ }
+ function mark(backing,valid,help=''){
+  for(const e of inputs(backing)){
+   if(valid)e.removeAttribute('aria-invalid');else e.setAttribute('aria-invalid','true');
+   if(!valid&&help)e.setAttribute('aria-describedby',help);else e.removeAttribute('aria-describedby');
+  }
+ }
+ function focus(backing){
+  const p=inputs(backing);
+  (p.slice(1).find(e=>Number(e.value)>59)||p[1])?.focus();
+ }
+ document.addEventListener('input',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]')||e.isComposing)return;
+  e.stopPropagation();
+  el.value=el.value.replace(/\D/g,'').slice(0,el.maxLength);
+  update(valueOf(box(el)),true);
+ },true);
+ document.addEventListener('compositionend',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]'))return;
+  el.value=el.value.replace(/\D/g,'').slice(0,el.maxLength);
+  update(valueOf(box(el)),true);
+ },true);
+ document.addEventListener('paste',e=>{
+  const el=e.target;if(!el.matches?.('[data-time-part]'))return;
+  const raw=e.clipboardData?.getData('text')?.trim();
+  if(!raw?.includes(':')||!parts(raw).some(Boolean))return;
+  e.preventDefault();
+  const backing=valueOf(box(el));set(backing,raw);update(backing,true);
+ },true);
+ document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.matches?.('[data-time-part]')&&el.value)el.value=pad(el.value);
+ });
+ return {parts,set,mark,focus};
+})();
+</script>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -5290,7 +5370,7 @@ window.pixheroRaceIdentity=(()=>{
 <div class="finisher-fields" data-stat-edit-grid>
 <label>Distance<input name="distance" placeholder="5KM" maxlength="20"></label>
 <label data-fun-run-category hidden>Race category *<select name="funRunCategory" disabled></select></label>
-<label data-fun-run-time hidden>Finish time (optional)<input name="funRunTime" type="text" placeholder="HH:MM:SS" maxlength="10" autocomplete="off" spellcheck="false" disabled><small id="fun-run-time-help" data-fun-time-help hidden>Enter a valid finish time or leave blank.</small></label>
+<div data-fun-run-time data-pixhero-time role="group" aria-labelledby="fun-run-time-label" hidden><span id="fun-run-time-label">Finish time (optional)</span><input name="funRunTime" type="hidden" data-time-value><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span><small id="fun-run-time-help" data-fun-time-help hidden>Enter a valid finish time or leave blank.</small></div>
 <label data-fun-run-pace hidden>Average pace<input name="funRunPace" type="text" placeholder="—" readonly disabled></label>
 <label>Chip time<input type="text" name="chip" placeholder="00:56:37" autocomplete="off" spellcheck="false"></label>
 <label>Gun time<input type="text" name="gun" placeholder="00:56:44" autocomplete="off" spellcheck="false"></label>
@@ -5458,10 +5538,8 @@ window.pixheroRaceIdentity=(()=>{
  function syncFunRunTiming(){
    const valid=validFunRunTime(),timing=funRunTiming();
    fields.funRunPace.value=timing?.pace||'';
-   fields.funRunTime.setAttribute('aria-invalid',String(!valid));
+   window.pixheroFinishTime.mark(fields.funRunTime,valid,'fun-run-time-help');
    form.querySelector('[data-fun-time-help]').hidden=valid;
-   if(valid)fields.funRunTime.removeAttribute('aria-describedby');
-   else fields.funRunTime.setAttribute('aria-describedby','fun-run-time-help');
  }
  const photoEditor = form.querySelector('[data-photo-editor]');
  const canvas = form.querySelector('canvas');
@@ -8618,9 +8696,9 @@ function placement(value){
    const categories=Array.isArray(appearance.funRunCategories)?appearance.funRunCategories:Object.keys(appearance.routeGpx||{});
    funCategory.replaceChildren(new Option('Select your race category',''),...Array.from(new Set(categories.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))).map(v=>new Option(v,v)));
    funCategory.value='';if(isFunRun)fields.distance.value='';
-   for(const input of [fields.funRunTime,fields.funRunPace]){
-     input.value='';input.disabled=!isFunRun||input===fields.funRunPace;input.closest('label').hidden=!isFunRun;
-   }
+   window.pixheroFinishTime.set(fields.funRunTime,'');
+   fields.funRunTime.closest('[data-fun-run-time]').hidden=!isFunRun;
+   fields.funRunPace.closest('label').hidden=!isFunRun;
    syncFunRunTiming();
    selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
    fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
