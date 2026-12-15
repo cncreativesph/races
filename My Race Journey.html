@@ -1804,7 +1804,9 @@ function checkJourneyNoChipTriggers(){
     }
     const revision=e.revision??0;
     if(!Number.isSafeInteger(revision)||revision<0)return;
-    next.set(key,{options,revision,type});
+    const ownerRevision=e.ownerRevision??0;
+    if(!Number.isSafeInteger(ownerRevision)||ownerRevision<0)return;
+    next.set(key,{options,revision,type,ownerRevision});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
    journeyPromptLoaded=true;journeyPromptTargets=next;
@@ -1826,7 +1828,7 @@ function journeyNoChipNameKey(){return 'journey-no-chip-decisions:'+norm(profile
 function journeyNoChipDecisionEntry(choice){return choice.type==='borrowed-bib'?JSON.stringify([choice.type,choice.key,choice.revision]):choice.revision>0?JSON.stringify([choice.key,choice.revision]):choice.key;}
 function journeyNoChipDecisionKey(choice){return JSON.stringify([journeyNoChipNameKey(),journeyNoChipDecisionEntry(choice)]);}
 const journeyBibOwnerDecisions=new Set();
-const journeyBibOwnerEntry=choice=>JSON.stringify(['borrowed-bib-owner',choice.key]);
+const journeyBibOwnerEntry=choice=>JSON.stringify(choice.ownerRevision>0?['borrowed-bib-owner',choice.key,choice.ownerRevision]:['borrowed-bib-owner',choice.key]);
 function journeyBibOwnerRemember(choice){
  const key=journeyNoChipNameKey(),entry=journeyBibOwnerEntry(choice),saved=read(key,[]);
  journeyBibOwnerDecisions.add(JSON.stringify([key,entry]));
@@ -1890,7 +1892,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   const key=journeyManualCatalogKey(p,day);
   const activation=journeyPromptTargets.get(key);
   if(!activation)return [];
-  const choice={p,day,key,revision:activation.revision,type:activation.type};
+  const choice={p,day,key,revision:activation.revision,type:activation.type,ownerRevision:activation.ownerRevision};
   const state=journeyPromptRaceState(choice,rows,removedIds,promptedIds);
   if(state.active||journeyNoChipDecided(choice,state.legacyAccepted))return [];
   if(choice.type==='borrowed-bib')return journeyManualCsvPath(p)&&!/^in.progress$/i.test(String(p.resultsStatus||''))?[choice]:[];
@@ -1950,7 +1952,8 @@ function openJourneyBibOwner(choice,trigger){
   if(identity!==profileKey())return;
   const answer=dialog.returnValue,activation=journeyPromptTargets.get(choice.key);
   if(answer==='owner'){
-   journeyBibOwnerRemember(choice);renderJourneyNoChipPrompt();return;
+   if(activation?.type===choice.type&&activation?.ownerRevision===choice.ownerRevision)journeyBibOwnerRemember(choice);
+   renderJourneyNoChipPrompt();return;
   }
   if(answer!=='borrowed')return;
   const state=journeyPromptRaceState(choice);
