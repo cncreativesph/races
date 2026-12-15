@@ -959,7 +959,7 @@ window.pixheroRaceIdentity=(()=>{
  function get(race,type){const k=key(race,type);try{return JSON.parse(localStorage.getItem(k)||'null')||memory.get(k)||null}catch{return memory.get(k)||null}}
  function save(race,type,value){const k=key(race,type);memory.set(k,value);try{localStorage.setItem(k,JSON.stringify(value))}catch{}}
  function validName(v){return String(v||'').trim().split(/\s+/).filter(Boolean).length>=2}
- function mount(lookup,change){const el=document.createElement('div');el.className='pixhero-runner-identity';el.hidden=true;const name=document.createElement('strong'),button=document.createElement('button');button.type='button';button.textContent='Change';button.onclick=change;el.append(name,button);lookup.before(el);return {show(v){name.textContent=String(v).toUpperCase();el.hidden=false},hide(){el.hidden=true}}}
+ function mount(lookup,change){const el=document.createElement('div');el.className='pixhero-runner-identity';el.hidden=true;const name=document.createElement('strong'),button=document.createElement('button');button.type='button';button.textContent='Change';const locked=()=>!!lookup.closest('dialog[data-journey-selected]');button.onclick=()=>{if(!locked())change()};el.append(name,button);lookup.before(el);return {show(v){if(locked()){name.textContent='';el.hidden=true;button.disabled=true;return}name.textContent=String(v).toUpperCase();button.disabled=false;el.hidden=false},hide(){el.hidden=true}}}
  function fields(lookup,show){for(const el of lookup.querySelectorAll('label,[data-find]'))el.hidden=!show}
  function selectSaved(rows,v){const matches=rows.filter(r=>String(r.runner).trim()===v.name&&(!v.bib||String(r.bib||'')===v.bib)&&(!v.distance||r.distance===v.distance));return matches.length===1?matches[0]:null}
  function profile(r,email){return {name:String(r.runner).trim(),email:email.trim(),bib:String(r.bib||''),distance:r.distance||''}}
@@ -999,7 +999,7 @@ window.pixheroRaceIdentity=(()=>{
 <label>Upload your race photo *<input name="photo" type="file" accept="image/*" required></label>
 
 <div data-photo-customization hidden>
-<label>Customize your Name<input name="runner" required maxlength="90" autocomplete="name"></label>
+<label data-custom-runner-name>Customize your Name<input name="runner" required maxlength="90" autocomplete="name"></label>
 <label data-aia-country hidden>Representing (country code)<input name="countryCode" maxlength="3" placeholder="PHL" autocapitalize="characters" spellcheck="false" disabled></label>
 <label data-dog-name hidden>Name of Dog<input name="dogName" maxlength="90" placeholder="Enter your dog’s name" disabled></label>
 <details data-official-stats hidden>
@@ -4354,6 +4354,8 @@ function placement(value){
    form.querySelector('[data-event]').textContent=raceLabel;
    const journey=appearance.journeyRunner;
    dialog.toggleAttribute('data-journey-selected',!!journey);
+   fields.runner.readOnly=fields.lookupQuery.readOnly=!!journey;
+   form.querySelector('[data-custom-runner-name]').hidden=!!journey;
    if(csvFile&&journey){
      fields.lookupQuery.value=journey.name;fields.email.value=journey.email;
      if(validEmail()&&identity.validName(journey.name))void searchResults(null,journey);
@@ -5272,7 +5274,7 @@ lookup.addEventListener('input',e=>{
   if(!['name','email'].includes(e.target.name))return;
   session++;aborter?.abort();certificateLookupLoading();lookup.hidden=!editor.hidden;lookupBusy=false;updateCertificateLookup();resultFeedback();clearCertificateResultPicker();
 });
-window.openCertificateEditor=(p,journey=null)=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;identity.fields(lookup,true);d.toggleAttribute('data-journey-selected',!!journey);q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;
+window.openCertificateEditor=(p,journey=null)=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;identity.fields(lookup,true);d.toggleAttribute('data-journey-selected',!!journey);lookup.elements.name.readOnly=!!journey;q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;
   if(journey){lookup.elements.name.value=journey.name;lookup.elements.email.value=journey.email;identity.fields(lookup,false);updateCertificateLookup();if(!q('[data-find]').disabled)void submitCertificate(null,journey);else resultFeedback('Return to My Journey and refresh.');return;}
   const saved=!identity.needsConfirmation(certificateRaceLabel(),'results')&&identity.get(certificateRaceLabel(),'official');if(saved){restoringCertificate=saved;lookup.elements.name.value=saved.name;lookup.elements.email.value=saved.email;lookup.requestSubmit();}
 };
