@@ -232,7 +232,9 @@ html.mobile-compact #restoreDialog h2{font-size:13.6px}
 #journeyRestoreSaved small{font:400 11px/1.4 Poppins,sans-serif;color:#D6E7FA}
 #journeyRestoreSaved small:empty{display:none}
 #journeyRestoreSaved i{flex:none;width:7px;height:7px;margin-right:4px;border:solid #B5E8DB;border-width:0 2px 2px 0;transform:rotate(-45deg)}
-#journeyRestoreEdit{width:100%;min-height:44px;font-size:13px}
+#journeyRestoreEdit{width:100%;min-height:44px;border:0;border-radius:10px;background:#0068dc;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+#journeyRestoreEdit:hover{background:#005fca}
+#journeyRestoreEdit:active{background:#0055b8}
 #journeyRestoreToast{position:fixed;z-index:100;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;margin:0;padding:9px 16px;border:1px solid #53897F;border-radius:999px;background:#193F3A;color:#DEFAF5;font:700 12px/1.4 Poppins,sans-serif;pointer-events:none}
 @media(max-width:360px){#restoreDialog header,#restoreDialog .journey-restore-body{padding-inline:12px}}
 #journeyRestoreEdit[hidden]{display:none!important}
