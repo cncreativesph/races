@@ -1623,15 +1623,35 @@ function journeyManualShowDeletedOfficial(choice){
 }
 function journeyManualSave(row,mode,choice=null){
  const all=journeyAllRaceRows(true),entries=journeyManualRows();
- if(choice&&all.some(r=>journeyManualMatch(r,choice.p,choice.day)))return journeyManualError('This race is already in My Journey. If it was removed, restore it instead.');
+ const matches=choice?all.filter(r=>journeyManualMatch(r,choice.p,choice.day)):[];
+ const replacing=mode==='bib'&&choice?.type==='borrowed-bib'&&choice.replaceRemovedId;
+ const p=replacing?prefs():null;
+ const target=replacing?matches.find(r=>r.aliases.includes(replacing)&&r.aliases.some(id=>p.removed.includes(id))&&journeyRaceDeadline(r,p)>Date.now()):null;
+ if(replacing&&!target)return journeyManualError('This removed race changed. Close this form and open the prompt again.');
+ if(matches.some(r=>r!==target))return journeyManualError('This race is already in My Journey. If it was removed, restore it instead.');
+ const replaceManual=!!target?.manualReason;
+ if(replaceManual&&!entries.some(r=>r.id===target.id))return journeyManualError('This removed race changed. Close this form and open the prompt again.');
  if(mode==='personal'&&all.some(r=>r.day===row.day&&journeyRaceKey(r.race)===journeyRaceKey(row.race)&&journeyVenueMatchKey(r.location)===journeyVenueMatchKey(row.location)&&r.km===row.km))
   return journeyManualError('This activity is already in My Journey.');
- if(entries.length>=500)return journeyManualError('You’ve reached the limit of 500 manually added races on this device.');
- const id='manual:'+(globalThis.crypto?.randomUUID?.()||[Date.now(),Math.random().toString(36).slice(2)].join('-'));
+ if(!replaceManual&&entries.length>=500)return journeyManualError('You’ve reached the limit of 500 manually added races on this device.');
+ const id=replaceManual?target.id:'manual:'+(globalThis.crypto?.randomUUID?.()||[Date.now(),Math.random().toString(36).slice(2)].join('-'));
  const value={...row,id,manualReason:mode,catalogKey:choice?journeyManualCatalogKey(choice.p,choice.day):''};
  // Do not save the previous bib holder’s name to the runner’s profile.
  delete value.name;delete value.runner;
- try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify([...entries,value]));}
+ const key=profileKey(),manualKey=key+':manual-races';
+ try{
+  if(replaceManual){
+   const previous=localStorage.getItem(manualKey),aliases=new Set(target.aliases);
+   const next={...p,removed:p.removed.filter(id=>!aliases.has(id)),removedAt:{...p.removedAt}};
+   for(const id of aliases)delete next.removedAt[id];
+   localStorage.setItem(manualKey,JSON.stringify(entries.map(r=>r.id===target.id?value:r)));
+   try{localStorage.setItem(key,JSON.stringify(next));}
+   catch(error){
+    if(previous===null)localStorage.removeItem(manualKey);else localStorage.setItem(manualKey,previous);
+    throw error;
+   }
+  }else localStorage.setItem(manualKey,JSON.stringify([...entries,value]));
+ }
  catch{return journeyManualError('Couldn’t save this race on this device. Free some storage and try again.');}
  journeyManualDialog.close('saved');journeyRaceQuery='';tab='races';
  const year=$('year').value;openConfirmedJourney();
@@ -1933,23 +1953,32 @@ function openJourneyBibOwner(choice,trigger){
    journeyBibOwnerRemember(choice);renderJourneyNoChipPrompt();return;
   }
   if(answer!=='borrowed')return;
-  if(activation?.type!==choice.type||activation?.revision!==choice.revision||journeyPromptRaceState(choice).active||journeyNoChipDecided(choice)){
+  const state=journeyPromptRaceState(choice);
+  if(activation?.type!==choice.type||activation?.revision!==choice.revision||state.active||journeyNoChipDecided(choice)){
    renderJourneyNoChipPrompt();return;
   }
-  if(journeyManualDialog.open)return;
-  openJourneyManual();
-  journeyManualOpenedBy=trigger;
-  journeyManualReason.value='bib';journeyManualMode();
-  $('journeyManualReasonGroup').hidden=true;
-  journeyManualSelection=choice;
-  $('journeyManualRaceGroup').hidden=true;journeyManualRace.required=false;
-  $('journeyManualPromptRaceName').textContent=String(choice.p.nameP).toUpperCase();
-  $('journeyManualPromptRaceEdition').textContent=[choice.day,choice.p.locationP].filter(Boolean).join(' · ');
-  $('journeyManualPromptRace').hidden=false;
-  journeyManualSyncDetails();
-  $('journeyManualBib').focus({preventScroll:true});
+  if(state.removed.length){
+   if(state.removed.length>1){restorePanel();return;}
+   openJourneyRestore(state.removed[0].id,openConfirmedJourney,()=>renderJourneyNoChipPrompt(),choice,trigger);
+   return;
+  }
+  openJourneyPromptBibSearch(choice,trigger);
  };
  dialog.showModal();
+}
+function openJourneyPromptBibSearch(choice,trigger){
+ if(journeyManualDialog.open||journeyPromptRaceState(choice).active)return;
+ openJourneyManual();
+ journeyManualOpenedBy=trigger;
+ journeyManualReason.value='bib';journeyManualMode();
+ $('journeyManualReasonGroup').hidden=true;
+ journeyManualSelection=choice;
+ $('journeyManualRaceGroup').hidden=true;journeyManualRace.required=false;
+ $('journeyManualPromptRaceName').textContent=String(choice.p.nameP).toUpperCase();
+ $('journeyManualPromptRaceEdition').textContent=[choice.day,choice.p.locationP].filter(Boolean).join(' · ');
+ $('journeyManualPromptRace').hidden=false;
+ journeyManualSyncDetails();
+ $('journeyManualBib').focus({preventScroll:true});
 }
 function showJourneyNoChipForm(choice,trigger,original=null,onRestore=null){
  if(journeyNoChipDialog.open)return;
@@ -2208,7 +2237,7 @@ function openJourneyRestore(raceId,onRestore,onUnavailable,prompt=null,trigger=d
   $('journeyRestoreRaceVenue').textContent=[journeySearchDate(initial.day)?new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(initial.day+'T00:00:00Z')):initial.day,initial.location].filter(Boolean).join(' · ');
   const bib=String(initial.bib||'').trim();
   $('journeyRestoreRaceDetails').textContent=[bib?'BIB# '+bib:'',initial.dist,initial.chip||initial.gun].filter(Boolean).join(' · ');
-  $('journeyRestoreEdit').hidden=initial.manualReason!=='untimed';
+  $('journeyRestoreEdit').hidden=prompt.type!=='borrowed-bib'&&initial.manualReason!=='untimed';
  }else{
   const preview=$('journeyManualRestorePreview');
   preview.hidden=false;
@@ -2222,7 +2251,8 @@ function openJourneyRestore(raceId,onRestore,onUnavailable,prompt=null,trigger=d
   const aliases=new Set(target?.aliases||[]);
   if(!target||!latest.removed.some(id=>aliases.has(id))||journeyRaceDeadline(target,latest)<=Date.now()){onUnavailable();return;}
   if(dialog.returnValue==='edit'){
-   if(target.manualReason==='untimed')void openJourneyRemovedRaceEditor(target,prompt,onRestore,trigger);
+   if(prompt?.type==='borrowed-bib')openJourneyPromptBibSearch({...prompt,replaceRemovedId:target.id},trigger);
+   else if(target.manualReason==='untimed')void openJourneyRemovedRaceEditor(target,prompt,onRestore,trigger);
    else onUnavailable();
    return;
   }
