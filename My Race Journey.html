@@ -150,15 +150,17 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual #journeyManualDate{box-sizing:border-box;width:auto;min-width:0;max-width:100%;justify-self:stretch;-webkit-appearance:none;appearance:none;text-align:left}
 #journeyManual #journeyManualDate::-webkit-date-and-time-value{text-align:left;margin:0}
 #journeyManual #journeyManualDate::-webkit-datetime-edit{padding-inline:0}
-#journeyManual .journey-shot{display:grid;gap:8px;min-width:0}
-#journeyManual .journey-shot-file{position:relative;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;min-height:50px;padding:8px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 12px/1.4 Poppins,sans-serif;cursor:pointer}
-#journeyManual .journey-shot-file-button{flex:none;padding:1px 10px;border:1px solid #080808;border-radius:999px;background:#28282a;white-space:nowrap}
-#journeyManual .journey-shot-filename{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#journeyManual #journeyShotFile{position:absolute;inset:0;height:100%;min-height:0;padding:0;opacity:0;pointer-events:none}
-#journeyManual .journey-shot-file:focus-within{outline:2px solid #ffce25;outline-offset:2px}
-#journeyManual .journey-shot small{color:#aaa;font-size:12px}
-#journeyManual #journeyShotStatus:empty{display:none}
-#journeyManual #journeyShotDetectedStats{white-space:pre-line}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot{display:grid;gap:8px;min-width:0}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file{position:relative;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;min-height:50px;padding:8px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 12px/1.4 Poppins,sans-serif;cursor:pointer}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file-button{flex:none;padding:1px 10px;border:1px solid #080808;border-radius:999px;background:#28282a;white-space:nowrap}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-filename{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file input[type="file"]{position:absolute;inset:0;height:100%;min-height:0;padding:0;opacity:0;pointer-events:none}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file:focus-within{outline:2px solid #ffce25;outline-offset:2px}
+:is(#journeyManual,#view .journey-no-chip-time) .journey-shot small{color:#aaa;font-size:12px}
+:is(#journeyShotStatus,[data-card-shot-status]):empty{display:none}
+:is(#journeyShotDetectedStats,[data-card-shot-stats]){white-space:pre-line}
+#view .journey-no-chip-time .journey-shot{margin-bottom:12px}
+#view .journey-no-chip-time .journey-shot > label{display:grid;gap:6px;min-width:0;color:#f3f3f3;font-size:13px;font-weight:400}
 #journeyManual input::placeholder,#journeyNoChipForm input::placeholder{color:#a8a8a8;font-size:var(--journey-manual-hint-size)}
 #journeyManual :is(#journeyManualReason,#journeyManualRaceDistance):has(option[value=""]:checked),#journeyNoChipForm select:invalid{font-size:var(--journey-manual-hint-size)}
 #journeyManualEdition{color:#aaa;font-size:12px}
@@ -1366,7 +1368,7 @@ function journeyManualSyncDetails(){
 }
 let journeyShotSession=0,journeyShotMovingValue='',journeyShotStats=null,journeyShotWorker=null,journeyShotScript=null;
 const journeyShotStatic='https://cdn.jsdelivr.net/npm/';
-function journeyShotGarminOverview(lines,out,currentYear){
+function journeyShotGarminOverview(lines,out,currentYear,statsOnly=false){
  const labels=lines.map(line=>line.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').toLowerCase()
   .replace(/^(?:average|avg\.?)\s+(pace|heart rate)$/,'avg $1'));
  const has=label=>labels.includes(label);
@@ -1399,6 +1401,7 @@ function journeyShotGarminOverview(lines,out,currentYear){
   const km=Number(distance[1].replace(',','.'))*((unit==='mi'||(!unit&&paceUnit==='mi'))?1.609344:1);
   if(km>0&&km<=1000)out.km=Number(km.toFixed(2));
  }
+ if(statsOnly)return;
  const timestamp=/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:,?\s+(20\d{2}))?\s*(?:[@®©]|at|[·•])?\s*\b(?:[01]?\d|2[0-3])[:.]\s*[0-5]\d\b/i;
  const stamp=lines.findIndex(s=>timestamp.test(s));
  if(!out.day&&stamp>=0){
@@ -1417,7 +1420,7 @@ function journeyShotGarminOverview(lines,out,currentYear){
   if(validTitle(title)&&!timestamp.test(title))out.name=title;
  }
 }
-function journeyShotParse(text,currentYear=''){
+function journeyShotParse(text,currentYear='',statsOnly=false){
  const lines=String(text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
  const out={};
  for(const line of lines){
@@ -1476,6 +1479,7 @@ function journeyShotParse(text,currentYear=''){
    }
   }
  }
+ if(statsOnly){journeyShotGarminOverview(lines,out,'',true);return out;}
  for(let i=0;i<lines.length;i++){
   const m=lines[i].match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(20\d{2})\b/i);
   const iso=lines[i].match(/\b(20\d{2}-\d{2}-\d{2})\b/);
@@ -1525,6 +1529,27 @@ function journeyShotLoad(){
  });
  return journeyShotScript;
 }
+async function journeyShotRead(file,live,year,onWorker,statsOnly=false){
+ const url=URL.createObjectURL(file);let worker,timeout,expired=false;
+ try{
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+  if(!live())return;
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)throw new Error('Invalid image');
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1900/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(scale*img.naturalWidth);canvas.height=Math.round(scale*img.naturalHeight);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const lib=await journeyShotLoad();if(!live())return;
+  worker=await Promise.race([lib.createWorker('eng',1,{workerPath:journeyShotStatic+'tesseract.js@6.0.1/dist/worker.min.js',corePath:journeyShotStatic+'tesseract.js-core@6.0.0'}).then(w=>{if(!live()||expired){void w.terminate();throw new Error('Stale OCR');}return w;}),new Promise((_,rej)=>{timeout=setTimeout(()=>{expired=true;rej(new Error('Timeout'));},30000);})]);
+  clearTimeout(timeout);if(!live())return;onWorker?.(worker);
+  await worker.setParameters({tessedit_pageseg_mode:lib.PSM?.SPARSE_TEXT||'11'});
+  const result=await Promise.race([worker.recognize(canvas),new Promise((_,rej)=>{timeout=setTimeout(()=>rej(new Error('Timeout')),25000);})]);
+  if(!live())return;
+  return journeyShotParse(result.data.text,year,statsOnly);
+ }finally{
+  clearTimeout(timeout);URL.revokeObjectURL(url);
+  if(worker){if(journeyShotWorker===worker)journeyShotWorker=null;void worker.terminate().catch(()=>{});}
+ }
+}
 $('journeyShotFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];
  if(!file||journeyManualReason.value!=='personal')return;
@@ -1540,21 +1565,9 @@ $('journeyShotFile').addEventListener('change',async e=>{
  $('journeyManualSubmit').disabled=true;
  const job=journeyShotSession,live=()=>job===journeyShotSession&&journeyManualDialog.open&&journeyManualReason.value==='personal';
  status.textContent='Reading screenshot…';
- const url=URL.createObjectURL(file);let worker,timeout,expired=false;
  try{
-  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
-  if(!live())return;
-  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)throw new Error('Invalid image');
-  const canvas=document.createElement('canvas'),scale=Math.min(1,1900/Math.max(img.naturalWidth,img.naturalHeight));
-  canvas.width=Math.round(scale*img.naturalWidth);canvas.height=Math.round(scale*img.naturalHeight);
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const lib=await journeyShotLoad();if(!live())return;
-  worker=await Promise.race([lib.createWorker('eng',1,{workerPath:journeyShotStatic+'tesseract.js@6.0.1/dist/worker.min.js',corePath:journeyShotStatic+'tesseract.js-core@6.0.0'}).then(w=>{if(!live()||expired){void w.terminate();throw new Error('Stale OCR');}return w;}),new Promise((_,rej)=>{timeout=setTimeout(()=>{expired=true;rej(new Error('Timeout'));},30000);})]);
-  clearTimeout(timeout);if(!live())return;journeyShotWorker=worker;
-  await worker.setParameters({tessedit_pageseg_mode:lib.PSM?.SPARSE_TEXT||'11'});
-  const result=await Promise.race([worker.recognize(canvas),new Promise((_,rej)=>{timeout=setTimeout(()=>rej(new Error('Timeout')),25000);})]);
-  if(!live())return;
-  const latestDate=$('journeyManualDate').max,p=journeyShotParse(result.data.text,latestDate.slice(0,4)),filled=[];
+  const latestDate=$('journeyManualDate').max,p=await journeyShotRead(file,live,latestDate.slice(0,4),worker=>{journeyShotWorker=worker;}),filled=[];
+  if(!p||!live())return;
   journeyShotStats={calories:p.calories,elevation:p.elevation,averagePace:p.pace||'',heartRate:p.heartRate};
   const extra=journeyScreenshotMetrics({manualReason:'personal',screenshotStats:journeyShotStats}).filter(([,v])=>v!=='');
   const preview=$('journeyShotDetectedStats');preview.textContent=extra.map(([k,v])=>k+': '+v).join('\n');preview.hidden=!extra.length;
@@ -1569,7 +1582,7 @@ $('journeyShotFile').addEventListener('change',async e=>{
   validateJourneyManualFinish();journeyManualPace();
   status.textContent=filled.length||Object.values(journeyShotStats).some(v=>v!=='')?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
- finally{clearTimeout(timeout);URL.revokeObjectURL(url);if(worker){if(journeyShotWorker===worker)journeyShotWorker=null;void worker.terminate().catch(()=>{});}if(live())$('journeyManualSubmit').disabled=false;}
+ finally{if(live())$('journeyManualSubmit').disabled=false;}
 });
 
 function journeyManualMode(){
@@ -1768,12 +1781,13 @@ journeyManualForm.addEventListener('submit',async e=>{
 });
 
 function journeyScreenshotMetrics(r){
- const s=r.manualReason==='personal'?r.screenshotStats:null;
+ const s=r.manualReason==='personal'||r.manualReason==='untimed'?r.screenshotStats:null;
  const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace;
  return [
   ['Calories',Number.isInteger(value)&&value>=0?new Intl.NumberFormat('en').format(value)+' Cal':''],
   ['Elevation Gain',typeof gain==='string'&&/^\d{1,5} (?:m|ft)$/.test(gain)?gain:''],
-  ['Avg Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':'']
+  ['Avg Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':''],
+  ['Recorded Distance',Number.isFinite(s?.recordedKm)&&s.recordedKm>0&&s.recordedKm<=1000?s.recordedKm+' km':'']
  ].concat(typeof avg==='string'&&/^\d{1,3}:[0-5]\d\/km$/.test(avg)?[['Avg Pace',avg]]:[]);
 }
 function renderRaceCard(r,removed=false,deadline=0){
@@ -2156,12 +2170,49 @@ function journeyUntimedDistanceNotice(row){
 function journeyUntimedNoticeText(distanceSpecific){
  return distanceSpecific?'No timing chip for this distance. Add your finish time below.':'This race has no timing chip. Add your finish time below.';
 }
+const journeyCardShotMarkup='<div class="journey-shot"><label>Upload Strava or results screenshot (optional)<span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small></div>';
+const journeyCardShots=new WeakMap();
+$('view').addEventListener('change',async e=>{
+ const picker=e.target;
+ if(!picker.matches('[data-card-shot-file]'))return;
+ const form=picker.form,file=picker.files?.[0];
+ if(!form||!file)return;
+ const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry,identity=profileKey();
+ const row=journeyManualRows().find(r=>r.id===id&&r.manualReason==='untimed'&&!r.chip);
+ if(!row)return;
+ const status=form.querySelector('[data-card-shot-status]'),preview=form.querySelector('[data-card-shot-stats]');
+ const name=form.querySelector('.journey-shot-filename'),save=form.querySelector('.journey-finish-save'),input=form.elements.finish;
+ if(file.size>15*1024*1024){
+  const state=journeyCardShots.get(form);
+  if(!state?.pending)status.textContent='Choose a screenshot smaller than 15 MB, or enter the details yourself.';
+  picker.value='';return;
+ }
+ const state={pending:true,stats:null};
+ journeyCardShots.set(form,state);
+ const live=()=>form.isConnected&&identity===profileKey()&&journeyCardShots.get(form)===state;
+ name.textContent=file.name;preview.textContent='';preview.hidden=true;
+ save.disabled=true;status.textContent='Reading screenshot…';
+ window.pixheroFinishTime.set(input,'');validateJourneyCardFinish(form);
+ try{
+  const p=await journeyShotRead(file,live,'',null,true);
+  if(!p||!live())return;
+  state.stats={calories:p.calories,elevation:p.elevation,averagePace:p.pace||'',heartRate:p.heartRate};
+  if(p.km&&p.km!==Number(row.km))state.stats.recordedKm=p.km;
+  const metrics=journeyScreenshotMetrics({manualReason:'untimed',screenshotStats:state.stats}).filter(([,value])=>value!=='');
+  if(!metrics.length)state.stats=null;
+  preview.textContent=metrics.map(([label,value])=>label+': '+value).join('\n');preview.hidden=!metrics.length;
+  if(!input.value&&!Array.from(form.querySelectorAll('[data-time-part]')).some(part=>part.value)&&p.time)window.pixheroFinishTime.set(input,p.time);
+  validateJourneyCardFinish(form);
+  status.textContent=p.time||metrics.length?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
+ }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
+ finally{if(live()){state.pending=false;save.disabled=false;}}
+});
 function journeyNoChipTimeForm(finish='',distanceSpecific=false){
  const p=window.pixheroFinishTime.parts(finish).map(v=>v?String(v).padStart(2,'0'):'');
- return '<div class="journey-no-chip-time">'+(finish?'':'<p>'+journeyUntimedNoticeText(distanceSpecific)+'</p>')+'<form data-no-chip-time><div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small role="status" hidden></small></form></div>';
+ return '<div class="journey-no-chip-time">'+(finish?'':'<p>'+journeyUntimedNoticeText(distanceSpecific)+'</p>')+'<form data-no-chip-time>'+journeyCardShotMarkup+'<div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small data-card-finish-status role="status" aria-live="polite" hidden></small></form></div>';
 }
 function validateJourneyCardFinish(form,requireTime=false){
- return validateJourneyFinish(form.elements.finish,form.querySelector('[role="status"]'),requireTime);
+ return validateJourneyFinish(form.elements.finish,form.querySelector('[data-card-finish-status]'),requireTime);
 }
 function validateJourneyFinish(input,status,requireTime=false){
  const rangeError=window.pixheroFinishTime.error(input),chip=rangeError?'':journeyManualFinish(input.value);
@@ -2178,14 +2229,16 @@ $('view').addEventListener('input',e=>{
 $('view').addEventListener('submit',e=>{
  const form=e.target;if(!form.matches('[data-no-chip-time]'))return;
  e.preventDefault();
- const input=form.elements.finish,status=form.querySelector('[role="status"]');
+ const input=form.elements.finish,status=form.querySelector('[data-card-finish-status]');
  const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry,entries=journeyManualRows();
  const row=journeyAllRaceRows().find(r=>r.id===id&&r.manualReason==='untimed');
  const report=text=>{status.textContent=text;status.hidden=false;window.pixheroFinishTime.focus(input);};
- if(!row||prefs().removed.includes(id))return report('This race is no longer available to edit.');
+ if(!row||row.chip||prefs().removed.includes(id))return report('This race is no longer available to edit.');
+ const shot=journeyCardShots.get(form);
+ if(shot?.pending)return;
  const {chip,error}=validateJourneyCardFinish(form,true);
  if(error){window.pixheroFinishTime.focus(input);return;}
- try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:pace(seconds(chip)/r.km)}:r)));}
+ try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:shot?.stats?.averagePace||pace(seconds(chip)/r.km),...(shot?.stats?{screenshotStats:shot.stats}:{})}:r)));}
  catch{return report('Couldn’t save your finish time. Try again.');}
  render();focusJourneyRace(id);
 });
