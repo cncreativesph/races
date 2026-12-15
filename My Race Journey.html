@@ -1550,7 +1550,9 @@ function checkJourneyNoChipTriggers(){
      if(!Array.isArray(e.untimedDistances)||!e.untimedDistances.length||e.untimedDistances.length>40||e.untimedDistances.some(v=>typeof v!=='string'||v.length>100||journeyParseDistanceOptions([v]).length!==1))return;
      options=journeyParseDistanceOptions(e.untimedDistances);
     }
-    next.set(key,options);
+    const revision=e.revision??0;
+    if(!Number.isSafeInteger(revision)||revision<0)return;
+    next.set(key,{options,revision});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
    journeyPromptLoaded=true;journeyPromptTargets=next;
@@ -1568,15 +1570,17 @@ window.addEventListener('focus',checkJourneyNoChipTriggers);
 let journeyNoChipChoice=null,journeyNoChipOpener=null;
 const journeyNoChipDecisions=new Set();
 function journeyNoChipNameKey(){return 'journey-no-chip-decisions:'+norm(profile.name);}
-function journeyNoChipDecisionKey(choice){return JSON.stringify([journeyNoChipNameKey(),choice.key]);}
+// Keep old choices for revision zero; a reset only changes this event's key.
+function journeyNoChipDecisionEntry(choice){return choice.revision>0?JSON.stringify([choice.key,choice.revision]):choice.key;}
+function journeyNoChipDecisionKey(choice){return JSON.stringify([journeyNoChipNameKey(),journeyNoChipDecisionEntry(choice)]);}
 function journeyNoChipDecided(choice){
  const saved=read(journeyNoChipNameKey(),[]);
- return journeyNoChipDecisions.has(journeyNoChipDecisionKey(choice))||(Array.isArray(saved)&&saved.includes(choice.key));
+ return journeyNoChipDecisions.has(journeyNoChipDecisionKey(choice))||(Array.isArray(saved)&&saved.includes(journeyNoChipDecisionEntry(choice)));
 }
 function journeyNoChipRemember(choice){
  journeyNoChipDecisions.add(journeyNoChipDecisionKey(choice));
  const key=journeyNoChipNameKey(),saved=read(key,[]);
- write(key,[...new Set([...(Array.isArray(saved)?saved:[]),choice.key])]);
+ write(key,[...new Set([...(Array.isArray(saved)?saved:[]),journeyNoChipDecisionEntry(choice)])]);
 }
 function journeyRefreshCatalog(){
  journeyManualCalendar=null;
@@ -1608,12 +1612,13 @@ function renderJourneyNoChipPrompt(calendar=undefined){
  const active=[...journeyPhotoCatalog].filter(([day])=>day<=today).sort(([a],[b])=>b.localeCompare(a)).flatMap(([day,ps])=>ps.flatMap(p=>{
   if(!p.nameP||!p.locationP||!['RUNRIO','HYVESPORTS'].includes(journeyOrganizerMatchKey(organizerName({},p))))return [];
   const key=journeyManualCatalogKey(p,day);
-  if(!journeyPromptTargets.has(key))return [];
-  const choice={p,day,key};
+  const activation=journeyPromptTargets.get(key);
+  if(!activation)return [];
+  const choice={p,day,key,revision:activation.revision};
   if(journeyNoChipDecided(choice)||blocked.some(r=>journeyManualMatch(r,p,day)))return [];
   // Manual activation applies to the runners without this race, even when
   // another distance has official results. Explicit untimed choices take precedence.
-  choice.options=journeyPromptTargets.get(key)??journeyNoChipOptions(p);
+  choice.options=activation.options??journeyNoChipOptions(p);
   if(!choice.options.length){
    if(calendar===undefined)needsCalendar=true;
    else choice.options=journeyCalendarDistances(calendar,choice);
@@ -1633,7 +1638,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
 }
 function openJourneyNoChip(choice,trigger){
  if(journeyNoChipDialog.open)return;
- if(!journeyPromptTargets.has(choice.key)||journeyNoChipDecided(choice)||journeyAllRaceRows(true).some(r=>journeyManualMatch(r,choice.p,choice.day))){
+ if(journeyPromptTargets.get(choice.key)?.revision!==choice.revision||journeyNoChipDecided(choice)||journeyAllRaceRows(true).some(r=>journeyManualMatch(r,choice.p,choice.day))){
   renderJourneyNoChipPrompt();return;
  }
  journeyNoChipChoice={...choice,identity:profileKey()};journeyNoChipOpener=trigger;
@@ -1662,14 +1667,16 @@ journeyNoChipForm.addEventListener('submit',e=>{
  e.preventDefault();const choice=journeyNoChipChoice,f=journeyNoChipForm.elements,status=$('journeyNoChipError');
  const error=text=>{status.textContent=text;status.hidden=false;};
  if(!choice||profileKey()!==choice.identity)return;
- if(!journeyPromptTargets.has(choice.key))return error('This prompt is no longer active. You can still use Add Race Manually.');
+ const activation=journeyPromptTargets.get(choice.key);
+ if(!activation)return error('This prompt is no longer active. You can still use Add Race Manually.');
+ if(activation.revision!==choice.revision)return error('This prompt was updated. Close this form and reopen it.');
  const name=cleanRunnerName(f.runnerName.value),email=f.email.value.trim().toLowerCase(),bib=journeyManualBibKey(f.bib.value);
  const dist=f.distance.value===''?null:choice.options[Number(f.distance.value)];
  if(name.length>90||!name.split(/\s+/u).filter(s=>/\p{L}/u.test(s)).slice(1).length)return error('Please enter your actual full name.');
  if(!validJourneyEmail(email))return error(journeyEmailFormatMessage);
  if(!bib||bib.length>32||!/\p{N}|\p{L}/u.test(bib))return error('Enter your bib number.');
  if(!dist)return error('Select your race distance.');
- const currentOptions=journeyPromptTargets.get(choice.key);
+ const currentOptions=activation.options;
  if(currentOptions&&!currentOptions.some(option=>option.dist===dist.dist))return error('The available distances changed. Close this form and reopen it.');
  const entries=journeyManualRows();
  if(journeyAllRaceRows(true).some(r=>journeyManualMatch(r,choice.p,choice.day)))return error('This race is already in My Journey. If you removed it, restore it instead.');
