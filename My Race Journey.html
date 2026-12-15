@@ -221,7 +221,8 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
 #journeyNoChipForm{display:grid;gap:12px;padding:16px}
 #journeyNoChipForm p{margin:0}
 #journeyNoChipForm label{display:grid;gap:5px;font-size:13px}
-#journeyNoChipForm :is(input,select){width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid #484848;border-radius:10px;background:#242424;color:inherit;font:400 16px/1.4 Poppins,sans-serif}
+#journeyNoChipForm :is(input,select){width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid #484848;border-radius:10px;background:#242424;color:var(--text-primary,#f3f3f3);-webkit-text-fill-color:currentColor;font:400 16px/1.4 Poppins,sans-serif}
+#journeyNoChipForm input::placeholder,#journeyNoChipForm select:invalid{color:var(--text-secondary,#a8a8a8);opacity:1}
 #journeyNoChipSubmit{min-height:44px;background:#007aff;color:#fff;font-weight:800}
 #journeyNoChipError,.journey-no-chip-time [role="status"]{color:#ff9a9a;font-size:12px}
 </style>
@@ -1412,6 +1413,39 @@ function journeyScreenshotMetrics(r){
 function renderRaceCard(r,removed=false,deadline=0){const bib=String(r.bib??'').trim();return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}><div class="row"><b>${esc(r.race)}</b>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button></div>`:`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${r.manualReason?`<small class="journey-manual-badge">Added Manually</small>`:''}${bib&&!/^not recorded$/i.test(bib)?`<small class="journey-card-bib">Bib # <strong>${esc(bib)}</strong></small>`:''}<div class="grid">${metric('Distance',r.dist)}${metric(r.manualReason==='personal'||r.screenshotMovingTime?'Total Time':r.manualReason==='untimed'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div>${!removed&&r.manualReason==='untimed'&&!r.chip?journeyNoChipTimeForm():''}<details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary><div class="grid">${[['Gun time',r.gun],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r),['Overall place',r.overall],['Gender place',r.gender],['Age group',r.agePlace?r.age:''],['Age group place',r.agePlace]].filter(x=>x[1]&&x[1]!=='—').map(x=>metric(...x)).join('')}</div>${renderJourneySplits(r.splits)}</details>${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
 
 const journeyNoChipDialog=$('journeyNoChipDialog'),journeyNoChipForm=$('journeyNoChipForm');
+const journeyPromptPollMs=30000;
+let journeyPromptTargets=new Set(),journeyPromptLoaded=false,journeyPromptCheck=null,journeyPromptLastCheck=-Infinity;
+function checkJourneyNoChipTriggers(){
+ if(document.visibilityState!=='visible'||$('dashboard').hidden||!$('journeyNoChipPrompt')||!profile.name||!profile.email)return;
+ if(journeyPromptCheck||Date.now()-journeyPromptLastCheck<2000)return;
+ journeyPromptLastCheck=Date.now();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+ journeyPromptCheck=(async()=>{
+  try{
+   const r=await fetch(BASE+'journey-no-chip-prompts.json?v='+Math.floor(Date.now()/journeyPromptPollMs),{cache:'no-store',signal:controller.signal});
+   if(!r.ok)return;
+   const data=await r.json();
+   if(!Array.isArray(data.active)||data.active.length>40)return;
+   const next=new Set();
+   for(const e of data.active){
+    if(!e||typeof e.name!=='string'||typeof e.location!=='string'||!journeySearchDate(e.day))return;
+    const name=journeyRaceKey(e.name),place=journeyVenueMatchKey(e.location);
+    if(!name||!place)return;
+    next.add(JSON.stringify([e.day,name,place]));
+   }
+   const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(id=>!journeyPromptTargets.has(id));
+   journeyPromptLoaded=true;journeyPromptTargets=next;
+   if(changed){
+    if(next.size&&journeyPhotoCatalog){journeyPhotoCatalog=null;journeyPhotoCatalogRequest=null;}
+    renderJourneyNoChipPrompt();
+   }
+  }catch{}finally{clearTimeout(timeout);}
+ })().finally(()=>{journeyPromptCheck=null;});
+}
+setInterval(checkJourneyNoChipTriggers,journeyPromptPollMs);
+document.addEventListener('visibilitychange',checkJourneyNoChipTriggers);
+window.addEventListener('pageshow',checkJourneyNoChipTriggers);
+window.addEventListener('focus',checkJourneyNoChipTriggers);
 let journeyNoChipChoice=null,journeyNoChipOpener=null;
 const journeyNoChipDecisions=new Set();
 function journeyNoChipNameKey(){return 'journey-no-chip-decisions:'+norm(profile.name);}
@@ -1445,13 +1479,15 @@ function journeyNoChipOptions(p){
 }
 function renderJourneyNoChipPrompt(calendar=undefined){
  const slot=$('journeyNoChipPrompt');if(!slot||!profile.name||!profile.email)return;
+ if(!journeyPromptLoaded){checkJourneyNoChipTriggers();return;}
+ if(!journeyPromptTargets.size){slot.hidden=true;slot.replaceChildren();return;}
  if(!journeyPhotoCatalog){void getJourneyPhotoCatalog().then(cat=>{if(cat&&slot.isConnected)renderJourneyNoChipPrompt();});return;}
  const blocked=journeyAllRaceRows(true);
  const now=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
  const today=[now.year,now.month,now.day].join('-');
  let needsCalendar=false;
  const active=[...journeyPhotoCatalog].filter(([day])=>day<=today).sort(([a],[b])=>b.localeCompare(a)).flatMap(([day,ps])=>ps.flatMap(p=>{
-  if(p.journeyNoChipPrompt!==true||!p.nameP||!p.locationP||
+  if(!p.nameP||!p.locationP||!journeyPromptTargets.has(journeyManualCatalogKey(p,day))||
    !['RUNRIO','HYVESPORTS'].includes(journeyOrganizerMatchKey(organizerName({},p)))||
    String(p.resultsURL||'').trim()||String(p.resultsCsv||'').trim())return [];
   const choice={p,day,key:journeyManualCatalogKey(p,day)};
@@ -1466,7 +1502,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
  slot.replaceChildren();slot.hidden=!active.length;
  for(const choice of active){
   const box=document.createElement('div'),question=document.createElement('p'),actions=document.createElement('div');
-  question.textContent='Did you run '+choice.p.nameP+'?';actions.className='journey-no-chip-actions';
+  question.textContent='Did you run '+choice.p.nameP+' on '+new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(choice.day+'T00:00:00Z'))+'?';actions.className='journey-no-chip-actions';
   const yes=document.createElement('button'),no=document.createElement('button');
   yes.type=no.type='button';yes.textContent='✓ Yes';no.textContent='× No';
   yes.onclick=()=>openJourneyNoChip(choice,yes);no.onclick=()=>{journeyNoChipRemember(choice);renderJourneyNoChipPrompt();};
@@ -1502,6 +1538,7 @@ journeyNoChipForm.addEventListener('submit',e=>{
  e.preventDefault();const choice=journeyNoChipChoice,f=journeyNoChipForm.elements,status=$('journeyNoChipError');
  const error=text=>{status.textContent=text;status.hidden=false;};
  if(!choice||profileKey()!==choice.identity)return;
+ if(!journeyPromptTargets.has(choice.key))return error('This prompt is no longer active. You can still use Add Race Manually.');
  const name=cleanRunnerName(f.runnerName.value),email=f.email.value.trim().toLowerCase(),bib=journeyManualBibKey(f.bib.value);
  const dist=f.distance.value===''?null:choice.options[Number(f.distance.value)];
  if(name.length>90||!name.split(/\s+/u).filter(s=>/\p{L}/u.test(s)).slice(1).length)return error('Please enter your actual full name.');
