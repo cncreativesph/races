@@ -162,6 +162,9 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual input::placeholder,#journeyNoChipForm input::placeholder{color:#a8a8a8;font-size:var(--journey-manual-hint-size)}
 #journeyManual :is(#journeyManualReason,#journeyManualRaceDistance):has(option[value=""]:checked),#journeyNoChipForm select:invalid{font-size:var(--journey-manual-hint-size)}
 #journeyManualEdition{color:#aaa;font-size:12px}
+#journeyManualPromptRace{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+#journeyManualPromptRace strong{font:800 14px/1.35 Poppins,sans-serif}
+#journeyManualPromptRace small{color:#aaa;font-size:12px}
 #journeyManualFields,#journeyManualDetails{display:grid;gap:12px;min-width:0}
 #journeyManual output{display:flex;align-items:center;background:#191919;color:#b8b8b8;user-select:none;-webkit-user-select:none;pointer-events:none}
 #journeyManualRaceGroup{position:relative}
@@ -403,6 +406,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
     <select id="journeyManualReason" required><option value="" selected>Select a reason</option><option value="bib">I ran using another runner’s bib</option><option value="deleted-official">I deleted a race from My Journey</option><option value="untimed">The race had no timing chip</option><option value="personal">Unlisted race or personal run</option></select>
    </label>
    <div id="journeyManualFields" hidden>
+   <div id="journeyManualPromptRace" hidden><strong id="journeyManualPromptRaceName"></strong><small id="journeyManualPromptRaceEdition"></small></div>
    <div id="journeyManualRaceGroup" class="journey-manual-field">
     <label for="journeyManualRace">Race name *
      <input id="journeyManualRace" type="text" autocomplete="off" maxlength="140" aria-controls="journeyManualRaceList" aria-describedby="journeyManualEdition" placeholder="Start typing a race name">
@@ -1591,7 +1595,7 @@ function openJourneyManual(){
  ++journeyManualSession;journeyManualCatalog=journeyPhotoCatalog;
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(v=>[v.type,v.value]));
  $('journeyManualDate').max=[parts.year,parts.month,parts.day].join('-');
- $('journeyManualReasonGroup').hidden=false;journeyManualRace.readOnly=false;
+ $('journeyManualReasonGroup').hidden=false;$('journeyManualPromptRace').hidden=true;
  journeyManualReason.value='';journeyManualDialog.showModal();journeyManualDialog.scrollTop=0;journeyManualMode();
  journeyManualReason.focus({preventScroll:true});
 }
@@ -1938,7 +1942,10 @@ function openJourneyBibOwner(choice,trigger){
   journeyManualReason.value='bib';journeyManualMode();
   $('journeyManualReasonGroup').hidden=true;
   journeyManualSelection=choice;
-  journeyManualRace.value=String(choice.p.nameP).toUpperCase();journeyManualRace.readOnly=true;
+  $('journeyManualRaceGroup').hidden=true;journeyManualRace.required=false;
+  $('journeyManualPromptRaceName').textContent=String(choice.p.nameP).toUpperCase();
+  $('journeyManualPromptRaceEdition').textContent=[choice.day,choice.p.locationP].filter(Boolean).join(' · ');
+  $('journeyManualPromptRace').hidden=false;
   journeyManualSyncDetails();
   $('journeyManualBib').focus({preventScroll:true});
  };
