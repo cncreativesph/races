@@ -385,6 +385,12 @@ function journeyRaceConfig(r){
  });
  return similar.length===1?similar[0]:null;
 }
+function journeyPhotoBibMode(p,bib){
+ const rules=p.photoBibSearch;
+ const key=/^[0-9]+$/.test(bib)?'digitsOnly':/\p{L}/u.test(bib)?'withLetters':'';
+ const mode=String(key&&rules?.[key]||'').trim().toUpperCase().replace(/[\s-]+/g,'_');
+ return ['EXACT','CONTAINS','STARTS_WITH','ENDS_WITH'].includes(mode)?mode:'EXACT';
+}
 function journeyAlbum(p,bib){
  if(String(p.photoStatus||'').trim().toLowerCase()==='in-progress')return '';
  const allowed=['OFFICIAL PHOTOGRAPHERS','HUMBLE RUNNER','CN CREATIVES'];
@@ -397,7 +403,7 @@ function journeyAlbum(p,bib){
     if(u.href==='https://findmyshots.com/s/2026-garmin-run-marathon-series-philippines-humble')u=new URL('https://findmyshots.com/events/2026-garmin-run-marathon-series-philippines?photographerId=3201b560-f10a-4aaf-8366-b76545267581');
     if(u.hostname==='findmyshots.com'&&/^\/events\/[^/]+\/?$/.test(u.pathname)){
      if(!u.searchParams.get('photographerId')&&!u.searchParams.get('organization')&&!u.searchParams.get('organizationHandle'))continue;
-     if(bib){u.searchParams.set('raceBib',bib);u.searchParams.set('searchQueryType','EXACT');}
+     if(bib){u.searchParams.set('raceBib',bib);u.searchParams.set('searchQueryType',journeyPhotoBibMode(p,bib));}
     }
     return u.href;
    }catch{}
