@@ -1,0 +1,40 @@
+name: Refresh My Journey for everyone
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pixhero-journey-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: ${{ github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publish a new Journey refresh version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$REPO/contents/journey-refresh.json"
+          for attempt in 1 2 3; do
+            current=$(gh api "$endpoint?ref=main")
+            sha=$(jq -er '.sha' <<< "$current")
+            old=$(jq -er '.content | @base64d | fromjson | .version | numbers' <<< "$current")
+            version=$(date -u +%s%3N)
+            if (( version <= old )); then version=$((old + 1)); fi
+            content=$(jq -cn --argjson version "$version" '{version:$version}' | base64 -w 0)
+            if gh api --method PUT "$endpoint" -f message="Refresh My Journey for everyone" -f branch=main -f sha="$sha" -f content="$content" --jq '.commit.sha'; then
+              echo 'The next My Journey open will pick up the new refresh version.'
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          exit 1
