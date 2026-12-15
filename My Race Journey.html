@@ -1965,7 +1965,7 @@ function journeyUntimedDistanceNotice(row){
  return !!row.noChipRunner&&journeyIsExplicitUntimedDistance(journeyPromptTargets.get(row.catalogKey),row.dist);
 }
 function journeyUntimedNoticeText(distanceSpecific){
- return distanceSpecific?'No chip time for this distance. Add your finish time below.':'This race has no timing chip. Add your finish time below.';
+ return distanceSpecific?'No timing chip for this distance. Add your finish time below.':'This race has no timing chip. Add your finish time below.';
 }
 function journeyNoChipTimeForm(finish='',distanceSpecific=false){
  const p=window.pixheroFinishTime.parts(finish).map(v=>v?String(v).padStart(2,'0'):'');
