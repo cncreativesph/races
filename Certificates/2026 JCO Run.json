@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 JCO Run.png",
+  "fontFamily": "Basic",
+  "textColor": "#000000",
+  "artworkPlacement": {
+    "x": 0,
+    "y": -5,
+    "width": 3300,
+    "height": 2560
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      560,
+      2550
+    ],
+    [
+      2635,
+      0,
+      665,
+      2550
+    ],
+    [
+      1320,
+      80,
+      660,
+      630
+    ],
+    [
+      0,
+      2220,
+      3300,
+      330
+    ]
+  ],
+  "photoGroup": {
+    "left": 0.18,
+    "top": 0.31,
+    "right": 0.81,
+    "bottom": 0.86
+  },
+  "photos": {
+    "main": {
+      "x": 0.25,
+      "y": 0.68,
+      "height": 0.34,
+      "maxWidth": 0.18,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.7,
+      "y": 0.64,
+      "height": 0.4,
+      "maxWidth": 0.22,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.74,
+      "y": 0.73,
+      "height": 0.25,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 1625.8046875,
+      "y": 823.40625,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1007.6875,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "field": "runner"
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1191.96875,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "field": "distance",
+      "prefix": "has completed the "
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1284.109375,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "text": "JCO RUN 2026"
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1468.390625,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1560.53125,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "field": "chip"
+    },
+    {
+      "x": 1625.8046875,
+      "y": 1652.671875,
+      "size": 97,
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "Basic",
+      "align": "center",
+      "maxWidth": 2614.015625,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2552.28125,
+      "y": 1967.046875,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 606.625,
+      "text": "Age Group Place",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2552.28125,
+      "y": 2054.640625,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 606.625,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2552.2890625,
+      "y": 1879.25,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 663.328125,
+      "field": "agePlace"
+    },
+    {
+      "x": 1865.328125,
+      "y": 1879.25,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 625.53125,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1285.859375,
+      "y": 1879.25,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 479.03125,
+      "field": "gun"
+    },
+    {
+      "x": 687.9375,
+      "y": 1879.25,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 650.625,
+      "field": "rank"
+    },
+    {
+      "x": 687.9453125,
+      "y": 1967.046875,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 468.109375,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1285.859375,
+      "y": 1967.046875,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 370.34375,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1865.3125,
+      "y": 1967.046875,
+      "size": 73,
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\"",
+      "align": "center",
+      "maxWidth": 479.03125,
+      "text": "Gender Place"
+    }
+  ],
+  "fontFiles": [
+    {
+      "file": "Basic-Regular.ttf",
+      "weight": 400
+    }
+  ]
+}
