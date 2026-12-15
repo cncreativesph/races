@@ -315,16 +315,16 @@ window.pixheroFinishTime=(()=>{
 #journeyNoChipPrompt[hidden],.journey-no-chip-time [hidden],#journeyNoChipDialog [hidden]{display:none!important}
 #journeyLegacyRestoreDialog .dialog-actions{flex-wrap:wrap}
 #journeyLegacyRestoreEdit[hidden]{display:none!important}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
-html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) h2{font-size:13.6px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
+html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) h2{font-size:13.6px}
 .journey-restore-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;border:0;background:transparent;color:#f3f3f3}
 .journey-restore-close svg{display:block;width:17px;height:17px;pointer-events:none}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) .journey-restore-body[hidden]{display:none}
-:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
-:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog)::backdrop{background:#000b}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) .journey-restore-body[hidden]{display:none}
+:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyBibAddConfirmQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
+:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog)::backdrop{background:#000b}
 .journey-restore-dialog .journey-restore-preview{display:grid;gap:4px;padding:12px 14px;border:1px solid #53897f;border-radius:12px;background:#193f3a;color:#f3fffb;text-align:left;overflow-wrap:anywhere}
 .journey-restore-dialog .journey-restore-preview[hidden],.journey-restore-preview small:empty{display:none}
 .journey-restore-preview strong{line-height:1.35}
@@ -387,6 +387,10 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
  </form>
 </div>
 </dialog>
+<dialog id="journeyBibAddConfirmDialog" class="journey-restore-dialog" aria-labelledby="journeyBibAddConfirmTitle" aria-describedby="journeyBibAddConfirmQuestion">
+<form method="dialog"><header><h2 id="journeyBibAddConfirmTitle" tabindex="-1" autofocus>ADD RACE MANUALLY</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<div class="journey-restore-body"><div id="journeyBibAddConfirmPreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyBibAddConfirmQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="gold" value="add">Add to My Races</button></div></div>
+</form></dialog>
 <dialog id="journeyBibOwnerDialog" class="journey-restore-dialog" aria-labelledby="journeyBibOwnerTitle" aria-describedby="journeyBibOwnerQuestion">
 <form method="dialog"><header><h2 id="journeyBibOwnerTitle" tabindex="-1" autofocus>BIB OWNERSHIP</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <div class="journey-restore-body"><p id="journeyBibOwnerQuestion">Are you the original owner of the bib?</p><div class="dialog-actions"><button class="journey-prompt-yes" value="owner">✓ Yes</button><button class="journey-prompt-no" value="borrowed">× No</button></div></div></form>
@@ -1594,6 +1598,7 @@ function openJourneyManual(){
 function journeyManualError(message,input=null){journeyManualFeedback(message,true);input?.focus();}
 function journeyManualShowDeletedOfficial(choice){
  journeyManualResetResult();
+ journeyManualPicker.querySelector('p').textContent='Tap a result to add it to My Races.';
  const session=journeyManualSession,key=profileKey();
  const rows=journeyDeletedOfficialRows().filter(row=>journeyDeletedOfficialKey(row)===choice.deletedOfficialKey);
  if(!rows.length)return journeyManualError('This result is no longer available to add.');
@@ -1701,9 +1706,14 @@ journeyManualForm.addEventListener('submit',async e=>{
    if(controller.signal.aborted||session!==journeyManualSession||!journeyManualDialog.open)return;
    if(!rows.length)return journeyManualError('No result found for that exact bib. Check the bib number and try again.');
    journeyManualFeedback();
+   const fromPrompt=choice.type==='borrowed-bib',identity=profileKey();
+   journeyManualPicker.querySelector('p').textContent=fromPrompt?'Tap a result to review it.':'Tap a result to add it to My Races.';
+   const canAdd=()=>session===journeyManualSession&&journeyManualDialog.open&&choice===journeyManualSelection&&journeyManualBibKey($('journeyManualBib').value)===bib&&identity===profileKey();
    window.pixheroRaceIdentity.renderResultPicker(journeyManualPicker,rows,result=>{
-    if(session!==journeyManualSession||!journeyManualDialog.open||choice!==journeyManualSelection||journeyManualBibKey($('journeyManualBib').value)!==bib)return;
-    journeyManualSave(result,'bib',choice);
+    if(!canAdd())return;
+    const add=()=>{if(canAdd())journeyManualSave(result,'bib',choice);};
+    if(fromPrompt)openJourneyBibAddConfirmation(result,add);
+    else add();
    });
   }catch(error){if(journeyManualAbort===controller&&session===journeyManualSession&&journeyManualDialog.open)journeyManualError('Couldn’t load this race’s results. Please try again.');}
   finally{clearTimeout(timer);if(journeyManualAbort===controller){journeyManualAbort=null;$('journeyManualSubmit').disabled=false;}}
@@ -1896,6 +1906,17 @@ function openJourneyNoChip(choice,trigger){
  }
  if(!choice.options?.length){renderJourneyNoChipPrompt();return;}
  showJourneyNoChipForm(choice,trigger);
+}
+function openJourneyBibAddConfirmation(result,onConfirm){
+ const dialog=$('journeyBibAddConfirmDialog');
+ if(dialog.open)return;
+ journeyFillRestorePreview($('journeyBibAddConfirmPreview'),result);
+ dialog.returnValue='cancel';
+ dialog.onclose=()=>{
+  dialog.onclose=null;
+  if(dialog.returnValue==='add')onConfirm();
+ };
+ dialog.showModal();
 }
 function openJourneyBibOwner(choice,trigger){
  const dialog=$('journeyBibOwnerDialog'),identity=profileKey();
