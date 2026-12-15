@@ -315,16 +315,16 @@ window.pixheroFinishTime=(()=>{
 #journeyNoChipPrompt[hidden],.journey-no-chip-time [hidden],#journeyNoChipDialog [hidden]{display:none!important}
 #journeyLegacyRestoreDialog .dialog-actions{flex-wrap:wrap}
 #journeyLegacyRestoreEdit[hidden]{display:none!important}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
-html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog) h2{font-size:13.6px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
+html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) h2{font-size:13.6px}
 .journey-restore-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;border:0;background:transparent;color:#f3f3f3}
 .journey-restore-close svg{display:block;width:17px;height:17px;pointer-events:none}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog) .journey-restore-body[hidden]{display:none}
-:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
-:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog)::backdrop{background:#000b}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog) .journey-restore-body[hidden]{display:none}
+:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
+:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog)::backdrop{background:#000b}
 .journey-restore-dialog .journey-restore-preview{display:grid;gap:4px;padding:12px 14px;border:1px solid #53897f;border-radius:12px;background:#193f3a;color:#f3fffb;text-align:left;overflow-wrap:anywhere}
 .journey-restore-dialog .journey-restore-preview[hidden],.journey-restore-preview small:empty{display:none}
 .journey-restore-preview strong{line-height:1.35}
@@ -352,8 +352,8 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #journeyNoChipPrompt p,.journey-no-chip-time p{margin:0;font-size:12px;line-height:1.45}
 .journey-no-chip-actions{display:flex;gap:8px;flex-wrap:wrap}
 .journey-no-chip-actions button{padding:5px 12px;min-height:36px;font-size:12px}
-#journeyNoChipPrompt .journey-prompt-yes{background:#193f32;border-color:#4a916f;color:#d5fae4}
-#journeyNoChipPrompt .journey-prompt-no{background:#54272d;border-color:#aa5a65;color:#ffe0e3}
+:is(#journeyNoChipPrompt,#journeyBibOwnerDialog) .journey-prompt-yes{background:#193f32;border-color:#4a916f;color:#d5fae4}
+:is(#journeyNoChipPrompt,#journeyBibOwnerDialog) .journey-prompt-no{background:#54272d;border-color:#aa5a65;color:#ffe0e3}
 .journey-no-chip-time form{display:grid;gap:8px}
 .journey-no-chip-time label{display:grid;gap:4px;font-size:12px}
 .journey-no-chip-time input{font-size:16px;min-width:0}
@@ -387,11 +387,15 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
  </form>
 </div>
 </dialog>
+<dialog id="journeyBibOwnerDialog" class="journey-restore-dialog" aria-labelledby="journeyBibOwnerTitle" aria-describedby="journeyBibOwnerQuestion">
+<form method="dialog"><header><h2 id="journeyBibOwnerTitle" tabindex="-1" autofocus>BIB OWNERSHIP</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<div class="journey-restore-body"><p id="journeyBibOwnerQuestion">Are you the original owner of the bib?</p><div class="dialog-actions"><button class="journey-prompt-yes" value="owner">✓ Yes</button><button class="journey-prompt-no" value="borrowed">× No</button></div></div></form>
+</dialog>
 <dialog id="journeyManual" aria-labelledby="journeyManualTitle">
  <form id="journeyManualForm" novalidate>
   <header><h2 id="journeyManualTitle">ADD RACE MANUALLY</h2><button type="button" id="journeyManualClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
   <div data-lookup>
-   <label for="journeyManualReason">Choose a reason *
+   <label id="journeyManualReasonGroup" for="journeyManualReason">Choose a reason *
     <select id="journeyManualReason" required><option value="" selected>Select a reason</option><option value="bib">I ran using another runner’s bib</option><option value="deleted-official">I deleted a race from My Journey</option><option value="untimed">The race had no timing chip</option><option value="personal">Unlisted race or personal run</option></select>
    </label>
    <div id="journeyManualFields" hidden>
@@ -1583,6 +1587,7 @@ function openJourneyManual(){
  ++journeyManualSession;journeyManualCatalog=journeyPhotoCatalog;
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(v=>[v.type,v.value]));
  $('journeyManualDate').max=[parts.year,parts.month,parts.day].join('-');
+ $('journeyManualReasonGroup').hidden=false;journeyManualRace.readOnly=false;
  journeyManualReason.value='';journeyManualDialog.showModal();journeyManualDialog.scrollTop=0;journeyManualMode();
  journeyManualReason.focus({preventScroll:true});
 }
@@ -1755,6 +1760,9 @@ function checkJourneyNoChipTriggers(){
     if(!name||!place)return;
     const key=JSON.stringify([e.day,name,place]);
     if(next.has(key))return;
+    const type=e.type??'untimed';
+    if(type!=='untimed'&&type!=='borrowed-bib')return;
+    if(type==='borrowed-bib'&&Object.hasOwn(e,'untimedDistances'))return;
     let options=null;
     if(Object.hasOwn(e,'untimedDistances')){
      if(!Array.isArray(e.untimedDistances)||!e.untimedDistances.length||e.untimedDistances.length>40||e.untimedDistances.some(v=>typeof v!=='string'||v.length>100||journeyParseDistanceOptions([v]).length!==1))return;
@@ -1762,7 +1770,7 @@ function checkJourneyNoChipTriggers(){
     }
     const revision=e.revision??0;
     if(!Number.isSafeInteger(revision)||revision<0)return;
-    next.set(key,{options,revision});
+    next.set(key,{options,revision,type});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
    journeyPromptLoaded=true;journeyPromptTargets=next;
@@ -1781,10 +1789,21 @@ let journeyNoChipChoice=null,journeyNoChipOpener=null;
 const journeyNoChipDecisions=new Set();
 function journeyNoChipNameKey(){return 'journey-no-chip-decisions:'+norm(profile.name);}
 // Keep old choices for revision zero; a reset only changes this event's key.
-function journeyNoChipDecisionEntry(choice){return choice.revision>0?JSON.stringify([choice.key,choice.revision]):choice.key;}
+function journeyNoChipDecisionEntry(choice){return choice.type==='borrowed-bib'?JSON.stringify([choice.type,choice.key,choice.revision]):choice.revision>0?JSON.stringify([choice.key,choice.revision]):choice.key;}
 function journeyNoChipDecisionKey(choice){return JSON.stringify([journeyNoChipNameKey(),journeyNoChipDecisionEntry(choice)]);}
+const journeyBibOwnerDecisions=new Set();
+const journeyBibOwnerEntry=choice=>JSON.stringify(['borrowed-bib-owner',choice.key]);
+function journeyBibOwnerRemember(choice){
+ const key=journeyNoChipNameKey(),entry=journeyBibOwnerEntry(choice),saved=read(key,[]);
+ journeyBibOwnerDecisions.add(JSON.stringify([key,entry]));
+ write(key,[...new Set([...(Array.isArray(saved)?saved:[]),entry])]);
+}
 function journeyNoChipDecided(choice,legacyAccepted=false){
  const saved=read(journeyNoChipNameKey(),[]),entry=journeyNoChipDecisionEntry(choice);
+ if(choice.type==='borrowed-bib'){
+  const owner=journeyBibOwnerEntry(choice);
+  if(journeyBibOwnerDecisions.has(JSON.stringify([journeyNoChipNameKey(),owner]))||(Array.isArray(saved)&&saved.includes(owner)))return true;
+ }
  return journeyNoChipDecisions.has(journeyNoChipDecisionKey(choice))||
   (Array.isArray(saved)&&(saved.includes('no:'+entry)||!legacyAccepted&&saved.includes(entry)));
 }
@@ -1837,9 +1856,10 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   const key=journeyManualCatalogKey(p,day);
   const activation=journeyPromptTargets.get(key);
   if(!activation)return [];
-  const choice={p,day,key,revision:activation.revision};
+  const choice={p,day,key,revision:activation.revision,type:activation.type};
   const state=journeyPromptRaceState(choice,rows,removedIds,promptedIds);
   if(state.active||journeyNoChipDecided(choice,state.legacyAccepted))return [];
+  if(choice.type==='borrowed-bib')return journeyManualCsvPath(p)&&!/^in.progress$/i.test(String(p.resultsStatus||''))?[choice]:[];
   if(state.removed.length)return [choice];
   // Manual activation applies to the runners without this race, even when
   // another distance has official results. Explicit untimed choices take precedence.
@@ -1865,15 +1885,43 @@ function renderJourneyNoChipPrompt(calendar=undefined){
 function openJourneyNoChip(choice,trigger){
  if(journeyNoChipDialog.open)return;
  const state=journeyPromptRaceState(choice);
- if(journeyPromptTargets.get(choice.key)?.revision!==choice.revision||state.active||journeyNoChipDecided(choice,state.legacyAccepted)){
+ const activation=journeyPromptTargets.get(choice.key);
+ if(activation?.revision!==choice.revision||activation?.type!==choice.type||state.active||journeyNoChipDecided(choice,state.legacyAccepted)){
   renderJourneyNoChipPrompt();return;
  }
+ if(choice.type==='borrowed-bib'){openJourneyBibOwner(choice,trigger);return;}
  if(state.removed.length){
   if(state.removed.length>1){restorePanel();return;}
   openJourneyRestore(state.removed[0].id,openConfirmedJourney,render,choice,trigger);return;
  }
  if(!choice.options?.length){renderJourneyNoChipPrompt();return;}
  showJourneyNoChipForm(choice,trigger);
+}
+function openJourneyBibOwner(choice,trigger){
+ const dialog=$('journeyBibOwnerDialog'),identity=profileKey();
+ if(dialog.open||journeyManualDialog.open)return;
+ dialog.returnValue='cancel';
+ dialog.onclose=()=>{
+  if(identity!==profileKey())return;
+  const answer=dialog.returnValue,activation=journeyPromptTargets.get(choice.key);
+  if(answer==='owner'){
+   journeyBibOwnerRemember(choice);renderJourneyNoChipPrompt();return;
+  }
+  if(answer!=='borrowed')return;
+  if(activation?.type!==choice.type||activation?.revision!==choice.revision||journeyPromptRaceState(choice).active||journeyNoChipDecided(choice)){
+   renderJourneyNoChipPrompt();return;
+  }
+  if(journeyManualDialog.open)return;
+  openJourneyManual();
+  journeyManualOpenedBy=trigger;
+  journeyManualReason.value='bib';journeyManualMode();
+  $('journeyManualReasonGroup').hidden=true;
+  journeyManualSelection=choice;
+  journeyManualRace.value=String(choice.p.nameP).toUpperCase();journeyManualRace.readOnly=true;
+  journeyManualSyncDetails();
+  $('journeyManualBib').focus({preventScroll:true});
+ };
+ dialog.showModal();
 }
 function showJourneyNoChipForm(choice,trigger,original=null,onRestore=null){
  if(journeyNoChipDialog.open)return;
@@ -1930,7 +1978,7 @@ journeyNoChipForm.addEventListener('submit',e=>{
  if(!choice||profileKey()!==choice.identity)return;
  const activation=journeyPromptTargets.get(choice.key),editing=!!choice.restoreId;
  if(!editing&&!activation)return error('This prompt is no longer active. You can still use Add Race Manually.');
- if(!editing&&activation.revision!==choice.revision)return error('This prompt was updated. Close this form and reopen it.');
+ if(!editing&&(activation.type!==choice.type||activation.revision!==choice.revision))return error('This prompt was updated. Close this form and reopen it.');
  const name=cleanRunnerName(choice.lockedName||f.runnerName.value),email=f.email.value.trim().toLowerCase(),bib=journeyManualBibKey(f.bib.value);
  const typedKm=editing&&!f.customDistance.disabled?journeyManualKm(f.customDistance.value):0;
  const dist=typedKm?{km:typedKm,dist:typedKm+'KM'}:f.distance.value===''?null:choice.options[Number(f.distance.value)];
