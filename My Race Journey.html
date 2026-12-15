@@ -170,6 +170,8 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManualRaceList button:last-child{border-bottom:0}
 #journeyManualRaceList button:hover,#journeyManualRaceList button:focus-visible{background:#323232}
 #journeyManualRaceList small{font-size:10px;color:#bdbdbd;font-weight:400}
+#journeyManualRaceList .journey-suggestion-removed{color:#ff9a9a}
+#journeyManualRaceList .journey-suggestion-restore{color:#86efac}
 #journeyManualSubmit,#journeyNoChipSubmit{min-height:44px;border:0;background:#007aff;border-radius:10px;color:white;font-size:13px;font-weight:800}
 #journeyManual [data-result-picker]{display:grid;gap:6px;padding:12px;margin:0;background:#323232;border:1px solid #535353;border-radius:12px;color:#f3f8ff;min-width:0}
 #journeyManual [data-result-picker] h3{margin:0;font-size:13px;font-weight:800}
@@ -1239,7 +1241,14 @@ function journeyManualSuggest(){
  for(const choice of matches){
   const {p,day}=choice,b=document.createElement('button');b.type='button';
   const name=document.createElement('span'),detail=document.createElement('small');
-  name.textContent=String(p.nameP).toUpperCase();detail.textContent=[day,p.locationP,choice.removed.length?'Removed · Restore':''].filter(Boolean).join(' · ');
+  name.textContent=String(p.nameP).toUpperCase();detail.textContent=[day,p.locationP].filter(Boolean).join(' · ');
+  if(choice.removed.length){
+   const removedLabel=document.createElement('span'),restoreLabel=document.createElement('span');
+   removedLabel.className='journey-suggestion-removed';removedLabel.textContent='Previously Removed';
+   restoreLabel.className='journey-suggestion-restore';restoreLabel.textContent='Click to Restore';
+   if(detail.textContent)detail.append(' · ');
+   detail.append(removedLabel,' · ',restoreLabel);
+  }
   b.append(name,detail);b.addEventListener('mousedown',e=>e.preventDefault());
   b.addEventListener('click',()=>{
    if(choice.removed.length){
@@ -1249,7 +1258,7 @@ function journeyManualSuggest(){
      journeyManualDialog.close('saved');journeyRaceQuery='';tab='races';openConfirmedJourney();
      const year=$('year');if(year.value!=='all'&&year.value!==day.slice(0,4)){year.value=day.slice(0,4);render();}
      focusJourneyRace(raceId);
-    },()=>{journeyManualSuggest();journeyManualFeedback('This race is no longer available to restore.');});
+    },()=>{journeyManualSuggest();journeyManualFeedback('This race is no longer available to restore.');},choice,b);
     return;
    }
    journeyManualSelection=choice;journeyManualRace.value=name.textContent;journeyManualRaceList.hidden=true;journeyManualResetResult();journeyManualSyncDetails();journeyManualDistances();journeyManualRace.blur();});
@@ -1720,8 +1729,7 @@ function renderRaceCard(r,removed=false,deadline=0){
  const hasValue=v=>v!=null&&!/^(?:[-–—]+|N\/?A|NOT RECORDED)?$/i.test(String(v).trim());
  const extra=[['Gun time',hasValue(r.chip)?r.gun:''],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r),['Overall place',r.overall],['Gender place',r.gender],['Age group',hasValue(r.agePlace)?r.age:''],['Age group place',r.agePlace]].filter(([,value])=>hasValue(value));
  const splits=renderJourneySplits((r.splits||[]).filter(split=>split.slice(0,3).some(hasValue)));
- const editTime=!removed&&r.manualReason==='untimed'&&r.chip?journeyNoChipTimeForm(r.chip):'';
- const details=extra.length||splits||editTime?`<details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary>${extra.length?`<div class="grid">${extra.map(x=>metric(...x)).join('')}</div>`:''}${splits}${editTime}</details>`:'';
+ const details=extra.length||splits?`<details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary>${extra.length?`<div class="grid">${extra.map(x=>metric(...x)).join('')}</div>`:''}${splits}</details>`:'';
  return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button><button type="button" class="journey-delete-button" data-journey-delete="${esc(r.id)}" aria-label="Delete ${esc(r.race)} permanently">Delete Permanently</button></div>`:''}<div class="row"><b>${esc(r.race)}</b>${removed?'':`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${r.manualReason?`<small class="journey-manual-badge">Added Manually</small>`:''}${bib&&!/^not recorded$/i.test(bib)?`<small class="journey-card-bib">Bib # <strong>${esc(bib)}</strong></small>`:''}<div class="grid">${metric('Distance',r.dist)}${metric(r.manualReason==='personal'||r.screenshotMovingTime?'Total Time':r.manualReason==='untimed'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div>${!removed&&r.manualReason==='untimed'&&!r.chip?journeyNoChipTimeForm('',journeyUntimedDistanceNotice(r)):''}${details}${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
 
 const journeyNoChipDialog=$('journeyNoChipDialog'),journeyNoChipForm=$('journeyNoChipForm');
