@@ -205,13 +205,18 @@ html.mobile-compact #journeyRaceSuggestions button{font-size:10.5px;padding:9.6p
 
 main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:none}html.pixhero-app-mode #openRecap{bottom:calc(var(--journey-recap-gap) + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard{padding-bottom:calc(var(--journey-recap-gap) + 65px + var(--journey-native-clearance))}html.pixhero-app-mode #dashboard:has(#openRecap[hidden]){padding-bottom:calc(var(--journey-native-clearance) + var(--journey-nav-extra))}</style></head><body><main><div class="sticky-journey"><header><small>PIXHERO</small><h1>MY RACE JOURNEY</h1><p class="muted">Every race. Every finish line. Your entire official race journey.</p></header><div class="dashboard-toolbar" id="runnerToolbar" hidden><div class="runner-identity"><b id="runner"></b><button id="changeRunner">Change</button></div><button type="button" id="switch" class="journey-removed-back" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>Back to My Races</span></button><button id="refresh" aria-label="Refresh results" title="Refresh results"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a8 8 0 0 1 13 2l1 3M4 12l1 3a8 8 0 0 0 13 2"/></svg><span>Refresh</span></button><select id="year" aria-label="Race year"></select></div><nav id="nav" aria-label="My Race Journey views"><button type="button" data-tab="races">My Races</button><button type="button" data-tab="overview">Achievements</button></nav></div><div id="identityToggleRow" hidden><button type="button" id="identityToggle" aria-controls="login" aria-expanded="false"><span>Show Full Name &amp; Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><section id="login" hidden><form id="form"><label for="name">Full name *</label><div class="identity-field"><input id="name" type="search" required autocomplete="name" maxlength="90" placeholder="Enter the full name you used upon registration"><button type="button" class="clear-field" data-clear="name" aria-label="Clear full name" hidden>×</button></div><div id="savedNames" class="finisher-recent" hidden></div><label for="email">Email address *</label><div class="identity-field"><input id="email" aria-describedby="journeyEmailError" required type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Enter email address"><button type="button" class="clear-field" data-clear="email" aria-label="Clear email" hidden>×</button></div><p id="journeyEmailError" class="error" role="status" hidden></p><div id="savedEmails" class="finisher-recent" hidden></div><button class="gold wide">FIND MY RACE JOURNEY</button><div id="noMatchError" role="status" aria-live="polite"></div></form><p class="muted journey-discover">Discover your official race results from 2026 onwards.</p></section><div id="status" role="status" aria-live="polite"></div><section id="matches" hidden><h2>Which names belong to you?</h2><p>Select all names you used to register.</p><div id="choices"></div><button id="confirm" class="gold wide">VIEW MY RACE JOURNEY</button></section><div id="dashboard" hidden><div id="view"></div><p id="journeyRestoreToast" role="status" hidden></p><button class="gold wide" id="openRecap" hidden>CREATE MY OFFICIAL RACE RECAP</button></div><dialog id="recap" aria-labelledby="recapTitle"><div class="recap-modal-header"><h2 id="recapTitle">CREATE MY OFFICIAL RACE RECAP</h2><button id="closeRecap" type="button" aria-label="Close">×</button></div><div class="recap-modal-body"><label for="photo">Upload runner photo *</label><input id="photo" type="file" accept="image/*" required><div id="recapOptions" hidden></div><div id="recapAdjust" hidden><div class="recap-layout-fields"><label>Dimension<select id="ratio" aria-label="Photo dimensions"><option value="1620" selected>2:3 PORTRAIT</option><option value="1920">9:16 STORY</option><option value="1350">4:5 PORTRAIT</option><option value="1080">1:1 SQUARE</option><option value="1620x1080">3:2 LANDSCAPE</option><option value="1920x1080">16:9 LANDSCAPE</option><option value="1350x1080">5:4 LANDSCAPE</option></select></label><label>Results Color<select id="style" aria-label="Results Color"><option value="Photo Edition">GOLD ACCENT</option><option value="Minimalist">WHITE ACCENT</option></select></label><label style="grid-column:1/-1">Badge Layout<select id="badgeLayout" aria-label="Badge Layout"><option value="2" selected>2 COLUMNS</option><option value="3">3 COLUMNS</option><option value="4">4 COLUMNS</option><option value="5">5 COLUMNS</option></select></label></div><div class="row"><button id="resetRecap" type="button">Reset position</button></div><p id="iosSaveHint" hidden>Press and hold the photo to save it.</p></div><div id="recapStage" hidden><canvas id="poster" hidden></canvas><img id="iosRecapImage" alt="Your personalized race recap" hidden><div id="recapGuides" aria-hidden="true"><span id="magneticX" class="magnetic-guide vertical" hidden></span><span id="magneticY" class="magnetic-guide horizontal" hidden></span><div id="photoGuide" class="element-guide photo-guide"><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="photo-pinch-hint"><span class="finisher-crop-gesture"><span class="finisher-pinch-arrow"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-finger"></span><span class="finisher-pinch-arrow"></span></span><strong>Pinch to zoom</strong></span></div><div id="statsGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div><div id="badgesGuide" class="element-guide"><span class="guide-corners"></span><span class="move-handle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span class="gesture-hint select-move-hint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Tap the glowing icon<br>to move &amp; resize</span></span><span class="gesture-hint">MOVE / PINCH TO RESIZE</span></div></div></div><button id="download" class="gold wide" disabled>DOWNLOAD RECAP</button></div></dialog></main><dialog id="removeDialog" aria-labelledby="removeTitle"><form method="dialog"><h2 id="removeTitle">REMOVE THIS RACE</h2><p>You can restore it for 7 days before it’s permanently removed from My Journey.</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="gold" value="remove">Remove</button></div></form></dialog><dialog id="restoreDialog" aria-labelledby="restoreTitle"><form method="dialog">
 <header><h2 id="restoreTitle" tabindex="-1" autofocus>RESTORE THIS RACE</h2><button type="submit" id="journeyRestoreClose" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
-<div class="journey-restore-body">
+<div class="journey-restore-body" id="journeyRestoreOptions">
  <section class="journey-restore-picker" aria-labelledby="journeyRestoreSavedHeading">
   <h3 id="journeyRestoreSavedHeading">Saved race</h3><p>Tap the card to restore previously removed race</p>
-  <button id="journeyRestoreSaved" type="submit" value="restore"><span><strong id="journeyRestoreRaceName"></strong><small id="journeyRestoreRaceVenue"></small><small id="journeyRestoreRaceDetails"></small></span><i aria-hidden="true"></i></button>
+  <button id="journeyRestoreSaved" type="button"><span><strong id="journeyRestoreRaceName"></strong><small id="journeyRestoreRaceVenue"></small><small id="journeyRestoreRaceDetails"></small></span><i aria-hidden="true"></i></button>
  </section>
  <button id="journeyRestoreEdit" type="submit" value="edit" hidden>Or enter new details</button>
-</div></form></dialog><dialog id="journeyLegacyRestoreDialog" aria-labelledby="journeyLegacyRestoreTitle"><form method="dialog"><h2 id="journeyLegacyRestoreTitle">RESTORE THIS RACE</h2><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button id="journeyLegacyRestoreEdit" value="edit" hidden>Enter New Details</button><button class="gold" value="restore">RESTORE</button></div></form></dialog><dialog id="journeyDeleteDialog" aria-labelledby="journeyDeleteTitle" aria-describedby="journeyDeleteQuestion"><form method="dialog"><h2 id="journeyDeleteTitle">PERMANENT DELETION</h2><p id="journeyDeleteQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="journey-delete-button" value="delete">Delete Permanently</button></div></form></dialog><dialog id="changeRunnerDialog" aria-labelledby="changeRunnerTitle"><form method="dialog"><h2 id="changeRunnerTitle">CHANGE RUNNER’S NAME</h2><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="gold" value="continue">Continue</button></div></form></dialog>
+</div>
+<div class="journey-restore-body" id="journeyRestoreConfirm" hidden>
+ <div id="journeyPromptRestorePreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div>
+ <p id="journeyRestoreQuestion">Are you sure you want to continue?</p>
+ <div class="dialog-actions"><button type="button" id="journeyRestoreBack">Cancel</button><button type="submit" class="gold" value="restore">Restore</button></div>
+</div></form></dialog><dialog id="journeyLegacyRestoreDialog" aria-labelledby="journeyLegacyRestoreTitle"><form method="dialog"><h2 id="journeyLegacyRestoreTitle">RESTORE THIS RACE</h2><div id="journeyManualRestorePreview" class="journey-restore-preview" hidden><strong></strong><small></small><small></small></div><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button id="journeyLegacyRestoreEdit" value="edit" hidden>Enter New Details</button><button class="gold" value="restore">RESTORE</button></div></form></dialog><dialog id="journeyDeleteDialog" aria-labelledby="journeyDeleteTitle" aria-describedby="journeyDeleteQuestion"><form method="dialog"><h2 id="journeyDeleteTitle">PERMANENT DELETION</h2><p id="journeyDeleteQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="journey-delete-button" value="delete">Delete Permanently</button></div></form></dialog><dialog id="changeRunnerDialog" aria-labelledby="changeRunnerTitle"><form method="dialog"><h2 id="changeRunnerTitle">CHANGE RUNNER’S NAME</h2><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="gold" value="continue">Continue</button></div></form></dialog>
 <style>
 #journeyNoChipPrompt[hidden],.journey-no-chip-time [hidden],#journeyNoChipDialog [hidden]{display:none!important}
 #journeyLegacyRestoreDialog .dialog-actions{flex-wrap:wrap}
@@ -223,6 +228,15 @@ html.mobile-compact #restoreDialog h2{font-size:13.6px}
 #journeyRestoreClose{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;border:0;background:transparent;color:#f3f3f3}
 #journeyRestoreClose svg{display:block;width:17px;height:17px;pointer-events:none}
 #restoreDialog .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
+#restoreDialog .journey-restore-body[hidden]{display:none}
+#journeyRestoreQuestion{margin:2px 0 0;font-size:14px;line-height:1.5}
+:where(#restoreDialog,#journeyLegacyRestoreDialog) .journey-restore-preview{display:grid;gap:4px;padding:12px 14px;border:1px solid #53897f;border-radius:12px;background:#193f3a;color:#f3fffb;text-align:left;overflow-wrap:anywhere}
+:where(#restoreDialog,#journeyLegacyRestoreDialog) .journey-restore-preview[hidden],.journey-restore-preview small:empty{display:none}
+#journeyManualRestorePreview{margin:10px 0}
+.journey-restore-preview strong{line-height:1.35}
+.journey-restore-preview small{color:#c4e4df;line-height:1.45}
+#journeyRestoreConfirm .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin:0}
+#journeyRestoreConfirm .dialog-actions button{min-height:44px;padding:8px 16px}
 #restoreDialog .journey-restore-picker{display:grid;gap:6px;margin:0;padding:12px;border:1px solid #535353;border-radius:12px;background:#323232;box-shadow:none}
 #restoreDialog .journey-restore-picker h3{margin:0;color:#f3f8ff;font:800 15px/1.3 Poppins,sans-serif;letter-spacing:normal}
 #restoreDialog .journey-restore-picker p{margin:0;font-size:13px;color:#dbdbdb}
@@ -1923,18 +1937,47 @@ function openJourneyPermanentDelete(raceId){
  };
  d.showModal();
 }
+function journeyFillRestorePreview(preview,row){
+ preview.children[0].textContent=row.race;
+ preview.children[1].textContent=[journeySearchDate(row.day)?.formatted||row.day,row.location].filter(Boolean).join(' · ');
+ const bib=String(row.bib??'').trim(),time=row.chip||row.gun;
+ preview.children[2].textContent=[bib&&!/^not recorded$/i.test(bib)?'BIB# '+bib:'',row.dist,seconds(time)>0?time:''].filter(Boolean).join(' · ');
+}
+function journeyShowRestoreConfirmation(confirm){
+ $('journeyRestoreOptions').hidden=confirm;
+ $('journeyRestoreConfirm').hidden=!confirm;
+ const dialog=$('restoreDialog');
+ if(confirm)dialog.setAttribute('aria-describedby','journeyRestoreQuestion');
+ else dialog.removeAttribute('aria-describedby');
+}
+$('journeyRestoreSaved').onclick=()=>{journeyShowRestoreConfirmation(true);$('journeyRestoreBack').focus();};
+$('journeyRestoreBack').onclick=()=>{journeyShowRestoreConfirmation(false);$('journeyRestoreSaved').focus();};
+$('restoreDialog').addEventListener('cancel',e=>{
+ if($('journeyRestoreConfirm').hidden)return;
+ e.preventDefault();$('journeyRestoreBack').click();
+});
+$('restoreDialog').querySelector('form').addEventListener('submit',e=>{
+ if(e.submitter?.value==='restore'&&$('journeyRestoreConfirm').hidden)e.preventDefault();
+});
 function openJourneyRestore(raceId,onRestore,onUnavailable,prompt=null,trigger=document.activeElement){
  const dialog=$(prompt?'restoreDialog':'journeyLegacyRestoreDialog'),key=profileKey();
  if(dialog.open)return;
  const initial=journeyAllRaceRows(true).find(r=>r.aliases.includes(raceId));
  if(!initial){onUnavailable();return;}
  if(prompt){
+  journeyShowRestoreConfirmation(false);
+  journeyFillRestorePreview($('journeyPromptRestorePreview'),initial);
   $('journeyRestoreRaceName').textContent=initial.race;
   $('journeyRestoreRaceVenue').textContent=[journeySearchDate(initial.day)?new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(initial.day+'T00:00:00Z')):initial.day,initial.location].filter(Boolean).join(' · ');
   const bib=String(initial.bib||'').trim();
   $('journeyRestoreRaceDetails').textContent=[bib?'BIB# '+bib:'',initial.dist,initial.chip||initial.gun].filter(Boolean).join(' · ');
   $('journeyRestoreEdit').hidden=initial.manualReason!=='untimed';
- }else $('journeyLegacyRestoreEdit').hidden=initial.manualReason!=='untimed';
+ }else{
+  const preview=$('journeyManualRestorePreview');
+  preview.hidden=!journeyManualDialog.open;
+  if(!preview.hidden)journeyFillRestorePreview(preview,initial);
+  $('journeyLegacyRestoreEdit').hidden=initial.manualReason!=='untimed';
+ }
  dialog.returnValue='cancel';
  dialog.onclose=()=>{
   if(!['restore','edit'].includes(dialog.returnValue)||key!==profileKey())return;
