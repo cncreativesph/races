@@ -143,7 +143,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual :is(input,select,output){display:block;width:100%;min-width:0;min-height:50px;margin:0;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 16px/1.4 Poppins,sans-serif}
 #journeyManual input::placeholder{color:#a8a8a8;font-size:var(--journey-manual-hint-size)}
 #journeyManual :is(#journeyManualReason,#journeyManualRaceDistance):has(option[value=""]:checked){font-size:var(--journey-manual-hint-size)}
-#journeyManualFields{display:grid;gap:12px;min-width:0}
+#journeyManualFields,#journeyManualDetails{display:grid;gap:12px;min-width:0}
 #journeyManual output{display:flex;align-items:center;background:#191919;color:#b8b8b8;user-select:none;-webkit-user-select:none;pointer-events:none}
 #journeyManualRaceGroup{position:relative}
 #journeyManualRaceList{position:absolute;z-index:1;top:100%;inset-inline:0;max-height:195px;overflow:auto;border:1px solid #484848;border-radius:0 0 12px 12px;background:#252525;box-shadow:0 6px 16px #0006}
@@ -199,6 +199,7 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
     </label>
     <div id="journeyManualRaceList" aria-label="Available races" hidden></div>
    </div>
+   <div id="journeyManualDetails" hidden>
    <label id="journeyManualBibGroup">Bib number *<input id="journeyManualBib" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Enter your bib number"></label>
    <label data-manual-personal hidden>Activity or race name *<input id="journeyManualName" type="text" autocomplete="off" autocapitalize="characters" maxlength="140" placeholder="ENTER ACTIVITY OR RACE NAME"></label>
    <label data-manual-personal hidden>Date *<input id="journeyManualDate" type="date"></label>
@@ -208,6 +209,7 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
    <label data-manual-timing hidden><span id="journeyManualTimeLabel">Finish time</span><input id="journeyManualTime" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="hh:mm:ss"></label>
    <label data-manual-timing hidden>Pace<output id="journeyManualPace" for="journeyManualDistance journeyManualRaceDistance journeyManualTime">—</output></label>
    <button id="journeyManualSubmit" type="submit">Search result</button>
+   </div>
    <p id="journeyManualFeedback" role="status" aria-live="polite" hidden></p>
    <div id="journeyManualPicker" data-result-picker hidden><h3>Select your result</h3><p>Tap a result to add it to My Races.</p><div data-matches></div></div>
    </div>
@@ -823,7 +825,7 @@ function journeyManualSuggest(){
   const name=document.createElement('span'),detail=document.createElement('small');
   name.textContent=String(p.nameP).toUpperCase();detail.textContent=[day,p.locationP].filter(Boolean).join(' · ');
   b.append(name,detail);b.addEventListener('mousedown',e=>e.preventDefault());
-  b.addEventListener('click',()=>{journeyManualSelection=choice;journeyManualRace.value=name.textContent;journeyManualRaceList.hidden=true;journeyManualResetResult();journeyManualDistances();journeyManualRace.blur();});
+  b.addEventListener('click',()=>{journeyManualSelection=choice;journeyManualRace.value=name.textContent;journeyManualRaceList.hidden=true;journeyManualResetResult();journeyManualSyncDetails();journeyManualDistances();journeyManualRace.blur();});
   journeyManualRaceList.append(b);
  }
  if(!matches.length){const msg=document.createElement('small');msg.textContent='No available races match. Already added races are excluded.';msg.style.cssText='display:block;padding:9px 12px';journeyManualRaceList.append(msg);}
@@ -893,10 +895,14 @@ function journeyManualPace(){
  const km=journeyManualEnteredDistance()?.km,finish=journeyManualFinish($('journeyManualTime').value);
  $('journeyManualPace').value=km&&finish?pace(seconds(finish)/km):'—';
 }
+function journeyManualSyncDetails(){
+ $('journeyManualDetails').hidden=journeyManualReason.value!=='personal'&&!journeyManualSelection;
+}
 function journeyManualMode(){
  journeyManualResetResult();journeyManualSelection=null;journeyManualRaceList.hidden=true;
  const mode=journeyManualReason.value,chosen=mode==='bib'||mode==='untimed'||mode==='personal';
  $('journeyManualFields').hidden=!chosen;
+ journeyManualSyncDetails();
  $('journeyManualRaceGroup').hidden=mode==='personal';
  $('journeyManualBibGroup').hidden=mode==='personal';
  $('journeyManualTimeLabel').textContent=mode==='untimed'?'Finish time *':'Finish time (optional)';
@@ -953,7 +959,8 @@ journeyManualDialog.addEventListener('close',()=>{
 });
 journeyManualReason.addEventListener('change',journeyManualMode);
 journeyManualRace.addEventListener('input',()=>{
- journeyManualSelection=null;journeyManualResetResult();journeyManualDistances();journeyManualSuggest();
+ if(journeyManualSelection){$('journeyManualBib').value='';$('journeyManualTime').value='';}
+ journeyManualSelection=null;journeyManualResetResult();journeyManualSyncDetails();journeyManualDistances();journeyManualSuggest();
  if(!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
 });
 journeyManualRace.addEventListener('focus',journeyManualSuggest);
