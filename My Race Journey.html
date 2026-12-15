@@ -160,7 +160,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 :is(#journeyShotStatus,[data-card-shot-status]):empty{display:none}
 :is(#journeyShotDetectedStats,[data-card-shot-stats]){white-space:pre-line}
 #view .journey-no-chip-time .journey-shot{margin-bottom:12px}
-#view .journey-no-chip-time .journey-shot > label{display:grid;gap:6px;min-width:0;color:#f3f3f3;font-size:13px;font-weight:400}
+#view .journey-no-chip-time .journey-shot > label{display:grid;gap:6px;min-width:0}
 #journeyManual input::placeholder,#journeyNoChipForm input::placeholder{color:#a8a8a8;font-size:var(--journey-manual-hint-size)}
 #journeyManual :is(#journeyManualReason,#journeyManualRaceDistance):has(option[value=""]:checked),#journeyNoChipForm select:invalid{font-size:var(--journey-manual-hint-size)}
 #journeyManualEdition{color:#aaa;font-size:12px}
@@ -1150,7 +1150,15 @@ function renderJourneySearchResults(rows){
 const journeyManualReasons=new Set(['bib','untimed','personal']);
 function journeyManualRows(){
  const entries=read(profileKey()+':manual-races',[]);
- return Array.isArray(entries)?entries.filter(r=>r&&journeyManualReasons.has(r.manualReason)&&typeof r.id==='string'&&typeof r.race==='string'&&typeof r.day==='string'&&Array.isArray(r.splits)).map(r=>({...r,aliases:[r.id]})):[];
+ return Array.isArray(entries)?entries.filter(r=>r&&journeyManualReasons.has(r.manualReason)&&typeof r.id==='string'&&typeof r.race==='string'&&typeof r.day==='string'&&Array.isArray(r.splits)).map(r=>{
+  const row={...r,aliases:[r.id]};
+  if(row.manualReason==='untimed'&&!row.chip){
+   // Older replacements could carry screenshot data across without a finish time.
+   delete row.screenshotStats;
+   delete row.screenshotMovingTime;
+  }
+  return row;
+ }):[];
 }
 function journeyAllRaceRows(includeRemoved=false){
  const {official,manual}=journeyResolvedRaceRows(includeRemoved);
@@ -2133,8 +2141,10 @@ journeyNoChipForm.addEventListener('submit',e=>{
   if(!target||target.manualReason!=='untimed'||!latest.removed.includes(target.id)||journeyRaceDeadline(target,latest)<=Date.now())return error('This manual race is no longer available to edit.');
   const key=profileKey(),manualKey=key+':manual-races',entries=journeyManualRows();
   const distanceSpecific=activation?journeyIsExplicitUntimedDistance(activation,dist.dist):target.dist===dist.dist&&target.noChipDistanceSpecific===true;
-  const updated={...target,bib,dist:dist.dist,km:dist.km,chip:'',gun:'',pace:'',splits:[],noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:distanceSpecific};
-  delete updated.aliases;
+  // Keep the event and entry identity, not any results from the removed entry.
+  const updated={id:target.id,race:target.race,day:target.day,location:target.location,org:target.org,
+   manualReason:'untimed',catalogKey:target.catalogKey,source:target.source||'',bib,dist:dist.dist,km:dist.km,
+   chip:'',gun:'',pace:'',splits:[],noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:distanceSpecific};
   const aliases=new Set(target.aliases),next={...latest,removed:latest.removed.filter(id=>!aliases.has(id)),removedAt:{...latest.removedAt}};
   for(const id of aliases)delete next.removedAt[id];
   const previous=localStorage.getItem(manualKey);
@@ -2170,7 +2180,7 @@ function journeyUntimedDistanceNotice(row){
 function journeyUntimedNoticeText(distanceSpecific){
  return distanceSpecific?'No timing chip for this distance. Add your finish time below.':'This race has no timing chip. Add your finish time below.';
 }
-const journeyCardShotMarkup='<div class="journey-shot"><label>Upload Strava or results screenshot (optional)<span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small></div>';
+const journeyCardShotMarkup='<div class="journey-shot"><label><span class="journey-inline-time-label">Upload Strava or results screenshot (optional)</span><span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small></div>';
 const journeyCardShots=new WeakMap();
 $('view').addEventListener('change',async e=>{
  const picker=e.target;
