@@ -145,7 +145,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual [hidden]{display:none!important}
 #journeyManual form{display:grid;gap:16px;padding:0 16px 20px}
 #journeyManual [data-lookup],#journeyNoChipForm{display:grid;gap:12px;min-width:0;padding:12px;background:#202020;border:1px solid #303030;border-radius:14px}
-#journeyManual label,#journeyManual .journey-manual-field,#journeyNoChipForm label{display:grid;gap:6px;min-width:0;color:#f3f3f3;font-size:13px;font-weight:400}
+#journeyManual label,#journeyManual .journey-manual-field,#journeyManual [data-manual-timing][data-pixhero-time],#journeyNoChipForm label{display:grid;gap:6px;min-width:0;color:#f3f3f3;font-size:13px;font-weight:400}
 #journeyManual :is(input,select,output),#journeyNoChipForm :is(input,select){display:block;width:100%;min-width:0;min-height:50px;margin:0;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 16px/1.4 Poppins,sans-serif}
 #journeyManual #journeyManualDate{box-sizing:border-box;width:auto;min-width:0;max-width:100%;justify-self:stretch;-webkit-appearance:none;appearance:none;text-align:left}
 #journeyManual #journeyManualDate::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -182,6 +182,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual .result-pick-chevron{flex:none;width:7px;height:7px;border:solid #c4f1e6;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:2px}
 #journeyManualFeedback{margin:0;font-size:12px;color:#b9b9b9}
 #journeyManualFeedback[data-error=true]{color:#ff9a9a}
+#journeyManualFinishError{margin:0;font:400 12px/1.5 Poppins,sans-serif;color:#ff9a9a}
 #journeyManualOpen{border-color:#ffce1960;background:#ffce1914;color:var(--gold);opacity:1;font-weight:700}
 .card .journey-manual-badge{display:block;margin:0 0 5px;color:#ffc94b;font-size:10px;font-weight:650}
 .card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -221,8 +222,8 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
 #finisher-editor [data-stat-edit-grid]:has(>[data-fun-run-time]:not([hidden])){--pixhero-race-control-height:44px;grid-template-columns:minmax(0,2.15fr) minmax(76px,1fr);column-gap:9px}
 #finisher-editor [data-fun-run-category] select,#finisher-editor [data-fun-run-pace] input{box-sizing:border-box;height:var(--pixhero-race-control-height,44px);min-height:var(--pixhero-race-control-height,44px)}
 #finisher-editor [data-fun-run-pace] input{display:block;width:100%;margin:0;padding:6px 6px;font-size:16px;font-variant-numeric:tabular-nums}
-:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time) .pixhero-time-row{width:100%;gap:4px}
-:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time) .pixhero-time-row > .pixhero-time-box{width:auto;flex:1 1 0;height:var(--pixhero-race-control-height,44px)}
+:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row{width:100%;gap:4px}
+:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row > .pixhero-time-box{width:auto;flex:1 1 0;height:var(--pixhero-race-control-height,44px)}
 #finisher-editor [data-fun-run-time] .pixhero-time-box::before{inset:0;border-radius:10px}
 #finisher-editor input[data-time-part]::placeholder,#journeyManual input[data-time-part]::placeholder,#view input[data-time-part]::placeholder{color:#a0a4aa;opacity:1;font-size:16px}
 </style>
@@ -415,7 +416,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
    <label data-manual-personal hidden>Location<input id="journeyManualLocation" type="text" autocomplete="off" autocapitalize="words" maxlength="140" placeholder="Enter a location"></label>
    <label data-manual-personal hidden>Distance *<input id="journeyManualDistance" type="text" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="e.g. 10 KM"></label>
    <label id="journeyManualRaceDistanceGroup" hidden>Distance *<select id="journeyManualRaceDistance" disabled><option value="">Select a race first</option></select></label>
-   <div data-manual-timing data-pixhero-time role="group" aria-labelledby="journeyManualTimeLabel" hidden><span id="journeyManualTimeLabel">Finish time *</span><input id="journeyManualTime" type="hidden" data-time-value><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div>
+   <div data-manual-timing data-pixhero-time role="group" aria-labelledby="journeyManualTimeLabel" hidden><span id="journeyManualTimeLabel">Finish Time *</span><input id="journeyManualTime" type="hidden" data-time-value><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span><p id="journeyManualFinishError" role="status" aria-live="polite" hidden></p></div>
    <label data-manual-timing hidden>Avg Pace<output id="journeyManualPace" for="journeyManualDistance journeyManualRaceDistance journeyManualTime">—</output></label>
    <button id="journeyManualSubmit" type="submit">Search result</button>
    </div>
@@ -1468,8 +1469,8 @@ function journeyShotParse(text,currentYear=''){
  }
  return out;
 }
-function journeyShotTimeLabel(){
- $('journeyManualTimeLabel').textContent=journeyManualReason.value==='personal'?'Total Time *':'Finish time *';
+function validateJourneyManualFinish(requireTime=false){
+ return validateJourneyFinish($('journeyManualTime'),$('journeyManualFinishError'),requireTime);
 }
 function journeyShotReset(clearFile=true){
  ++journeyShotSession;journeyShotMovingValue='';journeyShotStats=null;
@@ -1477,7 +1478,7 @@ function journeyShotReset(clearFile=true){
  if(clearFile){$('journeyShotFile').value='';$('journeyManualSubmit').disabled=false;}
  $('journeyShotFilename').textContent='no file selected';
  $('journeyShotDetectedStats').hidden=true;$('journeyShotDetectedStats').textContent='';
- $('journeyShotStatus').textContent='';journeyShotTimeLabel();
+ $('journeyShotStatus').textContent='';
 }
 function journeyShotLoad(){
  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
@@ -1531,7 +1532,7 @@ $('journeyShotFile').addEventListener('change',async e=>{
   window.pixheroFinishTime.set($('journeyManualTime'),p.time);
   if($('journeyManualTime').value)filled.push('Time');
   journeyShotMovingValue=p.kind==='moving'?$('journeyManualTime').value:'';
-  journeyShotTimeLabel();journeyManualPace();
+  validateJourneyManualFinish();journeyManualPace();
   status.textContent=filled.length||Object.values(journeyShotStats).some(v=>v!=='')?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
  finally{clearTimeout(timeout);URL.revokeObjectURL(url);if(worker){if(journeyShotWorker===worker)journeyShotWorker=null;void worker.terminate().catch(()=>{});}if(live())$('journeyManualSubmit').disabled=false;}
@@ -1551,7 +1552,7 @@ function journeyManualMode(){
  for(const el of journeyManualForm.querySelectorAll('[data-manual-personal]'))el.hidden=mode!=='personal';
  for(const el of journeyManualForm.querySelectorAll('[data-manual-timing]'))el.hidden=search;
  for(const id of ['Race','Bib','Name','Date','Location','Distance']) $('journeyManual'+id).value='';
- window.pixheroFinishTime.set($('journeyManualTime'),'');
+ window.pixheroFinishTime.set($('journeyManualTime'),'');validateJourneyManualFinish();
  $('journeyManualSubmit').textContent=search?'Search result':'Add to My Races';
  journeyManualDistances();
  if(chosen&&!deleted&&mode!=='personal'&&!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
@@ -1619,7 +1620,7 @@ journeyManualDialog.addEventListener('close',()=>{
 });
 journeyManualReason.addEventListener('change',journeyManualMode);
 journeyManualRace.addEventListener('input',()=>{
- if(journeyManualSelection){$('journeyManualBib').value='';window.pixheroFinishTime.set($('journeyManualTime'),'');}
+ if(journeyManualSelection){$('journeyManualBib').value='';window.pixheroFinishTime.set($('journeyManualTime'),'');validateJourneyManualFinish();}
  journeyManualSelection=null;journeyManualResetResult();journeyManualSyncDetails();journeyManualDistances();journeyManualSuggest();
  if(journeyManualReason.value!=='deleted-official'&&!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
 });
@@ -1637,9 +1638,9 @@ $('journeyManualRaceDistance').addEventListener('change',journeyManualPace);
 $('journeyManualDistance').addEventListener('blur',e=>{const km=journeyManualKm(e.target.value);if(km)e.target.value=km+' KM';journeyManualPace();});
 $('journeyManualTime').addEventListener('input',e=>{
  const input=e.target;
- window.pixheroFinishTime.mark(input,!input.value||!window.pixheroFinishTime.error(input)&&!!journeyManualFinish(input.value));
+ validateJourneyManualFinish();
  if(input.value!==journeyShotMovingValue)journeyShotMovingValue='';
- journeyShotTimeLabel();journeyManualPace();
+ journeyManualPace();
 });
 journeyManualForm.addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1695,12 +1696,13 @@ journeyManualForm.addEventListener('submit',async e=>{
  const personal=mode==='personal',race=personal?$('journeyManualName').value.trim().replace(/\s+/g,' ').toUpperCase():String(choice.p.nameP).toUpperCase();
  const day=personal?$('journeyManualDate').value:choice.day;
  const location=personal?journeyManualLocation($('journeyManualLocation').value):String(choice.p.locationP||'').trim();
- const timeInput=$('journeyManualTime'),rangeError=window.pixheroFinishTime.error(timeInput);
- const distance=journeyManualEnteredDistance(),km=distance?.km,chip=rangeError?'':journeyManualFinish(timeInput.value);
+ const timeInput=$('journeyManualTime');
+ const distance=journeyManualEnteredDistance(),km=distance?.km;
  if(!race)return journeyManualError('Enter an activity or race name.',$('journeyManualName'));
  if(!journeySearchDate(day)||day>$('journeyManualDate').max)return journeyManualError('Choose a valid date that is not in the future.',$('journeyManualDate'));
  if(!km)return personal?journeyManualError('Enter a distance greater than zero in kilometers.',$('journeyManualDistance')):journeyManualError($('journeyManualRaceDistance').disabled?'No distance is available for this race yet.':'Choose a distance for this race.',$('journeyManualRaceDistance'));
- if(!chip){window.pixheroFinishTime.mark(timeInput,false);window.pixheroFinishTime.focus(timeInput);return journeyManualError(rangeError||'Enter a finish time greater than zero.');}
+ const {chip,error}=validateJourneyManualFinish(true);
+ if(error){window.pixheroFinishTime.focus(timeInput);return;}
  journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:journeyManualPaceValue(km,chip),splits:[],source:choice?.p.resultsURL||'',...(personal&&journeyShotStats?{screenshotStats:journeyShotStats}:{}),...(personal&&chip===journeyShotMovingValue?{screenshotMovingTime:true}:{})},mode,choice);
 });
 
@@ -1972,11 +1974,14 @@ function journeyNoChipTimeForm(finish='',distanceSpecific=false){
  return '<div class="journey-no-chip-time">'+(finish?'':'<p>'+journeyUntimedNoticeText(distanceSpecific)+'</p>')+'<form data-no-chip-time><div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small role="status" hidden></small></form></div>';
 }
 function validateJourneyCardFinish(form,requireTime=false){
- const input=form.elements.finish,status=form.querySelector('[role="status"]');
+ return validateJourneyFinish(form.elements.finish,form.querySelector('[role="status"]'),requireTime);
+}
+function validateJourneyFinish(input,status,requireTime=false){
  const rangeError=window.pixheroFinishTime.error(input),chip=rangeError?'':journeyManualFinish(input.value);
  const error=rangeError||(requireTime&&!chip?'Enter a finish time greater than zero.':'');
- window.pixheroFinishTime.mark(input,!error);
- status.textContent=error;status.hidden=!error;
+ window.pixheroFinishTime.mark(input,!error,status.id);
+ if(status.textContent!==error)status.textContent=error;
+ status.hidden=!error;
  return {chip,error};
 }
 $('view').addEventListener('input',e=>{
