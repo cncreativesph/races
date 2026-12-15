@@ -145,6 +145,20 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual label,#journeyManual .journey-manual-field{display:grid;gap:6px;min-width:0;color:#f3f3f3;font-size:13px;font-weight:400}
 #journeyManual :is(input,select,output){display:block;width:100%;min-width:0;min-height:50px;margin:0;padding:10px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 16px/1.4 Poppins,sans-serif}
 #journeyManual #journeyManualDate{box-sizing:border-box;width:auto;min-width:0;max-width:100%;justify-self:stretch;-webkit-appearance:none;appearance:none}
+#journeyManual .journey-shot{display:grid;gap:8px;min-width:0}
+#journeyManual .journey-shot input[type=file]{font-size:12px}
+#journeyManual .journey-shot input:is([type=checkbox],[type=range]){min-height:0;padding:0}
+#journeyManual .journey-shot input[type=checkbox]{width:auto}
+#journeyManual .journey-shot label.journey-shot-map-toggle{display:flex;align-items:center}
+#journeyManual .journey-shot small{color:#aaa;font-size:12px}
+#journeyManual .journey-shot img,#view .journey-shot-map{display:block;width:100%;max-width:480px;max-height:250px;object-fit:contain;border-radius:10px;background:#181818}
+#view .journey-shot-map{margin:10px 0 0}
+.journey-imported-splits{margin:10px 0 0;min-width:0}
+.journey-imported-splits table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.journey-imported-splits th,.journey-imported-splits td{text-align:right;padding:5px 3px;border-bottom:1px solid #373737;white-space:nowrap}
+.journey-imported-splits th:first-child,.journey-imported-splits td:first-child{text-align:left}
+#view .journey-split-original{margin-top:8px}
+#view .journey-split-original img{max-height:none}
 #journeyManual input::placeholder{color:#a8a8a8;font-size:var(--journey-manual-hint-size)}
 #journeyManual :is(#journeyManualReason,#journeyManualRaceDistance):has(option[value=""]:checked){font-size:var(--journey-manual-hint-size)}
 #journeyManualFields,#journeyManualDetails{display:grid;gap:12px;min-width:0}
@@ -205,12 +219,32 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
    </div>
    <div id="journeyManualDetails" hidden>
    <label id="journeyManualBibGroup">Bib number *<input id="journeyManualBib" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Enter your bib number"></label>
+   <div class="journey-shot" data-manual-personal hidden>
+    <label for="journeyShotFile">Upload Strava or watch screenshot
+     <input id="journeyShotFile" type="file" accept="image/*">
+    </label>
+    <small id="journeyShotStatus" role="status" aria-live="polite">Optional. Review any filled-in details before saving.</small>
+    <small id="journeyShotDetectedStats" hidden></small>
+    <label id="journeyShotMapToggle" class="journey-shot-map-toggle" hidden><input id="journeyShotMap" type="checkbox"> Keep a cropped map preview</label>
+    <label id="journeyShotCrop" hidden>Adjust map crop
+     <input id="journeyShotCropSize" type="range" min="15" max="75" value="45" aria-label="Height of map crop">
+    </label>
+    <img id="journeyShotPreview" alt="Map crop preview" hidden>
+   </div>
+   <div class="journey-shot" data-manual-personal hidden>
+    <label for="journeySplitFile">Upload splits screenshot (optional)
+     <input id="journeySplitFile" type="file" accept="image/*">
+    </label>
+    <small id="journeySplitStatus" role="status" aria-live="polite">Upload a screenshot of the split table.</small>
+    <div id="journeySplitReview" hidden></div>
+    <button type="button" id="journeySplitRemove" hidden>Remove splits screenshot</button>
+   </div>
    <label data-manual-personal hidden>Activity or race name *<input id="journeyManualName" type="text" autocomplete="off" autocapitalize="characters" maxlength="140" placeholder="ENTER ACTIVITY OR RACE NAME"></label>
    <label data-manual-personal hidden>Date *<input id="journeyManualDate" type="date"></label>
    <label data-manual-personal hidden>Location<input id="journeyManualLocation" type="text" autocomplete="off" autocapitalize="words" maxlength="140" placeholder="Enter a location"></label>
    <label data-manual-personal hidden>Distance *<input id="journeyManualDistance" type="text" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="e.g. 10 KM"></label>
    <label id="journeyManualRaceDistanceGroup" hidden>Distance *<select id="journeyManualRaceDistance" disabled><option value="">Select a race first</option></select></label>
-   <label data-manual-timing hidden><span>Finish time *</span><input id="journeyManualTime" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="hh:mm:ss"></label>
+   <label data-manual-timing hidden><span id="journeyManualTimeLabel">Finish time *</span><input id="journeyManualTime" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="hh:mm:ss"></label>
    <label data-manual-timing hidden>Pace<output id="journeyManualPace" for="journeyManualDistance journeyManualRaceDistance journeyManualTime">—</output></label>
    <button id="journeyManualSubmit" type="submit">Search result</button>
    </div>
@@ -950,12 +984,255 @@ function journeyManualEnteredDistance(){
 }
 function journeyManualPace(){
  const km=journeyManualEnteredDistance()?.km,finish=journeyManualFinish($('journeyManualTime').value);
- $('journeyManualPace').value=km&&finish?pace(seconds(finish)/km):'—';
+ $('journeyManualPace').value=journeyManualPaceValue(km,finish)||'—';
+}
+function journeyManualPaceValue(km,finish){
+ const p=journeyShotPaceSource;
+ return km&&finish?(journeyManualReason.value==='personal'&&p?.km===km&&p.time===finish?p.value:pace(seconds(finish)/km)):'';
 }
 function journeyManualSyncDetails(){
  $('journeyManualDetails').hidden=journeyManualReason.value!=='personal'&&!journeyManualSelection;
 }
+let journeyShotSession=0,journeyShotSource=null,journeyShotMapUrl='',journeyShotMovingValue='',journeyShotPaceSource=null,journeyShotStats=null,journeyShotWorker=null,journeyShotScript=null;
+const journeyShotStatic='https://cdn.jsdelivr.net/npm/';
+function journeyShotParse(text){
+ const lines=String(text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const out={};
+ for(const line of lines){
+  const m=line.match(/\b(\d{1,4}(?:[.,]\d{1,3})?)\s*(km|mi)\b/i);
+  if(!m||/\b(?:avg|pace|fastest|best|split|elevation)\b/i.test(line))continue;
+  const km=Number(m[1].replace(',','.'))*(m[2].toLowerCase()==='mi'?1.609344:1);
+  if(km>0&&km<=1000){out.km=Number(km.toFixed(2));break;}
+ }
+ const splitMetric=(label,pattern,format)=>{
+  for(let i=0;i<lines.length;i++){
+   const match=lines[i].match(label);if(!match)continue;
+   const candidates=[lines[i].slice(match.index+match[0].length)];
+   for(let j=1;j<=3&&i+j<lines.length;j++){
+    const next=lines[i+j];
+    if(/\b(?:chip time|elapsed time|moving time|workout time|time of day|start time|split \d)\b/i.test(next))break;
+    candidates.push(next);
+   }
+   for(const row of candidates){const m=row.match(pattern);if(m){const val=format(m);if(val)return val;}}
+  }
+  return '';
+ };
+ out.calories=splitMetric(/\b(?:active\s+|total\s+)?calories\b/i,/\b(\d{1,5}|\d{1,2}(?:,\d{3})+)\s*(?:kcal|cal(?:ories)?)\b/i,m=>{const n=Number(m[1].replace(/,/g,''));return n>=0&&n<=15000?n:'';});
+ out.elevation=splitMetric(/\b(?:elevation gain|total ascent|elev gain)\b/i,/\b(\d{1,5}|\d{1,2}(?:,\d{3})+)(?:\.\d{1,2})?\s*(m|ft)\b(?!\s*\d{1,2}\s*s\b)/i,m=>{const n=Number(m[1].replace(/,/g,''));return n>=0&&n<=40000?n+' '+m[2].toLowerCase():'';});
+ out.heartRate=splitMetric(/\b(?:avg\.?|average|mean)\s*(?:heart\s*rate|hr)\b/i,/\b(\d{2,3})\s*bpm\b/i,m=>{const n=Number(m[1]);return n>=25&&n<=250?n:'';});
+ const paceMatch=lines.join(' ').match(/\b(\d{1,3}):([0-5]\d)\s*\/\s*(km|mi)\b/i);
+ if(paceMatch){const secs=(Number(paceMatch[1])*60+Number(paceMatch[2]))/(paceMatch[3].toLowerCase()==='mi'?1.609344:1);if(secs>0)out.pace=pace(secs);}
+ const patterns=[['elapsed',/\b(?:elapsed|finish|chip)\s*time\b/i],['moving',/\bmoving\s*time\b/i],['recorded',/\b(?:workout|total)\s*time\b/i],['recorded',/\btime\b/i]];
+ TimeSearch: for(const [kind,re] of patterns){
+  for(let i=0;i<lines.length;i++){
+   const match=lines[i].match(re);
+   if(!match||/\bstart time\b/i.test(lines[i])||(kind==='recorded'&&/\b(?:elapsed|moving)\s*time\b/i.test(lines[i])))continue;
+   const next=lines[i+1]||'';
+    const parts=[lines[i].slice(match.index+match[0].length),next];
+    if(/^(?:elevation gain|steps|distance|avg pace|avg heart rate|calories|active calories|heart rate)$/i.test(next))parts.push(lines[i+2]||'');
+   for(const part of parts){
+    const hms=part.match(/(?:^|[^\d:])(\d{1,3}):([0-5]\d):([0-5]\d)(?![\d:])/);
+    const ms=part.match(/(?:^|[^\d:])(\d{1,3}):([0-5]\d)(?![\d:])/);
+    const units=part.match(/(?:(\d{1,3})\s*h(?:r)?\s*)?(\d{1,3})\s*m(?:in)?\s*(\d{1,2})\s*s(?:ec)?\b/i);
+    const secs=hms?Number(hms[1])*3600+Number(hms[2])*60+Number(hms[3]):ms?Number(ms[1])*60+Number(ms[2]):units&&Number(units[3])<60?Number(units[1]||0)*3600+Number(units[2])*60+Number(units[3]):0;
+    if(secs>0){out.time=[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n=>String(n).padStart(2,'0')).join(':');out.kind=kind;break TimeSearch;}
+   }
+  }
+ }
+ for(let i=0;i<lines.length;i++){
+  const m=lines[i].match(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2}),?\s+(20\d{2})\b/i);
+  const iso=lines[i].match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if(!m&&!iso)continue;
+  const month=m?['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[1].slice(0,3).toLowerCase())+1:0;
+  const day=iso?iso[1]:[m[3],String(month).padStart(2,'0'),m[2].padStart(2,'0')].join('-');
+  if(journeySearchDate(day))out.day=day;
+  const loc=lines[i].match(/\b(?:AM|PM)\s*[·•|–—-]\s*(.+)/i);
+  if(loc&&/\p{L}/u.test(loc[1]))out.location=loc[1].slice(0,140);
+  const title=lines[i+1];
+  if(out.day&&title&&title.length<=140&&/^\p{L}[\p{L}\p{N}\p{P} ]{2,}$/u.test(title)&&!/\b(?:distance|time|pace|steps|heart rate|calories|elevation|start|fastest|personal record|strava)\b/i.test(title))out.name=title;
+  break;
+ }
+ return out;
+}
+function journeyShotTimeLabel(){
+ $('journeyManualTimeLabel').textContent=journeyShotMovingValue&&$('journeyManualTime').value===journeyShotMovingValue?'Moving time *':'Finish time *';
+}
+function journeyShotReset(clearFile=true){
+ ++journeyShotSession;journeyShotSource=null;journeyShotMapUrl='';journeyShotMovingValue='';journeyShotPaceSource=null;journeyShotStats=null;
+ if(journeyShotWorker){void journeyShotWorker.terminate().catch(()=>{});journeyShotWorker=null;}
+ if(clearFile)$('journeyShotFile').value='';
+ $('journeyShotMap').checked=false;$('journeyShotMapToggle').hidden=true;$('journeyShotCrop').hidden=true;
+ $('journeyShotPreview').hidden=true;$('journeyShotPreview').removeAttribute('src');
+ $('journeyShotDetectedStats').hidden=true;$('journeyShotDetectedStats').textContent='';
+ $('journeyShotStatus').textContent='Optional. Review any filled-in details before saving.';journeyShotTimeLabel();
+}
+function journeyShotLoad(){
+ if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
+ if(!journeyShotScript)journeyShotScript=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src=journeyShotStatic+'tesseract.js@6.0.1/dist/tesseract.min.js';s.async=true;
+  const fail=()=>{clearTimeout(timer);s.remove();journeyShotScript=null;reject(new Error('OCR unavailable'));};
+  const timer=setTimeout(fail,15000);
+  s.onload=()=>{if(!window.Tesseract?.createWorker)return fail();clearTimeout(timer);resolve(window.Tesseract);};
+  s.onerror=fail;document.head.append(s);
+ });
+ return journeyShotScript;
+}
+function journeyShotRenderCrop(){
+ const img=$('journeyShotPreview'),enabled=$('journeyShotMap').checked&&journeyShotSource;
+ $('journeyShotCrop').hidden=!enabled;img.hidden=!enabled;journeyShotMapUrl='';
+ if(!enabled){img.removeAttribute('src');return;}
+ const src=journeyShotSource,h=Math.round(src.height*Number($('journeyShotCropSize').value)/100),crop=document.createElement('canvas');
+ crop.width=Math.min(480,src.width);crop.height=Math.max(1,Math.round(h/src.width*crop.width));
+ crop.getContext('2d').drawImage(src,0,0,src.width,h,0,0,crop.width,crop.height);
+ journeyShotMapUrl=crop.toDataURL('image/jpeg',.72);
+ if(journeyShotMapUrl.length>150000){journeyShotMapUrl='';img.hidden=true;return;}
+ img.src=journeyShotMapUrl;
+}
+$('journeyShotMap').addEventListener('change',journeyShotRenderCrop);
+$('journeyShotCropSize').addEventListener('input',journeyShotRenderCrop);
+$('journeyShotFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0],wasMoving=journeyShotMovingValue=== $('journeyManualTime').value&&!!journeyShotMovingValue;
+ journeyShotReset(false);
+ if(wasMoving){journeyShotMovingValue=$('journeyManualTime').value;journeyShotTimeLabel();}
+ if(!file||journeyManualReason.value!=='personal')return;
+ const status=$('journeyShotStatus'),job=journeyShotSession,live=()=>job===journeyShotSession&&journeyManualDialog.open&&journeyManualReason.value==='personal';
+ if(file.size>15*1024*1024){status.textContent='Choose a screenshot smaller than 15 MB, or enter the details yourself.';return;}
+ status.textContent='Reading screenshot…';
+ const url=URL.createObjectURL(file);let worker,timeout,expired=false;
+ try{
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+  if(!live())return;
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)throw new Error('Invalid image');
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1900/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(scale*img.naturalWidth);canvas.height=Math.round(scale*img.naturalHeight);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  journeyShotSource=canvas;$('journeyShotMapToggle').hidden=false;
+  const lib=await journeyShotLoad();if(!live())return;
+  worker=await Promise.race([lib.createWorker('eng',1,{workerPath:journeyShotStatic+'tesseract.js@6.0.1/dist/worker.min.js',corePath:journeyShotStatic+'tesseract.js-core@6.0.0'}).then(w=>{if(!live()||expired){void w.terminate();throw new Error('Stale OCR');}return w;}),new Promise((_,rej)=>{timeout=setTimeout(()=>{expired=true;rej(new Error('Timeout'));},30000);})]);
+  clearTimeout(timeout);if(!live())return;journeyShotWorker=worker;
+  await worker.setParameters({tessedit_pageseg_mode:lib.PSM?.SPARSE_TEXT||'11'});
+  const result=await Promise.race([worker.recognize(canvas),new Promise((_,rej)=>{timeout=setTimeout(()=>rej(new Error('Timeout')),25000);})]);
+  if(!live())return;
+  const p=journeyShotParse(result.data.text),filled=[];
+  journeyShotStats={calories:p.calories,elevation:p.elevation,averagePace:p.pace||'',heartRate:p.heartRate};
+  const extra=journeyScreenshotMetrics({manualReason:'personal',screenshotStats:journeyShotStats}).filter(([,v])=>v!=='');
+  const preview=$('journeyShotDetectedStats');preview.textContent=extra.map(([k,v])=>k+': '+v).join(' · ');preview.hidden=!extra.length;
+  const put=(id,value,label)=>{const el=$('journeyManual'+id);if(value&&!el.value.trim()){el.value=value;filled.push(label);return true;}return false;};
+  put('Name',p.name?.toUpperCase(),'name');
+  if(p.day&&p.day<=$('journeyManualDate').max)put('Date',p.day,'date');
+  put('Location',p.location,'location');
+  const distanceFilled=put('Distance',p.km?p.km+' KM':'','distance');
+  if(put('Time',p.time,'time'))journeyShotMovingValue=p.kind==='moving'?p.time:'';
+  if(distanceFilled&&p.time===journeyManualFinish($('journeyManualTime').value)&&p.pace&&Math.abs(seconds(p.pace.split('/')[0])-seconds(p.time)/p.km)<=5)journeyShotPaceSource={km:p.km,time:p.time,value:p.pace};
+  journeyShotTimeLabel();journeyManualPace();
+  status.textContent=filled.length||Object.values(journeyShotStats).some(v=>v!=='')?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
+ }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
+ finally{clearTimeout(timeout);URL.revokeObjectURL(url);if(worker){if(journeyShotWorker===worker)journeyShotWorker=null;void worker.terminate().catch(()=>{});}}
+});
+
+let journeySplitJob=0,journeySplitResult=null,journeySplitWorker=null;
+function journeySplitReset(){
+ ++journeySplitJob;journeySplitResult=null;$('journeySplitFile').value='';
+ const r=$('journeySplitReview');r.replaceChildren();r.hidden=true;$('journeySplitRemove').hidden=true;
+ $('journeySplitStatus').textContent='Upload a screenshot of the split table.';
+ if(journeySplitWorker){void journeySplitWorker.terminate().catch(()=>{});journeySplitWorker=null;}
+}
+$('journeySplitRemove').addEventListener('click',journeySplitReset);
+function journeyReadSplitTable(tsv,ink){
+ const words=String(tsv||'').split(/\r?\n/).slice(1).flatMap(line=>{
+  const f=line.split('\t');if(f[0]!=='5'||!f[11]?.trim()||Number(f[10])<15)return [];
+  const [x,y,w,h]=f.slice(6,10).map(Number);
+  return w>0&&h>0?[{x:x+w/2,y:y+h/2,h,left:x,top:y,w,text:f[11].trim().replace(/[−–]/g,'-')}]:[];
+ });
+ const headers=words.filter(w=>/^(?:km|mi|mile|miles)$/i.test(w.text));
+ for(const unit of headers){
+  const same=(x,y)=>Math.abs(x.y-y.y)<=Math.max(x.h,y.h)*.7;
+  const ph=words.find(w=>/^pace$/i.test(w.text)&&w.x>unit.x&&same(w,unit));
+  if(!ph)continue;
+  const eh=words.find(w=>/^(?:elev\.?|elevation)$/i.test(w.text)&&w.x>ph.x&&same(w,unit));
+  const hh=words.find(w=>/^(?:hr|bpm)$/i.test(w.text)&&w.x>ph.x&&same(w,unit));
+  const gap=ph.x-unit.x,left=(unit.x+ph.x)/2,rows=[];
+  const seen=new Set();
+  const paceText=s=>/^\d{1,3}:[0-5]\d$/.test(s)?s:/^[1-9][0-5]\d$/.test(s)?s[0]+':'+s.slice(1):'';
+  for(const p of words.filter(w=>paceText(w.text)&&w.y>unit.y+unit.h&&w.x>=left&&w.x<=ph.x+gap*.55).sort((a,b)=>a.y-b.y)){
+   const line=words.filter(w=>same(w,p));
+   const lap=line.filter(w=>w.x<left&&w.x>=unit.x-gap*.8&&/^(?:\d{1,3}|0[.,]\d{1,2})$/.test(w.text)).sort((a,b)=>Math.abs(a.x-unit.x)-Math.abs(b.x-unit.x))[0];
+   if(!lap||!(Number(lap.text.replace(',','.'))>0)||!(seconds(paceText(p.text))>0))continue;
+   const mark=lap.text.replace(',','.').replace(/^0([1-9]\d?)$/,'0.$1');if(seen.has(mark))continue;seen.add(mark);
+   const right=line.filter(w=>w.x>p.x+gap).map(w=>({...w,numberText:/^(?:O|Oo|QO)$/i.test(w.text)?'0':w.text.replace(/^\$(?=\d{3}$)/,'')})).filter(w=>/^-?\d{1,4}$/.test(w.numberText));
+   const nearest=header=>header?right.filter(w=>Math.abs(w.x-header.x)<=Math.max(gap,Math.abs((hh?.x||0)-(eh?.x||0))*.42)).sort((a,b)=>Math.abs(a.x-header.x)-Math.abs(b.x-header.x))[0]:null;
+   const elev=nearest(eh),hr=nearest(hh);
+   let elevNumber=elev&&elev!==hr?Number(elev.numberText):null;
+   if(elevNumber>0&&ink&&journeySplitMinus(ink,elev))elevNumber=-elevNumber;
+   const beat=hr&&hr!==elev?Number(hr.numberText):0;
+   rows.push({lap:mark,pace:paceText(p.text),elevation:elevNumber,hr:beat>=25&&beat<=250?beat:null});
+  }
+  if(rows.length>=2)return {unit:/^km$/i.test(unit.text)?'km':'mi',rows:rows.slice(0,500),elevation:!!eh,hr:!!hh};
+ }
+ return null;
+}
+function journeySplitMinus(ink,w){
+ const start=Math.max(0,w.left-Math.round(w.h*.14)),end=Math.min(ink.width,w.left+Math.round(w.h*.32));
+ const top=Math.max(0,w.top),bottom=Math.min(ink.height,w.top+w.h);
+ for(let x=start;x<end;x++){
+  let mid=0,edge=0;
+  for(let y=top;y<bottom;y++)if(ink.data[(y*ink.width+x)*4]===0){
+   const pos=(y-top)/w.h;if(pos>=.36&&pos<=.69)mid++;else edge++;
+  }
+  if(mid>=Math.max(2,w.h*.075)&&edge===0){
+   let width=0;
+   for(let y=top+Math.round(w.h*.37);y<bottom-Math.floor(w.h*.3);y++){
+    let run=0;for(let xx=x;xx<Math.min(ink.width,x+Math.round(w.h*.55));xx++){if(ink.data[(y*ink.width+xx)*4]!==0)break;run++;}
+    width=Math.max(width,run);
+   }
+   if(width>=w.h*.25)return true;
+  }
+ }
+ return false;
+}
+function journeyRenderScreenshotSplits(asset,includeOriginal=false){
+ if(!asset||typeof asset!=='object')return '';
+ const unit=asset.table?.unit==='mi'?'mi':'km',rows=asset.table?.rows;
+ const table=Array.isArray(rows)&&rows.length?'<table aria-label="Screenshot splits"><thead><tr><th>'+ (unit==='mi'?'Mi':'Km')+'</th><th>Pace /'+unit+'</th>'+(asset.table.elevation?'<th>Elev</th>':'')+(asset.table.hr?'<th>HR</th>':'')+'</tr></thead><tbody>'+rows.slice(0,500).map(r=>'<tr><td>'+esc(r.lap)+'</td><td>'+esc(r.pace)+'</td>'+(asset.table.elevation?'<td>'+esc(r.elevation??'—')+'</td>':'')+(asset.table.hr?'<td>'+esc(r.hr??'—')+'</td>':'')+'</tr>').join('')+'</tbody></table>':'';
+ const img=typeof asset.image==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(asset.image)?'<img class="journey-shot-map" src="'+esc(asset.image)+'" alt="Original activity splits screenshot" loading="lazy">':'';
+ return '<div class="journey-imported-splits">'+(table?(includeOriginal?'<h3 class="journey-splits-title">Activity splits</h3>':'')+table:'')+
+ (img?(table?'<details class="journey-split-original"><summary>Original splits screenshot</summary>'+img+'</details>':img):'')+'</div>';
+}
+$('journeySplitFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];journeySplitReset();if(!file||journeyManualReason.value!=='personal')return;
+ const status=$('journeySplitStatus'),review=$('journeySplitReview'),job=journeySplitJob,live=()=>job===journeySplitJob&&journeyManualDialog.open&&journeyManualReason.value==='personal';
+ if(file.size>15*1024*1024){status.textContent='Choose a screenshot smaller than 15 MB.';return;}
+ status.textContent='Reading splits…';const url=URL.createObjectURL(file);let worker,expired=false,timer;
+ try{
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});if(!live())return;
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)throw new Error('Invalid screenshot');
+  const canvas=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const thumb=document.createElement('canvas'),s=Math.min(1,740/canvas.width,1600/canvas.height);thumb.width=Math.round(canvas.width*s);thumb.height=Math.round(canvas.height*s);
+  thumb.getContext('2d').drawImage(canvas,0,0,thumb.width,thumb.height);
+  const image=[.8,.64,.48].map(q=>thumb.toDataURL('image/jpeg',q)).find(u=>u.length<=180000)||'';
+  if(image){journeySplitResult={image};review.innerHTML=journeyRenderScreenshotSplits(journeySplitResult);review.hidden=false;$('journeySplitRemove').hidden=false;}
+  const lib=await journeyShotLoad();if(!live())return;
+  worker=await Promise.race([lib.createWorker('eng',1,{workerPath:journeyShotStatic+'tesseract.js@6.0.1/dist/worker.min.js',corePath:journeyShotStatic+'tesseract.js-core@6.0.0'}).then(w=>{if(!live()||expired){void w.terminate();throw new Error('Stale OCR');}return w;}),new Promise((_,rej)=>{timer=setTimeout(()=>{expired=true;rej(new Error('Timeout'));},30000);})]);
+  clearTimeout(timer);if(!live())return;journeySplitWorker=worker;
+  const ink=ctx.getImageData(0,0,canvas.width,canvas.height),a=ink.data;
+  let dark=0;for(let i=0;i<a.length;i+=64)if(a[i]*.299+a[i+1]*.587+a[i+2]*.114<105)dark++;
+  const invert=dark>a.length/64*.55;
+  for(let i=0;i<a.length;i+=4){const l=a[i]*.299+a[i+1]*.587+a[i+2]*.114;const v=(invert?l>=165:l<=125)?0:255;a[i]=a[i+1]=a[i+2]=v;}
+  ctx.putImageData(ink,0,0);
+  await worker.setParameters({tessedit_pageseg_mode:lib.PSM?.SINGLE_BLOCK||'6'});
+  const result=await Promise.race([worker.recognize(canvas,{}, {tsv:true}),new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error('Timeout')),25000);})]);if(!live())return;
+  const table=journeyReadSplitTable(result.data.tsv,ink);
+  if(!table&&!image)throw new Error('No splits recognized');
+  journeySplitResult={image,table};review.innerHTML=journeyRenderScreenshotSplits(journeySplitResult);review.hidden=false;$('journeySplitRemove').hidden=false;
+  status.textContent=table?'Review the detected splits before saving.':'Couldn’t read split rows reliably. The screenshot can still be saved.';
+ }catch{if(live())status.textContent=journeySplitResult?.image?'Couldn’t read split rows reliably. The screenshot can still be saved.':'Couldn’t open that splits screenshot.';}
+ finally{clearTimeout(timer);URL.revokeObjectURL(url);if(worker){if(journeySplitWorker===worker)journeySplitWorker=null;void worker.terminate().catch(()=>{});}}
+});
+
 function journeyManualMode(){
+ journeyShotReset();journeySplitReset();
  journeyManualResetResult();journeyManualSelection=null;journeyManualRaceList.hidden=true;
  const mode=journeyManualReason.value,chosen=mode==='bib'||mode==='untimed'||mode==='personal';
  $('journeyManualFields').hidden=!chosen;
@@ -1010,7 +1287,7 @@ function journeyManualSave(row,mode,choice=null){
 }
 $('journeyManualClose').addEventListener('click',()=>journeyManualDialog.close());
 journeyManualDialog.addEventListener('close',()=>{
- ++journeyManualSession;journeyManualResetResult();journeyManualRaceList.hidden=true;
+ ++journeyManualSession;journeyShotReset();journeySplitReset();journeyManualResetResult();journeyManualRaceList.hidden=true;
  if(journeyManualDialog.returnValue!=='saved')journeyManualOpenedBy?.focus({preventScroll:true});journeyManualDialog.returnValue='';
 });
 journeyManualReason.addEventListener('change',journeyManualMode);
@@ -1033,7 +1310,7 @@ $('journeyManualRaceDistance').addEventListener('change',journeyManualPace);
 $('journeyManualDistance').addEventListener('blur',e=>{const km=journeyManualKm(e.target.value);if(km)e.target.value=km+' KM';journeyManualPace();});
 $('journeyManualTime').addEventListener('input',e=>{
  const value=e.target.value;if(e.inputType!=='deleteContentBackward'&&e.target.selectionStart===value.length)e.target.value=journeyManualTimeDisplay(value);
- journeyManualPace();
+ if(e.target.value!==journeyShotMovingValue)journeyShotMovingValue='';journeyShotTimeLabel();journeyManualPace();
 });
 $('journeyManualTime').addEventListener('blur',e=>{const finish=journeyManualFinish(e.target.value);if(finish)e.target.value=finish;journeyManualPace();});
 journeyManualForm.addEventListener('submit',async e=>{
@@ -1091,10 +1368,19 @@ journeyManualForm.addEventListener('submit',async e=>{
  if(!journeySearchDate(day)||day>$('journeyManualDate').max)return journeyManualError('Choose a valid date that is not in the future.',$('journeyManualDate'));
  if(!km)return personal?journeyManualError('Enter a distance greater than zero in kilometers.',$('journeyManualDistance')):journeyManualError($('journeyManualRaceDistance').disabled?'No distance is available for this race yet.':'Choose a distance for this race.',$('journeyManualRaceDistance'));
  if(!chip)return journeyManualError('Enter a finish time in hh:mm:ss format.',$('journeyManualTime'));
- journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:chip?pace(seconds(chip)/km):'',splits:[],source:choice?.p.resultsURL||''},mode,choice);
+ journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:journeyManualPaceValue(km,chip),splits:[],source:choice?.p.resultsURL||'',...(personal&&journeyShotMapUrl?{screenshotMap:journeyShotMapUrl}:{}),...(personal&&journeyShotStats?{screenshotStats:journeyShotStats}:{}),...(personal&&journeySplitResult?{screenshotSplits:journeySplitResult}:{}),...(personal&&chip===journeyShotMovingValue?{screenshotMovingTime:true}:{})},mode,choice);
 });
 
-function renderRaceCard(r,removed=false,deadline=0){return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}><div class="row"><b>${esc(r.race)}</b>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button></div>`:`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${r.manualReason?`<small class="journey-manual-badge">${esc(journeyManualLabels[r.manualReason])}</small>`:''}<small class="journey-card-bib">Bib # <strong>${esc(String(r.bib??'').trim()||'Not recorded')}</strong></small><div class="grid">${metric('Distance',r.dist)}${metric(r.manualReason==='untimed'||r.manualReason==='personal'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div><details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary><div class="grid">${[['Gun time',r.gun],['Overall pace',r.pace],['Overall place',r.overall],['Gender place',r.gender],['Age group',r.agePlace?r.age:''],['Age group place',r.agePlace]].filter(x=>x[1]&&x[1]!=='—').map(x=>metric(...x)).join('')}</div>${renderJourneySplits(r.splits)}</details>${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
+function journeyScreenshotMetrics(r){
+ const s=r.manualReason==='personal'?r.screenshotStats:null;
+ const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace;
+ return [
+  ['Calories',Number.isInteger(value)&&value>=0?new Intl.NumberFormat('en').format(value)+' Cal':''],
+  ['Elevation Gain',typeof gain==='string'&&/^\d{1,5} (?:m|ft)$/.test(gain)?gain:''],
+  ['Average Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':'']
+ ].concat(typeof avg==='string'&&/^\d{1,3}:[0-5]\d\/km$/.test(avg)?[['Average Pace',avg]]:[]);
+}
+function renderRaceCard(r,removed=false,deadline=0){return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}><div class="row"><b>${esc(r.race)}</b>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button></div>`:`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${r.manualReason?`<small class="journey-manual-badge">${esc(journeyManualLabels[r.manualReason])}</small>`:''}<small class="journey-card-bib">Bib # <strong>${esc(String(r.bib??'').trim()||'Not recorded')}</strong></small><div class="grid">${metric('Distance',r.dist)}${metric(r.screenshotMovingTime?'Moving time':r.manualReason==='untimed'||r.manualReason==='personal'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div><details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary><div class="grid">${[['Gun time',r.gun],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r),['Overall place',r.overall],['Gender place',r.gender],['Age group',r.agePlace?r.age:''],['Age group place',r.agePlace]].filter(x=>x[1]&&x[1]!=='—').map(x=>metric(...x)).join('')}</div>${renderJourneySplits(r.splits)}${r.manualReason==='personal'?journeyRenderScreenshotSplits(r.screenshotSplits,true):''}${r.manualReason==='personal'&&typeof r.screenshotMap==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.screenshotMap)?`<img class="journey-shot-map" src="${esc(r.screenshotMap)}" alt="Activity map from your screenshot" loading="lazy">`:''}</details>${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
 const monthlyChartMonths=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 function renderMonthlyDistance(months,includesManual=false,includesPersonal=false){const max=Math.max(1,...months);return `<section aria-labelledby="monthlyDistanceTitle"><h3 id="monthlyDistanceTitle">${includesPersonal?'Monthly Distance':includesManual?'Monthly Race Distance':'Monthly Official Race Distance'}</h3><span class="monthly-chart-unit">${includesPersonal?'Distance in km · Includes untimed and personal runs':'Distance in km'}</span><div class="bars" role="list" aria-label="Monthly distance in kilometers">${monthlyChartMonths.map((month,i)=>{const v=months[i],value=fmt(v);return `<div class="bar" role="listitem" title="${month}: ${value} km"><span class="monthly-value">${value}</span><i aria-hidden="true" style="height:${v/max*100}px"></i><span>${month}</span></div>`}).join('')}</div></section>`}
 function render(){$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=!showRecap;let rs=tab==='overview'?journeyAchievementRows():active(),s=stats(rs);if(tab==='overview')s=journeyIncludePersonalDistance(s);const lifetime=tab==='overview'&&$('year').value!=='all'?journeyIncludePersonalDistance(stats(journeyAchievementRows('all'),'all'),'all'):s;const manualCount=tab==='overview'?rs.filter(r=>r.manualReason).length:0;document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});if(tab==='overview')$('view').innerHTML=`<section><h2>${manualCount?'Race Statistics':'Official Race Statistics'}</h2><div class="grid">${metric('Total distance',fmt(s.km)+' KM')}${metric(manualCount?'Total races':'Official races',s.count)}${s.timed?durationMetric(s.total):metric('Total race time','—')}${metric('Overall race pace',s.avg)}${metric('Longest race',fmt(s.longest)+' KM')}</div></section><section><h3>ACHIEVEMENTS</h3>${achievementGroups(s,lifetime).map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.lifetime?lifetime:s)).join('')}</div></div>`).join('')||'Your journey is just beginning.'}</section><section><h3>${manualCount?'Personal Bests':'Official Personal Bests'}</h3>${Object.entries(s.pb).sort((a,b)=>Number(b[0])-Number(a[0])).map(([k,r])=>`<div class="pb"><span class="distance">${k}K</span><div><b>${esc(r.chip)}</b><small>${esc(r.race)}${r.manualReason?' · Manually added':''}</small></div></div>`).join('')||'No times available.'}</section><section><h3>Races by Organizer</h3>${Object.entries(s.org).sort((a,b)=>a[0]==='OTHERS'?1:b[0]==='OTHERS'?-1:b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section>${renderMonthlyDistance(s.months,!!manualCount,!!s.personalDistanceCount)}`;else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}</section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY OFFICIAL RACE RECAP');return}$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;scheduleJourneyRemovedUpdate();}
