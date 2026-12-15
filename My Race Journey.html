@@ -141,6 +141,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyRaceSuggestions{position:absolute;top:100%;inset-inline:0;z-index:5;max-height:200px;overflow-y:auto;background:#1c1c1c;border:1px solid #303030;border-radius:0 0 12px 12px;box-shadow:0 6px 16px #0005}
 #journeyRaceSuggestions button{display:block;width:100%;padding:12px 16px;border:0;border-bottom:1px solid #303030;border-radius:0;background:none;color:#f3f3f3;font:400 16px/1.2 Poppins,sans-serif;text-align:left;overflow-wrap:anywhere}
 #journeyRaceSuggestions button:last-child{border-bottom:0}
+#journeyRaceSuggestions button{touch-action:manipulation}
 #journeyRaceSuggestions button:hover,#journeyRaceSuggestions button:focus-visible{background:#292929}
 .journey-race-search-count{margin:0;color:#a8a8a8;font:400 12px/1.35 Poppins,sans-serif}
 .journey-race-search-empty{padding:16px;text-align:center;color:#a8a8a8}.journey-race-search-empty svg{display:block;margin:0 auto 8px}.journey-race-search-empty p{margin:0}
@@ -557,7 +558,24 @@ function journeySearchLocation(rawLocation) {
 }
 const journeySearchMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const journeySearchWeekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const journeySearchKey=value=>String(value??'').toLowerCase().trim();
+const journeySearchKey=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
+const journeySearchPlain=value=>journeySearchKey(value).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function journeySearchIncludes(value,term){
+ const plain=journeySearchPlain(term);
+ return !!value&&(journeySearchKey(value).includes(term)||!!plain&&journeySearchPlain(value).includes(plain));
+}
+function journeySearchName(value,term){
+ const seven=value=>journeySearchPlain(value).replace(/\b(?:7\s*(?:eleven|11)|seven\s*eleven)\b/g,'7eleven');
+ const folded=seven(term);
+ return journeySearchIncludes(value,term)||folded.includes('7eleven')&&seven(value).includes(folded);
+}
+function journeySearchDistance(r,query){
+ const km=(n,unit)=>Number(n)*(unit==='m'?.001:1);
+ const value=journeySearchKey(r.dist).match(/^(\d+(?:\.\d+)?)\s*(km|k|m)?(?:\s|$)/);
+ const distance=value?km(value[1],value[2]):Number(r.km);
+ const category=journeySearchPlain(query[3]);
+ return Number.isFinite(distance)&&Math.abs(distance-km(query[1],query[2]))<1e-6&&(!category||[r.dist,r.category].some(v=>journeySearchPlain(v).includes(category)));
+}
 function journeySearchDate(day){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
  const date=new Date(day+'T00:00:00Z');
@@ -568,9 +586,11 @@ function journeySearchDate(day){
 function journeySearchRows(rows,query){
  const term=journeySearchKey(query);
  if(!term)return rows;
+ const distance=term.match(/^(\d+(?:\.\d+)?)\s*(km|k|m)(?:\s+(.+))?$/);
  return rows.filter(r=>{
+   if(distance)return journeySearchDistance(r,distance);
    const d=journeySearchDate(r.day);
-   return [r.race,r.location,journeySearchLocation(r.location),r.day,d&&d.formatted+' ('+d.weekday+')',d&&d.short,d&&d.month,r.dist,r.category,r.org].some(value=>value&&journeySearchKey(value).includes(term))
+   return journeySearchName(r.race,term)||[r.location,journeySearchLocation(r.location),r.day,d&&d.formatted+' ('+d.weekday+')',d&&d.short,d&&d.month,r.dist,r.category,r.org].some(value=>journeySearchIncludes(value,term))
      || term==='moa'&&journeyVenueMatchKey(r.location)==='SM MALL OF ASIA';
  });
 }
@@ -581,11 +601,11 @@ function journeySearchSuggestions(rows,query){
  const months=new Set(rows.map(r=>journeySearchDate(r.day)?.month));
  for(const month of journeySearchMonths)if(months.has(month)&&journeySearchKey(month).includes(term))add(month);
  for(const r of rows){
-  if(journeySearchKey(r.race).includes(term))add(r.race);
+  if(journeySearchName(r.race,term))add(r.race);
   const location=journeySearchLocation(r.location);
   if(journeySearchKey(location).includes(term)||journeySearchKey(r.location).includes(term)||term==='moa'&&journeyVenueMatchKey(r.location)==='SM MALL OF ASIA')add(location);
   const d=journeySearchDate(r.day);
-  if(d&&(journeySearchKey(d.month).includes(term)||journeySearchKey(d.month.slice(0,3)).includes(term)||journeySearchKey(d.formatted).includes(term)||journeySearchKey(d.short).includes(term)||r.day.includes(term))){
+  if(d&&(journeySearchKey(d.month).includes(term)||journeySearchKey(d.month.slice(0,3)).includes(term)||journeySearchKey(d.formatted).includes(term)||journeySearchIncludes(d.short,term)||r.day.includes(term))){
    add(d.formatted);add(d.month);add(d.year);
   }
  }
@@ -614,19 +634,24 @@ function bindJourneyRaceSearch(rows){
   suggestions.replaceChildren();
   for(const value of journeySearchSuggestions(rows,input.value)){
    const option=document.createElement('button');option.type='button';option.textContent=value;
-   option.addEventListener('pointerdown',e=>e.preventDefault());
+   option.addEventListener('mousedown',e=>e.preventDefault());
    option.addEventListener('click',()=>apply(value,{blur:true}));
    suggestions.append(option);
   }
   suggestions.hidden=!suggestions.childElementCount;
  };
- input.addEventListener('input',suggest);
- input.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+ const edit=()=>{if(!input.value.trim()&&journeyRaceQuery)apply('');else suggest()};
+ input.addEventListener('input',e=>{if(!e.isComposing)edit()});
+ input.addEventListener('compositionend',edit);
+ form.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
  form.addEventListener('submit',e=>{e.preventDefault();apply(input.value)});
- form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget))dismiss()});
+ // A touch can blur the input without a new focus target before its click lands.
+ form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))dismiss()});
  clear.addEventListener('click',()=>apply('',{focus:true}));
 }
-document.addEventListener('click',e=>{const form=$('journeyRaceSearch');if(form&&!form.contains(e.target))$('journeyRaceSuggestions').hidden=true});
+function dismissJourneySuggestionsOutside(e){const form=$('journeyRaceSearch');if(form&&!form.contains(e.target))$('journeyRaceSuggestions').hidden=true;}
+document.addEventListener('pointerdown',dismissJourneySuggestionsOutside,{passive:true});
+document.addEventListener('click',dismissJourneySuggestionsOutside);
 
 function renderJourneySearchResults(rows){
  const matches=journeySearchRows(rows,journeyRaceQuery),count=$('journeyRaceSearchCount');
