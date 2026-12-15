@@ -1622,9 +1622,9 @@ window.pixheroFinishTime=(()=>{
    if(!valid&&help)e.setAttribute('aria-describedby',help);else e.removeAttribute('aria-describedby');
   }
  }
- const rangeMessages=['Hours must be 1–99.','Minutes must be 0–59.','Seconds must be 0–59.'];
+ const rangeMessages=['Hours must be 0–99.','Minutes must be 0–59.','Seconds must be 0–59.'];
  function outOfRange(el,index){
-  return el.value!==''&&(index===0?(Number(el.value)<1||Number(el.value)>99):(Number(el.value)<0||Number(el.value)>59));
+  return el.value!==''&&(index===0?(Number(el.value)<0||Number(el.value)>99):(Number(el.value)<0||Number(el.value)>59));
  }
  function error(backing){
   return inputs(backing).flatMap((el,index)=>outOfRange(el,index)?[rangeMessages[index]]:[]).join(' ');
