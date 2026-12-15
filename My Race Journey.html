@@ -326,7 +326,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 .journey-restore-close svg{display:block;width:17px;height:17px;pointer-events:none}
 :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
 :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog) .journey-restore-body[hidden]{display:none}
-:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyBibAddConfirmQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
+:is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyBibOwnerNote,#journeyBibAddConfirmQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
 :is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog)::backdrop{background:#000b}
 .journey-restore-dialog .journey-restore-preview{display:grid;gap:4px;padding:12px 14px;border:1px solid #53897f;border-radius:12px;background:#193f3a;color:#f3fffb;text-align:left;overflow-wrap:anywhere}
 .journey-restore-dialog .journey-restore-preview[hidden],.journey-restore-preview small:empty{display:none}
@@ -394,9 +394,9 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 <form method="dialog"><header><h2 id="journeyBibAddConfirmTitle" tabindex="-1" autofocus>ADD RACE MANUALLY</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <div class="journey-restore-body"><div id="journeyBibAddConfirmPreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyBibAddConfirmQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="gold" value="add">Add to My Races</button></div></div>
 </form></dialog>
-<dialog id="journeyBibOwnerDialog" class="journey-restore-dialog" aria-labelledby="journeyBibOwnerTitle" aria-describedby="journeyBibOwnerQuestion">
+<dialog id="journeyBibOwnerDialog" class="journey-restore-dialog" aria-labelledby="journeyBibOwnerTitle" aria-describedby="journeyBibOwnerQuestion journeyBibOwnerNote">
 <form method="dialog"><header><h2 id="journeyBibOwnerTitle" tabindex="-1" autofocus>BIB OWNERSHIP</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
-<div class="journey-restore-body"><p id="journeyBibOwnerQuestion">Are you the original owner of the bib?</p><div class="dialog-actions"><button class="journey-prompt-yes" value="owner">✓ Yes</button><button class="journey-prompt-no" value="borrowed">× No</button></div></div></form>
+<div class="journey-restore-body"><p id="journeyBibOwnerQuestion">Are you the original owner of the bib?</p><p id="journeyBibOwnerNote">If not, you can add the result to your profile.</p><div class="dialog-actions"><button class="journey-prompt-yes" value="owner">✓ Yes</button><button class="journey-prompt-no" value="borrowed">× No</button></div></div></form>
 </dialog>
 <dialog id="journeyManual" aria-labelledby="journeyManualTitle">
  <form id="journeyManualForm" novalidate>
