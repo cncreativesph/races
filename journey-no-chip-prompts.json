@@ -16,6 +16,15 @@
       "name": "XIAOMI POP RUN",
       "location": "Parqal, Paranaque",
       "type": "borrowed-bib"
+    },
+    {
+      "day": "2026-12-06",
+      "name": "National MILO Marathon - Finals",
+      "location": "Clark Parade Grounds, Pampanga",
+      "untimedDistances": [
+        "5KM",
+        "3KM"
+      ]
     }
   ]
 }
