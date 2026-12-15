@@ -352,6 +352,8 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #journeyNoChipPrompt p,.journey-no-chip-time p{margin:0;font-size:12px;line-height:1.45}
 .journey-no-chip-actions{display:flex;gap:8px;flex-wrap:wrap}
 .journey-no-chip-actions button{padding:5px 12px;min-height:36px;font-size:12px}
+#journeyNoChipPrompt .journey-prompt-yes{background:#193f32;border-color:#4a916f;color:#d5fae4}
+#journeyNoChipPrompt .journey-prompt-no{background:#54272d;border-color:#aa5a65;color:#ffe0e3}
 .journey-no-chip-time form{display:grid;gap:8px}
 .journey-no-chip-time label{display:grid;gap:4px;font-size:12px}
 .journey-no-chip-time input{font-size:16px;min-width:0}
@@ -1854,6 +1856,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   question.textContent='Did you run '+choice.p.nameP+' on '+new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(choice.day+'T00:00:00Z'))+' ('+choice.p.locationP+')?';actions.className='journey-no-chip-actions';
   const yes=document.createElement('button'),no=document.createElement('button');
   yes.type=no.type='button';yes.textContent='✓ Yes';no.textContent='× No';
+  yes.className='journey-prompt-yes';no.className='journey-prompt-no';
   yes.onclick=()=>openJourneyNoChip(choice,yes);no.onclick=()=>{journeyNoChipRemember(choice);renderJourneyNoChipPrompt();};
   actions.append(yes,no);box.append(question,actions);slot.append(box);
  }
