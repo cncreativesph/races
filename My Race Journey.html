@@ -218,8 +218,6 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
 :is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]{position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;min-width:0;margin:0;padding:0 24px 0 6px;background:transparent;border:0;border-radius:8px;box-shadow:none;outline:none;color:#f3f3f3;font:400 16px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
 :is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]:focus{outline:none;box-shadow:none}
 [data-pixhero-time] .pixhero-time-unit{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#bfc2c8;font:400 10px/1 Poppins,sans-serif;pointer-events:none}
-[data-pixhero-time] input[data-time-part]:not(:placeholder-shown) + .pixhero-time-unit{display:none}
-:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]:not(:placeholder-shown){padding-right:6px}
 #finisher-editor [data-stat-edit-grid]:has(>[data-fun-run-time]:not([hidden])){--pixhero-race-control-height:44px;grid-template-columns:minmax(0,2.15fr) minmax(76px,1fr);column-gap:9px}
 #finisher-editor [data-fun-run-category] select,#finisher-editor [data-fun-run-pace] input{box-sizing:border-box;height:var(--pixhero-race-control-height,44px);min-height:var(--pixhero-race-control-height,44px)}
 #finisher-editor [data-fun-run-pace] input{display:block;width:100%;margin:0;padding:6px 6px;font-size:16px;font-variant-numeric:tabular-nums}
