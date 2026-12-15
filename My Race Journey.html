@@ -1816,20 +1816,23 @@ journeyManualForm.addEventListener('submit',async e=>{
  journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:journeyManualPaceValue(km,chip),splits:[],source:choice?.p.resultsURL||'',...(shotStats&&journeyScreenshotMetrics({manualReason:mode,screenshotStats:shotStats}).some(([,v])=>v!=='')?{screenshotStats:shotStats}:{}),...(personal&&chip===journeyShotMovingValue?{screenshotMovingTime:true}:{})},mode,choice);
 });
 
-function journeyScreenshotMetrics(r){
+function journeyGpsDistanceMetric(r){
+ const km=journeyGpsDistance(r);
+ return ['GPS Recorded Distance',km?km+' km':''];
+}
+function journeyScreenshotMetrics(r,includeGps=true){
  const s=r.manualReason==='personal'||r.manualReason==='untimed'?r.screenshotStats:null;
- const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace, gps=journeyGpsDistance(r);
+ const value=s?.calories, hr=s?.heartRate, gain=s?.elevation, avg=s?.averagePace;
  return [
   ['Calories',Number.isInteger(value)&&value>=0?new Intl.NumberFormat('en').format(value)+' Cal':''],
   ['Elevation Gain',typeof gain==='string'&&/^\d{1,5} (?:m|ft)$/.test(gain)?gain:''],
-  ['Avg Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':''],
-  ['GPS Recorded Distance',gps?gps+' km':'']
- ].concat(typeof avg==='string'&&/^\d{1,3}:[0-5]\d\/km$/.test(avg)?[['Avg Pace',avg]]:[]);
+  ['Avg Heart Rate',Number.isInteger(hr)&&hr>=25&&hr<=250?hr+' bpm':'']
+ ].concat(typeof avg==='string'&&/^\d{1,3}:[0-5]\d\/km$/.test(avg)?[['Avg Pace',avg]]:[],includeGps?[journeyGpsDistanceMetric(r)]:[]);
 }
 function renderRaceCard(r,removed=false,deadline=0){
  const bib=String(r.bib??'').trim();
  const hasValue=v=>v!=null&&!/^(?:[-–—]+|N\/?A|NOT RECORDED)?$/i.test(String(v).trim());
- const extra=[['Gun time',hasValue(r.chip)?r.gun:''],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r),['Overall place',r.overall],['Gender place',r.gender],['Age group',hasValue(r.agePlace)?r.age:''],['Age group place',r.agePlace]].filter(([,value])=>hasValue(value));
+ const extra=[['Gun time',hasValue(r.chip)?r.gun:''],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r,false),['Overall place',r.overall],['Gender place',r.gender],['Age group',hasValue(r.agePlace)?r.age:''],['Age group place',r.agePlace],journeyGpsDistanceMetric(r)].filter(([,value])=>hasValue(value));
  const splits=renderJourneySplits((r.splits||[]).filter(split=>split.slice(0,3).some(hasValue)));
  const details=extra.length||splits?`<details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary>${extra.length?`<div class="grid">${extra.map(x=>metric(...x)).join('')}</div>`:''}${splits}</details>`:'';
  return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button><button type="button" class="journey-delete-button" data-journey-delete="${esc(r.id)}" aria-label="Delete ${esc(r.race)} permanently">Delete Permanently</button></div>`:''}<div class="row"><b>${esc(r.race)}</b>${removed?'':`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${r.manualReason?`<small class="journey-manual-badge">Added Manually</small>`:''}${bib&&!/^not recorded$/i.test(bib)?`<small class="journey-card-bib">Bib # <strong>${esc(bib)}</strong></small>`:''}<div class="grid">${metric('Distance',r.dist)}${metric(r.manualReason==='personal'||r.screenshotMovingTime?'Total Time':r.manualReason==='untimed'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div>${!removed&&r.manualReason==='untimed'&&!r.chip?journeyNoChipTimeForm('',journeyUntimedDistanceNotice(r)):''}${details}${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
