@@ -117,7 +117,9 @@
       "overallRank",
       "averagePace",
       "genderPlace"
-    ]
+    ],
+    "categoryColor": "#0E821E",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "OYM TRILOGY - LEG 3",
@@ -136,7 +138,9 @@
       "overallRank",
       "averagePace",
       "genderPlace"
-    ]
+    ],
+    "categoryColor": "#004654",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "MX3 Run for Life",
@@ -755,7 +759,13 @@
     "nameP": "34th Yakult 10-Miler Trilogy (Manila)",
     "resultsCsv": "2026 34th Yakult 10-Miler Trilogy - Manila.csv",
     "personalizationStatus": "available",
-    "finisherFields": ["distance", "chipTime", "gunTime", "overallRank", "averagePace"],
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
     "locationP": "Mall of Asia",
     "dateP": "October 18, 2026",
     "organizer": "HYVESPORTS",
@@ -769,7 +779,9 @@
     ],
     "notesP": "Using bib number displays more photos. Use facial recognition if your bib was not visible.",
     "resultsStatus": "Pending",
-    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/"
+    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-manila#/",
+    "categoryColor": "#E11530",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Clark City Marathon Finale",
@@ -802,7 +814,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "certificate": "2026 PalawanPay Trilogy Marathon Palawan.json"
+    "certificate": "2026 PalawanPay Trilogy Marathon Palawan.json",
+    "categoryColor": "#FFD857",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "PUMA Manila Half Marathon",
@@ -1058,7 +1072,9 @@
       "overallRank",
       "averagePace",
       "genderPlace"
-    ]
+    ],
+    "categoryColor": "#4D008C",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Sagisag Half Marathon",
@@ -1428,7 +1444,9 @@
       "10KM": "2026 Singlife Davao Marathon 10KM.json",
       "21KM": "2026 Singlife Davao Marathon 21KM.json",
       "42KM": "2026 Singlife Davao Marathon 42KM.json"
-    }
+    },
+    "categoryColor": "#21C4B9",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Bulacan Marathon",
@@ -1578,7 +1596,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#FFD20A",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "I Am a Patriot: Takbo Para sa Bayan",
@@ -1859,7 +1879,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#2C7703",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Galaxy Manila Marathon",
@@ -1966,7 +1988,9 @@
       "https://photos.cncreatives.com/galleries/jci-manila-colorfest-carnival-run",
       "https://photos.genuinesole.com/galleries/jci-colorfest-2026"
     ],
-    "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/"
+    "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/",
+    "categoryColor": "#EB1900",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Sparkle Run",
@@ -2098,7 +2122,9 @@
       "overallRank",
       "averagePace"
     ],
-    "personalizationStatus": "available"
+    "personalizationStatus": "available",
+    "categoryColor": "#C1FF6B",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Panasonic Run",
@@ -2356,7 +2382,9 @@
       "ageGroupPlace",
       "ageGroup"
     ],
-    "certificate": "2026 Singlife Iloilo Marathon.json"
+    "certificate": "2026 Singlife Iloilo Marathon.json",
+    "categoryColor": "#3BC6ED",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Hades Olympus Run",
@@ -2439,7 +2467,9 @@
     "locationP": "Filinvest, Alabang",
     "dateP": "March 29, 2026",
     "organizer": "HYVESPORTS",
-    "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon"
+    "resultsURL": "https://registration.hyvesport.com/results/awr-asia-year-4-shine-half-marathon",
+    "categoryColor": "#5B0021",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "GCASH Run",
@@ -2489,7 +2519,9 @@
       "overallRank",
       "averagePace",
       "genderPlace"
-    ]
+    ],
+    "categoryColor": "#FDB602",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "Flight Run",
@@ -3184,7 +3216,9 @@
       "https://photos.cncreatives.com/galleries/puma-clark-city-half-marathon",
       "https://photos.humblerunnerphoto.com/galleries/puma-clark-city-half-marathon"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/mrb56faz3q55xg9d"
+    "resultsURL": "https://results.raceroster.com/v3/events/mrb56faz3q55xg9d",
+    "categoryColor": "#1A4FFF",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "RUN BGC",
@@ -3202,7 +3236,9 @@
       "https://photos.genuinesole.com/galleries/run-bgc-by-gsp",
       "https://findmyshots.com/events/bc18c9b3-1803-4b6f-b897-4cdc559da6da?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/zhm9kmgzbme7ueyh"
+    "resultsURL": "https://results.raceroster.com/v3/events/zhm9kmgzbme7ueyh",
+    "categoryColor": "#F15D22",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "McDonald's Stripes Run",
@@ -3253,7 +3289,9 @@
       "https://photos.arsportsph.com/galleries/sante-barley-trilogy-run-asia-national-finals",
       "https://findmyshots.com/events/bf219990-db00-4d0e-b210-720968adec13?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/cb6shdt2zmjp3f6g"
+    "resultsURL": "https://results.raceroster.com/v3/events/cb6shdt2zmjp3f6g",
+    "categoryColor": "#1E2352",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "MINIONS RUN PHilippines",
@@ -3275,7 +3313,9 @@
       "https://photos.arsportsph.com/galleries/minions-run-philippines",
       "https://findmyshots.com/events/a7be5684-7712-4cfa-bb8a-2c7655ac9adc?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/kqxmdg6647v94bn4"
+    "resultsURL": "https://results.raceroster.com/v3/events/kqxmdg6647v94bn4",
+    "categoryColor": "#FDF7D3",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "AIA ROCK ‘N’ ROLL MANILA",
@@ -3346,7 +3386,9 @@
       "https://photos.arsportsph.com/galleries/rexona-10-miler-quezon-city",
       "https://findmyshots.com/events/c55b26d2-5700-4f4c-a251-9f30ace81bb4?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/4a5zp45a3xdk3y5e"
+    "resultsURL": "https://results.raceroster.com/v3/events/4a5zp45a3xdk3y5e",
+    "categoryColor": "#0A522D",
+    "categoryTextColor": "#1ADB77"
   },
   {
     "nameP": "TAKBO PARA SA KALIKASAN - Air run",
@@ -3377,7 +3419,9 @@
     "photogsURL": [
       "https://photos.humblerunnerphoto.com/galleries/run-ortigas-2025"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/bbv2yuctszhyc5a6"
+    "resultsURL": "https://results.raceroster.com/v3/events/bbv2yuctszhyc5a6",
+    "categoryColor": "#00B2B3",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "RUN TO ZERO: BACK TO 80s",
@@ -3395,7 +3439,9 @@
       "https://photos.humblerunnerphoto.com/galleries/run-to-zero-back-to-the-80s",
       "https://findmyshots.com/events/3920d12f-22a8-4a73-b8b4-d18f1151aaee?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s"
+    "resultsURL": "https://registration.hyvesport.com/results/run-to-zero-back-to-the-80s",
+    "categoryColor": "#251E61",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "IRUNPH - LEG 2",
@@ -3422,7 +3468,9 @@
     "dateP": "November 8, 2025",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsURL": "https://results.raceroster.com/v3/events/duq7xcegadx2u9yq"
+    "resultsURL": "https://results.raceroster.com/v3/events/duq7xcegadx2u9yq",
+    "categoryColor": "#92ABF7",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "CLARK CITY MARATHON",
@@ -3473,7 +3521,9 @@
       "https://ph.jco.run/result/search/2025",
       "https://photos.humblerunnerphoto.com/galleries/jco-run-philippines"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/weh4nq7jm67b4c4a"
+    "resultsURL": "https://results.raceroster.com/v3/events/weh4nq7jm67b4c4a",
+    "categoryColor": "#FF8000",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "PINOY FITNESS PF MAMAW RUN",
@@ -3507,7 +3557,9 @@
       "https://photos.phrunningoverload.com/galleries/lactacyd-womens-run-ph",
       "http://findmyshots.com/events/065e8f52-8405-48cb-b385-41a71cb94eaa?photographerId=1361838f-1063-4894-a2ae-68e175e6f739"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/uzk4g95ja6ny9zmu"
+    "resultsURL": "https://results.raceroster.com/v3/events/uzk4g95ja6ny9zmu",
+    "categoryColor": "#F9C4BE",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "33rd yakult 10-miler",
@@ -3539,7 +3591,9 @@
       "https://photos.genuinesole.com/galleries/one-piece-run-2025",
       "https://photos.phrunningoverload.com/galleries/one-piece-run-ph"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/rmf7339xj32vasj4"
+    "resultsURL": "https://results.raceroster.com/v3/events/rmf7339xj32vasj4",
+    "categoryColor": "#2075BC",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "CHOW FUN RUN",
@@ -3551,7 +3605,9 @@
     "photogsURL": [
       "https://photos.cncreatives.com/galleries/chow-fun-run"
     ],
-    "resultsURL": "https://registration.hyvesport.com/results/chow-fun-run-2025/"
+    "resultsURL": "https://registration.hyvesport.com/results/chow-fun-run-2025/",
+    "categoryColor": "#0C5FAD",
+    "categoryTextColor": "#F5F5F5"
   },
   {
     "nameP": "TAKBO PARA SA WEST PHILIPPINE SEA",
@@ -3563,7 +3619,9 @@
     "photogsURL": [
       "https://photos.humblerunnerphoto.com/galleries/2025takbo-para-sa-west-philippine-sea"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/rzhvq65t6aje96uz"
+    "resultsURL": "https://results.raceroster.com/v3/events/rzhvq65t6aje96uz",
+    "categoryColor": "#C43142",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "PUMA MANILA HALF MARATHON",
@@ -3583,7 +3641,9 @@
       "https://photos.phrunningoverload.com/galleries/puma-manila-half-marathon",
       "https://photos.arsportsph.com/galleries/puma-manila-half-marathon"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/7ts3gv6dpmqptpqc"
+    "resultsURL": "https://results.raceroster.com/v3/events/7ts3gv6dpmqptpqc",
+    "categoryColor": "#BC2624",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 5",
@@ -3601,7 +3661,9 @@
       "https://photos.genuinesole.com/galleries/rexona-10-miler-makati-by-gsp",
       "https://photos.phrunningoverload.com/galleries/RexonaLeg5ByPRO"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt"
+    "resultsURL": "https://results.raceroster.com/v3/events/9q3z9weg4g5va2wt",
+    "categoryColor": "#01A7AD",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "HOKA MIDNIGHT RUN ASIA",
@@ -3621,7 +3683,9 @@
       "https://photos.phrunningoverload.com/galleries/hoka-midnight-run-asia",
       "https://photos.arsportsph.com/galleries/hoka-midnight-run-asia"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4"
+    "resultsURL": "https://results.raceroster.com/v3/events/r3spgx7rq46x9yv4",
+    "categoryColor": "#1F0953",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "SUNNIES RUN",
@@ -3639,7 +3703,9 @@
       "https://photos.genuinesole.com/galleries/sunnies-run-2025",
       "https://photos.phrunningoverload.com/galleries/sunnies-run"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk"
+    "resultsURL": "https://results.raceroster.com/v3/events/26ktya3kxq6pgagk",
+    "categoryColor": "#0286BB",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "XIAOMI POP RUN",
@@ -3655,7 +3721,9 @@
       "https://photos.humblerunnerphoto.com/galleries/2025Xiaomi",
       "https://photos.genuinesole.com/galleries/xiaomi-pop-run-2025"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb"
+    "resultsURL": "https://results.raceroster.com/v3/events/wvwgdurumes6ezpb",
+    "categoryColor": "#FF9305",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Great UP RUN",
@@ -3673,7 +3741,9 @@
       "https://photos.genuinesole.com/galleries/the-great-up-run-2-2025-by-gsp",
       "https://photos.phrunningoverload.com/galleries/2025GreatUPRun2"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp"
+    "resultsURL": "https://results.raceroster.com/v3/events/m5syhr75x22735tp",
+    "categoryColor": "#014623",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "GALAXY MANILA MARATHON",
@@ -3698,7 +3768,9 @@
       "5KM": "2025 Galaxy Manila Marathon 5KM.gpx",
       "10KM": "2025 Galaxy Manila Marathon 10KM.gpx",
       "21KM": "2025 Galaxy Manila Marathon 21KM.gpx"
-    }
+    },
+    "categoryColor": "#24BCBC",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 4",
@@ -3716,7 +3788,9 @@
       "https://photos.genuinesole.com/galleries/rexona-10-miler-paranaque-by-gsp",
       "https://photos.phrunningoverload.com/galleries/RexonaLeg4ByPRO"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm"
+    "resultsURL": "https://results.raceroster.com/v3/events/2g4szvbv2jg5vnvm",
+    "categoryColor": "#01A7AD",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "DECATHLON 8TH ANNIVERSARY RUN",
@@ -3748,7 +3822,9 @@
       "https://photos.phrunningoverload.com/galleries/2025TRALeg3",
       "https://photos.arsportsph.com/galleries/2025TRALeg3"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
+    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm",
+    "categoryColor": "#1E2352",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 3",
@@ -3766,7 +3842,9 @@
       "https://photos.genuinesole.com/galleries/rexona-10-miler-muntinlupa-by-gsp",
       "https://photos.phrunningoverload.com/galleries/RexonaLeg3ByPRO"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn"
+    "resultsURL": "https://results.raceroster.com/v3/events/p5dxbgxwjhw7fjpn",
+    "categoryColor": "#680288",
+    "categoryTextColor": "#EEBFFD"
   },
   {
     "nameP": "RUNRIO PRIDE RUN",
@@ -3784,7 +3862,9 @@
       "https://photos.genuinesole.com/galleries/pride-run-2025-by-gsp",
       "https://photos.phrunningoverload.com/galleries/PrideRun2025"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5"
+    "resultsURL": "https://results.raceroster.com/v3/events/e2evm7sjrrqq7gz5",
+    "categoryColor": "#A171E5",
+    "categoryTextColor": "#000000"
   },
   {
     "nameP": "Southstar Drug X Maxicare Run for Wellness",
@@ -3802,7 +3882,9 @@
       "https://photos.genuinesole.com/galleries/southstar-drug-and-maxicare-run-2025-by-gsp",
       "https://photos.phrunningoverload.com/galleries/2025RunForWellness"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf"
+    "resultsURL": "https://results.raceroster.com/v3/events/7urvb7z9xjfsq5vf",
+    "categoryColor": "#00ABD1",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "EastWest Dream Run",
@@ -3820,7 +3902,9 @@
       "https://photos.genuinesole.com/galleries/eastwest-bank-dream-run-2025-by-gsp",
       "https://photos.arsportsph.com/galleries/2025EastwestRun"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez"
+    "resultsURL": "https://results.raceroster.com/v3/events/rvka3777xx6hhyez",
+    "categoryColor": "#552786",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "BPI #BestLifeRun Corporate Race",
@@ -3858,7 +3942,9 @@
       "https://photos.arsportsph.com/galleries/2025LazadaRun",
       "https://photos.phrunningoverload.com/galleries/2025LazadaRun"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7"
+    "resultsURL": "https://results.raceroster.com/v3/events/u5sjxc5st3u6ajq7",
+    "categoryColor": "#0101BC",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "PINOY FITNESS 21K SUNSET CHALLENgE",
@@ -3923,7 +4009,9 @@
       "https://photos.humblerunnerphoto.com/galleries/Leg2RexonaByHR",
       "https://photos.genuinesole.com/galleries/rexona-10-miler-pasay-by-gsp"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759"
+    "resultsURL": "https://results.raceroster.com/v3/events/6squkdt4wexba759",
+    "categoryColor": "#01A7AD",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "GALAXY EARTH DAY RUN",
@@ -3971,7 +4059,9 @@
       "https://photos.genuinesole.com/galleries/rexona-10-miler-manila",
       "https://photos.phrunningoverload.com/galleries/RexonaLeg1ByPRO"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw"
+    "resultsURL": "https://results.raceroster.com/v3/events/32vn5ffancwq3ezw",
+    "categoryColor": "#00ADAD",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Great UP RUN",
@@ -3987,7 +4077,9 @@
       "https://photos.arsportsph.com/galleries/GreatUPRunByAR",
       "https://photos.genuinesole.com/galleries/the-great-up-run-2025-by-gsp"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s"
+    "resultsURL": "https://results.raceroster.com/v3/events/e3az44fvq2skv75s",
+    "categoryColor": "#000000",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "GCASH ECO RUN",
@@ -4003,7 +4095,9 @@
       "https://photos.humblerunnerphoto.com/galleries/gcash-eco-run",
       "https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
+    "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc",
+    "categoryColor": "#0034B8",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
@@ -4039,7 +4133,9 @@
       "https://photos.arsportsph.com/galleries/2025WRPHbyAR",
       "https://photos.genuinesole.com/galleries/fcc-womens-run-2025-by-gsp"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx"
+    "resultsURL": "https://results.raceroster.com/v3/events/764t5uyfvpsyncsx",
+    "categoryColor": "#9F3872",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "PINOY FITNESS SUB1 10K CHALLENgE",
@@ -4084,7 +4180,9 @@
       "https://photos.genuinesole.com/galleries/national-milo-marathon-2025-mnl-by-gsp",
       "https://photos.phrunningoverload.com/galleries/2025MILObyPRO"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact"
+    "resultsURL": "https://results.raceroster.com/v3/events/ebhwvm6r5dckbact",
+    "categoryColor": "#099F3B",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "THE BULL RUNNER TBR INLIFE DREAM MARATHON",
@@ -4116,7 +4214,9 @@
       "https://photos.arsportsph.com/galleries/2025PokemonRun",
       "https://photos.genuinesole.com/galleries/pokemon-run-by-gsp"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k"
+    "resultsURL": "https://results.raceroster.com/v3/events/6bgfhyt5rvxttg6k",
+    "categoryColor": "#1F4C8E",
+    "categoryTextColor": "#DEE9F7"
   },
   {
     "nameP": "7-ELEVEN 711 RUN",
