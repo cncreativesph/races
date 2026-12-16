@@ -2606,6 +2606,11 @@ window.pixheroCertificateAssetFor = function(value, distance) {
   const normalized = Number(key[1]) + 'KM';
   return Object.prototype.hasOwnProperty.call(value, normalized) ? file(value[normalized]) : '';
 };
+window.pixheroIsUntimedCertificateResult = function(photo, row) {
+  return photo?.certificateWithoutTiming === true && !row?.manualCopy &&
+    /^(?:10KM|5KM|3KM|1KM PWD with Companion)$/i.test(String(row?.distance||'').trim()) &&
+    /^\d+$/.test(String(row?.bib||'').trim()) && /\p{L}/u.test(String(row?.runner||''));
+};
 window.pixheroCertificateForResult = function(photo, distance) {
   const virtual = /\s\(Virtual\)$/i.test(String(distance||''));
   return window.pixheroCertificateAssetFor(virtual ? photo.virtualCertificate : photo.certificate, distance);
@@ -7388,7 +7393,7 @@ d.addEventListener('close',()=>{if(d.open)return;session++;aborter?.abort();rese
 lookup.onsubmit=submitCertificate;
 async function submitCertificate(e,journey=null){e?.preventDefault();updateCertificateLookup();if(q('[data-find]').disabled)return;const saved=restoringCertificate;restoringCertificate=null;const tick=++session;aborter?.abort();aborter=new AbortController();const signal=aborter.signal;row=null;editor.hidden=true;clearExport();remember();resultFeedback();clearCertificateResultPicker();lookupBusy=true;updateCertificateLookup();certificateLookupLoading('Searching official results…');
 const direct=journey?.manualResult,assetFor=r=>window.pixheroCertificateForResult(photo,r.manualCopy?r.layoutDistance:r.distance);
-try{const rows=direct?[direct]:await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again.');return;}const valid=rows.filter(r=>window.pixheroCertificateResults.validTime(r.chip)||((r.manualCopy||assetFor(r)==='2026 Garmin Run.json'||(/\s\(Virtual\)$/i.test(r.distance)&&assetFor(r)))&&window.pixheroCertificateResults.validTime(r.gun)));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
+try{const rows=direct?[direct]:await window.pixheroCertificateResults.lookup(photo.resultsCsv,lookup.elements.name.value.trim(),signal);if(tick!==session)return;if(!rows.length){resultFeedback('No results found!','Please check the full name you used upon registration and try again.');return;}const valid=rows.filter(r=>window.pixheroCertificateResults.validTime(r.chip)||window.pixheroIsUntimedCertificateResult(photo,r)||((r.manualCopy||assetFor(r)==='2026 Garmin Run.json'||(/\s\(Virtual\)$/i.test(r.distance)&&assetFor(r)))&&window.pixheroCertificateResults.validTime(r.gun)));if(!valid.length){resultFeedback('No official result available!','An official chip time is not yet available for this runner. Please try again once your result is available.');return;}
 const available = valid.filter(r => assetFor(r));
 if (!available.length) {
   resultFeedback('Certificate unavailable for this distance.','An official result was found, but PixHero does not have a certificate layout for that distance.');

@@ -1,0 +1,381 @@
+{
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Singlife Cebu International Marathon 5KM.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBorder": {
+    "width": 2,
+    "color": "#1A1A1A"
+  },
+  "textColor": "#FFFFFF",
+  "text": [
+    {
+      "x": 475,
+      "y": 192,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 238,
+      "size": 36,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 36,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 280,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": " of the"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 316,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "SINGLIFE CEBU INTERNATIONAL MARATHON"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 352,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 419,
+      "size": 30,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 30,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 448,
+      "size": 14,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 93.2265,
+      "y": 499.5,
+      "size": 18,
+      "maxWidth": 147.891,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 273.9375,
+      "y": 499.5,
+      "size": 18,
+      "maxWidth": 209.53099999999998,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 480.2655,
+      "y": 499.5,
+      "size": 18,
+      "maxWidth": 199.125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 650.031,
+      "y": 499.5,
+      "size": 18,
+      "maxWidth": 136.40600000000006,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 825.4295,
+      "y": 499.5,
+      "size": 18,
+      "maxWidth": 210.39099999999996,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 93.2265,
+      "y": 539.0,
+      "size": 14,
+      "maxWidth": 147.891,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 273.9375,
+      "y": 539.0,
+      "size": 14,
+      "maxWidth": 209.53099999999998,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 480.2655,
+      "y": 539.0,
+      "size": 14,
+      "maxWidth": 199.125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by Gender"
+        }
+      ]
+    },
+    {
+      "x": 650.031,
+      "y": 539.0,
+      "size": 14,
+      "maxWidth": 136.40600000000006,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Age Category"
+        }
+      ]
+    },
+    {
+      "x": 825.4295,
+      "y": 539.0,
+      "size": 14,
+      "maxWidth": 210.39099999999996,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by Age Category"
+        }
+      ]
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 700,
+      "file": "Legacy Work Sans Bold.ttf"
+    }
+  ],
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      150
+    ],
+    [
+      0,
+      657,
+      950,
+      78
+    ]
+  ]
+}

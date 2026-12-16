@@ -1,0 +1,152 @@
+{
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 PUMA Clark City Half Marathon.png",
+  "text": [
+    {
+      "x": 1663.328125,
+      "y": 1126.78125,
+      "maxWidth": 2958.375,
+      "size": 160,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 400,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "field": "runner"
+    },
+    {
+      "x": 1663.328125,
+      "y": 1291.515625,
+      "maxWidth": 2958.375,
+      "size": 72,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "runs": [
+        {
+          "text": "has completed the ",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 72,
+          "weight": 400
+        },
+        {
+          "field": "distance",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 72,
+          "weight": 700
+        },
+        {
+          "text": " ",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 72,
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "x": 1649.984375,
+      "y": 1737.171875,
+      "maxWidth": 2026.1875,
+      "size": 260,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "field": "gun"
+    },
+    {
+      "x": 945.5,
+      "y": 1976.65625,
+      "maxWidth": 702.53125,
+      "size": 60,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 700,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "field": "chip"
+    },
+    {
+      "x": 1648.03125,
+      "y": 1976.65625,
+      "maxWidth": 702.53125,
+      "size": 60,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 900,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "runs": [
+        {
+          "text": "\n        #el-IymGzu49wu {\n          p {\n            margin: 0;\n            padding: 0;\n            word-wrap: break-word;\n            /* Required for Firefox */\n            /* a text may have several spaces, we need to preserve them */\n            white-space: pre-wrap;\n          }\n\n          /* Reset default list styles and setup counters */\n          ul,\n          ol {\n            list-style: none;\n            /* Remove default markers */\n            padding-inline-start: 0;\n            /* Reset padding */\n            margin: 0;\n            display: block;\n            /* Use block instead of inline-block for better text wrapping */\n            width: 100%;\n            text-decoration: inherit;\n            counter-reset: ol-counter;\n            /* Initialize counter for ol */\n          }\n\n          li {\n            position: relative;\n            /* Needed for absolute positioning of ::before */\n            padding-inline-start: 2.1em;\n            /* Space for the marker (start side) */\n            margin: 0;\n            /* Reset default li margins */\n            word-wrap: break-word;\n            /* Required for Firefox text wrapping */\n            white-space: pre-wrap;\n            /* Preserve spaces and allow wrapping */\n          }\n\n          li::before {\n            content: '';\n            /* Base content */\n            position: absolute;\n            /* Use logical properties for positioning */\n            inset-inline-start: 0;\n            /* Position marker at the start edge (left in LTR, right in RTL) */\n            top: 0;\n            /* Adjust vertical alignment */\n            /* Prevent letter-spacing from affecting the marker */\n            letter-spacing: normal;\n            /* Define width to ensure consistent spacing and alignment */\n            display: inline-block;\n            width: 2em;\n            /* Width for the marker container */\n            /* Align multi-digit numbers to the end (right in LTR, left in RTL) */\n            text-align: end;\n            /* Space between marker and text (using logical property) */\n            margin-inline-end: 0.8em;\n            /* Pushes text away from marker (2.5em total = 1.7em width + 0.8em margin)*/\n            /* Prevent marker style from inheriting list item styles */\n            font-weight: normal;\n            font-style: normal;\n          }\n\n          /* Style for bullet points */\n          ul>li::before {\n            content: '•';\n            /* Literal bullet character */\n            /* Center the bullet within its allocated width */\n            text-align: center;\n            /* Override text-align: end for bullets */\n            font-size: 1.2em;\n            top: 0em;\n            /* Re-adjust vertical alignment for bullet */\n            /* Bullets don't need number alignment, width can be tighter */\n            width: 2em;\n            /* Adjust margin to maintain overall padding */\n            margin-inline-end: 1.5em;\n            /* 2.5em total padding = 1em width + 1.5em margin */\n          }\n\n          /* Style for numbers using counter */\n          ol>li {\n            counter-increment: ol-counter;\n            /* Increment counter for each li in ol */\n          }\n\n          ol>li::before {\n            content: counter(ol-counter) \".\";\n            /* Display counter value + dot */\n          }\n\n          .ql-indent-1 {\n            margin-inline-start: 0.5em;\n          }\n\n          .ql-indent-2 {\n            margin-inline-start: 1em;\n          }\n\n          .ql-indent-3 {\n            margin-inline-start: 1.5em;\n          }\n        }\n      ",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 60,
+          "weight": 700
+        },
+        {
+          "field": "ageGroup",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 60,
+          "weight": 900
+        }
+      ]
+    },
+    {
+      "x": 2350.578125,
+      "y": 1976.65625,
+      "maxWidth": 702.53125,
+      "size": 60,
+      "align": "center",
+      "color": "rgb(255, 255, 255)",
+      "weight": 900,
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "runs": [
+        {
+          "text": "\n        #el-OVJiqxKjZu {\n          p {\n            margin: 0;\n            padding: 0;\n            word-wrap: break-word;\n            /* Required for Firefox */\n            /* a text may have several spaces, we need to preserve them */\n            white-space: pre-wrap;\n          }\n\n          /* Reset default list styles and setup counters */\n          ul,\n          ol {\n            list-style: none;\n            /* Remove default markers */\n            padding-inline-start: 0;\n            /* Reset padding */\n            margin: 0;\n            display: block;\n            /* Use block instead of inline-block for better text wrapping */\n            width: 100%;\n            text-decoration: inherit;\n            counter-reset: ol-counter;\n            /* Initialize counter for ol */\n          }\n\n          li {\n            position: relative;\n            /* Needed for absolute positioning of ::before */\n            padding-inline-start: 2.1em;\n            /* Space for the marker (start side) */\n            margin: 0;\n            /* Reset default li margins */\n            word-wrap: break-word;\n            /* Required for Firefox text wrapping */\n            white-space: pre-wrap;\n            /* Preserve spaces and allow wrapping */\n          }\n\n          li::before {\n            content: '';\n            /* Base content */\n            position: absolute;\n            /* Use logical properties for positioning */\n            inset-inline-start: 0;\n            /* Position marker at the start edge (left in LTR, right in RTL) */\n            top: 0;\n            /* Adjust vertical alignment */\n            /* Prevent letter-spacing from affecting the marker */\n            letter-spacing: normal;\n            /* Define width to ensure consistent spacing and alignment */\n            display: inline-block;\n            width: 2em;\n            /* Width for the marker container */\n            /* Align multi-digit numbers to the end (right in LTR, left in RTL) */\n            text-align: end;\n            /* Space between marker and text (using logical property) */\n            margin-inline-end: 0.8em;\n            /* Pushes text away from marker (2.5em total = 1.7em width + 0.8em margin)*/\n            /* Prevent marker style from inheriting list item styles */\n            font-weight: normal;\n            font-style: normal;\n          }\n\n          /* Style for bullet points */\n          ul>li::before {\n            content: '•';\n            /* Literal bullet character */\n            /* Center the bullet within its allocated width */\n            text-align: center;\n            /* Override text-align: end for bullets */\n            font-size: 1.2em;\n            top: 0em;\n            /* Re-adjust vertical alignment for bullet */\n            /* Bullets don't need number alignment, width can be tighter */\n            width: 2em;\n            /* Adjust margin to maintain overall padding */\n            margin-inline-end: 1.5em;\n            /* 2.5em total padding = 1em width + 1.5em margin */\n          }\n\n          /* Style for numbers using counter */\n          ol>li {\n            counter-increment: ol-counter;\n            /* Increment counter for each li in ol */\n          }\n\n          ol>li::before {\n            content: counter(ol-counter) \".\";\n            /* Display counter value + dot */\n          }\n\n          .ql-indent-1 {\n            margin-inline-start: 0.5em;\n          }\n\n          .ql-indent-2 {\n            margin-inline-start: 1em;\n          }\n\n          .ql-indent-3 {\n            margin-inline-start: 1.5em;\n          }\n        }\n      ",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 60,
+          "weight": 700
+        },
+        {
+          "field": "rank",
+          "color": "rgb(255, 255, 255)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+          "size": 60,
+          "weight": 900
+        }
+      ]
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif"
+}

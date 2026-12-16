@@ -1,0 +1,359 @@
+{
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Sante Barley Trilogy Run Asia Manila Leg 1.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBorder": {
+    "width": 2,
+    "color": "#1A1A1A"
+  },
+  "textColor": "#FFFAFA",
+  "text": [
+    {
+      "x": 475,
+      "y": 229,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 24,
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 277,
+      "size": 36,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "Impact, Charcoal, \"PixHero Legacy Open Sans\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 36,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 312,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 18,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 18,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 18,
+          "tracking": 1,
+          "text": " Santé Barley Trilogy Run Asia 2026 - Manila Leg 1"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 339,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 18,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 366,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 18,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 391,
+      "size": 14,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 14,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 89.6095,
+      "y": 464,
+      "size": 16,
+      "maxWidth": 157.219,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 280.5315,
+      "y": 464,
+      "size": 16,
+      "maxWidth": 220.625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 498.92999999999995,
+      "y": 464,
+      "size": 16,
+      "maxWidth": 212.17199999999997,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 679.9925000000001,
+      "y": 464,
+      "size": 16,
+      "maxWidth": 145.9530000000001,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 846.9845,
+      "y": 464,
+      "size": 16,
+      "maxWidth": 184.03099999999995,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 89.6095,
+      "y": 490,
+      "size": 16,
+      "maxWidth": 157.219,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "text": "Gun time"
+        }
+      ]
+    },
+    {
+      "x": 280.5315,
+      "y": 490,
+      "size": 16,
+      "maxWidth": 220.625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 498.92999999999995,
+      "y": 490,
+      "size": 16,
+      "maxWidth": 212.17199999999997,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "text": "Gender Place"
+        }
+      ]
+    },
+    {
+      "x": 679.9925000000001,
+      "y": 490,
+      "size": 16,
+      "maxWidth": 145.9530000000001,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "text": "Age Group"
+        }
+      ]
+    },
+    {
+      "x": 846.9845,
+      "y": 490,
+      "size": 16,
+      "maxWidth": 184.03099999999995,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFAFA",
+          "size": 16,
+          "tracking": 1,
+          "text": "Age Group Place"
+        }
+      ]
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    }
+  ],
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      187
+    ],
+    [
+      0,
+      657,
+      950,
+      78
+    ]
+  ]
+}

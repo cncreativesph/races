@@ -1,0 +1,381 @@
+{
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 QuakerFit Run.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBorder": {
+    "width": 2,
+    "color": "#1A1A1A"
+  },
+  "textColor": "#FFFFFF",
+  "text": [
+    {
+      "x": 475,
+      "y": 261,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 18,
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 307,
+      "size": 36,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 36,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 349,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": " QuakerFit Run 2026"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 385,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 421,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 448,
+      "size": 14,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 117.98400000000001,
+      "y": 482,
+      "size": 24,
+      "maxWidth": 167.75,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 287.1715,
+      "y": 482,
+      "size": 24,
+      "maxWidth": 166.62499999999997,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 476.3515,
+      "y": 482,
+      "size": 24,
+      "maxWidth": 207.73500000000007,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 669.2265,
+      "y": 482,
+      "size": 24,
+      "maxWidth": 174.015,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 838.164,
+      "y": 482,
+      "size": 24,
+      "maxWidth": 159.86,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 117.98400000000001,
+      "y": 523.0,
+      "size": 14,
+      "maxWidth": 167.75,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 287.1715,
+      "y": 523.0,
+      "size": 14,
+      "maxWidth": 166.62499999999997,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 476.3515,
+      "y": 523.0,
+      "size": 14,
+      "maxWidth": 207.73500000000007,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by Gender"
+        }
+      ]
+    },
+    {
+      "x": 669.2265,
+      "y": 523.0,
+      "size": 14,
+      "maxWidth": 174.015,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Age Category"
+        }
+      ]
+    },
+    {
+      "x": 838.164,
+      "y": 511.0,
+      "size": 14,
+      "maxWidth": 159.86,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by age"
+        }
+      ]
+    },
+    {
+      "x": 838.164,
+      "y": 535.0,
+      "size": 14,
+      "maxWidth": 159.86,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 14,
+          "tracking": 1,
+          "text": "Category"
+        }
+      ]
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 400,
+      "file": "Legacy Work Sans Regular.ttf"
+    }
+  ],
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      219
+    ],
+    [
+      0,
+      657,
+      950,
+      78
+    ]
+  ]
+}

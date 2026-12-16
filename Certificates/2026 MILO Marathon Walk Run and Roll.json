@@ -1,0 +1,101 @@
+{
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 MILO Marathon Walk Run and Roll.png",
+  "text": [
+    {
+      "x": 475,
+      "y": 458.5,
+      "maxWidth": 930,
+      "size": 30,
+      "align": "center",
+      "color": "rgb(0, 0, 0)",
+      "weight": 700,
+      "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+      "field": "runner"
+    },
+    {
+      "x": 475,
+      "y": 496.5,
+      "maxWidth": 930,
+      "size": 24,
+      "align": "center",
+      "color": "rgb(0, 0, 0)",
+      "weight": 400,
+      "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+      "runs": [
+        {
+          "text": "has completed the ",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+          "size": 16,
+          "weight": 400
+        },
+        {
+          "field": "distance",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+          "size": 24,
+          "weight": 400
+        },
+        {
+          "text": " 2026 MILO Marathon Walk, Run, & Roll",
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+          "size": 16,
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 563.5,
+      "maxWidth": 930,
+      "size": 30,
+      "align": "center",
+      "color": "rgb(0, 0, 0)",
+      "weight": 900,
+      "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+      "field": "distance"
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    }
+  ]
+}
