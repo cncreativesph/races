@@ -885,6 +885,9 @@ function journeyResolvedRaceRows(includeRemoved=false){
    const matches=(byKey.get(journeyPromptResultKey(row))||[]).filter(result=>journeySamePromptEdition(row,result));
    if(matches.length!==1)continue;
    const result=matches[0];result.aliases.push(row.id);superseded.add(row.id);
+   if(!journeyGpsDistance(result)&&journeyGpsDistance(row)){
+    result.screenshotStats={...result.screenshotStats,recordedKm:journeyGpsDistance(row)};
+   }
    // Carry a pending removal to the official card without resetting its deadline.
    if(removed.has(row.id)){
     const at=removedAt[row.id]??Date.now();
@@ -951,7 +954,7 @@ else if(baby){frame='<path class="badge-base" d="M50 4 77 12 90 38 86 68 67 91 3
 else if(marathon){frame='<path class="badge-base" d="M50 3 91 19 87 61Q80 84 50 98 20 84 13 61L9 19Z"/><path class="badge-line" d="M50 12 82 25 78 59Q70 78 50 88 30 78 22 59L18 25Z"/>';art='<path class="badge-art" d="M22 47 37 25 48 39 61 20 79 47Z"/><path class="badge-line" d="m36 27 5 10 7-2m13-14 6 13 6-2"/><path class="badge-line" d="M28 50h44"/>';caption='KM'}
 else if(races){frame='<path class="badge-base" d="M6 23 50 6 94 23 88 76 50 96 12 76Z"/><path class="badge-line" d="M16 29 50 15 84 29 79 70 50 85 21 70Z"/>';art='<path class="badge-line" d="M31 50V18m38 32V18"/><path class="badge-art" d="M31 20h38v25H31Z"/><path fill="var(--badge-dark)" d="M31 20h9v8h-9zm19 0h9v8h-9zm9 8h10v8H59zm-19 0h10v8H40zm-9 8h9v9h-9zm19 0h9v9h-9z"/>';caption='FINISHES'}
 else{frame='<circle class="badge-base" cx="50" cy="50" r="45"/><circle class="badge-line" cx="50" cy="50" r="37" stroke-dasharray="2 4"/>';art='<path class="badge-line" d="M22 43c5-17 26-24 39-15s10 21 0 23-18-6-14-14 18-10 29-1"/><circle class="badge-art" cx="22" cy="43" r="4"/><path class="badge-art" d="m76 29 5 7-8 3Z"/>';caption='KM CLUB'}
-return `<div class="achievement badge-${tone}"><svg class="creative-medal" viewBox="0 0 100 108" aria-hidden="true">${frame}${art}<text class="badge-number" x="50" y="67" text-anchor="middle">${esc(mark)}</text><text class="badge-caption" x="50" y="79" text-anchor="middle">${caption}</text></svg><b>${esc(label.toUpperCase())}</b><small>${club?'Completed 16K-21K-32K-42K in Trilogy Run Asia':petRank?'Pet category podium finish':fandom?'Completed '+esc(b.split(' | ')[1])+' character-themed runs':rexAll?'Completed 16KM in all 7 legs':rexMetro?'Completed all 4 Metro Manila Legs':rexFin?'Race in Rexona 10 Miler Series':pmmGrand?(pmmGrandRepeat?'All 8 full marathons in '+pmmGrandRepeat+' years':'All 8 full marathons in one year'):pmmFinisher?(mark==='1×'?'42K in all 8 cities':mark+' 42K in all 8 cities'):pmmJoiner?'Official finishes · any distance':david||piolo?'Finished 10K in less than '+(david?'43':'48')+' minutes':daily||weekend?esc(b.split(' | ')[1])+' races in one '+(daily?'day':'weekend'):pawfect?esc(b.split(' | ')[1])+'x Podium partners - runner &amp; dog':fur?'Official pet run finisher':baby?esc(s.org[b.slice(0,-5)])+' official races':ageGroup?esc(b.split(' | AGE GROUP ')[1])+' · Age group':podium?'Overall podium finish':special?esc(b.startsWith('TBR')?'Official TBR Dream Marathon finisher':b.startsWith('TRA')?'Completed Legs 1, 2, 3 and National Finals':b.split(' | ')[1]||'Official marathon finisher'):distance?'Official finishes':'Milestone achieved'}</small></div>`
+return `<div class="achievement badge-${tone}"><svg class="creative-medal" viewBox="0 0 100 108" aria-hidden="true">${frame}${art}<text class="badge-number" x="50" y="67" text-anchor="middle">${esc(mark)}</text><text class="badge-caption" x="50" y="79" text-anchor="middle">${caption}</text></svg><b>${esc(label.toUpperCase())}</b><small>${club?'Completed 16K-21K-32K-42K in Trilogy Run Asia':petRank?'Pet category podium finish':fandom?'Completed '+esc(b.split(' | ')[1])+' character-themed runs':rexAll?'Completed 16KM in all 7 legs':rexMetro?'Completed all 4 Metro Manila Legs':rexFin?'Race in Rexona 10 Miler Series':pmmGrand?(pmmGrandRepeat?'All 8 full marathons in '+pmmGrandRepeat+' years':'All 8 full marathons in one year'):pmmFinisher?(mark==='1×'?'42K in all 8 cities':mark+' 42K in all 8 cities'):pmmJoiner?'Official finishes · any distance':david||piolo?'Finished 10K in less than '+(david?'43':'48')+' minutes':daily||weekend?esc(b.split(' | ')[1])+' races in one '+(daily?'day':'weekend'):pawfect?esc(b.split(' | ')[1])+'x Podium partners - runner &amp; dog':fur?'Official pet run finisher':baby?esc(s.org[b.slice(0,-5)])+' official races':ageGroup?esc(b.split(' | AGE GROUP ')[1])+' · Age group':podium?'Overall podium finish':special?esc(b.startsWith('TBR')?'Official TBR Dream Marathon finisher':b.startsWith('TRA')?'Completed Legs 1, 2, 3 and National Finals':b.split(' | ')[1]||'Official marathon finisher'):distance?(s.includesManual?'Finishes':'Official finishes'):'Milestone achieved'}</small></div>`
 }const recapBadgeCache=new Map(),recapBadgeFast=new Map();function recapBadge(b,s){let fastKey=JSON.stringify([b,b.endsWith(' Baby')?s.org[b.slice(0,-5)]:null]);if(recapBadgeFast.has(fastKey))return recapBadgeFast.get(fastKey);let node=document.createElement('div');node.innerHTML=achievementCard(b,s);let card=node.firstElementChild,svg=card.querySelector('svg'),tone=[...card.classList].find(v=>v.startsWith('badge-'))?.slice(6)||'gold',colors={runrio:['#ff7474','#591c28'],pink:['#f5a6df','#492748'],rose:['#f1b5aa','#533139'],gold:['#ecc868','#49371b'],silver:['#d7e1ef','#354152'],bronze:['#e4ab76','#50301e'],violet:['#d2afff','#42295a'],cyan:['#8de9f1','#174754'],green:['#9bebbb','#1b4939']},[color,dark]=colors[tone]||colors.gold;svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','400');svg.setAttribute('height','432');let css=document.createElementNS('http://www.w3.org/2000/svg','style');css.textContent='.badge-base{fill:'+dark+';stroke:'+color+';stroke-width:2.2;stroke-linejoin:round}.badge-line{fill:none;stroke:'+color+';stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}.badge-art{fill:'+color+';stroke:'+dark+';stroke-width:.8;stroke-linejoin:round}.badge-number{fill:'+color+';font:800 22px Arial,sans-serif;letter-spacing:-.8px}.badge-caption{fill:'+color+';font:600 7px Arial,sans-serif;letter-spacing:.8px}';svg.prepend(css);svg.querySelectorAll('[fill="var(--badge-dark)"]').forEach(e=>e.setAttribute('fill',dark));let source=new XMLSerializer().serializeToString(svg);let title=card.querySelector('b').textContent,sub=card.querySelector('small').textContent,cacheKey=JSON.stringify([source,title,sub]);if(recapBadgeCache.has(cacheKey)){let entry=recapBadgeCache.get(cacheKey);recapBadgeFast.set(fastKey,entry);return entry}let image=new Image(),entry={image,title,sub};recapBadgeCache.set(cacheKey,entry);recapBadgeFast.set(fastKey,entry);image.onload=()=>{if($('recap').open&&photo&&!badgeFrame)badgeFrame=requestAnimationFrame(()=>{badgeFrame=0;if($('recap').open&&photo)draw()})};image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);return entry}function durationParts(s){let n=Math.max(0,Math.round(s));return [[String(Math.floor(n/3600)),'h'],[String(Math.floor(n/60)%60).padStart(2,'0'),'m'],[String(n%60).padStart(2,'0'),'s']]}function durationMetric(s){return '<div class="metric"><small>Total race time</small><b class="duration-value">'+durationParts(s).map(([n,u])=>'<span>'+n+'<em>'+u+'</em></span>').join('')+'</b></div>'}function metric(l,v){return `<div class="metric"><small>${esc(l)}</small><b>${esc(v)}</b></div>`}
 function renderJourneySplits(splits){
  if(!splits.length)return '';
@@ -1381,37 +1384,39 @@ function journeyHasOfficialDistance(r,official){
  return official.some(o=>o.day===r.day&&o.km===r.km&&(config?journeyManualMatch(o,config,r.day):journeyRaceKey(o.race)===journeyRaceKey(r.race)&&journeyVenueMatchKey(o.location)===journeyVenueMatchKey(r.location)));
 }
 function journeyGpsDistance(r){
- const km=r.manualReason==='untimed'?r.screenshotStats?.recordedKm:undefined;
+ const value=r.screenshotStats?.recordedKm;
+ const km=typeof value==='number'?value:typeof value==='string'&&/^\d+(?:[.,]\d+)?$/.test(value.trim())?Number(value.trim().replace(',','.')):0;
  return Number.isFinite(km)&&km>0&&km<=1000?km:0;
 }
-function journeyMileageKm(r){return journeyGpsDistance(r)||Number(r.km);}
-function journeyPersonalDistanceRows(year=$('year').value){
- return journeyResolvedRaceRows().manual.filter(r=>{
-  const km=Number(r.km),month=Number(r.day.slice(5,7))-1;
-  return (r.manualReason==='personal'||r.manualReason==='untimed')&&
-   (year==='all'||r.day.startsWith(year))&&Number.isFinite(km)&&km>0&&Number.isInteger(month)&&month>=0&&month<12;
- });
+function journeyMileageKm(r){
+ const km=Number(r.km);
+ return journeyGpsDistance(r)||(Number.isFinite(km)&&km>0?km:0);
 }
-function journeyIncludePersonalDistance(s,year=$('year').value,rows=journeyPersonalDistanceRows(year)){
- if(!rows.length)return s;
- const months=s.months.slice(),distances={...s.distances};
- let badgeKm=s.km,badgeLongest=s.longest;
- for(const r of rows){
-  const km=Number(r.km),month=Number(r.day.slice(5,7))-1;
-  const mileage=journeyMileageKm(r);
-  months[month]+=mileage;badgeKm+=mileage;badgeLongest=Math.max(badgeLongest,km);
-  const distance=distanceClass(km);if(distance)distances[distance]=(distances[distance]||0)+1;
+function journeyMileageStats(year=$('year').value){
+ // Use the visible, resolved race cards. Do not count removed or superseded entries.
+ const {official,manual}=journeyResolvedRaceRows();
+ const remaining=manual.filter(r=>r.manualReason!=='bib'||!official.some(o=>
+  !!r.virtual===!!o.virtual&&journeyPromptResultKey({...r,virtual:false})&&
+  journeyPromptResultKey({...r,virtual:false})===journeyPromptResultKey({...o,virtual:false})&&journeySamePromptEdition(r,o)));
+ const monthMeters=Array(12).fill(0),distances={10:0,21:0,42:0};
+ let meters=0,longestMeters=0,includesManual=false,includesPersonal=false;
+ for(const r of [...official,...remaining]){
+  if(year!=='all'&&!r.day.startsWith(year))continue;
+  const month=Number(r.day.slice(5,7))-1,km=journeyMileageKm(r),m=Math.round(km*1000);
+  if(!(m>0)||!Number.isInteger(month)||month<0||month>=12)continue;
+  meters+=m;monthMeters[month]+=m;longestMeters=Math.max(longestMeters,m);
+  const category=distanceClass(m/1000);
+  if(category)distances[category]++;
+  includesManual||=!!r.manualReason;
+  includesPersonal||=r.manualReason==='personal';
  }
- return {...s,months,distances,badgeKm,badgeLongest,personalDistanceCount:rows.length};
+ return {badgeKm:meters/1000,badgeLongest:longestMeters/1000,months:monthMeters.map(m=>m/1000),distances,includesManual,includesPersonal};
 }
 function journeyRaceSummary(rows){
- let km=0,total=0,timed=0,pacedKm=0,pacedTime=0,longest=0;
+ let total=0,timed=0,pacedKm=0,pacedTime=0;
  const pb={};
  for(const r of rows){
   const distance=Number(r.km),hasDistance=Number.isFinite(distance)&&distance>0,time=seconds(journeyOfficialTime(r));
-  const mileage=journeyMileageKm(r);
-  if(Number.isFinite(mileage)&&mileage>0)km+=mileage;
-  if(hasDistance)longest=Math.max(longest,distance);
   if(time>0){
    timed++;total+=time;
    if(hasDistance){
@@ -1420,7 +1425,7 @@ function journeyRaceSummary(rows){
    }
   }
  }
- return {km,total,timed,avg:pacedKm?pace(pacedTime/pacedKm):'—',longest,count:rows.length,pb};
+ return {total,timed,avg:pacedKm?pace(pacedTime/pacedKm):'—',count:rows.length,pb};
 }
 function journeyManualBibKey(value){return String(value??'').normalize('NFKC').trim().toUpperCase();}
 function journeyManualKm(value){
@@ -2608,10 +2613,11 @@ function fitJourneyRecordDistances(){
  });
  rows.forEach((label,i)=>{if(scales[i]<1)label.style.setProperty('--pb-distance-scale',String(scales[i]));});
 }
-function render(){$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=!showRecap;const year=$('year').value,rs=showRecap?journeyAchievementRows(year):active(),personal=showRecap?journeyPersonalDistanceRows(year):[];
+function render(){$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=!showRecap;const year=$('year').value,rs=showRecap?journeyAchievementRows(year):active();
 let s=stats(rs,year);
-if(showRecap)s=journeyIncludePersonalDistance(s,year,personal);
-const summary=showRecap?journeyRaceSummary([...rs,...personal]):null;const lifetime=tab==='overview'&&$('year').value!=='all'?journeyIncludePersonalDistance(stats(journeyAchievementRows('all'),'all'),'all'):s;const manualCount=tab==='overview'?rs.filter(r=>r.manualReason).length:0;document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});if(tab==='overview')$('view').innerHTML=`<section><h2>Race Statistics</h2><div class="grid">${metric('Total distance',fmt(summary.km)+' KM')}${metric('Total races',summary.count)}${summary.timed?durationMetric(summary.total):metric('Total race time','—')}${metric('Overall race pace',summary.avg)}${metric('Longest race',fmt(summary.longest)+' KM')}</div></section><section><h3>ACHIEVEMENTS</h3>${achievementGroups(s,lifetime).map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.lifetime?lifetime:s)).join('')}</div></div>`).join('')||'Your journey is just beginning.'}</section><section><h3>Personal Records</h3>${Object.entries(summary.pb).sort((a,b)=>Number(b[0])-Number(a[0])).map(([k,r])=>`<div class="pb"><span class="distance"><span class="pb-distance-text">${k}K</span></span><div><b>${esc(journeyOfficialTime(r))}</b><small>${esc(r.race)}${r.virtual?' · Virtual':''}</small></div></div>`).join('')||'No times available.'}</section><section><h3>Races by Organizer</h3>${Object.entries(s.org).sort((a,b)=>a[0]==='OTHERS'?1:b[0]==='OTHERS'?-1:b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section>${renderMonthlyDistance(s.months,!!manualCount,!!s.personalDistanceCount)}`;else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyNoChipPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyNoChipPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY OFFICIAL RACE RECAP');return}$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
+const summary=showRecap?journeyRaceSummary([...rs,...journeyResolvedRaceRows().manual.filter(r=>r.manualReason!=='bib'&&(year==='all'||r.day.startsWith(year)))]):null;
+if(showRecap)s={...s,...journeyMileageStats(year)};
+const lifetime=showRecap&&year!=='all'?{...stats(journeyAchievementRows('all'),'all'),...journeyMileageStats('all')}:s;document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});if(tab==='overview')$('view').innerHTML=`<section><h2>Race Statistics</h2><div class="grid">${metric('Total distance',fmt(s.badgeKm)+' KM')}${metric('Total races',summary.count)}${summary.timed?durationMetric(summary.total):metric('Total race time','—')}${metric('Overall race pace',summary.avg)}${metric('Longest race',fmt(s.badgeLongest)+' KM')}</div></section><section><h3>ACHIEVEMENTS</h3>${achievementGroups(s,lifetime).map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.lifetime?lifetime:s)).join('')}</div></div>`).join('')||'Your journey is just beginning.'}</section><section><h3>Personal Records</h3>${Object.entries(summary.pb).sort((a,b)=>Number(b[0])-Number(a[0])).map(([k,r])=>`<div class="pb"><span class="distance"><span class="pb-distance-text">${k}K</span></span><div><b>${esc(journeyOfficialTime(r))}</b><small>${esc(r.race)}${r.virtual?' · Virtual':''}</small></div></div>`).join('')||'No times available.'}</section><section><h3>Races by Organizer</h3>${Object.entries(s.org).sort((a,b)=>a[0]==='OTHERS'?1:b[0]==='OTHERS'?-1:b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section>${renderMonthlyDistance(s.months,s.includesManual,s.includesPersonal)}`;else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyNoChipPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyNoChipPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY OFFICIAL RACE RECAP');return}$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
 if(showRecap){fitJourneyRecordDistances();if(document.fonts?.status==='loading')document.fonts.ready.then(fitJourneyRecordDistances);}
 scheduleJourneyRemovedUpdate();}
 function bindJourneyRaceRemoval(){
