@@ -1,0 +1,106 @@
+{
+  "width": 950,
+  "height": 735,
+  "text": [
+    {
+      "x": 55,
+      "y": 401.5,
+      "size": 48,
+      "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "left",
+      "maxWidth": 926,
+      "field": "runner"
+    },
+    {
+      "x": 395,
+      "y": 533.5,
+      "size": 36,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "left",
+      "maxWidth": 388,
+      "field": "chip"
+    },
+    {
+      "x": 132.5546875,
+      "y": 619.5,
+      "size": 24,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 241.109375,
+      "field": "gun"
+    },
+    {
+      "x": 385.609375,
+      "y": 619.5,
+      "size": 24,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 257,
+      "field": "genderPlace"
+    },
+    {
+      "x": 644.3515625,
+      "y": 619.5,
+      "size": 24,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 252.484375,
+      "field": "rank"
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 700,
+      "file": "Legacy Work Sans Bold.ttf"
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "artwork": "2026 National MILO Marathon - Pasay Leg 21KM.png",
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif"
+}

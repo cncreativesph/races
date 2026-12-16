@@ -784,6 +784,27 @@
     "resultsURL": "https://racetechph.com/uploadedresult/clark-city-marathon-2026"
   },
   {
+    "nameP": "PALAWANPAY TRILOGY MARATHON – PALAWAN",
+    "dateP": "October 18, 2026",
+    "locationP": "Puerto Princesa, Palawan",
+    "organizer": "RUNRIO",
+    "distanceP": "5KM,10KM,16KM,21KM,42KM",
+    "resultsURL": "https://results.raceroster.com/v3/events/uwkcwhm9ga9mtara",
+    "resultsCsv": "2026 PalawanPay Trilogy Marathon Palawan.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "certificate": "2026 PalawanPay Trilogy Marathon Palawan.json"
+  },
+  {
     "nameP": "PUMA Manila Half Marathon",
     "locationP": "Mall of Asia",
     "dateP": "October 11, 2026",
@@ -1022,6 +1043,24 @@
     ]
   },
   {
+    "nameP": "TAKBO PARA SA KALIKASAN – AIR RUN",
+    "dateP": "September 20, 2026",
+    "locationP": "Quirino Grandstand, Manila",
+    "organizer": "Green Media Events",
+    "distanceP": "10KM,21KM",
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/air-run-2026",
+    "resultsCsv": "2026 Air Run.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ]
+  },
+  {
     "nameP": "Sagisag Half Marathon",
     "locationP": "Mall of Asia",
     "dateP": "September 19, 2026",
@@ -1162,7 +1201,11 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#004A80",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "certificate": {
+      "5KM": "2026 Spider-Man Web Warriors Run.json",
+      "10KM": "2026 Spider-Man Web Warriors Run.json"
+    }
   },
   {
     "nameP": "Decathlon Run",
@@ -1360,6 +1403,32 @@
     "personalizationStatus": "available",
     "categoryColor": "#02BB4C",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "SINGLIFE DAVAO MARATHON",
+    "dateP": "August 15, 2026",
+    "locationP": "SM Lanang, Davao City",
+    "organizer": "RUNRIO",
+    "distanceP": "5KM,10KM,21KM,42KM",
+    "resultsURL": "https://results.raceroster.com/v2/en-US/results/esp5fztz4ghf666e/results",
+    "resultsCsv": "2026 Singlife Davao Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "certificate": {
+      "5KM": "2026 Singlife Davao Marathon 5KM.json",
+      "10KM": "2026 Singlife Davao Marathon 10KM.json",
+      "21KM": "2026 Singlife Davao Marathon 21KM.json",
+      "42KM": "2026 Singlife Davao Marathon 42KM.json"
+    }
   },
   {
     "nameP": "Bulacan Marathon",
@@ -2268,6 +2337,27 @@
     "categoryTextColor": "#000000"
   },
   {
+    "nameP": "SINGLIFE ILOILO MARATHON",
+    "dateP": "April 12, 2026",
+    "locationP": "Iloilo City",
+    "organizer": "RUNRIO",
+    "distanceP": "5KM,10KM,21KM,42KM",
+    "resultsURL": "https://results.raceroster.com/v2/en-US/results/9mmxqur9tcrvudd5/results",
+    "resultsCsv": "2026 Singlife Iloilo Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "certificate": "2026 Singlife Iloilo Marathon.json"
+  },
+  {
     "nameP": "Hades Olympus Run",
     "locationP": "Mall of Asia",
     "dateP": "April 5, 2026",
@@ -2381,6 +2471,24 @@
     "personalizationStatus": "available",
     "categoryColor": "#0066FF",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "RACE TO SERVE: APO HALF MARATHON",
+    "dateP": "March 22, 2026",
+    "locationP": "Liwasang Ulalim, CCP Complex, Pasay City",
+    "organizer": "Green Media Events",
+    "distanceP": "5KM,10KM,21KM",
+    "resultsURL": "https://greenmediaevents.myruntime.com/results/race-to-serve-apo-half-marathon-2026",
+    "resultsCsv": "2026 Race to Serve APO Half Marathon.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ]
   },
   {
     "nameP": "Flight Run",
@@ -2614,7 +2722,11 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#099F3B",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "certificate": {
+      "10KM": "2026 National MILO Marathon - Pasay Leg 10KM.json",
+      "21KM": "2026 National MILO Marathon - Pasay Leg 21KM.json"
+    }
   },
   {
     "nameP": "AYALA PHILIPPINE MARATHON",
@@ -2851,7 +2963,12 @@
       "https://photos.phrunningoverload.com/galleries/711-run-2026",
       "https://photos.arsportsph.com/galleries/7-eleven-run-2026"
     ],
-    "resultsURL": "https://live.run711.com/results/run-7eleven-2026-manila"
+    "resultsURL": "https://live.run711.com/results/run-7eleven-2026-manila",
+    "personalizationStatus": "available",
+    "resultsCsv": "2026 7-Eleven Run Manila.csv",
+    "resultDates": [
+      "2026-01-31"
+    ]
   },
   {
     "nameP": "ANGEL'S BURGER Great UP RUN",
@@ -2916,7 +3033,8 @@
     ],
     "personalizationStatus": "available",
     "categoryColor": "#0533FF",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "certificate": "2026 Ayala Tacbo.json"
   },
   {
     "nameP": "DAILYFIX POWER RUN",

@@ -845,7 +845,11 @@ function getJourneyPhotoCatalog(){
  journeyPhotoCatalogRequest=fetchText('photogs.json').then(value=>{
   const data=JSON.parse(value), byDate=new Map();
   if(!Array.isArray(data))throw Error('Invalid photo catalog');
-  for(const p of data){const day=date(p.dateP||'');if(!day)continue;if(!byDate.has(day))byDate.set(day,[]);byDate.get(day).push(p);}
+  for(const p of data){
+   const primary=date(p.dateP||'');if(!primary)continue;
+   const extras=Array.isArray(p.resultDates)?p.resultDates.filter(d=>/^20\d{2}-\d{2}-\d{2}$/.test(d)&&Math.abs(Date.parse(d)-Date.parse(primary))<=86400000):[];
+   for(const day of new Set([primary,...extras])){if(!byDate.has(day))byDate.set(day,[]);byDate.get(day).push(p);}
+  }
   journeyPhotoCatalog=byDate;return byDate;
  }).catch(()=>{journeyPhotoCatalogRequest=null;return null});
  return journeyPhotoCatalogRequest;
@@ -880,8 +884,12 @@ function journeyRaceConfig(r){
    const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return '';
    const host=u.hostname.toLowerCase().replace(/^www\./,''),path=u.pathname.replace(/\/+$/,'');
    if(host==='results.raceroster.com'){
-    const rr=path.match(/^\/v3\/events\/([a-z0-9]+)(?:\/|$)/i)||path.match(/^\/v2\/([a-z0-9]+)\/results(?:\/|$)/i);
+    const rr=path.match(/^\/v3\/events\/([a-z0-9]+)(?:\/|$)/i)||path.match(/^\/v2\/([a-z0-9]+)\/results(?:\/|$)/i)||path.match(/^\/v2\/[a-z]{2}(?:-[a-z]{2})?\/results\/([a-z0-9]+)(?:\/|$)/i);
     return rr?'raceroster:'+rr[1].toLowerCase():'';
+   }
+   if(host==='live.run711.com'){
+    const run=path.match(/^\/results\/(run-7eleven-2026-(?:manila|cebu|davao))(?:\/details)?$/i);
+    return run?'run711:'+run[1].toLowerCase():'';
    }
    if(host==='sporthive.com'){
     const sport=path.match(/^\/events\/s\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:\/race\/[a-f0-9-]+)?$/i);
@@ -896,7 +904,8 @@ function journeyRaceConfig(r){
  };
  const id=officialId(r.source), matchesId=id?candidates.filter(p=>officialId(p.resultsURL)===id):[];
  if(matchesId.length===1)return matchesId[0];
- const key=journeyRaceKey(r.race), hits=candidates.filter(p=>key&&journeyRaceKey(p.nameP)===key);
+ const exactDate=candidates.filter(p=>date(p.dateP||'')===r.day);
+ const key=journeyRaceKey(r.race), hits=exactDate.filter(p=>key&&journeyRaceKey(p.nameP)===key);
  const location=journeyVenueMatchKey(r.location), organizer=journeyOrganizerMatchKey(r.org);
  const sameTitle=hits.filter(p=>{
   const other=officialId(p.resultsURL), otherOrg=journeyOrganizerMatchKey(p.organizer), otherVenue=journeyVenueMatchKey(p.locationP);
@@ -908,7 +917,7 @@ function journeyRaceConfig(r){
  if(hits.length||matchesId.length||!location)return null;
  const lead=journeyLeadRaceWord(r.race);
  if(!organizer||!lead)return null;
- const similar=candidates.filter(p=>{
+ const similar=exactDate.filter(p=>{
   if(journeyLeadRaceWord(p.nameP)!==lead||journeyOrganizerMatchKey(p.organizer)!==organizer||journeyVenueMatchKey(p.locationP)!==location)return false;
   const other=officialId(p.resultsURL);
   return !id||!other||id===other;

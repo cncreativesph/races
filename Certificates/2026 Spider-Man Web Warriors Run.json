@@ -1,0 +1,159 @@
+{
+  "width": 950,
+  "height": 735,
+  "text": [
+    {
+      "x": 475,
+      "y": 196,
+      "size": 36,
+      "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+      "weight": 700,
+      "color": "rgb(255, 255, 255)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 926,
+      "field": "runner"
+    },
+    {
+      "x": 475,
+      "y": 238,
+      "size": 24,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(255, 255, 255)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 900,
+      "runs": [
+        {
+          "text": "has completed the ",
+          "weight": 400
+        },
+        {
+          "field": "distance"
+        },
+        {
+          "text": " run of the",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 341,
+      "size": 30,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(255, 255, 255)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 700,
+      "field": "chip"
+    },
+    {
+      "x": 182,
+      "y": 533,
+      "size": 18,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 170,
+      "field": "gun"
+    },
+    {
+      "x": 373,
+      "y": 533,
+      "size": 18,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 170,
+      "field": "rank"
+    },
+    {
+      "x": 563,
+      "y": 533,
+      "size": 18,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 170,
+      "field": "genderPlace"
+    },
+    {
+      "x": 754,
+      "y": 533,
+      "size": 18,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 170,
+      "field": "agePlace"
+    },
+    {
+      "x": 753.6640625,
+      "y": 579,
+      "size": 14,
+      "font": "\"PixHero Legacy Open Sans\", sans-serif",
+      "weight": 400,
+      "color": "rgb(0, 0, 0)",
+      "tracking": 1,
+      "align": "center",
+      "maxWidth": 204.140625,
+      "field": "ageGroup"
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 700,
+      "file": "Legacy Work Sans Bold.ttf"
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "artwork": "2026 Spider-Man Web Warriors Run.png",
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif"
+}

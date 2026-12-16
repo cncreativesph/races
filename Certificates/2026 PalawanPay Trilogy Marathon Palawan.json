@@ -1,0 +1,144 @@
+{
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 PalawanPay Trilogy Marathon Palawan.png",
+  "text": [
+    {
+      "x": 1649.9921875,
+      "y": 1379.359375,
+      "maxWidth": 2027.984375,
+      "size": 81,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "runner"
+    },
+    {
+      "x": 1649.9921875,
+      "y": 1573.734375,
+      "maxWidth": 2027.984375,
+      "size": 81,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "runs": [
+        {
+          "text": "has completed the ",
+          "size": 81,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif"
+        },
+        {
+          "field": "distance",
+          "size": 81,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif"
+        },
+        {
+          "text": " PalawanPay Trilogy Marathon PALAWAN 2026",
+          "size": 81,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "font": "\"PixHero Certificate Roboto\", Arial, sans-serif"
+        }
+      ]
+    },
+    {
+      "x": 1649.9921875,
+      "y": 1962.484375,
+      "maxWidth": 2027.984375,
+      "size": 81,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "chip"
+    },
+    {
+      "x": 2697.3515625,
+      "y": 2425.265625,
+      "maxWidth": 683.921875,
+      "size": 73,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "ageGroup"
+    },
+    {
+      "x": 2697.34375,
+      "y": 2249.984375,
+      "maxWidth": 747.84375,
+      "size": 73,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "agePlace"
+    },
+    {
+      "x": 1922.8671875,
+      "y": 2249.984375,
+      "maxWidth": 705.234375,
+      "size": 73,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "genderPlace"
+    },
+    {
+      "x": 1269.5703125,
+      "y": 2249.984375,
+      "maxWidth": 540.078125,
+      "size": 73,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "gun"
+    },
+    {
+      "x": 595.46875,
+      "y": 2249.984375,
+      "maxWidth": 733.53125,
+      "size": 73,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "field": "rank"
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif"
+}

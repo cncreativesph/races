@@ -1,0 +1,351 @@
+{
+  "width": 950,
+  "height": 735,
+  "text": [
+    {
+      "x": 122.984375,
+      "y": 217,
+      "size": 36,
+      "maxWidth": 225.96875,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 36,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 343.1640625,
+      "y": 217,
+      "size": 36,
+      "maxWidth": 214.390625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 36,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 561.8984375,
+      "y": 217,
+      "size": 36,
+      "maxWidth": 223.078125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 36,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 806.71875,
+      "y": 217,
+      "size": 36,
+      "maxWidth": 266.5625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 36,
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 122.984375,
+      "y": 261,
+      "size": 18,
+      "maxWidth": 225.96875,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 343.1640625,
+      "y": 261,
+      "size": 18,
+      "maxWidth": 214.390625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Place Overall"
+        }
+      ]
+    },
+    {
+      "x": 561.8984375,
+      "y": 261,
+      "size": 18,
+      "maxWidth": 223.078125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Place by Gender"
+        }
+      ]
+    },
+    {
+      "x": 806.71875,
+      "y": 249,
+      "size": 18,
+      "maxWidth": 266.5625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Place by Age Group"
+        }
+      ]
+    },
+    {
+      "x": 806.71875,
+      "y": 273,
+      "size": 18,
+      "maxWidth": 266.5625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 371,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 430,
+      "size": 48,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Work Sans\",\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 48,
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 470,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "has completed the "
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 504,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 24,
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 24,
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "SINGLIFE DAVAO MARATHON"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 533,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 594,
+      "size": 48,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 48,
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 632,
+      "size": 18,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 18,
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    }
+  ],
+  "artwork": "2026 Singlife Davao Marathon 10KM.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBorder": {
+    "width": 2,
+    "color": "#000000"
+  },
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 400,
+      "file": "Legacy Work Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 400,
+      "file": "Legacy Work Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 700,
+      "file": "Legacy Work Sans Bold.ttf"
+    }
+  ]
+}
