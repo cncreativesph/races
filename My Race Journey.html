@@ -967,7 +967,10 @@ function journeyActions(r){
  const validAsset=value=>typeof value==='string'&&/^[^/\\:?#]+\.json$/i.test(value.trim());
  const assets=r.virtual?p.virtualCertificate:p.certificate, km=r.km?String(r.km)+'KM':'';
  const cert=validAsset(assets)||(assets&&typeof assets==='object'&&km&&validAsset(assets[km]));
- if((!r.manualReason||r.manualReason==='bib')&&csv&&status!=='in-progress'&&cert&&(String(p.resultsURL||'').trim()||p.certificateWithoutResultsLink===true))actions.push(['certificate','DIGITAL CERTIFICATE',null]);
+ // Untimed events with an official roster must verify the selected runner in
+ // that roster; a manually entered time never qualifies for a certificate.
+ const rosterCertificate=r.manualReason==='untimed'&&window.pixheroIsUntimedCertificateResult?.(p,{distance:r.dist,bib,runner:r.noChipRunner});
+ if((!r.manualReason||r.manualReason==='bib'||rosterCertificate)&&csv&&status!=='in-progress'&&cert&&(String(p.resultsURL||'').trim()||p.certificateWithoutResultsLink===true))actions.push(['certificate','DIGITAL CERTIFICATE',null]);
  return actions.map(([kind,label,url])=>{
   const contents='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+journeyActionIcons[kind]+'</svg>'+label;
   const classes='journey-action journey-action-'+kind;
@@ -988,7 +991,7 @@ $('view').addEventListener('click',e=>{
  const manual=row.manualReason==='bib'||row.manualReason==='untimed';
  const name=manual?(row.noChipRunner||displayRunner(prefs().names)):row.name;
  const runner={name,email:profile.email,bib:row.bib,distance:row.dist,chip:row.chip,gun:row.gun};
- if(manual)runner.manualResult={
+ if(manual&&!(kind==='certificate'&&row.manualReason==='untimed'&&photo.certificateWithoutTiming===true))runner.manualResult={
   runner:name,bib:row.bib,distance:row.dist,chip:row.chip,gun:row.gun,pace:row.pace,
   rank:row.overall,genderPlace:row.gender,agePlace:row.agePlace,ageGroup:row.age,
   gender:row.bibGender,splitRows:row.splits,manualCopy:row.manualReason,layoutDistance:row.km?row.km+'KM':row.dist
@@ -1931,7 +1934,8 @@ function checkJourneyNoChipTriggers(){
     const ownerRevision=e.ownerRevision??0;
     if(!Number.isSafeInteger(ownerRevision)||ownerRevision<0)return;
     const recoverOfficial=type==='untimed'&&!!options?.length&&e.recoverOfficial===true;
-    next.set(key,{options,revision,type,ownerRevision,recoverOfficial});
+    const requireOfficialRoster=type==='untimed'&&e.requireOfficialRoster===true;
+    next.set(key,{options,revision,type,ownerRevision,recoverOfficial,requireOfficialRoster});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
    journeyPromptLoaded=true;journeyPromptTargets=next;
@@ -2002,6 +2006,23 @@ function journeyNoChipOptions(p){
  const configured=journeyParseDistanceOptions([p.distanceP,p.distance,...['funRunCategories','distances','categories'].flatMap(k=>Array.isArray(p[k])?p[k]:[])]);
  return configured.length?configured:journeyParseDistanceOptions(Object.keys(p.routeGpx||{}));
 }
+const journeyPromptRosterCache=new Map();
+function journeyPromptRoster(choice){
+ const csv=journeyManualCsvPath(choice.p);
+ if(!csv||choice.p.certificateWithoutTiming!==true||!window.pixheroCertificateResults?.lookupNames)return [];
+ const names=[...new Set([profile.name,...prefs().names].map(cleanRunnerName).filter(Boolean))].sort();
+ if(!names.length)return [];
+ const key=JSON.stringify([csv,names]),cached=journeyPromptRosterCache.get(key);
+ if(cached)return cached.rows;
+ if(journeyPromptRosterCache.size>=8)journeyPromptRosterCache.delete(journeyPromptRosterCache.keys().next().value);
+ const entry={rows:null};journeyPromptRosterCache.set(key,entry);
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000);
+ void window.pixheroCertificateResults.lookupNames(choice.p.resultsCsv,names,ctl.signal)
+  .then(rows=>{entry.rows=rows.filter(r=>window.pixheroIsUntimedCertificateResult(choice.p,r));})
+  .catch(()=>{entry.rows=[];setTimeout(()=>{if(journeyPromptRosterCache.get(key)===entry)journeyPromptRosterCache.delete(key);},30000);})
+  .finally(()=>{clearTimeout(timeout);if(journeyPromptRosterCache.get(key)===entry)renderJourneyNoChipPrompt();});
+ return null;
+}
 function renderJourneyNoChipPrompt(calendar=undefined){
  const slot=$('journeyNoChipPrompt');if(!slot||!profile.name||!profile.email)return;
  if(!journeyPromptLoaded){checkJourneyNoChipTriggers();return;}
@@ -2020,6 +2041,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   const choice={p,day,key,revision:activation.revision,type:activation.type,ownerRevision:activation.ownerRevision};
   const state=journeyPromptRaceState(choice,rows,removedIds,promptedIds);
   if(state.active||journeyNoChipDecided(choice,state.legacyAccepted))return [];
+  if(activation.requireOfficialRoster&&!journeyPromptRoster(choice)?.length)return [];
   if(choice.type==='borrowed-bib')return journeyManualCsvPath(p)&&!/^in.progress$/i.test(String(p.resultsStatus||''))?[choice]:[];
   if(state.removed.length)return [choice];
   // Manual activation applies to the runners without this race, even when
@@ -2047,7 +2069,7 @@ function openJourneyNoChip(choice,trigger){
  if(journeyNoChipDialog.open)return;
  const state=journeyPromptRaceState(choice);
  const activation=journeyPromptTargets.get(choice.key);
- if(activation?.revision!==choice.revision||activation?.type!==choice.type||state.active||journeyNoChipDecided(choice,state.legacyAccepted)){
+ if(activation?.revision!==choice.revision||activation?.type!==choice.type||state.active||journeyNoChipDecided(choice,state.legacyAccepted)||(activation?.requireOfficialRoster&&!journeyPromptRoster(choice)?.length)){
   renderJourneyNoChipPrompt();return;
  }
  if(choice.type==='borrowed-bib'){openJourneyBibOwner(choice,trigger);return;}
@@ -2227,6 +2249,12 @@ journeyNoChipForm.addEventListener('submit',e=>{
  if(!validJourneyEmail(email))return error(journeyEmailFormatMessage);
  if(!bib||bib.length>32||!/\p{N}|\p{L}/u.test(bib))return error('Enter your bib number.');
  if(!dist)return error('Select your race distance.');
+ if(activation?.requireOfficialRoster){
+  const rows=journeyPromptRoster(choice), key=value=>String(value||'').normalize('NFC').trim().replace(/s+/g,' ').toUpperCase();
+  if(!rows?.some(r=>key(r.runner)===key(name)&&journeyManualBibKey(r.bib)===bib&&key(r.distance)===key(dist.dist))){
+   return error('No official entry matches this name, bib number, and distance.');
+  }
+ }
  if(editing){
   const target=journeyAllRaceRows(true).find(r=>r.id===choice.restoreId),latest=prefs();
   if(!target||target.manualReason!=='untimed'||!latest.removed.includes(target.id)||journeyRaceDeadline(target,latest)<=Date.now())return error('This manual race is no longer available to edit.');
@@ -6216,6 +6244,7 @@ function placement(value){
  // Shared read-only official result lookup for E-Certificates.
  window.pixheroCertificateResults=Object.freeze({
    lookup:async (csv,query,signal)=>matchingRows(await fetchResults(csv,signal,false),query),
+   lookupNames:async (csv,queries,signal)=>{const keys=new Set(queries.map(nameKey).filter(Boolean));return (await fetchResults(csv,signal,false)).filter(r=>r.runner&&keys.has(nameKey(r.runner)));},
    lookupBib:async (csv,bib,signal)=>(await fetchResults(csv,signal,false)).filter(row=>String(row.bib||'').trim().toUpperCase()===bib),
    validTime:value=>parseFunRunTime(value)!==null,
    collect: data=>sendFinisher({...data,email:data.email.trim().toLowerCase()})
