@@ -5348,7 +5348,7 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
 @media(max-width:360px){#finisher-editor form {padding-inline:12px}#finisher-editor header {margin-inline:-12px;padding-inline:12px}#finisher-editor .finisher-fields {gap:10px}#finisher-editor input {padding-inline:8px}}
 </style>
 <style id="pixhero-finisher-app-prompt">
-#finisher-app-prompt {
+:is(#finisher-app-prompt,#pixhero-update-prompt) {
   position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
   max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
   padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
@@ -5356,22 +5356,29 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
   box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
   font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
 }
-#finisher-app-prompt::backdrop {background:rgba(0,0,0,.72)}
-#finisher-app-prompt *, #finisher-app-prompt input, #finisher-app-prompt button {font-family:'Poppins',sans-serif}
-#finisher-app-prompt .finisher-prompt-inner {display:grid;gap:16px;padding:0 16px 20px}
-#finisher-app-prompt header {
+:is(#finisher-app-prompt,#pixhero-update-prompt)::backdrop {background:rgba(0,0,0,.72)}
+:is(#finisher-app-prompt,#pixhero-update-prompt) *, :is(#finisher-app-prompt,#pixhero-update-prompt) input, :is(#finisher-app-prompt,#pixhero-update-prompt) button {font-family:'Poppins',sans-serif}
+:is(#finisher-app-prompt,#pixhero-update-prompt) .finisher-prompt-inner {display:grid;gap:16px;padding:0 16px 20px}
+:is(#finisher-app-prompt,#pixhero-update-prompt) header {
   position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
   gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);
   border-bottom:1px solid var(--card-border,#303030);
 }
-#finisher-app-prompt h2 {font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
+:is(#finisher-app-prompt,#pixhero-update-prompt) h2 {font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
 
 
-#finisher-app-prompt [hidden] {display:none!important}
-#finisher-app-prompt .finisher-prompt-message {font-size:14px;line-height:1.6;color:var(--text-primary,#F3F3F3);}
-#finisher-app-prompt [data-store] {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:12px;background:#007aff;color:#fff;font-size:13px;font-weight:900;text-decoration:none;text-align:center;}
+:is(#finisher-app-prompt,#pixhero-update-prompt) [hidden] {display:none!important}
+:is(#finisher-app-prompt,#pixhero-update-prompt) .finisher-prompt-message {font-size:14px;line-height:1.6;color:var(--text-primary,#F3F3F3);}
+:is(#finisher-app-prompt,#pixhero-update-prompt) [data-store] {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:12px;background:#007aff;color:#fff;font-size:13px;font-weight:900;text-decoration:none;text-align:center;}
 
-@media(max-width:360px){#finisher-app-prompt .finisher-prompt-inner {padding-inline:12px}#finisher-app-prompt header {margin-inline:-12px;padding-inline:12px}}
+@media(max-width:360px){:is(#finisher-app-prompt,#pixhero-update-prompt) .finisher-prompt-inner {padding-inline:12px}:is(#finisher-app-prompt,#pixhero-update-prompt) header {margin-inline:-12px;padding-inline:12px}}
+
+html.pixhero-app-mode {--journey-stack-height:0px;}
+html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
+#pixhero-update-prompt .update-confirm{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:11px 12px;border:1px solid var(--card-border,#393939);border-radius:12px;background:var(--light-green,#202020);color:var(--text-primary,#e1e1e1);font-size:12px;line-height:1.55;}
+#pixhero-update-prompt .update-confirm input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;accent-color:#007aff;width:18px;height:18px;min-height:0;flex:0 0 18px;margin:2px 0 0;padding:0;cursor:pointer;}
+#pixhero-update-prompt .update-confirm:focus-within{outline:2px solid #60a5fa;outline-offset:2px;}
+#pixhero-update-prompt .update-confirm strong{font-weight:700;}
 </style>
 <dialog id="finisher-app-prompt" aria-labelledby="finisher-app-heading" aria-describedby="finisher-app-message">
 <div class="finisher-prompt-inner">
@@ -5380,6 +5387,50 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
 <a data-store hidden target="_blank" rel="noopener noreferrer"></a>
 </div>
 </dialog>
+<dialog id="pixhero-update-prompt" aria-labelledby="pixhero-update-heading" aria-describedby="pixhero-update-message">
+<div class="finisher-prompt-inner">
+<header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to get the latest features and improvements.</p>
+<a data-store hidden target="_blank" rel="noopener noreferrer"></a>
+<label class="update-confirm"><input type="checkbox" name="alreadyUpdated"><span>I confirm that I have already updated the app and I can see the <strong>My Journey</strong> tab at the bottom. Do not show this pop-up again.</span></label>
+</div>
+</dialog>
+<script id="pixhero-results-update-script" data-cfasync="false">
+(() => {
+ const root=document.documentElement;
+ if(!root.classList.contains('pixhero-app-mode'))return;
+ const ios=root.dataset.pixheroDevice==='ios',android=root.dataset.pixheroDevice==='android';
+ if(!ios&&!android)return;
+ const d=document.getElementById('pixhero-update-prompt'),box=d.querySelector('[name="alreadyUpdated"]'),store=d.querySelector('[data-store]');
+ const preference='pixhero.results.updateNotice.myJourney.optOut.v1';
+ let dismissed=false,shown=false,ready=false;
+ const optedOut=()=>{try{return dismissed||localStorage.getItem(preference)==='1';}catch{return dismissed;}};
+ function saveIfChecked(){
+  if(!box.checked)return;
+  dismissed=true;
+  try{localStorage.setItem(preference,'1');}catch{}
+ }
+ store.href=ios?'https://apps.apple.com/ph/app/pixhero/id6749287330':'https://play.google.com/store/apps/details?id=pixheroapp.com';
+ store.textContent=ios?'Update on the App Store':'Update on Google Play';
+ store.hidden=false;
+ d.querySelector('[data-close]').addEventListener('click',()=>{saveIfChecked();d.close();});
+ d.addEventListener('close',saveIfChecked);
+ store.addEventListener('click',()=>{saveIfChecked();d.close();});
+ function showForVisit(){
+  if(!ready||shown||optedOut()||document.hidden||document.querySelector('dialog[open]'))return;
+  box.checked=false;
+  d.showModal();
+  shown=true;
+ }
+ function waitUntilReady(){setTimeout(()=>{ready=true;showForVisit();},650);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',waitUntilReady,{once:true});
+ else waitUntilReady();
+ document.addEventListener('visibilitychange',showForVisit);
+ document.addEventListener('close',e=>{if(e.target!==d)showForVisit();},true);
+ // A back/forward-cache return is a new visit, not a repeat in the same open page.
+ window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;showForVisit();}});
+})();
+</script>
 <script id="pixhero-photo-enhancement">
 // Conventional, bounded-memory enhancement; never modifies certificate artwork or text.
 function pixHeroExportSize(g){
@@ -11713,7 +11764,7 @@ canvas.onwheel=e=>{if(!editing||!selectedLayer())return;hideGuides();e.preventDe
 <style id="shared-minimal-popup-close">
 /* Shared close control: no visible container; icon matches the heading size. */
 #finisher-editor header [data-close],
-#finisher-app-prompt header [data-close],
+:is(#finisher-app-prompt,#pixhero-update-prompt) header [data-close],
 #race-notification-editor header [data-close],
 #certificate-editor header [data-close] {
   appearance:none; -webkit-appearance:none; flex:0 0 32px; width:32px; height:32px;
@@ -11723,15 +11774,15 @@ canvas.onwheel=e=>{if(!editing||!selectedLayer())return;hideGuides();e.preventDe
   font-size:17px; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 #finisher-editor header [data-close] svg,
-#finisher-app-prompt header [data-close] svg,
+:is(#finisher-app-prompt,#pixhero-update-prompt) header [data-close] svg,
 #race-notification-editor header [data-close] svg,
 #certificate-editor header [data-close] svg {width:1em;height:1em;pointer-events:none;display:block;}
 #finisher-editor header [data-close]:focus:not(:focus-visible),
-#finisher-app-prompt header [data-close]:focus:not(:focus-visible),
+:is(#finisher-app-prompt,#pixhero-update-prompt) header [data-close]:focus:not(:focus-visible),
 #race-notification-editor header [data-close]:focus:not(:focus-visible),
 #certificate-editor header [data-close]:focus:not(:focus-visible) {outline:none !important;outline-offset:0 !important;box-shadow:none !important;}
 #finisher-editor header [data-close]:focus-visible,
-#finisher-app-prompt header [data-close]:focus-visible,
+:is(#finisher-app-prompt,#pixhero-update-prompt) header [data-close]:focus-visible,
 #race-notification-editor header [data-close]:focus-visible,
 #certificate-editor header [data-close]:focus-visible {outline:none !important;outline-offset:0 !important;box-shadow:none !important;}
 </style>
@@ -11774,8 +11825,8 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 <script>
 (function(){
  const link=document.getElementById('pixheroJourneyLink'),bar=document.getElementById('stickyFooterBar'),header=document.getElementById('pixhero-sticky-top');
- if(!link)return;
- link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(document.documentElement.classList.contains('pixhero-app-mode'))window.location.assign('https://cncreatives.com/subscribe');else window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
+ if(!link||document.documentElement.classList.contains('pixhero-app-mode'))return;
+ link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
  if(!bar)return;
  let frame=0;function place(){frame=0;const root=document.documentElement,stack=Math.ceil(link.getBoundingClientRect().height||46)+3;root.style.setProperty('--journey-stack-height',stack+'px');const r=bar.getBoundingClientRect(),viewport=window.innerHeight;link.style.setProperty('--journey-link-bottom',Math.max(0,Math.round(viewport-r.bottom-stack))+'px')}
  function schedule(){if(!frame)frame=requestAnimationFrame(place)}
