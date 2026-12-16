@@ -1536,6 +1536,30 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
+<style id="pixhero-photo-archive-advisory-style">
+  #pixhero-photo-archive-advisory[hidden],
+  html:not(.pixhero-app-mode) #pixhero-photo-archive-advisory { display: none !important; }
+  #pixhero-photo-archive-advisory {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 4px 12px;
+    background: #F4C430;
+    color: #17130A;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  #pixhero-photo-archive-advisory .archive-advisory-inner {
+    display: grid; grid-template-columns: clamp(39px, 12vw, 48px) minmax(0, 1fr);
+    align-items: center; gap: 9px; max-width: 52rem; margin: 0 auto;
+  }
+  #pixhero-photo-archive-advisory p { margin: 0; }
+  #pixhero-photo-archive-advisory strong { font-weight: 800; }
+  #pixhero-photo-archive-advisory strong, #pixhero-photo-archive-advisory time { white-space: nowrap; }
+  #pixhero-photo-archive-advisory svg { display: block; width: 100%; height: auto; }
+</style>
 <style id="pixhero-larger-refresh-button">
 /* The footer already scales to 80%; avoid scaling Refresh twice. */
 html.mobile-compact #stickyFooterBarInner #refreshButton {
@@ -1794,6 +1818,25 @@ window.pixheroFinishTime=(()=>{
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
+    <aside id="pixhero-photo-archive-advisory" aria-label="Race photo advisory" hidden>
+      <div class="archive-advisory-inner">
+        <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 12h7l3-5h11l3 5h8a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V17a5 5 0 0 1 3-5Z" fill="#FFE681"/>
+          <circle cx="23" cy="25.5" r="10.5" fill="#FFF1BA"/>
+          <circle cx="19.5" cy="24.1" r="1.2" fill="currentColor" stroke="none"/>
+          <circle cx="26.5" cy="24.1" r="1.2" fill="currentColor" stroke="none"/>
+          <path d="M21 29q2-2.6 4 0M17.7 21.8l2.7-1.25m5.2 0 2.7 1.25" stroke-width="1.45"/>
+          <path d="M29 26.3c-.7 1-1.55 2-1.55 2.85a1.55 1.55 0 0 0 3.1 0c0-.85-.85-1.85-1.55-2.85Z" fill="#2884C2" stroke="none"/>
+          <path d="M8 17h2.6" stroke-width="1.8"/>
+        </svg>
+        <p><strong>ADVISORY:</strong> Photos from the January to June 2026 races will be deleted on <strong><time datetime="2027-01-04">January 4, 2027</time></strong>. Please download your photos immediately.</p>
+      </div>
+    </aside>
+    <script data-cfasync="false">
+      if (document.documentElement.classList.contains('pixhero-app-mode')) {
+        document.getElementById('pixhero-photo-archive-advisory').hidden = false;
+      }
+    </script>
     <!-- PixHero App Promo Section (Yellow) -->
     <div
       id="pixhero-browser-promo" class="px-4 py-5"
