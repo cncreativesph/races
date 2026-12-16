@@ -1307,6 +1307,25 @@
     "poweredByPositionLandscape": "bottom-center"
   },
   {
+    "nameP": "PRU Pop Run 2026",
+    "locationP": "Ayala, Makati City",
+    "dateP": "August 30, 2026",
+    "organizer": "SUNRISE EVENTS",
+    "distanceP": "30KM,21KM,10KM,5KM,3KM",
+    "resultsURL": "https://myruntime.com/results/pru-pop-run-2026",
+    "resultsCsv": "PRU Pop Run 2026.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#1E4D66",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "Great UP Run",
     "locationP": "UP Diliman",
     "dateP": "August 23, 2026",
@@ -2022,6 +2041,25 @@
     "resultsURL": "https://results.raceroster.com/v3/events/pgnru5c7sxx6mzd2/"
   },
   {
+    "nameP": "IRUNPH South Run",
+    "locationP": "Central Park, Filinvest Alabang, Muntinlupa City",
+    "dateP": "June 7, 2026",
+    "organizer": "TV8 Media Productions",
+    "distanceP": "10KM,5KM,3KM",
+    "resultsURL": "https://tv8mediaproductions.myruntime.com/results/irunph-south-run",
+    "resultsCsv": "2026 IRUNPH South Run.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#1D4A6D",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "SpongeBob Run",
     "locationP": "Ayala, Makati City",
     "dateP": "May 31, 2026",
@@ -2065,7 +2103,16 @@
     ],
     "resultsURL": "https://registration.hyvesport.com/results/jci-manila-colorfest-carnival-run-2026/",
     "categoryColor": "#EB1900",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "resultsCsv": "2026 JCI Manila Colorfest Carnival Run.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ]
   },
   {
     "nameP": "Sparkle Run",
