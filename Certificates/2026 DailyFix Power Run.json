@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 DailyFix Power Run.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkBorder": {
+    "width": 2,
+    "color": "#000000"
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 400,
+      "file": "Legacy Work Sans Regular.ttf"
+    }
+  ],
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      230
+    ],
+    [
+      810,
+      640,
+      140,
+      95
+    ]
+  ],
+  "photoGroup": {
+    "left": 0.05,
+    "top": 0.33,
+    "right": 0.95,
+    "bottom": 0.86
+  },
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 475,
+      "y": 266.5,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 340.5,
+      "size": 60,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 60,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 392.5,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": " "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "DailyFix Power Run 2026"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 428.5,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 505.5,
+      "size": 60,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 60,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 165,
+      "y": 591.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 591.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 785,
+      "y": 591.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 165,
+      "y": 653.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Gun time"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 653.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 785,
+      "y": 653.5,
+      "size": 24,
+      "maxWidth": 310,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Gender Place"
+        }
+      ]
+    }
+  ]
+}
