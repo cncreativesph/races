@@ -5415,7 +5415,7 @@ html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
  const ios=root.dataset.pixheroDevice==='ios',android=root.dataset.pixheroDevice==='android';
  if(!ios&&!android)return;
  const d=document.getElementById('pixhero-update-prompt'),box=d.querySelector('[name="alreadyUpdated"]'),store=d.querySelector('[data-store]');
- const preference='pixhero.results.updateNotice.myJourney.optOut.v1';
+ const preference='pixhero.results.updateNotice.myJourney.optOut.v2';
  let dismissed=false,shown=false,ready=false;
  const optedOut=()=>{try{return dismissed||localStorage.getItem(preference)==='1';}catch{return dismissed;}};
  function saveIfChecked(){
