@@ -1427,15 +1427,16 @@ html[data-pixhero-device="ios"] #pixhero-browser-promo [data-pixhero-store="andr
   }
 }
 </style>
-<style id="pixhero-browser-bottom-nav">
-#pixheroBrowserNav { display:none; }
-html:not(.pixhero-app-mode) #pixheroBrowserNav { position:fixed; bottom:0; left:0; right:0; z-index:1050; display:flex; height:calc(98px + env(safe-area-inset-bottom, 0px)); padding:8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); background:#101010; border-radius:22px 22px 0 0; box-shadow:0 -4px 16px #0003; }
-#pixheroBrowserNav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:5px; color:#a8a8a8; text-decoration:none; font-size:14px; line-height:1.3; text-align:center; }
-#pixheroBrowserNav svg { width:29px; height:29px; }
-#pixheroBrowserNav a[aria-current="page"] { color:#60a5fa; font-weight:700; }
-#pixheroBrowserNav a[aria-current="page"]::after { content:""; width:30px; height:3px; border-radius:4px; background:#60a5fa; margin-top:4px; }
+<style id="pixhero-browser-top-nav">
+#pixheroBrowserNav {display:none}
+html:not(.pixhero-app-mode) #pixheroBrowserNav {display:flex;align-items:stretch;justify-content:center;width:100%;padding:3px 0;background:#101010;border-bottom:1px solid #303030;font-family:Poppins,sans-serif}
+#pixheroBrowserNav :is(a,button) {position:relative;display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:4px;max-width:220px;min-width:0;min-height:56px;padding:4px 4px 8px;border:0;border-radius:0;background:transparent;color:#a8a8a8;font:inherit;font-size:clamp(10px,3.35vw,14px);line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pixheroBrowserNav svg {width:24px;height:24px;flex:none}
+#pixheroBrowserNav [aria-current="page"] {color:#60a5fa;font-weight:700}
+#pixheroBrowserNav [aria-current="page"]::after {content:"";position:absolute;bottom:1px;left:50%;width:26px;height:3px;border-radius:4px;background:#60a5fa;transform:translateX(-50%)}
+#pixheroBrowserNav :is(a,button):focus-visible {outline:2px solid #60a5fa;outline-offset:-3px}
 </style>
-<style>html:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; } html.ios-compact:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 108px; }</style>
+<style>html:not(.pixhero-app-mode) #stickyFooterBar { --footer-local-clearance: 10px; }</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -1491,6 +1492,18 @@ html:not(.pixhero-app-mode) #pixheroBrowserNav { position:fixed; bottom:0; left:
         </div>
       </div>
     </div>
+    <nav id="pixheroBrowserNav" aria-label="PixHero navigation">
+      <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="3.5" r="2" fill="currentColor" stroke="none"/><path d="m8 10 3-4 4 2 2 4 4 1M13 8l-3 7 5 3-2 4M10 15l-4 3H2"/></svg><span>Results &amp; Photos</span></a>
+      <a href="/calendar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1m4 0h1"/></svg><span>Upcoming Races</span></a>
+      <button type="button" aria-haspopup="dialog" id="pixheroBrowserJourney"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 2h7l4 6-4 2zM16 2h7l-7 8-4-2z"/><path d="M12 8a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 3 1.06 2.46 2.65.22-2 1.76.6 2.6-2.31-1.39-2.31 1.39.6-2.6-2-1.76 2.65-.22L12 11Z" fill-rule="evenodd"/></svg><span>My Journey</span></button>
+    </nav>
+    <script data-cfasync="false">
+    (() => {
+      if(document.documentElement.classList.contains('pixhero-app-mode'))return;
+      document.getElementById('pixheroBrowserJourney').addEventListener('click',()=>window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY'));
+      document.querySelector('#pixheroBrowserNav [aria-current="page"]').addEventListener('click',e=>{e.preventDefault();window.scrollTo(0,0);});
+    })();
+    </script>
     <div class="header">
         <div class="flex justify-between items-center mb-2">
             <h1 class="text-xl poppins-black">Race Calendar - PixHero App</h1>
@@ -4094,9 +4107,9 @@ updateFavoritesControl();
   const ios = root.classList.contains('ios-compact');
   const documentScale = ios ? 0.9 : 1;
   const footerScale = documentScale;
-  const storageKey = ios ? 'pixhero.calendar.pagination.clearance.v7' : 'pixhero.calendar.pagination.clearance.v5';
+  const storageKey = (ios ? 'pixhero.calendar.pagination.clearance.v7' : 'pixhero.calendar.pagination.clearance.v5') + (root.classList.contains('pixhero-app-mode') ? '' : '.browser-top');
   const browserNav = !root.classList.contains('pixhero-app-mode');
-  const minimumOffset = () => browserNav ? Math.ceil(108 * documentScale) : (ios ? 25 : (mobile.matches ? 10 : 12));
+  const minimumOffset = () => browserNav ? Math.ceil(10 * documentScale) : (ios ? 25 : (mobile.matches ? 10 : 12));
   const defaultOffset = () => minimumOffset();
   let preferred = defaultOffset();
   try {
@@ -4272,8 +4285,72 @@ updateFavoritesControl();
 })();
 </script>
  
-<nav id="pixheroBrowserNav" aria-label="PixHero navigation">
-<a href="https://cncreatives.com/" data-internal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="3.5" r="2" fill="currentColor" stroke="none"/><path d="m8 10 3-4 4 2 2 4 4 1M13 8l-3 7 5 3-2 4M10 15l-4 3H2"/></svg><span>Race Results &amp; Photos</span></a>
-<a href="#" data-internal aria-current="page" onclick="event.preventDefault();window.scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1m4 0h1"/></svg><span>Upcoming Races</span></a>
-</nav>
+<style id="pixhero-finisher-app-prompt">
+#finisher-app-prompt {
+  position:fixed; inset:0; margin:auto; width:min(calc(100% - 24px),470px);
+  max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  padding:0; border:1px solid var(--card-border,#303030); border-radius:24px;
+  background:var(--card-bg,#181818); color:var(--text-primary,#F3F3F3);
+  box-shadow:0 12px 40px #0006; box-sizing:border-box; color-scheme:dark;
+  font-family:'Poppins',sans-serif; font-size:14px; line-height:1.5;
+}
+#finisher-app-prompt::backdrop {background:rgba(0,0,0,.72)}
+#finisher-app-prompt *, #finisher-app-prompt input, #finisher-app-prompt button {font-family:'Poppins',sans-serif}
+#finisher-app-prompt .finisher-prompt-inner {display:grid;gap:16px;padding:0 16px 20px}
+#finisher-app-prompt header {
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);
+  border-bottom:1px solid var(--card-border,#303030);
+}
+#finisher-app-prompt h2 {font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
+
+
+#finisher-app-prompt [hidden] {display:none!important}
+#finisher-app-prompt .finisher-prompt-message {font-size:14px;line-height:1.6;color:var(--text-primary,#F3F3F3);}
+#finisher-app-prompt [data-store] {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:12px;background:#007aff;color:#fff;font-size:13px;font-weight:900;text-decoration:none;text-align:center;}
+
+@media(max-width:360px){#finisher-app-prompt .finisher-prompt-inner {padding-inline:12px}#finisher-app-prompt header {margin-inline:-12px;padding-inline:12px}}
+#finisher-app-prompt header [data-close]{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent;color:#f3f3f3;cursor:pointer}
+#finisher-app-prompt header [data-close] svg{width:17px;height:17px;pointer-events:none}
+</style>
+<dialog id="finisher-app-prompt" aria-labelledby="finisher-app-heading" aria-describedby="finisher-app-message">
+<div class="finisher-prompt-inner">
+<header><h2 id="finisher-app-heading">DISPLAY MY RACE JOURNEY</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<p id="finisher-app-message" class="finisher-prompt-message">Download the PixHero mobile app to use this feature.</p>
+<a data-store hidden target="_blank" rel="noopener noreferrer"></a>
+</div>
+</dialog>
+<script>
+(() => {
+  const prompt = document.getElementById('finisher-app-prompt');
+  const message = prompt.querySelector('.finisher-prompt-message');
+  const store = prompt.querySelector('[data-store]');
+  prompt.querySelector('[data-close]').addEventListener('click', () => prompt.close());
+  window.openFinisherAppPrompt = (feature = "DISPLAY MY RACE JOURNEY") => {
+    prompt.querySelector("#finisher-app-heading").textContent = feature;
+    const device = document.documentElement.dataset.pixheroDevice;
+    const androidComingSoon = false;
+    message.textContent = androidComingSoon
+      ? 'This feature is currently available on iOS. Coming very soon to Android devices. Stay tuned!'
+      : device === 'desktop'
+        ? 'Download the PixHero app on your mobile device to use this feature.'
+        : 'Download the PixHero mobile app to use this feature.';
+    store.hidden = true;
+    store.removeAttribute('href');
+    store.textContent = '';
+    if (androidComingSoon) {
+      // Already in the Android app; no download button is needed.
+    } else if (device === 'ios') {
+      store.href = 'https://apps.apple.com/ph/app/pixhero/id6749287330';
+      store.textContent = 'Download on the App Store';
+      store.hidden = false;
+    } else if (device === 'android') {
+      store.href = 'https://play.google.com/store/apps/details?id=pixheroapp.com';
+      store.textContent = 'Get it on Google Play';
+      store.hidden = false;
+    }
+    if (!prompt.open) prompt.showModal();
+  };
+})();
+</script>
 </body></html>
