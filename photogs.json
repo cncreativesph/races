@@ -3905,25 +3905,9 @@
       "https://photos.phrunningoverload.com/galleries/2025TRALeg2",
       "https://photos.arsportsph.com/galleries/2025TRALeg2"
     ],
-    "resultsURL": "https://results.raceroster.com/v3/events/yesdue7c6e2pr5fm"
-  },
-  {
-    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
-    "locationP": "Mall of Asia",
-    "dateP": "May 18, 2025",
-    "listOfPhotogs": [
-      "CN CreativeS",
-      "Humble Runner",
-      "Genuine Sole",
-      "PH RunninG Overload"
-    ],
-    "photogsURL": [
-      "https://www.facebook.com/TrilogyRunAsia",
-      "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
-      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
-      "https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
-    ],
-    "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv"
+    "resultsURL": "https://results.raceroster.com/v3/events/r5d3peravua6kv3r",
+    "categoryColor": "#1E2352",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REXONA 10 MILER - LEG 2",
@@ -4020,6 +4004,26 @@
       "https://photos.genuinesole.com/galleries/gcash-eco-run-2025-by-gsp"
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/hpt3xjearbzfuygc"
+  },
+  {
+    "nameP": "Sante Barley TRILOGY RUN ASIA - LEG 1",
+    "locationP": "Mall of Asia",
+    "dateP": "March 16, 2025",
+    "listOfPhotogs": [
+      "CN CreativeS",
+      "Humble Runner",
+      "Genuine Sole",
+      "PH RunninG Overload"
+    ],
+    "photogsURL": [
+      "https://www.facebook.com/TrilogyRunAsia",
+      "https://photos.humblerunnerphoto.com/galleries/TRALeg1ByHR",
+      "https://photos.genuinesole.com/galleries/sante-barley-trilogy-run-leg-1-2025-by-gsp",
+      "https://photos.phrunningoverload.com/galleries/TRALeg1ByPRO"
+    ],
+    "resultsURL": "https://results.raceroster.com/v3/events/t2m2dcxcsxx5vvyv",
+    "categoryColor": "#1E2352",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "FCC WOMEN’S RUN PH",
