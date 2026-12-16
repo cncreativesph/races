@@ -3360,7 +3360,7 @@ window.pixheroRaceIdentity=(()=>{
  const ROUTE_BASE='https://raw.githubusercontent.com/cncreativesph/races/main/Routes/';
  const routeOptions=form.querySelector('[data-route-options]'),routeSettings=form.querySelector('[data-route-settings]'),routeStatus=form.querySelector('[data-route-status]');
  const routePalette={white:'#FFFFFF',black:'#000000',orange:'#FC4C02',yellow:'#FFFF00',cyan:'#00D5FF',pink:'#FF0066',gold:'#FFD700',mint:'#98FF98',lavender:'#B794F4',red:'#DC143C',blue:'#4169E1'};
- let routeFiles={},routeColors={},routeColorOverride='',routeKey='',routeGeometry=null,routeLoading=false,routeError=false,routeGeneration=0,routeController=null;
+ let selectedVirtualResult=false,routeFiles={},routeColors={},routeColorOverride='',routeKey='',routeGeometry=null,routeLoading=false,routeError=false,routeGeneration=0,routeController=null;
  const routeCache=new Map();
  const photoFaces=new WeakMap(),watermarkMasks=new WeakMap();
  const FACE_VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
@@ -5232,7 +5232,7 @@ window.pixheroRaceIdentity=(()=>{
    return aiaFlagCache.get(key).image;
  }
 
- let selectedDogCategory='', selectedDistance='', selectedVirtualResult=false;
+ let selectedDogCategory='', selectedDistance='';
  const isDogCategory = value => /dog|fur/i.test(String(value||''));
  function syncDogField(){
    const distance=fields.distance.value.trim();
