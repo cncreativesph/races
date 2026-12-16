@@ -5206,7 +5206,7 @@ for(const el of nodes){
    return str.replace(/\s+/g,' ');
  }
  function routeMap(value){return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).map(([k,v])=>[routeDistanceKey(k),v])):{};}
- function routeFile(){const v=routeFiles[routeDistanceKey(fields.distance.value)];return typeof v==='string'&&/^[^/\\]+\.gpx$/i.test(v.trim())?v.trim():'';}
+ function routeFile(){if(selectedVirtualResult)return '';const v=routeFiles[routeDistanceKey(fields.distance.value)];return typeof v==='string'&&/^[^/\\]+\.gpx$/i.test(v.trim())?v.trim():'';}
  function validRouteColor(value){return typeof value==='string'&&/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim())?value.trim():'';}
  function raceRouteColor(){return validRouteColor(routeColors[routeDistanceKey(fields.distance.value)])||validRouteColor(routeColorOverride)||validRouteColor(categoryColor)||DEFAULT_CATEGORY_COLOR;}
  function cancelRouteLoad(){routeGeneration++;routeController?.abort();routeController=null;routeKey='';routeGeometry=null;routeLoading=false;routeError=false;}
@@ -6833,7 +6833,7 @@ for(const el of nodes){
    return aiaFlagCache.get(key).image;
  }
 
- let selectedDogCategory='', selectedDistance='';
+ let selectedDogCategory='', selectedDistance='', selectedVirtualResult=false;
  const isDogCategory = value => /dog|fur/i.test(String(value||''));
  function syncDogField(){
    const distance=fields.distance.value.trim();
@@ -7590,6 +7590,7 @@ function placement(value){
    matches.replaceChildren();feedback.textContent='';
  }
  function fillResult(row){
+   selectedVirtualResult=/\s\(Virtual\)$/i.test(row.resultCategory||row.distance||'');
    fields.runner.value=row.runner||'';
    if(isAia2026){fields.countryCode.value=row.representing||'';fields.aiaGender.value=row.aiaGender||'';aiaFlag(fields.countryCode.value);}
    for(const key of enabledFields){
@@ -7743,7 +7744,7 @@ function placement(value){
      input.value='';input.disabled=!isFunRun||input===fields.funRunPace;input.closest('label').hidden=!isFunRun;
    }
    syncFunRunTiming();
-   selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
+   selectedVirtualResult=false; selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
    fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
    if(document.fonts){
      document.fonts.load('20px "Bebas Neue"').then(()=>{if(dialog.open)render(true);}).catch(()=>{});
@@ -7762,7 +7763,7 @@ function placement(value){
    editorSession++; submitting=false; collectedRaceEntries=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
    cancelRouteLoad();routeFiles={};routeColors={};routeColorOverride='';
    isFunRun=false;form.reset();lastResultsLayout=fields.resultsLayout.value;photoEditor.hidden=true;syncCompactUi();hideRecentSuggestions();
-   selectedDogCategory=selectedDistance=''; syncDogField();
+   selectedVirtualResult=false; selectedDogCategory=selectedDistance=''; syncDogField();
    resetWatermarkCache();
    status.textContent='';clearPreview();canvas.width=1;canvas.height=1;
  });
