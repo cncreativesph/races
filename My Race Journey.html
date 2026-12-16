@@ -2250,7 +2250,7 @@ journeyNoChipForm.addEventListener('submit',e=>{
  if(!bib||bib.length>32||!/\p{N}|\p{L}/u.test(bib))return error('Enter your bib number.');
  if(!dist)return error('Select your race distance.');
  if(activation?.requireOfficialRoster){
-  const rows=journeyPromptRoster(choice), key=value=>String(value||'').normalize('NFC').trim().replace(/s+/g,' ').toUpperCase();
+  const rows=journeyPromptRoster(choice), key=value=>String(value||'').normalize('NFC').trim().replace(/\s+/g,' ').toUpperCase();
   if(!rows?.some(r=>key(r.runner)===key(name)&&journeyManualBibKey(r.bib)===bib&&key(r.distance)===key(dist.dist))){
    return error('No official entry matches this name, bib number, and distance.');
   }
