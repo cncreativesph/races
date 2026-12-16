@@ -1206,6 +1206,7 @@
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/r4yc627stu9xzszs",
     "resultsCsv": "2026 Mercury Suki Dash.csv",
+    "certificate": {"10KM":"2026 Mercury Suki Dash.json","5KM":"2026 Mercury Suki Dash.json","3KM":"2026 Mercury Suki Dash.json"},
     "finisherFields": [
       "distance",
       "chipTime",
@@ -1682,6 +1683,7 @@
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/jc3agsvvqd45zmzy",
     "resultsCsv": "2026 Pride Run.csv",
+    "certificate": "2026 Pride Run.json",
     "finisherFields": [
       "distance",
       "chipTime",

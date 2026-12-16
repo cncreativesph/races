@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Pride Run.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkBorder": {
+    "width": 2,
+    "color": "#1A1A1A"
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    }
+  ],
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      250
+    ],
+    [
+      0,
+      630,
+      950,
+      105
+    ]
+  ],
+  "photoGroup": {
+    "left": 0.05,
+    "top": 0.33,
+    "right": 0.95,
+    "bottom": 0.86
+  },
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 475,
+      "y": 313,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": " This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 356,
+      "size": 30,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 30,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 394,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": " "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Pride Run 2026 MANILA"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 430,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 466,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 502,
+      "size": 24,
+      "maxWidth": 930,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 125.2421875,
+      "y": 563.5,
+      "size": 24,
+      "maxWidth": 228.484375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 323.7890625,
+      "y": 563.5,
+      "size": 24,
+      "maxWidth": 164.609375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 532.0546875,
+      "y": 563.5,
+      "size": 24,
+      "maxWidth": 247.921875,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 798.5078125,
+      "y": 563.5,
+      "size": 24,
+      "maxWidth": 280.984375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 24,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 125.2421875,
+      "y": 593,
+      "size": 16,
+      "maxWidth": 228.484375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 16,
+          "tracking": 1,
+          "text": "Place Overall"
+        }
+      ]
+    },
+    {
+      "x": 323.7890625,
+      "y": 593,
+      "size": 16,
+      "maxWidth": 164.609375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 16,
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 532.0546875,
+      "y": 593,
+      "size": 16,
+      "maxWidth": 247.921875,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 16,
+          "tracking": 1,
+          "text": "  Gender Place"
+        }
+      ]
+    },
+    {
+      "x": 798.5078125,
+      "y": 593,
+      "size": 16,
+      "maxWidth": 280.984375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 16,
+          "tracking": 1,
+          "text": "Age Group Place"
+        }
+      ]
+    },
+    {
+      "x": 798.5078125,
+      "y": 617,
+      "size": 16,
+      "maxWidth": 280.984375,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(255, 255, 255)",
+          "size": 16,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    }
+  ]
+}

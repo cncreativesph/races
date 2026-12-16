@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Mercury Suki Dash.png",
+  "artworkPlacement": {
+    "x": 1.72727,
+    "y": -105.77273,
+    "width": 946.54546,
+    "height": 946.54546
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkBorder": {
+    "width": 1.72727,
+    "color": "#000000"
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 700,
+      "file": "Legacy Work Sans Bold.ttf"
+    }
+  ],
+  "textColor": "#000000",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      290
+    ],
+    [
+      0,
+      660,
+      950,
+      75
+    ]
+  ],
+  "photoGroup": {
+    "left": 0.05,
+    "top": 0.33,
+    "right": 0.95,
+    "bottom": 0.86
+  },
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 475,
+      "y": 338.644,
+      "size": 18,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 384.25299999999993,
+      "size": 36,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 36,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 427.2180000000001,
+      "size": 24,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": " run of the"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 463.22,
+      "size": 24,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "Mercury Drug Suki Dash 2026 "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 529.508,
+      "size": 30,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 30,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 558.655,
+      "size": 14,
+      "maxWidth": 930.55,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 93.225,
+      "y": 610.1320000000001,
+      "size": 18,
+      "maxWidth": 150.097,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 274.364,
+      "y": 610.1320000000001,
+      "size": 18,
+      "maxWidth": 212.18,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 479.777,
+      "y": 610.1320000000001,
+      "size": 18,
+      "maxWidth": 198.645,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 649.065,
+      "y": 610.1320000000001,
+      "size": 18,
+      "maxWidth": 139.932,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 825.4,
+      "y": 610.1320000000001,
+      "size": 18,
+      "maxWidth": 212.738,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "rgb(0, 0, 0)",
+          "size": 18,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 93.225,
+      "y": 649.642,
+      "size": 14,
+      "maxWidth": 150.097,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 274.364,
+      "y": 649.642,
+      "size": 14,
+      "maxWidth": 212.18,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 479.777,
+      "y": 649.642,
+      "size": 14,
+      "maxWidth": 198.645,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by Gender"
+        }
+      ]
+    },
+    {
+      "x": 649.065,
+      "y": 649.642,
+      "size": 14,
+      "maxWidth": 139.932,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Age Category"
+        }
+      ]
+    },
+    {
+      "x": 825.4,
+      "y": 649.642,
+      "size": 14,
+      "maxWidth": 212.738,
+      "tracking": 1,
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "size": 14,
+          "tracking": 1,
+          "text": "Place by Age Category"
+        }
+      ]
+    }
+  ]
+}
