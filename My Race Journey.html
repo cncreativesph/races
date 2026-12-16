@@ -1965,7 +1965,7 @@ journeyManualForm.addEventListener('submit',async e=>{
  }
  if(mode!=='personal'&&!bib)return journeyManualError('Enter your bib number.',$('journeyManualBib'));
  if(mode==='bib'){
-  const {p,day}=choice,path=journeyManualCsvPath(p),partial=choice.partialBib===true;
+  const {p,day}=choice,partial=choice.partialBib===true,path=(partial?journeyManualCsvPath({resultsCsv:p.bibLookupCsv}):'')||journeyManualCsvPath(p);
   if(!path&&!partial)return journeyManualError('This race doesn’t have searchable results yet.');
   journeyManualResetResult();const session=journeyManualSession,controller=new AbortController();
   journeyManualAbort=controller;$('journeyManualSubmit').disabled=true;journeyManualFeedback('Searching results…');
