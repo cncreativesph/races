@@ -926,6 +926,26 @@
     "categoryTextColor": "#F7F7F7"
   },
   {
+    "nameP": "EcoFest Run 2026",
+    "dateP": "October 4, 2026",
+    "locationP": "Central Park, Filinvest City, Alabang",
+    "organizer": "MNL City Run",
+    "distanceP": "21KM,10KM,5KM,3KM",
+    "resultsURL": "https://mnlcityrun.myruntime.com/results/ecofest-run-2026",
+    "resultsCsv": "2026 EcoFest Run.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#40822E",
+    "categoryTextColor": "#F5F5F5"
+  },
+  {
     "nameP": "Pokemon RUN 30 - Day 1 and 2",
     "locationP": "Mall of Asia",
     "dateP": "October 3, 2026",
