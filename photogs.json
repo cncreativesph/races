@@ -1557,7 +1557,9 @@
     ],
     "resultsURL": "https://registration.hyvesport.com/results/colorfest-electric-night-run-2026#/",
     "categoryColor": "#FF00C7",
-    "categoryTextColor": "#FFFFFF"
+    "categoryTextColor": "#FFFFFF",
+    "distanceP": "21KM,15KM,10KM,5KM,3KM",
+    "resultDates": ["2026-08-02"]
   },
   {
     "nameP": "MILO Marathon Walk, Run, & Roll",

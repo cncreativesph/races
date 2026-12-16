@@ -560,6 +560,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
   <label id="journeyPromptBibInput"><span>Bib number<span id="journeyPromptBibRequired"> *</span></span><input name="bib" type="text" autocapitalize="characters" maxlength="32" placeholder="Enter your bib number" required></label>
   <label id="journeyPromptDistance">Distance *<select name="distance" required></select></label>
   <label id="journeyPromptCustomDistance" hidden>Distance *<input name="customDistance" type="text" inputmode="decimal" maxlength="16" placeholder="e.g. 10 KM" disabled></label>
+  <p id="journeyPromptCategoryNotice" class="journey-no-chip-time" hidden></p>
   <div id="journeyPromptTiming" class="journey-no-chip-time" hidden></div>
   <button id="journeyNoChipSubmit" type="submit">Add to My Races</button>
   <p id="journeyNoChipError" role="status" hidden></p>
@@ -2080,7 +2081,8 @@ function checkJourneyNoChipTriggers(){
     const requireOfficialRoster=type==='untimed'&&e.requireOfficialRoster===true&&key===journeyManualCatalogKey({
       nameP:'MILO Marathon Walk, Run, & Roll',locationP:'UP Diliman'
     },'2026-07-26');
-    next.set(key,{options,revision,type,ownerRevision,recoverOfficial,requireOfficialRoster});
+    const notice=type==='untimed'&&options?.length&&typeof e.notice==='string'&&e.notice.length<=100?e.notice.trim():'';
+    next.set(key,{options,revision,type,ownerRevision,recoverOfficial,requireOfficialRoster,notice});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
    journeyPromptLoaded=true;journeyPromptTargets=next;
@@ -2379,6 +2381,7 @@ function showJourneyNoChipForm(choice,trigger,original=null,onRestore=null){
  f.distance.replaceChildren(new Option('Select distance',''),...choices.map((item,i)=>new Option(item.label,String(i))));
  if(editing&&saved){const i=choices.findIndex(o=>o.dist===saved.dist);if(i>=0)f.distance.value=String(i);}
  else if(choices.length===1)f.distance.value='0';
+ const notice=$('journeyPromptCategoryNotice');notice.textContent=activation?.notice||'';notice.hidden=!notice.textContent;
  const timing=$('journeyPromptTiming');timing.hidden=!locked;
  timing.innerHTML=locked?'<p>This race has no timing chip. You can add your own time now, or do it later.</p>'+journeyCardShotMarkup+journeyFinishFields('',true)+'<small id="journeyPromptTimeStatus" data-card-finish-status role="status" hidden></small>':'';
  $('journeyNoChipRace').textContent=[choice.p.nameP,choice.p.dateP,choice.p.locationP].filter(Boolean).join(' · ');

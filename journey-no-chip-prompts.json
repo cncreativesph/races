@@ -34,6 +34,17 @@
       "name": "MILO Marathon Walk, Run, & Roll",
       "location": "UP Diliman",
       "requireOfficialRoster": true
+    },
+    {
+      "day": "2026-08-02",
+      "name": "Colorfest ACER Electric AI Night Run",
+      "location": "Mall of Asia",
+      "untimedDistances": [
+        "10KM",
+        "5KM",
+        "3KM"
+      ],
+      "notice": "No timing chip in this category."
     }
   ]
 }
