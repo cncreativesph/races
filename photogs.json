@@ -1496,6 +1496,21 @@
     "categoryTextColor": "#F5F5F5"
   },
   {
+    "nameP": "Iloilo Women's Run PH 2026 (Virtual)",
+    "locationP": "Virtual",
+    "dateP": "July 26, 2026",
+    "organizer": "RUNRIO",
+    "resultsURL": "https://results.raceroster.com/v3/events/kbcgw3f5s2s676j9",
+    "resultsCsv": "2026 Iloilo Womens Run PH Virtual.csv",
+    "finisherFields": [
+      "distance",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
     "nameP": "I Am a Patriot: Takbo Para sa Bayan",
     "locationP": "Mall of Asia",
     "dateP": "July 25, 2026",
@@ -1762,6 +1777,21 @@
     "categoryTextColor": "#F5F5F5"
   },
   {
+    "nameP": "Santé Barley Trilogy Run Asia 2026 - Cebu Leg 1 (Virtual)",
+    "locationP": "Virtual",
+    "dateP": "June 19, 2026",
+    "organizer": "RUNRIO",
+    "resultsURL": "https://results.raceroster.com/v3/events/46fdpb9bg3snx3ye",
+    "resultsCsv": "2026 Cebu Trilogy Run Asia Leg 1 Virtual.csv",
+    "finisherFields": [
+      "distance",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available"
+  },
+  {
     "nameP": "Galaxy Manila Marathon",
     "locationP": "Mall of Asia",
     "dateP": "June 12, 2026",
@@ -1984,6 +2014,21 @@
     "personalizationStatus": "available",
     "categoryColor": "#2C7703",
     "categoryTextColor": "#FFFFFF"
+  },
+  {
+    "nameP": "Cebu Women's Run PH 2026 (Virtual)",
+    "locationP": "Virtual",
+    "dateP": "May 17, 2026",
+    "organizer": "RUNRIO",
+    "resultsURL": "https://results.raceroster.com/v3/events/yc429ppfdbt9ktq6",
+    "resultsCsv": "2026 Cebu Womens Run PH Virtual.csv",
+    "finisherFields": [
+      "distance",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "personalizationStatus": "available"
   },
   {
     "nameP": "Panasonic Run",
