@@ -150,13 +150,13 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual #journeyManualDate{box-sizing:border-box;width:auto;min-width:0;max-width:100%;justify-self:stretch;-webkit-appearance:none;appearance:none;text-align:left}
 #journeyManual #journeyManualDate::-webkit-date-and-time-value{text-align:left;margin:0}
 #journeyManual #journeyManualDate::-webkit-datetime-edit{padding-inline:0}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot{display:grid;gap:8px;min-width:0}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file{position:relative;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;min-height:50px;padding:8px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 12px/1.4 Poppins,sans-serif;cursor:pointer}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file-button{flex:none;padding:1px 10px;border:1px solid #080808;border-radius:999px;background:#28282a;white-space:nowrap}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-filename{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file input[type="file"]{position:absolute;inset:0;height:100%;min-height:0;padding:0;opacity:0;pointer-events:none}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot-file:focus-within{outline:2px solid #ffce25;outline-offset:2px}
-:is(#journeyManual,#view .journey-no-chip-time) .journey-shot small{color:#aaa;font-size:12px}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot{display:grid;gap:8px;min-width:0}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot-file{position:relative;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0;min-height:50px;padding:8px 12px;border:1px solid #484848;border-radius:10px;background:#242424;color:#f3f3f3;font:400 12px/1.4 Poppins,sans-serif;cursor:pointer}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot-file-button{flex:none;padding:1px 10px;border:1px solid #080808;border-radius:999px;background:#28282a;white-space:nowrap}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot-filename{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot-file input[type="file"]{position:absolute;inset:0;height:100%;min-height:0;padding:0;opacity:0;pointer-events:none}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot-file:focus-within{outline:2px solid #ffce25;outline-offset:2px}
+:is(#journeyManual,#view .journey-no-chip-time,#journeyPromptTiming) .journey-shot small{color:#aaa;font-size:12px}
 :is(#journeyShotStatus,[data-card-shot-status]):empty{display:none}
 :is(#journeyShotDetectedStats,[data-card-shot-stats]){white-space:pre-line}
 #view .journey-no-chip-time .journey-shot{margin-bottom:12px}
@@ -256,14 +256,14 @@ main:has(#dashboard[hidden]) #nav,main:has(#switch:not([hidden])) #nav{display:n
 [data-pixhero-time] .pixhero-time-box::before{content:'';position:absolute;inset:5px 0;border:1px solid #484848;border-radius:8px;background:#202020;pointer-events:none}
 [data-pixhero-time] .pixhero-time-box:focus-within::before{outline:2px solid #ffce19;outline-offset:1px}
 [data-pixhero-time] .pixhero-time-box:has(input[aria-invalid="true"])::before{border-color:#f87171}
-:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]{position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;min-width:0;margin:0;padding:0 24px 0 6px;background:transparent;border:0;border-radius:8px;box-shadow:none;outline:none;color:#f3f3f3;font:400 16px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
-:is(#finisher-editor,#journeyManual,#view) [data-pixhero-time] input[data-time-part]:focus{outline:none;box-shadow:none}
+:is(#finisher-editor,#journeyManual,#view,#journeyNoChipForm) [data-pixhero-time] input[data-time-part]{position:relative;box-sizing:border-box;width:100%;height:44px;min-height:44px;min-width:0;margin:0;padding:0 24px 0 6px;background:transparent;border:0;border-radius:8px;box-shadow:none;outline:none;color:#f3f3f3;font:400 16px/1 Poppins,sans-serif;font-variant-numeric:tabular-nums}
+:is(#finisher-editor,#journeyManual,#view,#journeyNoChipForm) [data-pixhero-time] input[data-time-part]:focus{outline:none;box-shadow:none}
 [data-pixhero-time] .pixhero-time-unit{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#bfc2c8;font:400 10px/1 Poppins,sans-serif;pointer-events:none}
 #finisher-editor [data-stat-edit-grid]:has(>[data-fun-run-time]:not([hidden])){--pixhero-race-control-height:44px;grid-template-columns:minmax(0,2.15fr) minmax(76px,1fr);column-gap:9px}
 #finisher-editor [data-fun-run-category] select,#finisher-editor [data-fun-run-pace] input{box-sizing:border-box;height:var(--pixhero-race-control-height,44px);min-height:var(--pixhero-race-control-height,44px)}
 #finisher-editor [data-fun-run-pace] input{display:block;width:100%;margin:0;padding:6px 6px;font-size:16px;font-variant-numeric:tabular-nums}
-:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row{width:100%;gap:4px}
-:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row > .pixhero-time-box{width:auto;flex:1 1 0;height:var(--pixhero-race-control-height,44px)}
+:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyPromptTiming,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row{width:100%;gap:4px}
+:is(#finisher-editor [data-fun-run-time],#view .journey-no-chip-time,#journeyPromptTiming,#journeyManual [data-manual-timing][data-pixhero-time]) .pixhero-time-row > .pixhero-time-box{width:auto;flex:1 1 0;height:var(--pixhero-race-control-height,44px)}
 #finisher-editor [data-fun-run-time] .pixhero-time-box::before{inset:0;border-radius:10px}
 #finisher-editor input[data-time-part]::placeholder,#journeyManual input[data-time-part]::placeholder,#view input[data-time-part]::placeholder{color:#a0a4aa;opacity:1;font-size:16px}
 </style>
@@ -505,10 +505,10 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 :is(#restoreDialog,#journeyOfficialRecoveryDialog) .journey-restore-picker{display:grid;gap:6px;margin:0;padding:12px;border:1px solid #535353;border-radius:12px;background:#323232;box-shadow:none}
 :is(#restoreDialog,#journeyOfficialRecoveryDialog) .journey-restore-picker h3{margin:0;color:#f3f8ff;font:800 15px/1.3 Poppins,sans-serif;letter-spacing:normal}
 :is(#restoreDialog,#journeyOfficialRecoveryDialog) .journey-restore-picker p{margin:0;font-size:13px;color:#dbdbdb}
-#journeyRestoreSaved{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:5px 0 0;padding:9px 11px;min-height:44px;text-align:left;background:#193F3A;border:1px solid #53897F;border-radius:12px;color:#f3f8ff}
-#journeyRestoreSaved span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
-#journeyRestoreSaved strong{font:800 13px/1.35 Poppins,sans-serif}
-#journeyRestoreSaved small{font:400 11px/1.4 Poppins,sans-serif;color:#D6E7FA}
+:is(#journeyRestoreSaved,#journeyRosterSummary){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:5px 0 0;padding:9px 11px;min-height:44px;text-align:left;background:#193F3A;border:1px solid #53897F;border-radius:12px;color:#f3f8ff}
+:is(#journeyRestoreSaved,#journeyRosterSummary)>span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+:is(#journeyRestoreSaved,#journeyRosterSummary) strong{font:800 13px/1.35 Poppins,sans-serif}
+:is(#journeyRestoreSaved,#journeyRosterSummary) small{font:400 11px/1.4 Poppins,sans-serif;color:#D6E7FA}
 #journeyRestoreSaved small:empty{display:none}
 #journeyRestoreSaved i{flex:none;width:7px;height:7px;margin-right:4px;border:solid #B5E8DB;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 :is(#journeyRestoreEdit,#journeyOfficialRecoveryNew){width:100%;min-height:44px;border:0;border-radius:10px;background:#0068dc;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
@@ -537,6 +537,13 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #journeyNoChipDialog{--journey-manual-hint-size:12px}
 #journeyNoChipClose:focus-visible,#journeyManualClose:focus-visible{outline:2px solid var(--text-primary,#f3f3f3);outline-offset:2px}
 #journeyNoChipForm p{margin:0}
+#journeyRosterSummary{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
+#journeyRosterSummary strong{text-transform:uppercase}
+#journeyPromptTiming{margin:0}
+#journeyPromptTiming .journey-shot label{display:grid;gap:6px}
+#journeyPromptTiming .pixhero-time-box{display:flex}
+#journeyPromptTiming .journey-inline-time-label{font-size:12px;color:#a8a8a8;font-weight:600}
+#journeyPromptTiming input[data-time-part]::placeholder{color:#a0a4aa;opacity:1;font-size:16px}
 #journeyNoChipForm label[hidden]{display:none}
 #journeyNoChipForm :is(input,select){-webkit-text-fill-color:currentColor}
 #journeyNoChipForm input::placeholder,#journeyNoChipForm select:invalid{color:#a8a8a8;opacity:1}
@@ -547,12 +554,13 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
  <header><h2 id="journeyNoChipTitle" tabindex="-1" autofocus>ADD TO MY RACES</h2><button id="journeyNoChipClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
  <p id="journeyNoChipRace" data-event></p>
  <form id="journeyNoChipForm">
-  <label>Full name *<input name="runnerName" type="text" autocomplete="name" maxlength="90" required></label>
+  <div id="journeyRosterSummary" aria-label="Official roster details" hidden><span><strong id="journeyRosterName"></strong><small>BIB# <span id="journeyRosterBib"></span> · <span id="journeyRosterDistance"></span></small></span></div>
+  <label id="journeyPromptRunner">Full name *<input name="runnerName" type="text" autocomplete="name" maxlength="90" required></label>
   <label>Email address *<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
   <label id="journeyPromptBibInput"><span>Bib number<span id="journeyPromptBibRequired"> *</span></span><input name="bib" type="text" autocapitalize="characters" maxlength="32" placeholder="Enter your bib number" required></label>
-  <label id="journeyPromptBibPicker" hidden>Bib number *<select name="officialBib" disabled></select></label>
   <label id="journeyPromptDistance">Distance *<select name="distance" required></select></label>
   <label id="journeyPromptCustomDistance" hidden>Distance *<input name="customDistance" type="text" inputmode="decimal" maxlength="16" placeholder="e.g. 10 KM" disabled></label>
+  <div id="journeyPromptTiming" class="journey-no-chip-time" hidden></div>
   <button id="journeyNoChipSubmit" type="submit">Add to My Races</button>
   <p id="journeyNoChipError" role="status" hidden></p>
  </form>
@@ -1350,7 +1358,7 @@ function journeyManualRows(){
  const entries=read(profileKey()+':manual-races',[]);
  return Array.isArray(entries)?entries.filter(r=>r&&journeyManualReasons.has(r.manualReason)&&typeof r.id==='string'&&typeof r.race==='string'&&typeof r.day==='string'&&Array.isArray(r.splits)).map(r=>{
   const row={...r,aliases:[r.id]};
-  if(row.manualReason==='untimed'&&!row.chip){
+  if(row.manualReason==='untimed'&&!row.chip&&row.noChipScreenshotAdded!==true){
    // Older replacements could carry screenshot data across without a finish time.
    delete row.screenshotStats;
    delete row.screenshotMovingTime;
@@ -2069,7 +2077,9 @@ function checkJourneyNoChipTriggers(){
     const ownerRevision=e.ownerRevision??0;
     if(!Number.isSafeInteger(ownerRevision)||ownerRevision<0)return;
     const recoverOfficial=type==='untimed'&&!!options?.length&&e.recoverOfficial===true;
-    const requireOfficialRoster=type==='untimed'&&e.requireOfficialRoster===true;
+    const requireOfficialRoster=type==='untimed'&&e.requireOfficialRoster===true&&key===journeyManualCatalogKey({
+      nameP:'MILO Marathon Walk, Run, & Roll',locationP:'UP Diliman'
+    },'2026-07-26');
     next.set(key,{options,revision,type,ownerRevision,recoverOfficial,requireOfficialRoster});
    }
    const changed=!journeyPromptLoaded||next.size!==journeyPromptTargets.size||[...next].some(([id,options])=>!journeyPromptTargets.has(id)||JSON.stringify(options)!==JSON.stringify(journeyPromptTargets.get(id)));
@@ -2158,6 +2168,16 @@ function journeyPromptRoster(choice){
   .finally(()=>{clearTimeout(timeout);if(journeyPromptRosterCache.get(key)===entry)renderJourneyNoChipPrompt();});
  return null;
 }
+function journeyLockedRosterEntry(choice,options){
+ const matches=(journeyPromptRoster(choice)||[]).map(r=>({
+  name:String(r.runner||'').trim(),bib:journeyManualBibKey(r.bib),
+  distance:options.find(o=>cleanRunnerName(o.dist)===cleanRunnerName(r.distance))
+ })).filter(r=>r.name&&r.bib&&r.distance);
+ const preferred=cleanRunnerName(displayRunner(prefs().names)||profile.name);
+ const exact=matches.filter(r=>cleanRunnerName(r.name)===preferred);
+ const unique=new Map((exact.length?exact:matches).map(r=>[JSON.stringify([cleanRunnerName(r.name),r.bib,r.distance.dist]),r]));
+ return unique.size===1?[...unique.values()][0]:null;
+}
 function renderJourneyNoChipPrompt(calendar=undefined){
  const slot=$('journeyNoChipPrompt');if(!slot||!profile.name||!profile.email)return;
  if(!journeyPromptLoaded){checkJourneyNoChipTriggers();return;}
@@ -2186,6 +2206,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
    if(calendar===undefined)needsCalendar=true;
    else choice.options=journeyCalendarDistances(calendar,choice);
   }
+  if(activation.requireOfficialRoster&&!journeyLockedRosterEntry(choice,choice.options))return [];
   return choice.options.length?[choice]:[];
  }));
  slot.replaceChildren();slot.hidden=!active.length;
@@ -2329,29 +2350,37 @@ function showJourneyNoChipForm(choice,trigger,original=null,onRestore=null){
  const choices=editing&&saved&&options.length&&!options.some(o=>o.dist===saved.dist)?[...options,saved]:options;
  const preferredRunner=original?.noChipRunner||displayRunner(prefs().names)||profile.name;
  const activation=journeyPromptTargets.get(choice.key);
- const roster=activation?.requireOfficialRoster?journeyPromptRoster(choice)||[]:[];
- const eligible=roster.filter(r=>choices.some(o=>cleanRunnerName(o.dist)===cleanRunnerName(r.distance)));
- const preferredMatches=eligible.filter(r=>cleanRunnerName(r.runner)===cleanRunnerName(preferredRunner));
- const prefill=preferredMatches.length===1?preferredMatches[0]:!preferredMatches.length&&eligible.length===1?eligible[0]:null;
- const runner=editing?preferredRunner:prefill?.runner||preferredRunner;
- journeyNoChipChoice={...choice,options:choices,identity:profileKey(),restoreId:original?.id||'',onRestore,lockedName:editing?runner:''};
+ const locked=activation?.requireOfficialRoster?journeyLockedRosterEntry(choice,choices):null;
+ if(activation?.requireOfficialRoster&&!locked){
+  renderJourneyNoChipPrompt();
+  return;
+ }
+ const runner=locked?.name||preferredRunner;
+ journeyNoChipChoice={...choice,options:choices,identity:profileKey(),restoreId:original?.id||'',onRestore,lockedName:editing?runner:'',locked};
  journeyNoChipOpener=trigger;
  journeyNoChipForm.reset();
+ journeyCardShots.delete(journeyNoChipForm);
+ $('journeyNoChipSubmit').disabled=false;
  const f=journeyNoChipForm.elements;
+ $('journeyRosterSummary').hidden=!locked;
+ $('journeyRosterName').textContent=locked?.name||'';
+ $('journeyRosterBib').textContent=locked?.bib||'';
+ $('journeyRosterDistance').textContent=locked?.distance.label||'';
+ $('journeyPromptRunner').hidden=!!locked;
+ f.runnerName.disabled=!!locked;f.runnerName.required=!locked;
  f.runnerName.value=runner;f.runnerName.readOnly=editing;
  f.email.value=validJourneyEmail(original?.noChipEmail)?original.noChipEmail:profile.email;
  f.bib.value=editing?original.bib||'':'';
- f.bib.readOnly=false;f.bib.disabled=false;f.bib.required=true;$('journeyPromptBibRequired').hidden=false;
- f.officialBib.disabled=true;f.officialBib.required=false;f.officialBib.replaceChildren();
- $('journeyPromptBibInput').hidden=false;$('journeyPromptBibPicker').hidden=true;
- $('journeyPromptDistance').hidden=useCustom;f.distance.disabled=useCustom;
- $('journeyPromptCustomDistance').hidden=!useCustom;f.customDistance.disabled=!useCustom;f.customDistance.required=useCustom;
+ f.bib.disabled=!!locked;f.bib.required=!locked;$('journeyPromptBibRequired').hidden=!!locked;
+ $('journeyPromptBibInput').hidden=!!locked;
+ $('journeyPromptDistance').hidden=useCustom||!!locked;f.distance.disabled=useCustom||!!locked;
+ $('journeyPromptCustomDistance').hidden=!useCustom||!!locked;f.customDistance.disabled=!useCustom||!!locked;f.customDistance.required=useCustom&&!locked;
  f.customDistance.value=useCustom&&original.km?original.km+' KM':'';
  f.distance.replaceChildren(new Option('Select distance',''),...choices.map((item,i)=>new Option(item.label,String(i))));
  if(editing&&saved){const i=choices.findIndex(o=>o.dist===saved.dist);if(i>=0)f.distance.value=String(i);}
- else if(prefill){const i=choices.findIndex(o=>cleanRunnerName(o.dist)===cleanRunnerName(prefill.distance));if(i>=0)f.distance.value=String(i);}
  else if(choices.length===1)f.distance.value='0';
- syncJourneyNoChipRosterBib();
+ const timing=$('journeyPromptTiming');timing.hidden=!locked;
+ timing.innerHTML=locked?'<p>This race has no timing chip. You can add your own time now, or do it later.</p>'+journeyCardShotMarkup+journeyFinishFields('',true)+'<small id="journeyPromptTimeStatus" data-card-finish-status role="status" hidden></small>':'';
  $('journeyNoChipRace').textContent=[choice.p.nameP,choice.p.dateP,choice.p.locationP].filter(Boolean).join(' · ');
  $('journeyNoChipError').hidden=true;
  journeyNoChipDialog.showModal();
@@ -2367,28 +2396,11 @@ async function openJourneyRemovedRaceEditor(original,prompt,onRestore,trigger){
  if(!current||current.manualReason!=='untimed'||!latest.removed.includes(current.id)||journeyRaceDeadline(current,latest)<=Date.now()){render();return;}
  showJourneyNoChipForm({p,day,key,options:available},trigger,current,onRestore);
 }
-function syncJourneyNoChipRosterBib(){
- const choice=journeyNoChipChoice,f=journeyNoChipForm.elements;
- if(!choice||!journeyPromptTargets.get(choice.key)?.requireOfficialRoster)return;
- const name=cleanRunnerName(choice.lockedName||f.runnerName.value);
- const dist=choice.options[f.distance.value===''?-1:Number(f.distance.value)]?.dist;
- const roster=(journeyPromptRoster(choice)||[]).filter(r=>cleanRunnerName(r.runner)===name);
- const categoryMatches=roster.filter(r=>cleanRunnerName(r.distance)===cleanRunnerName(dist));
- const bibs=[...new Set((categoryMatches.length?categoryMatches:roster).map(r=>journeyManualBibKey(r.bib)).filter(Boolean))];
- const previous=f.officialBib.disabled?f.bib.value:f.officialBib.value;
- const usePicker=bibs.length>1;
- $('journeyPromptBibInput').hidden=usePicker;$('journeyPromptBibPicker').hidden=!usePicker;
- f.bib.disabled=usePicker;f.bib.required=!usePicker;f.bib.readOnly=true;$('journeyPromptBibRequired').hidden=true;
- f.bib.value=bibs.length===1?bibs[0]:'';
- f.officialBib.disabled=!usePicker;f.officialBib.required=usePicker;
- f.officialBib.replaceChildren(new Option('Select bib number',''),...bibs.map(bib=>new Option(bib,bib)));
- if(usePicker&&bibs.includes(previous))f.officialBib.value=previous;
-}
-journeyNoChipForm.elements.distance.addEventListener('change',syncJourneyNoChipRosterBib);
-journeyNoChipForm.elements.runnerName.addEventListener('input',syncJourneyNoChipRosterBib);
 $('journeyNoChipClose').onclick=()=>journeyNoChipDialog.close();
 journeyNoChipDialog.addEventListener('close',()=>{
  journeyNoChipChoice=null;
+ journeyCardShots.delete(journeyNoChipForm);
+ $('journeyPromptTiming').replaceChildren();
  if(journeyNoChipOpener?.isConnected)journeyNoChipOpener.focus({preventScroll:true});
  journeyNoChipOpener=null;
 });
@@ -2407,18 +2419,23 @@ journeyNoChipForm.addEventListener('submit',e=>{
  const activation=journeyPromptTargets.get(choice.key),editing=!!choice.restoreId;
  if(!editing&&!activation)return error('This prompt is no longer active. You can still use Add Race Manually.');
  if(!editing&&(activation.type!==choice.type||activation.revision!==choice.revision))return error('This prompt was updated. Close this form and reopen it.');
- const name=cleanRunnerName(choice.lockedName||f.runnerName.value),email=f.email.value.trim().toLowerCase(),bib=journeyManualBibKey(f.officialBib.disabled?f.bib.value:f.officialBib.value);
+ const name=cleanRunnerName(choice.locked?.name||choice.lockedName||f.runnerName.value),email=f.email.value.trim().toLowerCase(),bib=choice.locked?.bib||journeyManualBibKey(f.bib.value);
  const typedKm=editing&&!f.customDistance.disabled?journeyManualKm(f.customDistance.value):0;
- const dist=typedKm?{km:typedKm,dist:typedKm+'KM'}:f.distance.value===''?null:choice.options[Number(f.distance.value)];
+ const dist=choice.locked?.distance||(typedKm?{km:typedKm,dist:typedKm+'KM'}:f.distance.value===''?null:choice.options[Number(f.distance.value)]);
  if(name.length>90||!name.split(/\s+/u).filter(s=>/\p{L}/u.test(s)).slice(1).length)return error('Please enter your actual full name.');
  if(!validJourneyEmail(email))return error(journeyEmailFormatMessage);
  if(!bib||bib.length>32||!/\p{N}|\p{L}/u.test(bib))return error('Enter your bib number.');
  if(!dist)return error('Select your race distance.');
+ let result={chip:'',pace:''};
  if(activation?.requireOfficialRoster){
-  const rows=journeyPromptRoster(choice);
-  if(!rows?.some(r=>cleanRunnerName(r.runner)===name)){
-   return error('No official entry matches this name.');
-  }
+  const current=journeyLockedRosterEntry(choice,choice.options);
+  if(!current||cleanRunnerName(current.name)!==name||current.bib!==bib||current.distance.dist!==dist.dist)
+   return error('No official entry matches these details.');
+  const shot=journeyCardShots.get(journeyNoChipForm);
+  if(shot?.pending)return;
+  const {chip,error:timeError}=validateJourneyCardFinish(journeyNoChipForm);
+  if(timeError){window.pixheroFinishTime.focus(f.finish);return;}
+  result={chip,pace:shot?.stats?.averagePace||journeyManualPaceValue(dist.km,chip),...(shot?.stats?{screenshotStats:shot.stats,noChipScreenshotAdded:true}:{})};
  }
  if(editing){
   const target=journeyAllRaceRows(true).find(r=>r.id===choice.restoreId),latest=prefs();
@@ -2428,7 +2445,7 @@ journeyNoChipForm.addEventListener('submit',e=>{
   // Keep the event and entry identity, not any results from the removed entry.
   const updated={id:target.id,race:target.race,day:target.day,location:target.location,org:target.org,
    manualReason:'untimed',catalogKey:target.catalogKey,source:target.source||'',bib,dist:dist.dist,km:dist.km,
-   chip:'',gun:'',pace:'',splits:[],noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:distanceSpecific};
+   ...result,gun:'',splits:[],noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:distanceSpecific};
   const aliases=new Set(target.aliases),next={...latest,removed:latest.removed.filter(id=>!aliases.has(id)),removedAt:{...latest.removedAt}};
   for(const id of aliases)delete next.removedAt[id];
   const previous=localStorage.getItem(manualKey);
@@ -2445,7 +2462,7 @@ journeyNoChipForm.addEventListener('submit',e=>{
  if(journeyAllRaceRows(true).some(r=>journeyManualMatch(r,choice.p,choice.day)))return error('This race is already in My Journey. If you removed it, restore it instead.');
  if(entries.length>=500)return error('You’ve reached the limit of 500 manually added races on this device.');
  const id='manual:'+(globalThis.crypto?.randomUUID?.()||[Date.now(),Math.random().toString(36).slice(2)].join('-'));
- const row={id,race:choice.p.nameP.toUpperCase(),day:choice.day,location:choice.p.locationP,org:organizerName({},choice.p),bib,dist:dist.dist,km:dist.km,chip:'',gun:'',pace:'',splits:[],source:'',manualReason:'untimed',catalogKey:choice.key,noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:journeyIsExplicitUntimedDistance(activation,dist.dist)};
+ const row={id,race:choice.p.nameP.toUpperCase(),day:choice.day,location:choice.p.locationP,org:organizerName({},choice.p),bib,dist:dist.dist,km:dist.km,...result,gun:'',splits:[],source:'',manualReason:'untimed',catalogKey:choice.key,noChipRunner:name,noChipEmail:email,noChipDistanceSpecific:journeyIsExplicitUntimedDistance(activation,dist.dist)};
  try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify([...entries,row]));}
  catch{return error('Couldn’t save this race on this device. Try freeing some storage.');}
  void collect([],{full_name:name,email,race_name:[choice.p.nameP,choice.p.dateP].filter(Boolean).join(' · '),category:dist.dist});
@@ -2466,16 +2483,16 @@ function journeyUntimedNoticeText(distanceSpecific){
 }
 const journeyCardShotMarkup='<div class="journey-shot"><label><span class="journey-inline-time-label">Upload Strava or results screenshot (optional)</span><span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small></div>';
 const journeyCardShots=new WeakMap();
-$('view').addEventListener('change',async e=>{
+async function readJourneyFinishScreenshot(e){
  const picker=e.target;
  if(!picker.matches('[data-card-shot-file]'))return;
  const form=picker.form,file=picker.files?.[0];
  if(!form||!file)return;
  const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry,identity=profileKey();
- const row=journeyManualRows().find(r=>r.id===id&&r.manualReason==='untimed'&&!r.chip);
- if(!row)return;
+ const prompt=form===journeyNoChipForm;
+ if(prompt?(!journeyNoChipDialog.open||!journeyNoChipChoice?.locked):!journeyManualRows().some(r=>r.id===id&&r.manualReason==='untimed'&&!r.chip))return;
  const status=form.querySelector('[data-card-shot-status]'),preview=form.querySelector('[data-card-shot-stats]');
- const name=form.querySelector('.journey-shot-filename'),save=form.querySelector('.journey-finish-save'),input=form.elements.finish;
+ const name=form.querySelector('.journey-shot-filename'),save=form.querySelector('button[type=submit]'),input=form.elements.finish;
  if(file.size>15*1024*1024){
   const state=journeyCardShots.get(form);
   if(!state?.pending)status.textContent='Choose a screenshot smaller than 15 MB, or enter the details yourself.';
@@ -2486,7 +2503,8 @@ $('view').addEventListener('change',async e=>{
  const live=()=>form.isConnected&&identity===profileKey()&&journeyCardShots.get(form)===state;
  name.textContent=file.name;preview.textContent='';preview.hidden=true;
  save.disabled=true;status.textContent='Reading screenshot…';
- window.pixheroFinishTime.set(input,'');validateJourneyCardFinish(form);
+ if(!prompt)window.pixheroFinishTime.set(input,'');
+ validateJourneyCardFinish(form);
  try{
   const p=await journeyShotRead(file,live,'',null,true);
   if(!p||!live())return;
@@ -2500,10 +2518,16 @@ $('view').addEventListener('change',async e=>{
   status.textContent=p.time||metrics.length?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
  finally{if(live()){state.pending=false;save.disabled=false;}}
-});
-function journeyNoChipTimeForm(finish='',distanceSpecific=false){
+}
+$('view').addEventListener('change',readJourneyFinishScreenshot);
+journeyNoChipForm.addEventListener('change',readJourneyFinishScreenshot);
+journeyNoChipForm.addEventListener('input',e=>{if(e.target.matches('[data-time-value]'))validateJourneyCardFinish(journeyNoChipForm);});
+function journeyFinishFields(finish='',optional=false){
  const p=window.pixheroFinishTime.parts(finish).map(v=>v?String(v).padStart(2,'0'):'');
- return '<div class="journey-no-chip-time">'+(finish?'':'<p>'+journeyUntimedNoticeText(distanceSpecific)+'</p>')+'<form data-no-chip-time>'+journeyCardShotMarkup+'<div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time *</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div><div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small data-card-finish-status role="status" aria-live="polite" hidden></small></form></div>';
+ return '<div data-pixhero-time role="group" aria-label="Finish Time"><span class="journey-inline-time-label">Finish time '+(optional?'(optional)':'*')+'</span><input type="hidden" data-time-value name="finish" value="'+esc(finish)+'"><span class="pixhero-time-row"><label class="pixhero-time-box"><input type="text" data-time-part="0" aria-label="Hours" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[0]+ '"'+(p[0].length===3?' data-three-digits':'')+'><span class="pixhero-time-unit" aria-hidden="true">hr</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="1" aria-label="Minutes" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[1]+ '"><span class="pixhero-time-unit" aria-hidden="true">min</span></label><span class="pixhero-time-colon" aria-hidden="true">:</span><label class="pixhero-time-box"><input type="text" data-time-part="2" aria-label="Seconds" inputmode="numeric" maxlength="2" autocomplete="off" spellcheck="false" placeholder="00" value="'+p[2]+ '"><span class="pixhero-time-unit" aria-hidden="true">sec</span></label></span></div>';
+}
+function journeyNoChipTimeForm(finish='',distanceSpecific=false){
+ return '<div class="journey-no-chip-time">'+(finish?'':'<p>'+journeyUntimedNoticeText(distanceSpecific)+'</p>')+'<form data-no-chip-time>'+journeyCardShotMarkup+journeyFinishFields(finish)+'<div class="journey-no-chip-actions"><button type="submit" class="journey-finish-save">Save Finish Time</button></div><small data-card-finish-status role="status" aria-live="polite" hidden></small></form></div>';
 }
 function validateJourneyCardFinish(form,requireTime=false){
  return validateJourneyFinish(form.elements.finish,form.querySelector('[data-card-finish-status]'),requireTime);
@@ -2532,7 +2556,7 @@ $('view').addEventListener('submit',e=>{
  if(shot?.pending)return;
  const {chip,error}=validateJourneyCardFinish(form,true);
  if(error){window.pixheroFinishTime.focus(input);return;}
- try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:shot?.stats?.averagePace||pace(seconds(chip)/r.km),...(shot?.stats?{screenshotStats:shot.stats}:{})}:r)));}
+ try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:shot?.stats?.averagePace||r.screenshotStats?.averagePace||pace(seconds(chip)/r.km),...(shot?.stats?{screenshotStats:shot.stats}:{})}:r)));}
  catch{return report('Couldn’t save your finish time. Try again.');}
  render();focusJourneyRace(id);
 });
