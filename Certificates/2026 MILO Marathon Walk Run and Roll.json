@@ -12,7 +12,8 @@
       "color": "rgb(0, 0, 0)",
       "weight": 700,
       "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
-      "field": "runner"
+      "field": "runner",
+      "tracking": 1
     },
     {
       "x": 475,
@@ -28,7 +29,7 @@
           "text": "has completed the ",
           "color": "rgb(0, 0, 0)",
           "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
-          "size": 16,
+          "size": 24,
           "weight": 400
         },
         {
@@ -42,10 +43,11 @@
           "text": " 2026 MILO Marathon Walk, Run, & Roll",
           "color": "rgb(0, 0, 0)",
           "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
-          "size": 16,
+          "size": 24,
           "weight": 400
         }
-      ]
+      ],
+      "tracking": 1
     },
     {
       "x": 475,
@@ -54,9 +56,10 @@
       "size": 30,
       "align": "center",
       "color": "rgb(0, 0, 0)",
-      "weight": 900,
+      "weight": 700,
       "font": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
-      "field": "distance"
+      "field": "distance",
+      "tracking": 1
     }
   ],
   "photos": {
