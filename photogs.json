@@ -1560,7 +1560,17 @@
     "categoryTextColor": "#FFFFFF",
     "distanceP": "21KM,15KM,10KM,5KM,3KM",
     "resultDates": ["2026-08-02"],
-    "bibLookupCsv": "2026 Acer Colorfest Bib Lookup.csv"
+    "bibLookupCsv": "2026 Acer Colorfest Bib Lookup.csv",
+    "resultsCsv": "2026 Acer Colorfest Bib Lookup.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ]
   },
   {
     "nameP": "MILO Marathon Walk, Run, & Roll",
