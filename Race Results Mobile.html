@@ -5388,10 +5388,20 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
 
 html.pixhero-app-mode {--journey-stack-height:0px;}
 html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
+#pixhero-update-prompt .update-confirm-group{display:grid;gap:8px;}
+#pixhero-update-prompt .update-confirm-hint{margin:0;color:var(--text-secondary,#bdbdbd);font-size:12px;line-height:1.5;}
 #pixhero-update-prompt .update-confirm{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:11px 12px;border:1px solid var(--card-border,#393939);border-radius:12px;background:var(--light-green,#202020);color:var(--text-primary,#e1e1e1);font-size:12px;line-height:1.55;}
-#pixhero-update-prompt .update-confirm input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;accent-color:#007aff;width:18px;height:18px;min-height:0;flex:0 0 18px;margin:2px 0 0;padding:0;cursor:pointer;}
-#pixhero-update-prompt .update-confirm:focus-within{outline:2px solid #60a5fa;outline-offset:2px;}
+#pixhero-update-prompt .update-confirm input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;accent-color:#007aff;width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0;padding:0;cursor:pointer;}
+#pixhero-update-prompt .update-confirm:has(input:focus-visible){outline:2px solid #60a5fa;outline-offset:2px;}
+#pixhero-update-prompt .update-confirm:has(input:checked:focus-visible){outline-color:#80E1B7;}
 #pixhero-update-prompt .update-confirm strong{font-weight:700;}
+#pixhero-update-prompt .update-confirm-copy{display:grid;gap:4px;}
+#pixhero-update-prompt #pixhero-update-optout-title{font-size:13px;font-weight:900;line-height:1.45;}
+#pixhero-update-prompt .update-confirm-group{border-radius:12px;}
+#pixhero-update-prompt .update-confirm-group:has(input:checked){background:#173C30;box-shadow:inset 0 0 0 1px #458A70;}
+#pixhero-update-prompt .update-confirm-group:has(input:checked) .update-confirm-hint{padding:8px 12px 0;color:#C2E9D7;}
+#pixhero-update-prompt .update-confirm-group:has(input:checked) .update-confirm{background:transparent;border-color:transparent;color:#F0FFF8;}
+#pixhero-update-prompt .update-confirm input[type=checkbox]:checked{accent-color:#31A477;}
 </style>
 <dialog id="finisher-app-prompt" aria-labelledby="finisher-app-heading" aria-describedby="finisher-app-message">
 <div class="finisher-prompt-inner">
@@ -5405,7 +5415,10 @@ html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
 <header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to get the latest features and improvements.</p>
 <a data-store hidden target="_blank" rel="noopener noreferrer"></a>
-<label class="update-confirm"><input type="checkbox" name="alreadyUpdated"><span>I confirm that I have already updated the app and I can see the <strong>My Journey</strong> tab at the bottom. Do not show this pop-up again.</span></label>
+<div class="update-confirm-group">
+<p id="pixhero-update-confirm-hint" class="update-confirm-hint">Already updated? Check the box below to confirm.</p>
+<label class="update-confirm"><input type="checkbox" name="alreadyUpdated" aria-labelledby="pixhero-update-optout-title" aria-describedby="pixhero-update-optout-detail"><span class="update-confirm-copy"><span id="pixhero-update-optout-title">Do not show this pop-up again</span><span id="pixhero-update-optout-detail">I confirm that I’ve updated PixHero and I can see the <strong>My Journey</strong> tab at the bottom.</span></span></label>
+</div>
 </div>
 </dialog>
 <script id="pixhero-results-update-script" data-cfasync="false">
