@@ -5428,7 +5428,6 @@ html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
  store.hidden=false;
  d.querySelector('[data-close]').addEventListener('click',()=>{saveIfChecked();d.close();});
  d.addEventListener('close',saveIfChecked);
- store.addEventListener('click',()=>{saveIfChecked();d.close();});
  function showForVisit(){
   if(!ready||shown||optedOut()||document.hidden||document.querySelector('dialog[open]'))return;
   box.checked=false;
