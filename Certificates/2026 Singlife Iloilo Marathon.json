@@ -62,6 +62,14 @@
         {
           "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
           "size": 24,
+          "weight": 400,
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": " "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\",Arial,sans-serif",
+          "size": 24,
           "weight": 700,
           "color": "rgb(0, 0, 0)",
           "tracking": 1,

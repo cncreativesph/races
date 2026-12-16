@@ -39,13 +39,24 @@
           "font": "\"PixHero Certificate Roboto\", Arial, sans-serif"
         },
         {
-          "text": " PalawanPay Trilogy Marathon PALAWAN 2026",
+          "text": " PalawanPay Trilogy Marathon",
           "size": 81,
           "weight": 700,
           "color": "rgb(0, 0, 0)",
           "font": "\"PixHero Certificate Roboto\", Arial, sans-serif"
         }
       ]
+    },
+    {
+      "x": 1649.9921875,
+      "y": 1670.921875,
+      "maxWidth": 2027.984375,
+      "size": 81,
+      "weight": 700,
+      "color": "rgb(0, 0, 0)",
+      "font": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+      "align": "center",
+      "text": "PALAWAN 2026"
     },
     {
       "x": 1649.9921875,
