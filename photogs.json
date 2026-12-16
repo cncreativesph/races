@@ -3392,7 +3392,21 @@
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/kqxmdg6647v94bn4",
     "categoryColor": "#FDF7D3",
-    "categoryTextColor": "#000000"
+    "categoryTextColor": "#000000",
+    "organizer": "RUNRIO",
+    "distanceP": "10KM,5KM,3KM,1KM",
+    "resultsCsv": "2025 Minions Run Philippines.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "genderPlace",
+      "ageGroup",
+      "ageGroupPlace",
+      "averagePace"
+    ]
   },
   {
     "nameP": "AIA ROCK ‘N’ ROLL MANILA",
