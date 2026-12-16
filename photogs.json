@@ -1238,6 +1238,7 @@
     ],
     "resultsURL": "https://results.raceroster.com/v3/events/fc965ueh5umbs9y9",
     "resultsCsv": "2026 Great UP Run.csv",
+    "certificate": {"16KM":"2026 Great UP Run.json","10KM":"2026 Great UP Run.json","5KM":"2026 Great UP Run.json"},
     "finisherFields": [
       "distance",
       "chipTime",

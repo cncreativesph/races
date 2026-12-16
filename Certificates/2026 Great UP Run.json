@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Great UP Run.png",
+  "artworkPlacement": {
+    "x": 2,
+    "y": -105.5,
+    "width": 946,
+    "height": 946
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "artworkBorder": {
+    "width": 2,
+    "color": "#000000"
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    },
+    {
+      "family": "PixHero Legacy Work Sans",
+      "weight": 400,
+      "file": "Legacy Work Sans Regular.ttf"
+    }
+  ],
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      240
+    ],
+    [
+      0,
+      636,
+      950,
+      99
+    ]
+  ],
+  "photoGroup": {
+    "left": 0.05,
+    "top": 0.33,
+    "right": 0.95,
+    "bottom": 0.86
+  },
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "text": [
+    {
+      "x": 475,
+      "y": 307.5,
+      "size": 24,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 24,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 368.5,
+      "size": 48,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 48,
+          "weight": 400,
+          "font": "\"PixHero Legacy Work Sans\", \"PixHero Legacy Open Sans\", \"Noto Sans JP\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 408.5,
+      "size": 18,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 18,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "size": 18,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "size": 18,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": " "
+        },
+        {
+          "size": 18,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "The Great UP Run 2026 (August 23, 2026)"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 435.5,
+      "size": 18,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 18,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 476.5,
+      "size": 30,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 30,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 507.5,
+      "size": 18,
+      "maxWidth": 928,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 18,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(255, 255, 255)",
+          "tracking": 1,
+          "text": "CHIP TIME"
+        }
+      ]
+    },
+    {
+      "x": 86.421875,
+      "y": 583.5,
+      "size": 16,
+      "maxWidth": 150.84375,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 265.65625,
+      "y": 583.5,
+      "size": 16,
+      "maxWidth": 203.625,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 475.9296875,
+      "y": 583.5,
+      "size": 16,
+      "maxWidth": 212.921875,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 655.0625,
+      "y": 583.5,
+      "size": 16,
+      "maxWidth": 141.34375,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    },
+    {
+      "x": 833.3671875,
+      "y": 583.5,
+      "size": 16,
+      "maxWidth": 211.265625,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 700,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 86.421875,
+      "y": 613.5,
+      "size": 16,
+      "maxWidth": 150.84375,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 265.65625,
+      "y": 613.5,
+      "size": 16,
+      "maxWidth": 203.625,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Gender Place"
+        }
+      ]
+    },
+    {
+      "x": 475.9296875,
+      "y": 613.5,
+      "size": 16,
+      "maxWidth": 212.921875,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Place overall"
+        }
+      ]
+    },
+    {
+      "x": 655.0625,
+      "y": 613.5,
+      "size": 16,
+      "maxWidth": 141.34375,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Age Group"
+        }
+      ]
+    },
+    {
+      "x": 833.3671875,
+      "y": 613.5,
+      "size": 16,
+      "maxWidth": 211.265625,
+      "tracking": 1,
+      "runs": [
+        {
+          "size": 16,
+          "weight": 400,
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "color": "rgb(0, 0, 0)",
+          "tracking": 1,
+          "text": "Age Group Place"
+        }
+      ]
+    }
+  ]
+}
