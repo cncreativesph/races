@@ -1411,6 +1411,26 @@
     ]
   },
   {
+    "nameP": "34th Yakult 10-Miler Trilogy (Cebu)",
+    "locationP": "Ayala Malls Gatewalk, Mandaue, Cebu",
+    "dateP": "August 23, 2026",
+    "organizer": "HYVESPORTS",
+    "distanceP": "16KM,10KM,5KM,3KM",
+    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-cebu#/",
+    "resultsCsv": "2026 34th Yakult 10-Miler Trilogy - Cebu.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#E11530",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "Rexona 10 Miler Series",
     "locationP": "UP Diliman",
     "dateP": "August 16, 2026",
@@ -1764,6 +1784,26 @@
       "ageGroupPlace",
       "ageGroup"
     ]
+  },
+  {
+    "nameP": "34th Yakult 10-Miler Trilogy (Davao)",
+    "locationP": "Davao Global Township",
+    "dateP": "July 12, 2026",
+    "organizer": "HYVESPORTS",
+    "distanceP": "16KM,10KM,5KM,3KM",
+    "resultsURL": "https://registration.yakult10miler.com/results/34th-yakult-10-miler-trilogy-davao#/",
+    "resultsCsv": "2026 34th Yakult 10-Miler Trilogy - Davao.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#E11530",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REV Tri-City Half Marathon",
