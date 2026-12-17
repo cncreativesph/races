@@ -614,6 +614,7 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
     </label>
     <small id="journeyShotStatus" role="status" aria-live="polite"></small>
     <small id="journeyShotDetectedStats" hidden></small>
+    <label data-gps-review hidden><span>GPS recorded distance (km)</span><input data-gps-value type="text" inputmode="decimal" autocomplete="off" maxlength="16"></label>
    </div>
    <label data-manual-personal hidden>Activity or race name *<input id="journeyManualName" type="text" autocomplete="off" autocapitalize="characters" maxlength="140" placeholder="ENTER ACTIVITY OR RACE NAME"></label>
    <label data-manual-personal hidden>Date *<input id="journeyManualDate" type="date"></label>
@@ -886,8 +887,8 @@ function journeyResolvedRaceRows(includeRemoved=false){
    const matches=(byKey.get(journeyPromptResultKey(row))||[]).filter(result=>journeySamePromptEdition(row,result));
    if(matches.length!==1)continue;
    const result=matches[0];result.aliases.push(row.id);superseded.add(row.id);
-   if(!journeyGpsDistance(result)&&journeyGpsDistance(row)){
-    result.screenshotStats={...result.screenshotStats,recordedKm:journeyGpsDistance(row)};
+   if(journeyRawGpsDistance(row)&&!result.gpsReviewEntry){
+    result.gpsReviewEntry=row;
    }
    // Carry a pending removal to the official card without resetting its deadline.
    if(removed.has(row.id)){
@@ -1360,8 +1361,20 @@ function renderJourneySearchResults(rows){
 
 const journeyManualReasons=new Set(['bib','untimed','personal']);
 function journeyManualRows(){
- const entries=read(profileKey()+':manual-races',[]);
- return Array.isArray(entries)?entries.filter(r=>r&&journeyManualReasons.has(r.manualReason)&&typeof r.id==='string'&&typeof r.race==='string'&&typeof r.day==='string'&&Array.isArray(r.splits)).map(r=>{
+ const key=profileKey()+':manual-races',entries=read(key,[]);
+ if(!Array.isArray(entries))return [];
+ const valid=r=>r&&journeyManualReasons.has(r.manualReason)&&typeof r.id==='string'&&typeof r.race==='string'&&typeof r.day==='string'&&Array.isArray(r.splits);
+ let changed=false;
+ const migrated=entries.map(r=>{
+  if(!valid(r)||r.screenshotStats?.distanceConfirmed||r.screenshotStats?.distanceOriginalKm)return r;
+  if(r.manualReason==='untimed'&&!r.chip&&r.noChipScreenshotAdded!==true)return r;
+  const raw=journeyRawGpsDistance(r),gps=journeyGpsAssessment(r);
+  if(!gps.review||!gps.km||gps.km===raw)return r;
+  changed=true;
+  return {...r,screenshotStats:{...r.screenshotStats,recordedKm:gps.km,distanceOriginalKm:raw}};
+ });
+ if(changed){try{localStorage.setItem(key,JSON.stringify(migrated));}catch{/* The calculation still uses the correction. */}}
+ return migrated.filter(valid).map(r=>{
   const row={...r,aliases:[r.id]};
   if(row.manualReason==='untimed'&&!row.chip&&row.noChipScreenshotAdded!==true){
    // Older replacements could carry screenshot data across without a finish time.
@@ -1369,7 +1382,7 @@ function journeyManualRows(){
    delete row.screenshotMovingTime;
   }
   return row;
- }):[];
+ });
 }
 function journeyAllRaceRows(includeRemoved=false){
  const {official,manual}=journeyResolvedRaceRows(includeRemoved);
@@ -1384,10 +1397,27 @@ function journeyHasOfficialDistance(r,official){
  const config=journeyRaceConfig(r);
  return official.some(o=>o.day===r.day&&o.km===r.km&&(config?journeyManualMatch(o,config,r.day):journeyRaceKey(o.race)===journeyRaceKey(r.race)&&journeyVenueMatchKey(o.location)===journeyVenueMatchKey(r.location)));
 }
-function journeyGpsDistance(r){
+function journeyGpsFitsRace(km,raceKm){
+ // Allow normal route and GPS variation, including short races.
+ return !(raceKm>0&&Math.abs(km-raceKm)>5+1e-9);
+}
+function journeyRawGpsDistance(r){
  const value=r.screenshotStats?.recordedKm;
  const km=typeof value==='number'?value:typeof value==='string'&&/^\d+(?:[.,]\d+)?$/.test(value.trim())?Number(value.trim().replace(',','.')):0;
- return Number.isFinite(km)&&km>0&&km<=1000?km:0;
+ return Number.isFinite(km)&&km>0?km:0;
+}
+function journeyGpsDistance(r){
+ return journeyGpsAssessment(r).km;
+}
+function journeyGpsAssessment(r){
+ const source=r.gpsReviewEntry||r,raw=journeyRawGpsDistance(source),nominal=journeyNominalMileageKm(r);
+ if(source.screenshotStats?.distanceConfirmed)return {km:raw<=1000&&journeyGpsFitsRace(raw,nominal)?raw:0,review:false,suggested:raw};
+ const original=Number(source.screenshotStats?.distanceOriginalKm);
+ if(original>0&&raw>0&&raw<=1000&&journeyGpsFitsRace(raw,nominal))return {km:raw,review:true,suggested:raw};
+ return journeyScreenshotDistance(original>0?original:raw,nominal,seconds(source.chip),source.screenshotStats?.averagePace);
+}
+function journeyCanRepairGps(r){
+ return !!(r.manualReason||r.gpsReviewEntry)&&journeyGpsAssessment(r).review;
 }
 function journeyNominalMileageKm(r){
  const km=Number(r.km);
@@ -1678,7 +1708,7 @@ function journeyShotParse(text,currentYear='',statsOnly=false){
   const m=line.match(/(?<![:\d.,/])\b(\d{1,4}(?:[.,]\d{1,3})?)\s*(km|mi)\b/i);
   if(!m||/\b(?:avg|pace|fastest|best|split|elevation)\b/i.test(line))continue;
   const km=Number(m[1].replace(',','.'))*(m[2].toLowerCase()==='mi'?1.609344:1);
-  if(km>0&&km<=1000){out.km=Number(km.toFixed(2));break;}
+  if(km>0&&km<=10000){out.km=Number(km.toFixed(2));break;}
  }
  const splitMetric=(label,pattern,format)=>{
   for(let i=0;i<lines.length;i++){
@@ -1758,6 +1788,40 @@ function journeyShotParse(text,currentYear='',statsOnly=false){
  }
  return out;
 }
+function journeyScreenshotDistance(raw,raceKm,elapsed=0,reportedPace=''){
+ if(!(raw>0))return {km:0,review:false,suggested:0};
+ const reasonable=km=>!(elapsed>0)||elapsed/km>=120-1e-6;
+ if(raw<=1000&&journeyGpsFitsRace(raw,raceKm)&&(raceKm>0||reasonable(raw)))return {km:raw,review:false,suggested:raw};
+ const m=String(reportedPace||'').match(/^(\d{1,3}):([0-5]\d)\/km$/);
+ const secPerKm=m?Number(m[1])*60+Number(m[2]):0;
+ const implied=elapsed>0&&secPerKm>=120?elapsed/secPerKm:0;
+ // Ordinary GPS variance and confidence in a lost decimal are different checks.
+ // Repair only a whole-number outlier with one plausible shift close to a reference.
+ const reference=raceKm>0?raceKm:implied;
+ const candidates=Number.isInteger(raw)&&reference>0&&raw>=8*reference
+  ?[10,100,1000].map(f=>raw/f).filter(km=>km>0&&km<=1000&&reasonable(km)&&journeyGpsFitsRace(km,raceKm)&&Math.abs(km-reference)<=0.2*reference+1e-9):[];
+ const km=candidates.length===1?candidates[0]:0;
+ return {km,review:true,suggested:km||raw};
+}
+function journeyGpsReviewMarkup(){
+ return '<label data-gps-review hidden><span>GPS recorded distance (km)</span><input data-gps-value type="text" inputmode="decimal" autocomplete="off" maxlength="16"></label>';
+}
+function journeyPrefillGps(scope,p,raceKm){
+ const input=scope.querySelector('[data-gps-value]');
+ const result=journeyScreenshotDistance(p.km,raceKm,seconds(p.time),p.pace);
+ input.value=result.suggested||'';
+ input.closest('[data-gps-review]').hidden=!result.suggested;
+ return result;
+}
+function journeyReadGpsField(scope,stats,raceKm,elapsed=0){
+ const input=scope.querySelector('[data-gps-value]');
+ if(!input?.value.trim())return {stats};
+ const km=journeyManualKm(input.value);
+ if(!km||km>1000)return {error:'Enter a valid GPS distance in kilometers.',input};
+ if(!journeyGpsFitsRace(km,raceKm))return {error:'Check the GPS distance. It must be within 5 km of the race distance.',input};
+ if(!(raceKm>0)&&elapsed>0&&elapsed/km<120-1e-6)return {error:'Check the GPS distance. It looks too high for this finish time.',input};
+ return {stats:{...stats,recordedKm:km,distanceConfirmed:true}};
+}
 function validateJourneyManualFinish(requireTime=false){
  return validateJourneyFinish($('journeyManualTime'),$('journeyManualFinishError'),requireTime);
 }
@@ -1774,6 +1838,8 @@ function journeyShotReset(clearFile=true){
  $('journeyShotFilename').textContent='no file selected';
  $('journeyShotDetectedStats').hidden=true;$('journeyShotDetectedStats').textContent='';
  $('journeyShotStatus').textContent='';
+ const gps=$('journeyManualShot').querySelector('[data-gps-value]');
+ gps.value='';gps.closest('[data-gps-review]').hidden=true;
 }
 function journeyShotLoad(){
  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
@@ -1829,6 +1895,8 @@ $('journeyShotFile').addEventListener('change',async e=>{
   const latestDate=personal?$('journeyManualDate').max:'';
   const p=await journeyShotRead(file,live,latestDate.slice(0,4),worker=>{journeyShotWorker=worker;},!personal),filled=[];
   if(!p||!live())return;
+  const category=personal?0:journeyManualEnteredDistance()?.km;
+  const gps=personal?journeyScreenshotDistance(p.km,0,seconds(p.time),p.pace):journeyPrefillGps($('journeyManualShot'),p,category);
   journeyShotStats={calories:p.calories,elevation:p.elevation,averagePace:p.pace||'',heartRate:p.heartRate};
   const time=$('journeyManualTime');
   if(personal){
@@ -1836,17 +1904,17 @@ $('journeyShotFile').addEventListener('change',async e=>{
    put('Name',p.name?.toUpperCase());
    put('Date',p.day&&(p.assumedYear||p.day<=latestDate)?p.day:'');
    put('Location',p.location);
-   put('Distance',p.km?p.km+' KM':'');
+   put('Distance',gps.suggested?gps.suggested+' KM':'');
+   journeyShotStats.distanceNeedsReview=gps.review;
    window.pixheroFinishTime.set(time,p.time);
    journeyShotMovingValue=p.kind==='moving'?time.value:'';
   }else{
-   if(p.km)journeyShotStats.recordedKm=p.km;
    if(p.time&&!Array.from($('journeyManualTimeLabel').parentElement.querySelectorAll('[data-time-part]')).some(part=>part.value))window.pixheroFinishTime.set(time,p.time);
   }
   if(time.value)filled.push('Time');
   const extra=journeyManualShotPreview(mode,journeyShotStats);
   validateJourneyManualFinish();journeyManualPace();
-  status.textContent=filled.length||extra?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
+  status.textContent=gps.review?'Is this distance correct? Check it before saving.':(filled.length||extra||gps.suggested?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.');
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
  finally{if(live())$('journeyManualSubmit').disabled=false;}
 });
@@ -2074,7 +2142,10 @@ journeyManualForm.addEventListener('submit',async e=>{
  if(!km)return personal?journeyManualError('Enter a distance greater than zero in kilometers.',$('journeyManualDistance')):journeyManualError($('journeyManualRaceDistance').disabled?'No distance is available for this race yet.':'Choose a distance for this race.',$('journeyManualRaceDistance'));
  const {chip,error}=validateJourneyManualFinish(true);
  if(error){window.pixheroFinishTime.focus(timeInput);return;}
- const shotStats=journeyShotStats;
+ if(personal&&journeyShotStats?.distanceNeedsReview&&(km>1000||seconds(chip)/km<120-1e-6))return journeyManualError('Check the distance. It looks too high for this finish time.',$('journeyManualDistance'));
+ const gps=personal?{stats:journeyShotStats}:journeyReadGpsField($('journeyManualShot'),journeyShotStats,km,seconds(chip));
+ if(gps.error)return journeyManualError(gps.error,gps.input);
+ const shotStats=gps.stats;
  journeyManualSave({race,day,location,km,dist:distance.dist,org:personal?'':organizerName({},choice.p),bib:personal?'':bib,chip,gun:'',pace:journeyManualPaceValue(km,chip),splits:[],source:choice?.p.resultsURL||'',...(shotStats&&journeyScreenshotMetrics({manualReason:mode,screenshotStats:shotStats}).some(([,v])=>v!=='')?{screenshotStats:shotStats}:{}),...(personal&&chip===journeyShotMovingValue?{screenshotMovingTime:true}:{})},mode,choice);
 });
 
@@ -2102,8 +2173,10 @@ function renderRaceCard(r,removed=false,deadline=0){
  const hasValue=v=>v!=null&&!/^(?:[-–—]+|N\/?A|NOT RECORDED)?$/i.test(String(v).trim());
  const extra=[['Gun time',hasValue(r.chip)?r.gun:''],['Overall pace',r.screenshotStats?.averagePace?'':r.pace],...journeyScreenshotMetrics(r,false),['Overall place',r.overall],['Gender place',r.gender],['Age group',hasValue(r.agePlace)?r.age:''],['Age group place',r.agePlace],journeyGpsDistanceMetric(r)].filter(([,value])=>hasValue(value));
  const splits=renderJourneySplits((r.splits||[]).filter(split=>split.slice(0,3).some(hasValue)));
+ const gpsReview=journeyGpsAssessment(r);
+ const gpsRepair=!removed&&journeyCanRepairGps(r)?`<form class="journey-no-chip-time" data-journey-gps-repair novalidate><p>Is this distance correct?</p><p>${gpsReview.km?`PixHero read ${fmt((r.gpsReviewEntry||r).screenshotStats?.distanceOriginalKm||journeyRawGpsDistance(r.gpsReviewEntry||r))} km and suggests ${fmt(gpsReview.km)} km.`:journeyNominalMileageKm(r)?`The GPS reading looks unusual. Your stats use the race distance (${fmt(journeyNominalMileageKm(r))} km) until you confirm.`:'The GPS reading looks unusual. Check it before saving.'}</p><label>GPS recorded distance (km)<input name="gpsKm" type="text" inputmode="decimal" autocomplete="off" maxlength="16" value="${esc(gpsReview.suggested||'')}"></label><div class="journey-no-chip-actions"><button class="journey-finish-save" type="submit">Save GPS Distance</button></div><small role="status" aria-live="polite" hidden></small></form>`:'';
  const details=extra.length||splits?`<details class="race-details"><summary><span class="race-expand-label">Show More</span><span class="race-collapse-label">Show Less</span></summary>${extra.length?`<div class="grid">${extra.map(x=>metric(...x)).join('')}</div>`:''}${splits}</details>`:'';
- return `<article class="card"${r.manualReason?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button><button type="button" class="journey-delete-button" data-journey-delete="${esc(r.id)}" aria-label="Delete ${esc(r.race)} permanently">Delete Permanently</button></div>`:''}<div class="row"><b>${esc(r.race)}</b>${removed?'':`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${resultBadge?`<small class="journey-manual-badge">${resultBadge}</small>`:''}${bib&&!/^not recorded$/i.test(bib)?`<small class="journey-card-bib">Bib # <strong>${esc(bib)}</strong></small>`:''}<div class="grid">${metric('Distance',r.virtual?r.dist.replace(/\s\(Virtual\)$/i,''):r.dist)}${metric(r.manualReason==='personal'||r.screenshotMovingTime?'Total Time':r.virtual||r.manualReason==='untimed'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div>${!removed&&r.manualReason==='untimed'&&!r.chip?journeyNoChipTimeForm('',journeyUntimedDistanceNotice(r)):''}${details}${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
+ return `<article class="card"${r.manualReason||r.gpsReviewEntry?' tabindex="-1" data-journey-entry="'+esc(r.id)+'"':''}>${removed?`<div class="journey-restore-controls"><small class="journey-removed-countdown" data-remove-deadline="${deadline}">${journeyRaceTimeLeft(deadline)}</small><button type="button" class="journey-restore-button" data-restore="${esc(r.id)}" aria-label="Restore ${esc(r.race)}">Restore</button><button type="button" class="journey-delete-button" data-journey-delete="${esc(r.id)}" aria-label="Delete ${esc(r.race)} permanently">Delete Permanently</button></div>`:''}<div class="row"><b>${esc(r.race)}</b>${removed?'':`<button data-remove="${esc(r.id)}" aria-label="Remove race">×</button>`}</div><small class="journey-card-date">${[r.day,r.location,r.org].filter(Boolean).map(esc).join(' · ')}</small>${resultBadge?`<small class="journey-manual-badge">${resultBadge}</small>`:''}${bib&&!/^not recorded$/i.test(bib)?`<small class="journey-card-bib">Bib # <strong>${esc(bib)}</strong></small>`:''}<div class="grid">${metric('Distance',r.virtual?r.dist.replace(/\s\(Virtual\)$/i,''):r.dist)}${metric(r.manualReason==='personal'||r.screenshotMovingTime?'Total Time':r.virtual||r.manualReason==='untimed'?'Finish time':r.chip?'Chip time':'Gun time',r.chip||r.gun||'—')}</div>${!removed&&r.manualReason==='untimed'&&!r.chip?journeyNoChipTimeForm('',journeyUntimedDistanceNotice(r)):''}${details}${gpsRepair}${removed?'':`<div class="journey-race-actions" data-journey-actions="${esc(r.id)}" aria-label="Race photos and certificate"${journeyActions(r)?'':' hidden'}>${journeyActions(r)}</div>`}</article>`}
 
 const journeyNoChipDialog=$('journeyNoChipDialog'),journeyNoChipForm=$('journeyNoChipForm');
 const journeyPromptPollMs=30000;
@@ -2503,7 +2576,9 @@ journeyNoChipForm.addEventListener('submit',e=>{
   if(shot?.pending)return;
   const {chip,error:timeError}=validateJourneyCardFinish(journeyNoChipForm);
   if(timeError){window.pixheroFinishTime.focus(f.finish);return;}
-  result={chip,pace:shot?.stats?.averagePace||journeyManualPaceValue(dist.km,chip),...(shot?.stats?{screenshotStats:shot.stats,noChipScreenshotAdded:true}:{})};
+  const gps=journeyReadGpsField(journeyNoChipForm,shot?.stats,dist.km,seconds(chip));
+  if(gps.error){gps.input.focus();return error(gps.error);}
+  result={chip,pace:gps.stats?.averagePace||journeyManualPaceValue(dist.km,chip),...(gps.stats?{screenshotStats:gps.stats,noChipScreenshotAdded:true}:{})};
  }
  if(editing){
   const target=journeyAllRaceRows(true).find(r=>r.id===choice.restoreId),latest=prefs();
@@ -2549,7 +2624,7 @@ function journeyUntimedDistanceNotice(row){
 function journeyUntimedNoticeText(distanceSpecific){
  return distanceSpecific?'No timing chip for this distance. Add your finish time below.':'This race has no timing chip. Add your finish time below.';
 }
-const journeyCardShotMarkup='<div class="journey-shot"><label><span class="journey-inline-time-label">Upload Strava or results screenshot (optional)</span><span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small></div>';
+const journeyCardShotMarkup='<div class="journey-shot"><label><span class="journey-inline-time-label">Upload Strava or results screenshot (optional)</span><span class="journey-shot-file"><span class="journey-shot-file-button" aria-hidden="true">Choose File</span><span class="journey-shot-filename" aria-hidden="true">no file selected</span><input data-card-shot-file type="file" accept="image/*"></span></label><small data-card-shot-status role="status" aria-live="polite"></small><small data-card-shot-stats hidden></small>'+journeyGpsReviewMarkup()+'</div>';
 const journeyCardShots=new WeakMap();
 async function readJourneyFinishScreenshot(e){
  const picker=e.target;
@@ -2567,6 +2642,8 @@ async function readJourneyFinishScreenshot(e){
   picker.value='';return;
  }
  const state={pending:true,stats:null};
+ const gpsInput=form.querySelector('[data-gps-value]');
+ if(gpsInput){gpsInput.value='';gpsInput.closest('[data-gps-review]').hidden=true;}
  journeyCardShots.set(form,state);
  const live=()=>form.isConnected&&identity===profileKey()&&journeyCardShots.get(form)===state;
  name.textContent=file.name;preview.textContent='';preview.hidden=true;
@@ -2576,14 +2653,16 @@ async function readJourneyFinishScreenshot(e){
  try{
   const p=await journeyShotRead(file,live,'',null,true);
   if(!p||!live())return;
+  const category=prompt?journeyNoChipChoice?.locked?.distance?.km:journeyManualRows().find(r=>r.id===id)?.km;
+  const locked=!prompt&&journeyManualRows().find(r=>r.id===id)?.screenshotStats?.distanceConfirmed;
+  const gps=locked?{review:false,suggested:0}:journeyPrefillGps(form,p,category);
   state.stats={calories:p.calories,elevation:p.elevation,averagePace:p.pace||'',heartRate:p.heartRate};
-  if(p.km)state.stats.recordedKm=p.km;
   const metrics=journeyScreenshotMetrics({manualReason:'untimed',screenshotStats:state.stats}).filter(([,value])=>value!=='');
   if(!metrics.length)state.stats=null;
   preview.textContent=metrics.map(([label,value])=>label+': '+value).join('\n');preview.hidden=!metrics.length;
   if(!input.value&&!Array.from(form.querySelectorAll('[data-time-part]')).some(part=>part.value)&&p.time)window.pixheroFinishTime.set(input,p.time);
   validateJourneyCardFinish(form);
-  status.textContent=p.time||metrics.length?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.';
+  status.textContent=gps.review?'Is this distance correct? Check it before saving.':(p.time||metrics.length||gps.suggested?'Review the detected details before saving.':'No clear details found. You can still enter them yourself.');
  }catch{if(live())status.textContent='Couldn’t read the screenshot. You can still enter the details yourself.';}
  finally{if(live()){state.pending=false;save.disabled=false;}}
 }
@@ -2624,9 +2703,40 @@ $('view').addEventListener('submit',e=>{
  if(shot?.pending)return;
  const {chip,error}=validateJourneyCardFinish(form,true);
  if(error){window.pixheroFinishTime.focus(input);return;}
- try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:shot?.stats?.averagePace||r.screenshotStats?.averagePace||pace(seconds(chip)/r.km),...(shot?.stats?{screenshotStats:shot.stats}:{})}:r)));}
+ const gps=journeyReadGpsField(form,shot?.stats,journeyNominalMileageKm(row),seconds(chip));
+ if(gps.error){report(gps.error);gps.input.focus();return;}
+ const old=row.screenshotStats||{},stats=gps.stats?{...old,...gps.stats}:null;
+ if(stats&&old.distanceConfirmed){stats.recordedKm=old.recordedKm;stats.distanceConfirmed=true;}
+ try{localStorage.setItem(profileKey()+':manual-races',JSON.stringify(entries.map(r=>r.id===id?{...r,chip,pace:stats?.averagePace||old.averagePace||pace(seconds(chip)/r.km),...(stats?{screenshotStats:stats}:{})}:r)));}
  catch{return report('Couldn’t save your finish time. Try again.');}
  render();focusJourneyRace(id);
+});
+
+$('view').addEventListener('submit',e=>{
+ const form=e.target;
+ if(!form.matches('[data-journey-gps-repair]'))return;
+ e.preventDefault();
+ const id=form.closest('[data-journey-entry]')?.dataset.journeyEntry;
+ const rows=journeyManualRows(),visible=journeyAllRaceRows().find(r=>r.id===id);
+ const row=rows.find(r=>r.id===(visible?.gpsReviewEntry?.id||id));
+ const input=form.elements.gpsKm,status=form.querySelector('[role="status"]');
+ const error=message=>{status.textContent=message;status.hidden=false;input.setAttribute('aria-invalid','true');input.focus();};
+ if(!row||!visible||!journeyCanRepairGps(visible))return error('This race is no longer available to edit.');
+ const km=journeyManualKm(input.value),nominal=journeyNominalMileageKm(visible);
+ if(!km||km>1000)return error('Enter a valid GPS distance in kilometers.');
+ if(!journeyGpsFitsRace(km,nominal))return error('Enter a GPS distance within 5 km of the race distance.');
+ if(!(nominal>0)&&seconds(row.chip)>0&&seconds(row.chip)/km<120-1e-6)return error('Check the GPS distance. It looks too high for this finish time.');
+ try{
+  const key=profileKey()+':manual-races',stored=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(stored)||!stored.some(r=>r?.id===row.id))return error('This race is no longer available to edit.');
+  localStorage.setItem(key,JSON.stringify(stored.map(r=>r?.id===row.id
+   ?{...r,noChipScreenshotAdded:true,screenshotStats:{...r.screenshotStats,recordedKm:km,distanceConfirmed:true}}:r)));
+
+ }catch{return error('Couldn’t save the GPS distance. Try again.');}
+ render();
+ const card=[...$('view').querySelectorAll('[data-journey-entry]')].find(el=>el.dataset.journeyEntry===id);
+ const details=card?.querySelector('details.race-details');if(details)details.open=true;
+ focusJourneyRace(id);
 });
 
 const monthlyChartMonths=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
