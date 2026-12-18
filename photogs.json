@@ -478,6 +478,29 @@
     "categoryTextColor": "#FFFFFF"
   },
   {
+    "nameP": "Rexona 10 Miler Series - Iloilo City",
+    "locationP": "Atria District Park, Iloilo City",
+    "dateP": "November 29, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://results.raceroster.com/v3/events/vqh3mg7qweuwfhxp",
+    "resultsCsv": "2026 Rexona 10 Miler Series - Iloilo City.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#00D2FF",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "PalawanPay Trilogy Marathon MANILA",
     "locationP": "Mall of Asia",
     "dateP": "November 28, 2026",
@@ -2277,6 +2300,29 @@
     "categoryTextColor": "#364563"
   },
   {
+    "nameP": "Rexona 10 Miler Series - Cagayan de Oro City",
+    "locationP": "Centrio Mall, Cagayan De Oro City",
+    "dateP": "May 10, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://results.raceroster.com/v3/events/7qyf72k3kmmtp65v",
+    "resultsCsv": "2026 Rexona 10 Miler Series - Cagayan de Oro City.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#FF0000",
+    "categoryTextColor": "#FFFFFF"
+  },
+  {
     "nameP": "The Music Run Manila",
     "locationP": "Filinvest, Alabang",
     "dateP": "May 9, 2026",
@@ -2455,6 +2501,29 @@
     "categoryTextColor": "#FFFFFF",
     "watermarkPortrait": "2026 Earth Day Run Manila Portrait.png",
     "watermarkLandscape": "2026 Earth Day Run Manila Landscape.png"
+  },
+  {
+    "nameP": "Rexona 10 Miler Series - Davao City",
+    "locationP": "Azuela Cove, Davao City",
+    "dateP": "April 19, 2026",
+    "organizer": "RUNRIO",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsURL": "https://results.raceroster.com/v3/events/fmpxnbxuj6a5vnqe",
+    "resultsCsv": "2026 Rexona 10 Miler Series - Davao City.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ],
+    "personalizationStatus": "available",
+    "categoryColor": "#6900FF",
+    "categoryTextColor": "#FFFFFF"
   },
   {
     "nameP": "REV Tri-City Half Marathon",
