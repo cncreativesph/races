@@ -2335,5 +2335,23 @@
     "date": "August 1, 2027",
     "website": "",
     "status": "Opening Soon"
+  },
+  {
+    "name": "ATI-ATIRUN 2027",
+    "distance": "21KM,10KM,5KM,3KM",
+    "location": "Pastrana Park, Kalibo, Aklan",
+    "organizer": "RUN IBAJAY",
+    "date": "January 9, 2027",
+    "website": "https://form.jotform.com/atiatirun/ati-atirun-2027-registration",
+    "status": "Register"
+  },
+  {
+    "name": "ILOILO DINAGYANG MARATHON 2027 - HERITAGE RUN 4",
+    "distance": "42KM,21KM,10KM,5KM",
+    "location": "Iloilo City",
+    "organizer": "VELOCITY 5000",
+    "date": "January 17, 2027",
+    "website": "https://iloilodinagyangmarathon.com/",
+    "status": "Event is Full"
   }
 ]
