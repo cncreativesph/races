@@ -3004,10 +3004,9 @@ if(photo){let z=Math.max(cw/photo.width,h/photo.height)*photoPlacement.scale,pw=
 function rect(x,y,w,hh,color,r=16){ctx.fillStyle=color;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,hh,r);else ctx.rect(x,y,w,hh);ctx.fill()}
 function txt(t,x,y,size=28,color=fg,weight=600,align='left',max=1000){ctx.fillStyle=color;ctx.font=weight+' '+size+'px Poppins, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(t),x,y,max)}
 const {labels,metrics,records,organizers,charts,groups}=recapData,blocks=[];
-if(on(1))blocks.push({h:383,draw:y=>{
- txt(labels.stats,20,y+22,22,accent,800);
+if(on(1))blocks.push({h:337,draw:y=>{
  metrics.forEach(({label,value,parts},i)=>{
-  const x=(i%2)*474,yy=y+46+Math.floor(i/2)*111,cardWidth=i===metrics.length-1&&i%2===0?932:458;
+  const x=(i%2)*474,yy=y+Math.floor(i/2)*111,cardWidth=i===metrics.length-1&&i%2===0?932:458;
   rect(x,yy,cardWidth,102,panel);txt(label,x+22,yy+25,20,muted,600);
   if(!parts){txt(value,x+22,yy+65,46,accent,800,'left',cardWidth-44);return;}
   let width=0;
@@ -3065,29 +3064,27 @@ if(on(5)){
   }
   if(line)lines.push(line);return lines;
  }
- let bh=43;
+ let bh=0;
  const placements=groups.map(g=>{
   const entries=g.items.map(v=>{
    const entry=recapBadge(v,g.stats);return {entry,titleLines:wrapBadgeText(entry.title,15,700),subLines:wrapBadgeText(entry.sub,12,500)};
   });
   const cellH=Math.max(155,...entries.map(e=>117+e.titleLines.length*17+e.subLines.length*15));
-  const y=bh,heading=g.title?29:0;
-  bh+=heading+Math.ceil(entries.length/cols)*cellH+8;
-  return {title:g.title,y,heading,entries,cellH};
+  const y=bh;
+  bh+=Math.ceil(entries.length/cols)*cellH+8;
+  return {y,entries,cellH};
  });
  if(!count)bh+=36;
  const bs=fitRecapOverlay(cw,h,bw,bh,badgePlacement.scale,credit);
  const {left:bl,top:bt}=placeRecapOverlay(cw,h,12+Math.max(0,cw-24-bw*bs)*badgePlacement.x,12+Math.max(0,h-24-bh*bs)*badgePlacement.y,bw*bs,bh*bs,credit);
  badgeBounds={left:bl,top:bt,w:bw*bs,h:bh*bs,scale:bs};
  ctx.save();ctx.translate(bl,bt);ctx.scale(bs,bs);ctx.shadowColor='#000';ctx.shadowBlur=5;
- txt(labels.badges,bw/2,17,18,accent,800,'center',bw-12);
- if(!count)txt(labels.emptyBadges,bw/2,57,15,fg,600,'center',bw-12);
+ if(!count)txt(labels.emptyBadges,bw/2,18,15,fg,600,'center',bw-12);
  ctx.shadowBlur=0;
  for(const g of placements){
-  if(g.title){ctx.shadowBlur=5;txt(g.title,bw/2,g.y+12,18,accent,800,'center',bw);ctx.shadowBlur=0;}
   g.entries.forEach(({entry,titleLines,subLines},i)=>{
    const rowCount=Math.min(cols,g.entries.length-Math.floor(i/cols)*cols);
-   const xx=(bw-rowCount*cellW)/2+(i%cols)*cellW,yy=g.y+g.heading+Math.floor(i/cols)*g.cellH;
+   const xx=(bw-rowCount*cellW)/2+(i%cols)*cellW,yy=g.y+Math.floor(i/cols)*g.cellH;
    if(entry.image.complete&&entry.image.naturalWidth)ctx.drawImage(entry.image,xx+32,yy+2,90,97);
    ctx.shadowBlur=6;
    titleLines.forEach((line,j)=>txt(line,xx+77,yy+109+j*17,15,fg,700,'center',148));
