@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "photos": {
+    "main": {
+      "x": 0.23,
+      "y": 0.68,
+      "height": 0.32,
+      "maxWidth": 0.2,
+      "opacity": 1,
+      "alignBottom": true
+    },
+    "background": {
+      "x": 0.72,
+      "y": 0.62,
+      "height": 0.36,
+      "maxWidth": 0.21,
+      "opacity": 0.24,
+      "alignBottom": true
+    },
+    "action": {
+      "x": 0.79,
+      "y": 0.73,
+      "height": 0.24,
+      "maxWidth": 0.15,
+      "opacity": 0.82,
+      "alignBottom": true
+    }
+  },
+  "fontFamily": "\"PixHero Legacy Open Sans\", Arial, sans-serif",
+  "width": 950,
+  "height": 735,
+  "artwork": "2026 Rexona 10 Miler Series - Manila.png",
+  "artworkPlacement": {
+    "x": 2.0,
+    "y": -105.5,
+    "width": 946.0,
+    "height": 946.0
+  },
+  "artworkBorder": {
+    "width": 2,
+    "color": "rgb(0, 0, 0)"
+  },
+  "textColor": "#FFFFFF",
+  "text": [
+    {
+      "x": 475,
+      "y": 313,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": " This certifies that"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 356,
+      "size": 30,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 30,
+          "tracking": 1,
+          "field": "runner"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 394,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "has completed the "
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "distance"
+        },
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": " Rexona 10 Miler Series 2026 - Manila City"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 430,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "with an official time of"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 466,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "chip"
+        }
+      ]
+    },
+    {
+      "x": 475,
+      "y": 502,
+      "size": 24,
+      "maxWidth": 930,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 400,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "text": "Chip Time"
+        }
+      ]
+    },
+    {
+      "x": 129.4140625,
+      "y": 597,
+      "size": 24,
+      "maxWidth": 236.828125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "rank"
+        }
+      ]
+    },
+    {
+      "x": 346.53125,
+      "y": 597,
+      "size": 24,
+      "maxWidth": 193.40625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "gun"
+        }
+      ]
+    },
+    {
+      "x": 560.03125,
+      "y": 597,
+      "size": 24,
+      "maxWidth": 229.59375,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "genderPlace"
+        }
+      ]
+    },
+    {
+      "x": 807.9140625,
+      "y": 597,
+      "size": 24,
+      "maxWidth": 262.171875,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 24,
+          "tracking": 1,
+          "field": "agePlace"
+        }
+      ]
+    },
+    {
+      "x": 129.4140625,
+      "y": 625,
+      "size": 16,
+      "maxWidth": 236.828125,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 16,
+          "tracking": 1,
+          "text": "Place Overall"
+        }
+      ]
+    },
+    {
+      "x": 346.53125,
+      "y": 625,
+      "size": 16,
+      "maxWidth": 193.40625,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 16,
+          "tracking": 1,
+          "text": "Gun Time"
+        }
+      ]
+    },
+    {
+      "x": 560.03125,
+      "y": 625,
+      "size": 16,
+      "maxWidth": 229.59375,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 16,
+          "tracking": 1,
+          "text": "  Gender Place"
+        }
+      ]
+    },
+    {
+      "x": 807.9140625,
+      "y": 625,
+      "size": 16,
+      "maxWidth": 262.171875,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 16,
+          "tracking": 1,
+          "text": "Age Group Place"
+        }
+      ],
+      "requires": "agePlace"
+    },
+    {
+      "x": 807.9140625,
+      "y": 647,
+      "size": 16,
+      "maxWidth": 262.171875,
+      "align": "center",
+      "runs": [
+        {
+          "font": "\"PixHero Legacy Open Sans\", \"Noto Sans JP\", \"Noto Sans Thai\", sans-serif",
+          "weight": 700,
+          "color": "#FFFFFF",
+          "size": 16,
+          "tracking": 1,
+          "field": "ageGroup"
+        }
+      ]
+    }
+  ],
+  "fontFiles": [
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 400,
+      "file": "Legacy Open Sans Regular.ttf"
+    },
+    {
+      "family": "PixHero Legacy Open Sans",
+      "weight": 700,
+      "file": "Legacy Open Sans Bold.ttf"
+    }
+  ],
+  "protectedArtwork": [
+    [
+      0,
+      0,
+      950,
+      271
+    ],
+    [
+      0,
+      675,
+      950,
+      60
+    ]
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Rexona 10 Miler Series - Iloilo.png",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "protectedArtwork": [],
+  "photos": {
+    "main": {
+      "x": 0.1739,
+      "y": 0.5346,
+      "height": 0.4508,
+      "maxWidth": 0.2369,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.2359,
+      "y": 0.4709,
+      "height": 0.49,
+      "maxWidth": 0.2651,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.2585,
+      "y": 0.6228,
+      "height": 0.2891,
+      "maxWidth": 0.1579,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  },
+  "text": [
+    {
+      "x": 1650.0,
+      "y": 1148.89971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1650.0,
+      "y": 1343.29971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "runner"
+    },
+    {
+      "x": 1650.0,
+      "y": 1537.69971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "distance",
+      "prefix": "has completed the ",
+      "suffix": " Rexona 10 Miler Series 2026 - Iloilo City"
+    },
+    {
+      "x": 1650.0,
+      "y": 1634.89971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "with an official time of"
+    },
+    {
+      "x": 1650.0,
+      "y": 1829.29971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "chip"
+    },
+    {
+      "x": 1650.0,
+      "y": 1926.49971679,
+      "size": 81.0,
+      "maxWidth": 2027.986105996515,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2293.48337035,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Age Group Place ",
+      "requires": "agePlace"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2390.68337035,
+      "size": 81.0,
+      "maxWidth": 758.1890311644391,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "ageGroup"
+    },
+    {
+      "x": 2811.08967086,
+      "y": 2196.28337035,
+      "size": 81.0,
+      "maxWidth": 829.0614260388114,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "agePlace"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 2196.28337035,
+      "size": 81.0,
+      "maxWidth": 781.8131627892493,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "genderPlace"
+    },
+    {
+      "x": 1228.272852,
+      "y": 2196.28337035,
+      "size": 81.0,
+      "maxWidth": 598.7261426971862,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "gun"
+    },
+    {
+      "x": 480.97358321,
+      "y": 2196.28337035,
+      "size": 81.0,
+      "maxWidth": 813.1879341876088,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "field": "rank"
+    },
+    {
+      "x": 480.97358321,
+      "y": 2293.48337035,
+      "size": 81.0,
+      "maxWidth": 585.0694700174054,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Place Overall"
+    },
+    {
+      "x": 1228.272852,
+      "y": 2293.48337035,
+      "size": 81.0,
+      "maxWidth": 462.88738585468343,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1952.49808029,
+      "y": 2293.48337035,
+      "size": 81.0,
+      "maxWidth": 598.7261426971794,
+      "color": "#FFFFFF",
+      "weight": 400,
+      "text": "Gender Place"
+    }
+  ],
+  "photoGroup": {},
+  "artworkPlacement": {
+    "x": 0.0,
+    "y": -5.0,
+    "width": 3300.0,
+    "height": 2560.0
+  },
+  "artworkBackgroundColor": "#FFFFFF"
+}
