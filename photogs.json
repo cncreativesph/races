@@ -109,7 +109,13 @@
       "genderPlace",
       "ageGroupPlace",
       "ageGroup"
-    ]
+    ],
+    "certificate": {
+      "42KM": "2026 Singlife Cagayan de Oro Marathon 42KM.json",
+      "21KM": "2026 Singlife Cagayan de Oro Marathon 21KM.json",
+      "10KM": "2026 Singlife Cagayan de Oro Marathon 10KM.json",
+      "5KM": "2026 Singlife Cagayan de Oro Marathon 5KM.json"
+    }
   },
   {
     "nameP": "IRUNPH Pasko Run 2",

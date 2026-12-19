@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "width": 3300,
+  "height": 2550,
+  "artwork": "2026 Singlife Cagayan de Oro Marathon 21KM.jpg",
+  "artworkPlacement": {
+    "x": 0,
+    "y": -14.7668,
+    "width": 3300,
+    "height": 2565
+  },
+  "artworkBackgroundColor": "#FFFFFF",
+  "fontFamily": "\"PixHero Certificate Roboto\", Arial, sans-serif",
+  "textColor": "#FFFFFF",
+  "renderProfile": "raceRosterRevQc2026",
+  "text": [
+    {
+      "x": 1648.711,
+      "y": 783.285,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 3295.8704,
+      "text": "This certifies that"
+    },
+    {
+      "x": 1647.935,
+      "y": 1069.51,
+      "size": 212,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 3295.8704,
+      "field": "runner"
+    },
+    {
+      "x": 1652.065,
+      "y": 1175.58,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 3295.8704,
+      "runs": [
+        {
+          "text": "has completed the "
+        },
+        {
+          "text": "21KM of the ",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "x": 1652.065,
+      "y": 1274.98,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 3295.8704,
+      "runs": [
+        {
+          "text": "Singlife Cagayan de Oro Marathon 2026 ",
+          "weight": 700
+        },
+        {
+          "text": "with a time of"
+        }
+      ]
+    },
+    {
+      "x": 1648.713,
+      "y": 1466.2,
+      "size": 106,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 1864.78,
+      "field": "chip",
+      "format": "time"
+    },
+    {
+      "x": 1647.94,
+      "y": 1564.4,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 400,
+      "text": "Chip Time"
+    },
+    {
+      "x": 689.917,
+      "y": 1765.79,
+      "size": 70,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "field": "gun",
+      "format": "time"
+    },
+    {
+      "x": 689.917,
+      "y": 1875.06,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "text": "Gun Time"
+    },
+    {
+      "x": 1356.393,
+      "y": 1765.79,
+      "size": 70,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "field": "rank",
+      "format": "rank"
+    },
+    {
+      "x": 1356.393,
+      "y": 1875.06,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "text": "Overall place"
+    },
+    {
+      "x": 2002.264,
+      "y": 1765.79,
+      "size": 70,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "field": "genderPlace",
+      "format": "rank"
+    },
+    {
+      "x": 2002.264,
+      "y": 1875.06,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "text": "Gender Place"
+    },
+    {
+      "x": 2690.38,
+      "y": 1765.79,
+      "size": 70,
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "field": "agePlace",
+      "format": "rank"
+    },
+    {
+      "x": 2690.38,
+      "y": 1875.06,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "text": "Age Group Place"
+    },
+    {
+      "x": 2690.38,
+      "y": 1959.06,
+      "size": 70,
+      "weight": 400,
+      "align": "center",
+      "maxWidth": 829.349524,
+      "field": "ageGroup"
+    }
+  ],
+  "photos": {
+    "main": {
+      "x": 0.21,
+      "y": 0.68,
+      "height": 0.3,
+      "maxWidth": 0.22,
+      "alignBottom": true,
+      "opacity": 1
+    },
+    "background": {
+      "x": 0.78,
+      "y": 0.55,
+      "height": 0.34,
+      "maxWidth": 0.23,
+      "alignBottom": true,
+      "opacity": 0.24
+    },
+    "action": {
+      "x": 0.82,
+      "y": 0.75,
+      "height": 0.22,
+      "maxWidth": 0.16,
+      "alignBottom": true,
+      "opacity": 0.82
+    }
+  }
+}
