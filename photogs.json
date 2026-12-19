@@ -88,9 +88,9 @@
     "organizer": "RUNRIO",
     "listOfPhotogs": [],
     "photogsURL": [],
-    "resultsStatus": "Pending",
-    "resultsURL": "",
-    "personalizationStatus": "in-progress",
+    "resultsStatus": "Available",
+    "resultsURL": "https://results.raceroster.com/v3/events/zqg46x2b7r5pxe3h",
+    "personalizationStatus": "available",
     "categoryColor": "#28BFA2",
     "categoryTextColor": "#000000",
     "routeGpx": {
@@ -98,7 +98,18 @@
       "10KM": "2026 Singlife Cagayan de Oro Marathon 10KM.gpx",
       "21KM": "2026 Singlife Cagayan de Oro Marathon 21KM.gpx",
       "42KM": "2026 Singlife Cagayan de Oro Marathon 42KM.gpx"
-    }
+    },
+    "resultsCsv": "2026 Singlife Cagayan de Oro Marathon.csv",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace",
+      "ageGroupPlace",
+      "ageGroup"
+    ]
   },
   {
     "nameP": "IRUNPH Pasko Run 2",
