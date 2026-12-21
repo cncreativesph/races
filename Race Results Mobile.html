@@ -1882,6 +1882,8 @@ html.pixhero-results-sale #pixhero-sticky-top .search-bar, html.pixhero-results-
 html.pixhero-results-sale #pixheroResultsRefreshRow, html.pixhero-results-sale #filtersContainer,
 html.pixhero-results-sale #raceList, html.pixhero-results-sale #stickyFooterBar{display:none!important}
 #pixheroSalePanel{padding:.25rem 1rem 1rem}
+html.pixhero-results-sale:not(.pixhero-app-mode) #pixheroJourneyLink{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+html.pixhero-results-sale:not(.pixhero-app-mode) #pixheroSalePanel{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 #pixheroSalePanel .sale-intro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin:0 0 12px;border-radius:12px;background:#2e1741;color:#fff}
 #pixheroSalePanel .sale-intro p{flex:1;min-width:min(10rem,100%);margin:0;font-size:.875rem;line-height:1.45}
 #pixheroSalePanel .clearance-dates{display:block;margin-top:1lh;color:inherit;font:inherit}
@@ -12137,7 +12139,7 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
  if(!link||document.documentElement.classList.contains('pixhero-app-mode'))return;
  link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
  if(!bar)return;
- let frame=0;function place(){frame=0;const root=document.documentElement,stack=Math.ceil(link.getBoundingClientRect().height||46)+3;root.style.setProperty('--journey-stack-height',stack+'px');const r=bar.getBoundingClientRect(),viewport=window.innerHeight;link.style.setProperty('--journey-link-bottom',Math.max(0,Math.round(viewport-r.bottom-stack))+'px')}
+ let frame=0;function place(){frame=0;const root=document.documentElement,stack=Math.ceil(link.getBoundingClientRect().height||46)+3;root.style.setProperty('--journey-stack-height',stack+'px');const r=bar.getBoundingClientRect();if(!r.height)return;const viewport=window.innerHeight;link.style.setProperty('--journey-link-bottom',Math.max(0,Math.round(viewport-r.bottom-stack))+'px')}
  function schedule(){if(!frame)frame=requestAnimationFrame(place)}
  if('MutationObserver' in window)new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['style','class']});
  if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(bar);observer.observe(link);if(header)observer.observe(header)}
