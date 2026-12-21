@@ -1536,6 +1536,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
+<!-- Yellow photo advisory styles retained for reuse.
 <style id="pixhero-photo-archive-advisory-style">
   #pixhero-photo-archive-advisory[hidden],
   html:not(.pixhero-app-mode) #pixhero-photo-archive-advisory { display: none !important; }
@@ -1560,6 +1561,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #pixhero-photo-archive-advisory strong, #pixhero-photo-archive-advisory time { white-space: nowrap; }
   #pixhero-photo-archive-advisory svg { display: block; width: 100%; height: auto; }
 </style>
+-->
 <style id="pixhero-clearance-sale-style">
   html:not(.pixhero-app-mode) #pixhero-clearance-sale { display:none!important; }
   #pixhero-clearance-sale { margin:0;padding:6px 12px;background:#2E1741;color:#fff;text-align:left; }
@@ -1568,7 +1570,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #pixhero-clearance-sale p { margin:0;font:500 11px/1.35 Poppins,sans-serif; }
   #pixhero-clearance-sale strong { font-weight:800; }
   #pixhero-clearance-sale .clearance-code { color:#FFD748;white-space:nowrap;letter-spacing:.03em; }
-  #pixhero-clearance-sale .clearance-dates { display:block;margin-top:3px;color:#EEE0F7; }
+  #pixhero-clearance-sale .clearance-dates { display:block;margin-top:1lh;color:inherit;font:inherit; }
   #pixhero-clearance-sale time { white-space:nowrap; }
 </style>
 <style id="pixhero-bt21-promo-style">
@@ -1583,7 +1585,7 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   .bt21-promo-register svg { width:13px; height:13px; flex:none; }
 </style>
 <style id="pixhero-galaxy-photo-advisory-style">
-  html:not(.pixhero-app-mode) #pixhero-galaxy-photo-advisory {display:none!important}
+  #pixheroSalePanel #pixhero-galaxy-photo-advisory {margin:0 0 12px;border-radius:10px}
   #pixhero-galaxy-photo-advisory {margin:0;padding:5px 8px;background:#012348;color:#012348;text-align:left}
   #pixhero-galaxy-photo-advisory .galaxy-advisory-inner {display:grid;grid-template-columns:clamp(44px,14vw,62px) minmax(0,1fr);align-items:center;gap:10px;max-width:52rem;margin:0 auto;padding:7px 10px;background:#fff;border-radius:6px}
   #pixhero-galaxy-photo-advisory .galaxy-advisory-logo {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
@@ -1869,9 +1871,27 @@ window.pixheroFinishTime=(()=>{
   }
   #pixheroKittyPopup a.bt21-opening-register:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 </style>
+<style id="pixhero-results-sale-tabs-style">
+#pixheroResultsTabs{display:flex;width:100%;border-bottom:1px solid var(--card-border);margin:.55rem 0 .7rem}
+#pixheroResultsTabs[hidden],#pixheroSalePanel[hidden]{display:none!important}
+#pixheroResultsTabs button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border:0;border-bottom:2px solid transparent;font-size:clamp(.78rem,3.8vw,.93rem);font-weight:800;color:var(--text-secondary);background:transparent;cursor:pointer}
+#pixheroResultsTabs button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--text-primary)}
+#pixheroResultsTabs button:focus-visible,#pixheroSalePanel a:focus-visible,#pixheroCopyPromo:focus-visible{outline:2px solid var(--accent-color);outline-offset:-2px}
+html.pixhero-results-sale #pixhero-sticky-top .search-bar, html.pixhero-results-sale #stickyCollapsedFilters,
+html.pixhero-results-sale #pixheroResultsRefreshRow, html.pixhero-results-sale #filtersContainer,
+html.pixhero-results-sale #raceList, html.pixhero-results-sale #stickyFooterBar{display:none!important}
+#pixheroSalePanel{padding:.25rem 1rem 1rem}
+#pixheroSalePanel .sale-intro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin:0 0 12px;border-radius:12px;background:#2e1741;color:#fff}
+#pixheroSalePanel .sale-intro p{flex:1;min-width:min(10rem,100%);margin:0;font-size:.875rem;line-height:1.45}
+#pixheroSalePanel .clearance-dates{display:block;margin-top:1lh;color:inherit;font:inherit}
+#pixheroSalePanel .sale-intro strong{color:#ffd748}
+#pixheroCopyPromo{padding:8px 12px;min-height:44px;border-radius:999px;background:#f5edff;color:#28153b;font-size:.82rem;font-weight:800}
+#pixheroSalePanel .photographer-button{text-decoration:none;display:inline-flex;justify-content:center;align-items:center;max-width:100%}
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
+    <!-- Yellow photo advisory and activation script retained for reuse.
     <aside id="pixhero-photo-archive-advisory" aria-label="Race photo advisory" hidden>
       <div class="archive-advisory-inner">
         <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1891,10 +1911,11 @@ window.pixheroFinishTime=(()=>{
         document.getElementById('pixhero-photo-archive-advisory').hidden = false;
       }
     </script>
+    -->
     <aside id="pixhero-clearance-sale" aria-label="Race photo clearance sale">
       <div class="clearance-inner">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3H13l-9 9a2 2 0 0 0 0 2.8l5.2 5.2a2 2 0 0 0 2.8 0l9-9V4a1 1 0 0 0-1-1Z"/><circle cx="16.6" cy="7.5" r="1.2"/></svg>
-        <p><strong>CLEARANCE SALE:</strong> Use the code <strong class="clearance-code">HOHOHALF</strong> to get a <strong>50% discount</strong> on January to June 2026 races.<span class="clearance-dates">Promo code valid from <time datetime="2026-12-20">Dec 20, 2026</time> to <time datetime="2027-01-03">Jan 3, 2027</time>.</span></p>
+        <p><strong>CLEARANCE SALE:</strong> Use the code <strong class="clearance-code">HOHOHALF</strong> to get a <strong>50% discount</strong> on January to June 2026 races.<span class="clearance-dates">Promo Code valid <time datetime="2026-12-20">December 20, 2026</time> to <time datetime="2027-01-03">January 3, 2027</time></span></p>
       </div>
     </aside>
     <aside id="pixhero-bt21-promo" aria-label="BT21 Run registration">
@@ -1910,15 +1931,6 @@ window.pixheroFinishTime=(()=>{
         </div>
       </div>
     </a>
-    </aside>
-    <aside id="pixhero-galaxy-photo-advisory" aria-label="Galaxy Manila Marathon photo advisory">
-      <div class="galaxy-advisory-inner">
-        <img class="galaxy-advisory-logo" alt="" width="144" height="144" src="data:image/webp;base64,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">
-        <div>
-          <p><strong>Galaxy Manila Marathon 2026</strong> photos will be deleted on <strong><time datetime="2027-01-04">January 4, 2027</time></strong>. Download your photos before they’re gone forever.</p>
-          <a class="galaxy-advisory-button" href="https://findmyshots.com/events/galaxy-manila-marathon-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>VIEW MY PHOTOS</a>
-        </div>
-      </div>
     </aside>
     <!-- PixHero App Promo Section (Yellow) -->
     <div
@@ -1989,6 +2001,10 @@ window.pixheroFinishTime=(()=>{
             <h1 class="text-xl poppins-black">Race Results &amp; Photos</h1>
         </div>
         
+        <div id="pixheroResultsTabs" role="tablist" aria-label="Race results sections" hidden>
+            <button id="pixheroAllTab" role="tab" type="button" aria-selected="true" aria-controls="raceList">ALL RACES</button>
+            <button id="pixheroSaleTab" role="tab" type="button" aria-selected="false" aria-controls="pixheroSalePanel" tabindex="-1">SALE (50% OFF)</button>
+        </div>
         <div class="search-bar flex items-center p-2 mb-2 relative">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 ml-1 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -2001,7 +2017,7 @@ window.pixheroFinishTime=(()=>{
     <div id="stickyCollapsedFilters"></div>
   </div>
 
-    <div class="flex justify-between items-center px-4 py-2">
+    <div id="pixheroResultsRefreshRow" class="flex justify-between items-center px-4 py-2">
         <button id="refreshButton" class="toggle-button refresh flex items-center" aria-label="Refresh races" title="Refresh races">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -2103,7 +2119,24 @@ window.pixheroFinishTime=(()=>{
             </button>
         </div>
     </div>
-	<div id="raceList" class="px-4 pt-1"></div>
+	<div id="raceList" class="px-4 pt-1" role="tabpanel" aria-labelledby="pixheroAllTab"></div>
+    <section id="pixheroSalePanel" role="tabpanel" aria-labelledby="pixheroSaleTab" hidden>
+      <div class="sale-intro">
+        <p>Use <strong id="pixheroSaleCode">HOHOHALF</strong> at FindMyShots checkout for a <strong>50% discount</strong> on eligible January–June 2026 albums. <span class="clearance-dates">Promo Code valid <time datetime="2026-12-20">December 20, 2026</time> to <time datetime="2027-01-03">January 3, 2027</time></span></p>
+        <button id="pixheroCopyPromo" type="button">Copy code</button>
+        <span id="pixheroPromoNotice" role="status" class="sr-only"></span>
+      </div>
+    <aside id="pixhero-galaxy-photo-advisory" aria-label="Galaxy Manila Marathon photo advisory">
+      <div class="galaxy-advisory-inner">
+        <img class="galaxy-advisory-logo" alt="" width="144" height="144" src="data:image/webp;base64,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">
+        <div>
+          <p><strong>Galaxy Manila Marathon 2026</strong> photos will be deleted on <strong><time datetime="2027-01-04">January 4, 2027</time></strong>. Download your photos before they’re gone forever.</p>
+          <a class="galaxy-advisory-button" href="https://findmyshots.com/events/galaxy-manila-marathon-2026?photographerId=3201b560-f10a-4aaf-8366-b76545267581" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>VIEW MY PHOTOS</a>
+        </div>
+      </div>
+    </aside>
+      <div id="pixheroSaleRaceList" aria-live="polite"></div>
+    </section>
 
 	<!-- Sticky bottom controls -->
 	<div id="stickyFooterBar">
@@ -2422,6 +2455,11 @@ window.pixheroHasCertificateAsset = function(value) {
   }
 
   function showError() {
+  if(!pixheroSalePanel.hidden){
+    const retry=document.createElement('button');retry.type='button';retry.textContent='Try again';retry.className='register-button';
+    retry.onclick=()=>{ pixheroSaleRaceList.textContent='Loading photo albums…';loadData(); };
+    pixheroSaleRaceList.replaceChildren(document.createTextNode('Unable to load photo albums. '),retry);
+  }
   raceList.innerHTML = `
 				
   <div class="p-4 text-center">
@@ -3773,7 +3811,134 @@ function renderRaces() {
     }
     return choices.length===1?choices[0]:null;
   }
+  function pixheroAppendRaceCardDetails(card, photo) {
+  // Race name and details
+  const detailsSection = document.createElement('div');
+  detailsSection.className = 'action-section';
+  
+  const raceName = document.createElement('h3');
+  raceName.className = 'race-name poppins-black';
+  raceName.textContent = photo.nameP ? photo.nameP.toUpperCase() : 'UNNAMED RACE';
+  detailsSection.appendChild(raceName);
+  
+  if (photo.dateP) {
+  const date = document.createElement('div');
+  date.className = 'race-detail';
+  date.innerHTML = `
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+  </svg>
+  
+  `;
+  date.append(formatDate(photo.dateP));
+  detailsSection.appendChild(date);
+  }
+  
+  if (photo.locationP) {
+  const location = document.createElement('div');
+  location.className = 'race-detail';
+  location.innerHTML = `
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+  </svg>
+  
+  `;
+  location.append(normalizeLocation(photo.locationP));
+  detailsSection.appendChild(location);
+  }
+  
+  card.appendChild(detailsSection);
+  }
+
+  const pixheroResultsTabs = document.getElementById('pixheroResultsTabs');
+  const pixheroSaleTab = document.getElementById('pixheroSaleTab');
+  const pixheroAllTab = document.getElementById('pixheroAllTab');
+  const pixheroSalePanel = document.getElementById('pixheroSalePanel');
+  const pixheroSaleRaceList = document.getElementById('pixheroSaleRaceList');
+  const pixheroDatePH = date => Object.fromEntries(new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(date).map(({type,value})=>[type,value]));
+  function pixheroPromoActive() {
+    const {year,month,day}=pixheroDatePH(new Date());
+    const today=year+'-'+month+'-'+day;
+    return today>='2026-12-20' && today<='2027-01-03';
+  }
+  function pixheroSaleEntries(photos) {
+    const order = {'Humble Runner':-3,'CN Creatives':4,'Genuine Sole':7};
+    const months=['january','february','march','april','may','june'];
+    return (Array.isArray(photos)?photos:[]).flatMap(photo=>{
+      const date=/^(January|February|March|April|May|June)\s+(\d{1,2}),\s*2026(?:\s*\([A-Za-z]+\))?$/i.exec(String(photo.dateP||'').trim());
+      if(!date) return [];
+      const month=months.indexOf(date[1].toLowerCase())+1, day=+date[2];
+      if(day<1||day>new Date(2026,month,0).getDate()) return [];
+      const name=String(photo.nameP||'').trim().toUpperCase().replace(/\s+/g,' ');
+      if(!name || (month===1&&day===11&&['DAILYFIX POWER RUN','CEBU MARATHON'].includes(name))) return [];
+      const seen=new Set();
+      const links=(Array.isArray(photo.photogsURL)?photo.photogsURL:[photo.photogsURL]).flatMap((raw,index)=>{
+        try {
+          const url=new URL(String(raw||'').trim());
+          if(!['http:','https:'].includes(url.protocol)||!['findmyshots.com','www.findmyshots.com'].includes(url.hostname)||url.pathname==='/'||url.username||url.password||url.port) return [];
+          url.protocol='https:';
+          if(seen.has(url.href)) return [];
+          seen.add(url.href);
+          return [{name:normalizePhotographerName(photo.listOfPhotogs?.[index])||'View photos',url:url.href}];
+        } catch { return []; }
+      });
+      links.sort((a,b)=>(order[a.name]??999)-(order[b.name]??999)||a.name.localeCompare(b.name));
+      return links.length?[{photo,links,sort:month*100+day}]:[];
+    }).sort((a,b)=>b.sort-a.sort);
+  }
+  function pixheroRenderSale() {
+    const entries=pixheroSaleEntries(state.photos);
+    if(!entries.length){
+      pixheroSaleRaceList.textContent=state.photos.length?'No eligible FindMyShots albums are listed.':'Loading photo albums…';
+      return;
+    }
+    const fragment=document.createDocumentFragment();
+    for(const {photo,links} of entries){
+      const card=document.createElement('article');card.className='race-card';
+      pixheroAppendRaceCardDetails(card,photo);
+      const section=document.createElement('div');section.className='categories-section photo-results-section';
+      const wrapper=document.createElement('div');wrapper.className='photo-photographers flex flex-col min-w-0';
+      const title=document.createElement('div');title.className='photographers-title poppins-black';title.textContent='LIST OF PHOTOGRAPHERS';
+      const buttons=document.createElement('div');buttons.className='flex flex-wrap gap-1 mt-1';
+      for(const link of links){
+        const a=document.createElement('a');a.className='photographer-button '+getPhotographerClass(link.name)+' mr-1 mb-1.5';
+        a.textContent=link.name;a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
+        buttons.append(a);
+      }
+      wrapper.append(title,buttons);section.append(wrapper);card.append(section);fragment.append(card);
+    }
+    pixheroSaleRaceList.replaceChildren(fragment);
+  }
+  function pixheroSelectResultsTab(sale, focus=false) {
+    sale=!!sale&&pixheroPromoActive();
+    pixheroResultsTabs.hidden=!pixheroPromoActive();
+    document.documentElement.classList.toggle('pixhero-results-sale',sale);
+    pixheroSalePanel.hidden=!sale;
+    pixheroAllTab.setAttribute('aria-selected',String(!sale));pixheroAllTab.tabIndex=sale?-1:0;
+    pixheroSaleTab.setAttribute('aria-selected',String(sale));pixheroSaleTab.tabIndex=sale?0:-1;
+    if(sale)pixheroRenderSale();
+    if(focus)(sale?pixheroSaleTab:pixheroAllTab).focus();
+  }
+  pixheroSelectResultsTab(false);
+  pixheroAllTab.addEventListener('click',()=>pixheroSelectResultsTab(false));
+  pixheroSaleTab.addEventListener('click',()=>pixheroSelectResultsTab(true));
+  pixheroResultsTabs.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    pixheroSelectResultsTab(e.key==='End'||(e.key!=='Home'&&e.target===pixheroAllTab),true);
+  });
+  window.addEventListener('pageshow',()=>{if(!pixheroPromoActive())pixheroSelectResultsTab(false);});
+  document.getElementById('pixheroCopyPromo').addEventListener('click',async e=>{
+    const button=e.currentTarget, notice=document.getElementById('pixheroPromoNotice');
+    try { await navigator.clipboard.writeText('HOHOHALF');button.textContent='Copied';notice.textContent='Promo code copied.'; }
+    catch { const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(document.getElementById('pixheroSaleCode'));selection.removeAllRanges();selection.addRange(range);notice.textContent='Promo code selected. Use Copy to copy it.'; }
+  });
+
   function renderPhotos() {
+  if (!pixheroSalePanel.hidden) pixheroRenderSale();
   if (!Array.isArray(state.photos) || state.photos.length === 0) {
   reportJourneyEditor('pixhero-journey-editor-unavailable');
   raceList.innerHTML = `
@@ -3914,41 +4079,7 @@ function renderRaces() {
   const card = document.createElement('div');
   card.className = 'race-card';
   
-  // Race name and details
-  const detailsSection = document.createElement('div');
-  detailsSection.className = 'action-section';
-  
-  const raceName = document.createElement('h3');
-  raceName.className = 'race-name poppins-black';
-  raceName.textContent = photo.nameP ? photo.nameP.toUpperCase() : 'UNNAMED RACE';
-  detailsSection.appendChild(raceName);
-  
-  if (photo.dateP) {
-  const date = document.createElement('div');
-  date.className = 'race-detail';
-  date.innerHTML = `
-  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-  </svg>
-  ${formatDate(photo.dateP)}
-  `;
-  detailsSection.appendChild(date);
-  }
-  
-  if (photo.locationP) {
-  const location = document.createElement('div');
-  location.className = 'race-detail';
-  location.innerHTML = `
-  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-  </svg>
-  ${normalizeLocation(photo.locationP)}
-  `;
-  detailsSection.appendChild(location);
-  }
-  
-  card.appendChild(detailsSection);
+  pixheroAppendRaceCardDetails(card, photo);
 				
 			// ✅ ONE bottom block: photographers + results (NO distance chips)
 			const bottomSection = document.createElement('div');
