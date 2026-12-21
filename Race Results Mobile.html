@@ -1523,6 +1523,7 @@ html.mobile-compact #searchInput { font-size: 16px !important; }
 html.mobile-compact #searchInput::placeholder { font-size: 10.5px; }
 html.mobile-compact #filtersContainer .filter-section,
 html.mobile-compact #raceList,
+html.mobile-compact #pixheroSaleRaceList,
 html.mobile-compact #toggleFiltersButton { zoom: .8; }
 html.mobile-compact #stickyFooterBar { padding: 5.6px 7.2px 7.2px; border-radius: 19.2px; }
 html.mobile-compact #stickyFooterBarInner { zoom: .8; }
@@ -1885,7 +1886,9 @@ html.pixhero-results-sale #raceList, html.pixhero-results-sale #stickyFooterBar{
 #pixheroSalePanel .sale-intro p{flex:1;min-width:min(10rem,100%);margin:0;font-size:.875rem;line-height:1.45}
 #pixheroSalePanel .clearance-dates{display:block;margin-top:1lh;color:inherit;font:inherit}
 #pixheroSalePanel .sale-intro strong{color:#ffd748}
-#pixheroCopyPromo{padding:8px 12px;min-height:44px;border-radius:999px;background:#f5edff;color:#28153b;font-size:.82rem;font-weight:800}
+#pixheroCopyPromo{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;width:108px;max-width:100%;height:44px;padding:8px;border-radius:999px;background:#f5edff;color:#28153b;font-size:.82rem;font-weight:800;white-space:nowrap;cursor:pointer}
+#pixheroCopyPromo .promo-copied-check{color:#087c3d;width:15px;height:15px;flex:none}
+#pixheroCopyPromo .promo-copied-check[hidden]{display:none!important}
 #pixheroSalePanel .photographer-button{text-decoration:none;display:inline-flex;justify-content:center;align-items:center;max-width:100%}
 </style>
 </head>
@@ -2123,7 +2126,7 @@ html.pixhero-results-sale #raceList, html.pixhero-results-sale #stickyFooterBar{
     <section id="pixheroSalePanel" role="tabpanel" aria-labelledby="pixheroSaleTab" hidden>
       <div class="sale-intro">
         <p>Use <strong id="pixheroSaleCode">HOHOHALF</strong> at FindMyShots checkout for a <strong>50% discount</strong> on eligible January–June 2026 albums. <span class="clearance-dates">Promo Code valid <time datetime="2026-12-20">December 20, 2026</time> to <time datetime="2027-01-03">January 3, 2027</time></span></p>
-        <button id="pixheroCopyPromo" type="button">Copy code</button>
+        <button id="pixheroCopyPromo" type="button"><span>Copy Code</span><svg class="promo-copied-check" width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <span id="pixheroPromoNotice" role="status" class="sr-only"></span>
       </div>
     <aside id="pixhero-galaxy-photo-advisory" aria-label="Galaxy Manila Marathon photo advisory">
@@ -3881,8 +3884,10 @@ function renderRaces() {
           if(!['http:','https:'].includes(url.protocol)||!['findmyshots.com','www.findmyshots.com'].includes(url.hostname)||url.pathname==='/'||url.username||url.password||url.port) return [];
           url.protocol='https:';
           if(seen.has(url.href)) return [];
+          const photographer=normalizePhotographerName(photo.listOfPhotogs?.[index])||'View photos';
+          if(name==='BPI BEST LIFE RUN'&&month===6&&day===7&&photographer==='CN Creatives')return [];
           seen.add(url.href);
-          return [{name:normalizePhotographerName(photo.listOfPhotogs?.[index])||'View photos',url:url.href}];
+          return [{name:photographer,url:url.href}];
         } catch { return []; }
       });
       links.sort((a,b)=>(order[a.name]??999)-(order[b.name]??999)||a.name.localeCompare(b.name));
@@ -3931,10 +3936,43 @@ function renderRaces() {
     pixheroSelectResultsTab(e.key==='End'||(e.key!=='Home'&&e.target===pixheroAllTab),true);
   });
   window.addEventListener('pageshow',()=>{if(!pixheroPromoActive())pixheroSelectResultsTab(false);});
-  document.getElementById('pixheroCopyPromo').addEventListener('click',async e=>{
-    const button=e.currentTarget, notice=document.getElementById('pixheroPromoNotice');
-    try { await navigator.clipboard.writeText('HOHOHALF');button.textContent='Copied';notice.textContent='Promo code copied.'; }
-    catch { const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(document.getElementById('pixheroSaleCode'));selection.removeAllRanges();selection.addRange(range);notice.textContent='Promo code selected. Use Copy to copy it.'; }
+  const pixheroCopyButton = document.getElementById('pixheroCopyPromo');
+  const pixheroCopyLabel = pixheroCopyButton.querySelector('span');
+  const pixheroCopyCheck = pixheroCopyButton.querySelector('svg');
+  let pixheroCopyReset, pixheroCopyAttempt = 0;
+  function pixheroCopyLegacy(code) {
+    const field=document.createElement('textarea');
+    field.value=code;field.readOnly=true;field.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+    document.body.append(field);
+    try { field.focus({preventScroll:true});field.select();field.setSelectionRange(0,code.length);return document.execCommand('copy'); }
+    catch { return false; }
+    finally { field.remove();if(document.activeElement===document.body)pixheroCopyButton.focus({preventScroll:true}); }
+  }
+  pixheroCopyButton.addEventListener('click',async ()=>{
+    const attempt=++pixheroCopyAttempt, notice=document.getElementById('pixheroPromoNotice');
+    const code=document.getElementById('pixheroSaleCode').textContent.trim();
+    let copied=false;
+    if(navigator.clipboard?.writeText){
+      try {await navigator.clipboard.writeText(code);copied=true;} catch{}
+    }
+    if(!copied)copied=pixheroCopyLegacy(code);
+    if(attempt!==pixheroCopyAttempt)return;
+    if(!copied){
+      const node=document.getElementById('pixheroSaleCode');
+      const selection=window.getSelection();
+      if(selection){const range=document.createRange();range.selectNodeContents(node);selection.removeAllRanges();selection.addRange(range);}
+      notice.textContent='Could not copy automatically. The promo code is selected.';
+      return;
+    }
+    clearTimeout(pixheroCopyReset);
+    pixheroCopyLabel.textContent='Copied';
+    pixheroCopyCheck.removeAttribute('hidden');
+    notice.textContent='Promo code copied.';
+    pixheroCopyReset=setTimeout(()=>{
+      pixheroCopyLabel.textContent='Copy Code';
+      pixheroCopyCheck.setAttribute('hidden','');
+      notice.textContent='';
+    },3000);
   });
 
   function renderPhotos() {
