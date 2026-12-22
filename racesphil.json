@@ -2470,5 +2470,23 @@
     "date": "January 31, 2027",
     "website": "https://jcirevents.myruntime.com/register/run-for-life-2027",
     "status": "Register"
-  }
+  },
+    {
+      "name": "PICKUP COFFEE 45TH MANILA INTERNATIONAL MARATHON",
+      "distance": "42KM,21KM,10KM,5KM",
+      "location": "Quirino Grandstand, Manila",
+      "organizer": "Road Racing Events",
+      "date": "February 21, 2027",
+      "website": "",
+      "status": "Opening Soon"
+    },
+    {
+      "name": "MANILA MINI MARATHON",
+      "distance": "10KM,5KM,3KM",
+      "location": "Fort Santiago, Intramuros, Manila",
+      "organizer": "Empower",
+      "date": "April 10, 2027",
+      "website": "https://empower.myruntime.com/register/manila-mini-marathon-2027",
+      "status": "Register"
+    }
 ]
