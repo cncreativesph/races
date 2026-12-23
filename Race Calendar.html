@@ -1657,7 +1657,6 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
 #pixheroCalendarTabs button:focus-visible{outline:2px solid var(--accent-color);outline-offset:-2px}
 .browser-favorite-count{display:block;flex-basis:100%;font:400 11px/1.3 Poppins,sans-serif;color:var(--text-secondary);margin:4px 0 0 1px}.browser-favorite-count[hidden]{display:none!important}
 html.pixhero-calendar-my-races .header .favorites-control,
-html.pixhero-calendar-my-races .header .search-bar,
 html.pixhero-calendar-my-races #filtersContainer,
 html.pixhero-calendar-my-races #stickyCollapsedFilters{display:none!important}
 .my-races-overview{margin:8px 0 12px;padding:14px;border:1px solid #353840;border-radius:16px;background:#191b20;color:#f3f3f3}
@@ -1758,6 +1757,14 @@ html.pixhero-calendar-my-races .race-card .my-race-status{margin:0;align-self:ce
 html.pixhero-calendar-my-races .race-card .my-race-status.registered{color:#167444}
 html.pixhero-calendar-my-races .race-card .my-race-view-details{width:calc(100% - 22px);margin:7px 11px 10px;min-height:38px;font-size:13px;font-weight:700}
 html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){padding-bottom:10px}
+</style>
+<style id="my-races-search-filter-style">
+.my-races-registration-filter{display:none}
+html.pixhero-calendar-my-races .my-races-registration-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 2px;color:var(--text-color,#aaa);font-size:10px;font-weight:600;line-height:1.2}
+.my-races-registration-filter label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px;min-width:0}
+.my-races-registration-filter label span{white-space:nowrap}
+.my-races-registration-filter select{flex:1;min-width:0;width:100%;color:inherit;background:var(--card-bg,#202020);border:1px solid var(--card-border,#3c3c3c);padding:4px 8px;border-radius:7px;font:inherit;min-height:30px;color-scheme:dark}
+.my-races-registration-filter select:focus-visible{outline:2px solid #ffce19;outline-offset:2px}
 </style>
 </head>
 <body class="pb-20">
@@ -1870,6 +1877,14 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
 
         </div>
 
+        <div class="my-races-registration-filter">
+            <label for="myRacesRegistrationFilter"><span>Status</span><select id="myRacesRegistrationFilter" aria-label="Filter by registration status">
+                <option value="all">All</option>
+                <option value="registered">Registered</option>
+                <option value="not-registered">Not Yet Registered</option>
+            </select></label>
+            <label for="myRacesOrganizerFilter"><span>Organizer</span><select id="myRacesOrganizerFilter" aria-label="Filter by organizer"><option value="">All</option></select></label>
+        </div>
         <!-- Show Favorite Races Only -->
         <div class="favorites-control">
             <span id="favoritesLabelStar" class="favorites-label-star" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0 L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
@@ -2079,6 +2094,11 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
     }
     let favoritesOnly = false;
     let allFavoritesFilter = false;
+    let myRaceStatusFilter = 'all';
+    let myRaceOrganizerFilter = '';
+    function matchesMyRaceStatus(race){const registered=myRaceRegistered.get(raceFavoriteKey(race))===1;return myRaceStatusFilter==='all'||(myRaceStatusFilter==='registered'?registered:!registered);}
+    function matchesMyRaceOrganizer(race){return !myRaceOrganizerFilter||normalizeOrganizerName(race.organizer)===myRaceOrganizerFilter;}
+    function updateMyRaceOrganizerOptions(races){const select=document.getElementById('myRacesOrganizerFilter');const names=[...new Set(races.map(r=>normalizeOrganizerName(r.organizer)).filter(Boolean))].sort((a,b)=>a==='RUNRIO'?-1:b==='RUNRIO'?1:a.localeCompare(b));if(myRaceOrganizerFilter&&!names.includes(myRaceOrganizerFilter))myRaceOrganizerFilter='';select.replaceChildren(new Option('All',''),...names.map(name=>new Option(name,name)));select.value=myRaceOrganizerFilter;}
 
     function raceFavoriteKey(race) {
         return JSON.stringify([
@@ -2195,7 +2215,7 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
           state.pagination.page = 1;
 		  searchInput.value = '';
 		  state.searchTerm = '';
-		  if (!APP_FEATURES_ENABLED) resetFiltersOnly();
+		  if (!APP_FEATURES_ENABLED || favoritesOnly) resetFiltersOnly();
 		  searchSuggestions.classList.add('hidden');
 		  toggleClearBtn();
 
@@ -3251,7 +3271,7 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
 
   const dataForSuggestions = isPhotosView
     ? baseData
-    : baseData.filter(item => raceIsUpcoming(parseRaceDates(item.date), today));
+    : baseData.filter(item => { const dates=parseRaceDates(item.date); return favoritesOnly&&APP_FEATURES_ENABLED ? (!dates.length||raceIsUpcoming(dates,today))&&favoriteRaceKeys.has(raceFavoriteKey(item))&&matchesMyRaceStatus(item)&&matchesMyRaceOrganizer(item) : raceIsUpcoming(dates,today); });
 
   if (!isPhotosView && dataForSuggestions.some(item => item.series === MARATHON_MAJORS) &&
       (MARATHON_MAJORS.toLowerCase().includes(searchTerm.replace(/\s+/g, ' ')) ||
@@ -3272,7 +3292,7 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
 
   // ✅ Location group suggestions (still OK)
 	LOCATION_SUGGESTIONS.forEach(label => {
-	  if (label.toLowerCase().includes(searchTerm)) {
+	  if (label.toLowerCase().includes(searchTerm) && (!favoritesOnly || dataForSuggestions.some(race => (REGION_LOCATION_MAP[label] || [label]).includes(getLocationGroupFromNormalized(normalizeLocation(race.location||race.locationP||'')))))) {
 		suggestions.add(label);
 	  }
 	});
@@ -3813,7 +3833,7 @@ function renderMyRaceDistance(race, card, titleRow) {
                 saved = select.value;
                 registered=Number(statusSelect.value);myRaceRegistered.set(key,registered);persistFavoriteSnapshot();enqueueFavorite(race);
                 draw(false);
-                if(favoritesOnly)renderMyRacesOverview(filterData(state.races,false));
+                if(favoritesOnly){if(myRaceStatusFilter!=='all'){renderRaces();}else renderMyRacesOverview(filterData(state.races,false,true));}
             } catch (error) {
                 let status = panel.querySelector('.my-race-distance-error');
                 if (!status) {
@@ -3936,6 +3956,8 @@ async function loadBrowserFavoriteCounts(races){
 }
 
 function renderRaces() {
+            const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
+            if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
             const filteredRaces = filterData(state.races, false);
 			
             sortRacesByDateAndName(filteredRaces);
@@ -3956,15 +3978,15 @@ function renderRaces() {
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <p>${favoritesOnly && !state.searchTerm && Object.values(state.filters).every(items=>!items.length) ? 'No upcoming races saved yet. Tap the heart beside a race in All Races to save it.' : 'No races match your filters'}</p>
+                        <p>${favoritesOnly && !allMyRaces.length ? 'No upcoming races saved yet. Tap the heart beside a race in All Races to save it.' : 'No races match your filters'}</p>
                     </div>
                 `;
-                if (favoritesOnly) renderMyRacesOverview(filteredRaces);
+                if (favoritesOnly) renderMyRacesOverview(allMyRaces);
                 return;
             }
             
             raceList.innerHTML = '';
-            if (favoritesOnly) renderMyRacesOverview(filteredRaces);
+            if (favoritesOnly) renderMyRacesOverview(allMyRaces);
             
             pageItems.forEach(race => {
                 const card = document.createElement('div');
@@ -4359,7 +4381,7 @@ detailsSection.appendChild(raceTitleRow);
         }
 
         // Filter data based on current filters - only used for races view
-        function filterData(data, isPhotos) {
+        function filterData(data, isPhotos, ignoreMyRaceFilters = false) {
             if (!Array.isArray(data)) {
                 console.error('Invalid data format: expected an array, got', typeof data);
                 return [];
@@ -4388,8 +4410,11 @@ return data.filter(item => {
     // Preserve undated/TBA cards, but apply date filters only to real scheduled days.
     const raceDates = parseRaceDates(date);
     if (raceDates.length && !raceIsUpcoming(raceDates, today)) return false;
-    // My Races is the entire saved upcoming list, independent of search or filters.
-    if (APP_FEATURES_ENABLED && favoritesOnly) return true;
+    // Summary stays across all saved upcoming races; the visible list uses the same search as All Races.
+    if (APP_FEATURES_ENABLED && favoritesOnly) {
+        if(ignoreMyRaceFilters)return true;
+        if(!matchesMyRaceStatus(item)||!matchesMyRaceOrganizer(item))return false;
+    }
     if (!raceMatchesDateFilters(raceDates, state.filters)) return false;
 
 				// Location filter
@@ -4553,6 +4578,7 @@ return data.filter(item => {
 		
         // Reset to default state
         function resetToDefault() {
+            myRaceStatusFilter='all';myRaceOrganizerFilter='';document.getElementById('myRacesRegistrationFilter').value='all';document.getElementById('myRacesOrganizerFilter').value='';
             state.filters = {
 				location: [],
                 distance: [],
@@ -4625,6 +4651,7 @@ function selectCalendarSection(button) {
     if (!APP_FEATURES_ENABLED) { if(nextFavoritesOnly)window.openFinisherAppPrompt('MY RACES'); return; }
     if(nextFavoritesOnly === favoritesOnly) return;
     favoritesOnly = nextFavoritesOnly;
+    myRaceStatusFilter='all';myRaceOrganizerFilter='';document.getElementById('myRacesRegistrationFilter').value='all';document.getElementById('myRacesOrganizerFilter').value='';
     if(favoritesOnly)syncCalendarFavorites();
     searchInput.value = '';
     state.searchTerm = '';
@@ -4661,6 +4688,21 @@ refreshButton.addEventListener('click', async () => {
     }
 });
 
+document.getElementById('myRacesRegistrationFilter').addEventListener('change',event=>{
+    if(!APP_FEATURES_ENABLED||!favoritesOnly)return;
+    myRaceStatusFilter=event.target.value;
+    state.pagination.page=1;
+    searchSuggestions.classList.add('hidden');
+    resetPaginationForSearch();
+    renderRaces();
+});
+document.getElementById('myRacesOrganizerFilter').addEventListener('change',event=>{
+    if(!APP_FEATURES_ENABLED||!favoritesOnly)return;
+    myRaceOrganizerFilter=event.target.value;
+    state.pagination.page=1;
+    searchSuggestions.classList.add('hidden');
+    resetPaginationForSearch();renderRaces();
+});
 // Set initial appearance
 updateFavoritesControl();
         
