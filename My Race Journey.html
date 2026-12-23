@@ -773,10 +773,29 @@ function bindJourneyProfile(next){
  if(next.profile_id){
   const {allowLegacy,...identity}=next;profile=identity;journeyStorageKey=pinProfileKey(next.profile_id);
   if(allowLegacy){
-   const old=journeyRunnerKey(next.name),claims=read(pinLegacyClaims,{}),prior=read(old,null),manual=read(old+journeyManualSuffix,[]);
-   if(!claims[old]&&!read(journeyStorageKey,null)&&(prior||manual.length)){
-    write(journeyStorageKey,prior||{names:[],removed:[]});write(journeyStorageKey+journeyManualSuffix,manual);
-    claims[old]=next.profile_id;write(pinLegacyClaims,claims);
+   const old=journeyRunnerKey(next.name),older=journeyLegacyPrefix+String(next.email).trim().toLowerCase()+':'+norm(next.name),claims=read(pinLegacyClaims,{});
+   // The previous confirmed legacy identity must match this authenticated name/email.
+   // Never read or claim another PIN profile's local records.
+   if(!claims[old]){
+    const sources=[...new Set([older,old])],priorSources=sources.map(k=>read(k,null)),manualSources=sources.map(k=>read(k+journeyManualSuffix,[])),current=read(journeyStorageKey,null)||{},currentManual=read(journeyStorageKey+journeyManualSuffix,[]);
+    if(priorSources.some(Boolean)||manualSources.some(x=>Array.isArray(x)&&x.length)){
+     let merged={...Object.assign({},...priorSources.filter(Boolean)),...current};
+     const names=new Set(),removed=new Set(),purged=new Set(),removedAt=Object.create(null),manual=new Map();
+     for(const pref of [...priorSources,current]){
+      if(!pref||typeof pref!=='object')continue;
+      for(const name of journeyStoredArray(pref.names))if(typeof name==='string'&&name.trim())names.add(name);
+      for(const id of journeyStoredArray(pref.purgedRaces))if(typeof id==='string')purged.add(id);
+      for(const id of journeyStoredArray(pref.removed))if(typeof id==='string'){
+       removed.add(id);const at=Number(pref.removedAt?.[id]);
+       if(Number.isFinite(at)&&at>=0)removedAt[id]=Math.min(removedAt[id]??at,at);
+      }
+     }
+     for(const rows of [...manualSources,currentManual])for(const item of journeyStoredArray(rows))if(item&&typeof item.id==='string')manual.set(item.id,item);
+     for(const id of purged){removed.delete(id);delete removedAt[id];if(id.startsWith('manual:'))manual.delete(id)}
+     merged={...merged,names:[...names],removed:[...removed],purgedRaces:[...purged],removedAt};
+     // Leave the original pre-PIN keys untouched; only mark migration after both new copies are saved.
+     try{localStorage.setItem(journeyStorageKey,JSON.stringify(merged));localStorage.setItem(journeyStorageKey+journeyManualSuffix,JSON.stringify([...manual.values()]));claims[old]=next.profile_id;localStorage.setItem(pinLegacyClaims,JSON.stringify(claims));}catch{}
+    }
    }
   }
   return;
@@ -844,7 +863,7 @@ function journeyRemovedPrefs(now=Date.now()){
  }
  if(!changed&&!expired.length)return p;
  const dead=new Set(expired),manualKey=key+':manual-races';
- const next={...p,removed:pending,removedAt,purgedRaces:[...new Set([...(p.purgedRaces||[]),...expired.filter(id=>!id.startsWith('manual:'))])]};
+ const next={...p,removed:pending,removedAt,purgedRaces:[...new Set([...(p.purgedRaces||[]),...expired])]};
  try{
   if(expired.some(id=>id.startsWith('manual:'))){
    const rows=read(manualKey,null);
@@ -3291,11 +3310,10 @@ function pinSnapshot(){
   const x={record_type:'manual',record_id:r.id,state,value:state==='purged'?null:r,removed_at:state==='removed'?Math.floor((p.removedAt?.[r.id]||Date.now())/1000):null};
   items.set(pinItemKey(x),x)
  }
+ for(const id of removed){if(purged.has(id)||typeof id!=='string')continue;const type=id.startsWith('manual:')?'manual':'official',x={record_type:type,record_id:id,state:'removed',value:null,removed_at:Math.floor((p.removedAt?.[id]??Date.now())/1000)};if(!items.has(pinItemKey(x)))items.set(pinItemKey(x),x)}
  for(const id of purged){const type=id.startsWith('manual:')?'manual':'official',x={record_type:type,record_id:id,state:'purged',value:null,removed_at:null};items.set(pinItemKey(x),x)}
- // Manual entries disappearing after the existing seven-day purge or explicit permanent deletion get a tombstone.
- for(const [k,m] of Object.entries(pinMeta()))if(m.record_type==='manual'&&!items.has(k)&&m.state!=='purged'){
-  items.set(k,{record_type:'manual',record_id:m.record_id,state:'purged',value:null,removed_at:null})
- }
+ // A missing local record can mean storage eviction or an incomplete restore, never a deletion.
+ // Only the explicit removed/purged history above authorizes changing the cloud state.
  return items
 }
 function pinSignature(item){return pinCanonical({state:item.state,value:item.state==='purged'?null:item.value??null,removed_at:item.state==='removed'?item.removed_at:null})}
@@ -3303,18 +3321,31 @@ function pinRemoteMerge(remote){
  const p=prefs(),manual=new Map(read(profileKey()+':manual-races',[]).map(r=>[r.id,r])),official=new Map(records.map(r=>[r.id,r]));const removed=new Set(p.removed||[]),purged=new Set(p.purgedRaces||[]),removedAt={...p.removedAt},oldMeta=pinMeta(),meta={},local=pinSnapshot();
  for(const row of remote){
   if(!row||typeof row.record_id!=='string'||!['official','manual'].includes(row.record_type))continue;
-  const k=pinItemKey(row),previous=oldMeta[k],l=local.get(k),known=previous&&previous.signature===pinSignature(row);
-  // Preserve unsent local edits only when the remote revision has not changed. On a new device, server removal wins.
-  const localChanged=l&&previous&&previous.signature!==pinSignature(l)&&previous.revision===row.revision;
-  if(!localChanged){
-   const target=row.record_type==='manual'?manual:official;
-   if(row.state==='purged'){target.delete(row.record_id);purged.add(row.record_id);removed.delete(row.record_id);delete removedAt[row.record_id];}
-   else{
-    if(row.value&&typeof row.value==='object')target.set(row.record_id,row.value);
-    purged.delete(row.record_id);
-    if(row.state==='removed'){removed.add(row.record_id);removedAt[row.record_id]=(row.removed_at||Math.floor(Date.now()/1000))*1000;}
-    else{removed.delete(row.record_id);delete removedAt[row.record_id];}
+  const k=pinItemKey(row),previous=oldMeta[k],l=local.get(k),target=row.record_type==='manual'?manual:official;
+  const localDirty=!!(l&&(!previous||previous.signature!==pinSignature(l)));
+  const unchangedRemote=!!(previous&&previous.revision===row.revision);
+  // Permanent deletions are terminal. A newly imported removal wins over an active remote copy;
+  // for two removals, preserve the original earliest deadline. A clean, previously synced local
+  // removal may still be restored explicitly on another authenticated device.
+  if(row.state==='purged'||l?.state==='purged'){
+   target.delete(row.record_id);purged.add(row.record_id);removed.delete(row.record_id);delete removedAt[row.record_id];
+  }else if(l?.state==='removed'&&localDirty){
+   if(!target.has(row.record_id)&&row.value&&typeof row.value==='object')target.set(row.record_id,row.value);
+   const localAt=(l.removed_at??Math.floor(Date.now()/1000))*1000,remoteAt=row.state==='removed'?(row.removed_at??Math.floor(Date.now()/1000))*1000:localAt;
+   removed.add(row.record_id);purged.delete(row.record_id);removedAt[row.record_id]=Math.min(localAt,remoteAt);
+  }else if(localDirty&&unchangedRemote){
+   // Preserve unsent local edits or a deliberate restore when the server revision is unchanged.
+   if(!target.has(row.record_id)&&row.value&&typeof row.value==='object')target.set(row.record_id,row.value);
+  }else{
+   if(row.value&&typeof row.value==='object'){
+    const existing=target.get(row.record_id);
+    // An imported manual entry may contain user-entered statistics not present on another device.
+    if(row.record_type==='manual'&&l?.value&&localDirty&&!previous&&row.state==='active')target.set(row.record_id,{...row.value,...existing,...(row.value.screenshotStats||existing?.screenshotStats?{screenshotStats:{...(row.value.screenshotStats||{}),...(existing?.screenshotStats||{})}}:{})});
+    else target.set(row.record_id,row.value);
    }
+   purged.delete(row.record_id);
+   if(row.state==='removed'){removed.add(row.record_id);removedAt[row.record_id]=(row.removed_at??Math.floor(Date.now()/1000))*1000;}
+   else{removed.delete(row.record_id);delete removedAt[row.record_id];}
   }
   meta[k]={record_type:row.record_type,record_id:row.record_id,state:row.state,revision:row.revision,signature:pinSignature(row)}
  }
@@ -3339,6 +3370,7 @@ async function pinFlush(){
  pinSyncing=true;
  const id=profile.profile_id;
  try{
+  const names=prefs().names||[];if(JSON.stringify([...(profile.variants||[])].sort())!==JSON.stringify([...names].sort())){if(!await pinUpdateVariants(names)||profile.profile_id!==id)return;}
   const meta=pinMeta(),items=[];
   for(const [k,x] of pinSnapshot()){
    const m=meta[k];if(m?.state==='purged'||m?.signature===pinSignature(x))continue;
@@ -3383,23 +3415,23 @@ function pinShowCreate(first=false,pin=''){
  if(first)$('confirmRunnerPIN').focus();
 }
 async function pinStartProfile(p,created=false){
- const prior=read('journey-confirmed-profile',localStorage.getItem('journey-confirmed-profile')===null?read('journey-profile',null):null),legacy=prior&&!prior.profile_id&&normalizedLegacy(prior.name)===normalizedLegacy(p.name)&&String(prior.email||'').toLowerCase()===String(p.email).toLowerCase();
+ const legacy=[read('journey-confirmed-profile',null),read('journey-profile',null)].some(prior=>prior&&!prior.profile_id&&normalizedLegacy(prior.name)===normalizedLegacy(p.name)&&String(prior.email||'').trim().toLowerCase()===String(p.email).trim().toLowerCase());
  // Keep unverified legacy data on the original device only; never relink a prior PIN profile.
- bindJourneyProfile({...p,allowLegacy:created&&legacy});
+ bindJourneyProfile({...p,allowLegacy:legacy});
  pinAPI.setProfile(p);const seen=read(PIN_SEEN,{});seen[pinIdentityKey(p.name,p.email)]=true;write(PIN_SEEN,seen);pinClearInputs();pinFeedback();
  const savedCache=read(journeyResultCacheKey,null);
  records=savedCache?.identity===profileKey()&&Array.isArray(savedCache.rows)?savedCache.rows:[];groups=new Map();
  for(const row of records){if(!groups.has(row.name))groups.set(row.name,[]);groups.get(row.name).push(row);}
  pinIdentityReady=false;
  $('name').value=p.name;$('email').value=p.email;
- const current=prefs();const names=Array.isArray(p.variants)&&p.variants.length?p.variants:current.names||[];
+ const current=prefs();const serverNames=Array.isArray(p.variants)?p.variants:[],localNames=current.names||[];const names=legacy?[...new Set([...serverNames,...localNames])]:serverNames.length?serverNames:localNames;
  if(names.length)write(profileKey(),{...current,names});
  await pinHydrate();
  const restoredNames=prefs().names||[];
  if(restoredNames.length){
   write('journey-confirmed-profile',profile);saveSuggestions();void collect(restoredNames);
   // Legacy local enrollment may have variants; register them before new writes.
-  if(!p.variants?.length)await pinUpdateVariants(restoredNames);
+  if(JSON.stringify([...serverNames].sort())!==JSON.stringify([...restoredNames].sort()))await pinUpdateVariants(restoredNames);
   if(pinIdentityReady)cacheConfirmedJourneyResults(savedCache?.refreshVersion||0);openConfirmedJourney();
   void readJourneyRefreshVersion().then(()=>{if(!restoreFreshJourneyResults())void search(true,true)});
  }else{
