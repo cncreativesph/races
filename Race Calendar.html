@@ -7,11 +7,23 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode');
 const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const key=r=>JSON.stringify([r.name,r.date,r.location].map(s=>String(s||'').trim().toLowerCase()));
+const PROFILE='pixhero-favorites-confirmed-profile-v2', ERROR='pixhero-favorites-sync-error-v2';
+const nonce=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function notify(){window.dispatchEvent(new Event('pixhero-favorite-sync-status'))}
+async function timedFetch(url,options={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer);}
+}
+function confirmIdentity(p,names){
+ if(!p?.name||!p?.email||!Array.isArray(names)||!names.length)return;
+ write(PROFILE,{name:p.name,email:p.email,variants:names});
+}
 const empty=()=>({favorites:[],distances:{},registered:{}});
 function profile(){
  const p=read('journey-confirmed-profile',null);
  if(!p?.name||!p?.email||!/^\S+@\S+\.\S+$/.test(p.email))return null;
- const variants=read('pixhero-journey-runner:'+normalize(p.name),{}).names;
+ const shared=read(PROFILE,null);
+ const variants=shared?.name===p.name&&shared?.email===p.email&&Array.isArray(shared.variants)&&shared.variants.length?shared.variants:read('pixhero-journey-runner:'+normalize(p.name),{}).names;
  if(!Array.isArray(variants)||!variants.length)return null;
  return {name:p.name,email:p.email,variants,owner:JSON.stringify([String(p.email).toLowerCase(),normalize(p.name)])};
 }
@@ -35,22 +47,25 @@ function enqueue(race,deleting=false){
  const signature=JSON.stringify(body),queue=read(Q,[]),existing=queue.find(x=>x.token===token&&x.body.race_key===race_key),sent=read(S,{});
  if(existing&&JSON.stringify(existing.body)===signature)return;
  if(!existing&&!deleting&&sent[signatureKey]===signature)return;
- write(Q,[...queue.filter(x=>x.token!==token||x.body.race_key!==race_key),{token,body,nonce:crypto.randomUUID(),signatureKey,signature}]);
+ write(Q,[...queue.filter(x=>x.token!==token||x.body.race_key!==race_key),{token,body,nonce:nonce(),signatureKey,signature}]);notify();
 }
 let running=false;
 async function drain(){
- if(running||!enabled()||!navigator.onLine)return;running=true;
+ if(running||!enabled())return;running=true;
  try{
   const worker=async()=>{while(true){
    const job=read(Q,[])[0];if(!job)return;
-   let reply;try{reply=await fetch(API,{method:'POST',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store',signal:AbortSignal.timeout(10000)})}catch{return}
-   if(!reply.ok)return;
+   let reply;try{reply=await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});}catch{write(ERROR,'Connection unavailable');notify();return;}
+   if(!reply.ok){write(ERROR,'Sync server returned '+reply.status);notify();return;}
    const sent=read(S,{}),sigKey=job.signatureKey||JSON.stringify([job.token,job.body.race_key]);
    if(job.body.action==='delete')delete sent[sigKey];else sent[sigKey]=job.signature||JSON.stringify(job.body);
-   write(S,sent);write(Q,read(Q,[]).filter(x=>x.nonce!==job.nonce));
+   write(S,sent);write(Q,read(Q,[]).filter(x=>x.nonce!==job.nonce));write(ERROR,'');notify();
   }};
-  if(navigator.locks?.request)await navigator.locks.request('pixhero-favorites-queue',worker);else await worker();
- }finally{running=false;}
+  if(navigator.locks?.request){let entered=false;try{await navigator.locks.request('pixhero-favorites-queue',()=>{entered=true;return worker()});}catch(e){if(!entered)await worker();else throw e;}}
+  else await worker();
+ }catch{write(ERROR,'Sync unavailable on this device');notify();}
+ finally{running=false;notify();}
+
 }
 let catalogPromise;
 async function sync(races=[]){
@@ -59,16 +74,25 @@ async function sync(races=[]){
   let current=activate(),who=profile();if(!who){void drain();return;}
   const owner=who.owner,catalog=Object.fromEntries(races.map(r=>[key(r),r])),meta=read(M,{});
   if(current.favorites.some(k=>!catalog[k]&&!meta[k])){
-   if(!catalogPromise)catalogPromise=fetch(RACES,{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).catch(()=>[]).finally(()=>{catalogPromise=null});
+   if(!catalogPromise)catalogPromise=timedFetch(RACES,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).catch(()=>[]).finally(()=>{catalogPromise=null});
    for(const r of await catalogPromise)catalog[key(r)]=r;
   }
   if(profile()?.owner!==owner)return;
   current=activate();
   for(const k of current.favorites){const race=catalog[k]||meta[k];if(race)enqueue(race);}
-  void drain();
- }catch(e){console.warn('Favorite sync pending.')}
+  void drain();notify();
+ }catch(e){console.warn('Favorite sync pending.');notify();}
 }
-window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile};
+function status(){
+ const who=profile(),v=snapshot(),total=v.favorites.length;
+ if(!total)return '';
+ if(!who)return 'Saved on this device. Syncs after My Journey is confirmed.';
+ const token=read(T,{})[who.owner],sent=read(S,{}),q=read(Q,[]);
+ const confirmed=token?v.favorites.filter(k=>sent[JSON.stringify([token,k])]&&!q.some(x=>x.token===token&&x.body.race_key===k)).length:0;
+ if(confirmed===total)return '✓ '+total+' '+(total===1?'race':'races')+' synced';
+ const error=read(ERROR,'');return confirmed+' of '+total+' races synced'+(error?' · '+error:' · Sync pending');
+}
+window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status};
 })();
 </script>
     <meta charset="UTF-8">
@@ -1942,6 +1966,13 @@ html.pixhero-calendar-my-races .categories-section{background:#23262d}
         window.addEventListener('online',()=>syncCalendarFavorites());
         window.addEventListener('pageshow',()=>{syncCalendarFavorites();if(state.races.length)renderRaces();});
         window.addEventListener('storage',e=>{if(e.key==='journey-confirmed-profile'||e.key==='pixhero-calendar-owner-v1'){syncCalendarFavorites();if(state.races.length)renderRaces();}});
+        function refreshFavoriteSyncStatus(){const el=document.getElementById('myRaceSyncStatus');if(el){const value=favoriteSync.status();el.textContent=value;el.hidden=!value;}}
+        window.addEventListener('pixhero-favorite-sync-status',refreshFavoriteSyncStatus);
+        const resumeFavorites=()=>{if(document.visibilityState==='hidden')return;syncCalendarFavorites();refreshFavoriteSyncStatus();};
+        window.addEventListener('focus',resumeFavorites);
+        document.addEventListener('visibilitychange',resumeFavorites);
+        setInterval(()=>{if(document.visibilityState!=='hidden'&&favoriteSync.status()&&!favoriteSync.status().startsWith('✓'))resumeFavorites();},30000);
+
     }
     let favoritesOnly = false;
 
@@ -3711,6 +3742,7 @@ function renderMyRacesOverview(races) {
       <div class="my-races-stat"><span class="my-races-stat-label">Upcoming Races</span><span class="my-races-stat-value">${races.length}</span></div>
       <div class="my-races-stat"><span class="my-races-stat-label">Next Race</span><span class="my-races-stat-value">${next === null ? 'TBA' : next === 0 ? 'Today' : next + ' <small>' + (next === 1 ? 'day' : 'days') + '</small>'}</span></div>
     </div>`;
+    const syncStatus=document.createElement('p');syncStatus.id='myRaceSyncStatus';syncStatus.setAttribute('role','status');syncStatus.style.cssText='margin:10px 0 0;font-size:12px;color:#a9a9a9';syncStatus.textContent=favoriteSync.status();syncStatus.hidden=!syncStatus.textContent;section.append(syncStatus);
     raceList.prepend(section);
 }
 function renderRaces() {
@@ -4384,6 +4416,7 @@ function selectCalendarSection(button) {
     const nextFavoritesOnly = button.dataset.favorites === 'yes';
     if(nextFavoritesOnly === favoritesOnly) return;
     favoritesOnly = nextFavoritesOnly;
+    if(favoritesOnly)syncCalendarFavorites();
     searchInput.value = '';
     state.searchTerm = '';
     searchSuggestions.classList.add('hidden');
