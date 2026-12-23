@@ -64,7 +64,7 @@
       html:not(.pixhero-app-mode) .pixhero-fallback { opacity:1!important; transform:none!important; filter:none!important; }
       #navStaticLabel { color:var(--text-primary); font-size:14px; text-align:center; }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;900&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;900&amp;display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
 :root {
@@ -1877,7 +1877,7 @@ window.pixheroFinishTime=(()=>{
 <style id="pixhero-results-sale-tabs-style">
 #pixheroResultsTabs{display:flex;width:100%;border-bottom:1px solid var(--card-border);margin:.55rem 0 .7rem}
 #pixheroResultsTabs[hidden],#pixheroSalePanel[hidden]{display:none!important}
-#pixheroResultsTabs button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border:0;border-bottom:2px solid transparent;font-size:clamp(.78rem,3.8vw,.93rem);font-weight:800;color:var(--text-secondary);background:transparent;cursor:pointer}
+#pixheroResultsTabs button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border:0;border-bottom:2px solid transparent;font:600 13px/1.2 Poppins,sans-serif;color:var(--text-secondary);background:transparent;cursor:pointer;text-transform:none}
 #pixheroResultsTabs button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--text-primary)}
 #pixheroResultsTabs button:focus-visible,#pixheroSalePanel a:focus-visible,#pixheroCopyPromo:focus-visible{outline:2px solid var(--accent-color);outline-offset:-2px}
 html.pixhero-results-sale #pixhero-sticky-top .search-bar, html.pixhero-results-sale #stickyCollapsedFilters,
@@ -2011,8 +2011,8 @@ html.pixhero-results-sale:not(.pixhero-app-mode) #pixheroSalePanel{padding-botto
         </div>
         
         <div id="pixheroResultsTabs" role="tablist" aria-label="Race results sections" hidden>
-            <button id="pixheroAllTab" role="tab" type="button" aria-selected="true" aria-controls="raceList">ALL RACES</button>
-            <button id="pixheroSaleTab" role="tab" type="button" aria-selected="false" aria-controls="pixheroSalePanel" tabindex="-1">SALE (50% OFF)</button>
+            <button id="pixheroAllTab" role="tab" type="button" aria-selected="true" aria-controls="raceList">All Races</button>
+            <button id="pixheroSaleTab" role="tab" type="button" aria-selected="false" aria-controls="pixheroSalePanel" tabindex="-1">Sale (50% Off)</button>
         </div>
         <div class="search-bar flex items-center p-2 mb-2 relative">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 ml-1 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
