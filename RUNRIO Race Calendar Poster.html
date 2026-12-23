@@ -23,11 +23,12 @@
 #editor-element{margin-bottom:8px}#editor-texts{display:grid;gap:8px;margin:10px 0}#editor-texts[hidden]{display:none}#editor-texts input{font-size:14px}#delete-element{color:#ffb0ac;border-color:#9b5552}#delete-element[data-hidden=true]{color:#8de8b1;border-color:#438c63}#hidden-note{font-size:12px;color:#aab0b7;margin:5px 0}#editor-hint{margin:0 0 8px;color:#c5c5c5;font-size:12px}.editor-size-row{margin-top:8px}
 #save-preview{background:#ffcc1d;color:#111;border-color:#ffcc1d}
 </style>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap"><style id="race-rankings-css">.rnk-layout{display:grid;grid-template-columns:265px 1fr;align-items:start;gap:16px}.rnk-filter{padding:14px;border:1px solid #35363c;border-radius:13px;background:#1b1c20}.rnk-filter-grid{display:grid;grid-template-columns:1fr;gap:10px}.rnk-filter label{display:block;font-size:11px;color:#bbb;font-weight:700}.rnk-filter select,.rnk-filter input[type=number]{display:block;margin-top:5px;width:100%;padding:9px 8px;border-radius:7px;color:#f3f3f3;background:#26272d;border:1px solid #44464e;min-height:38px;font:inherit;max-width:100%}.rnk-toggle{margin-top:13px;display:flex!important;justify-content:space-between;align-items:center;color:#fff!important;gap:8px}.rnk-toggle input{accent-color:#ffcc18;width:20px;height:20px;margin:0}.rnk-paper{background:#f3f0e8;color:#151515;border-radius:2px;overflow:hidden;min-width:0}.rnk-hero{padding:21px 22px 18px;background:#ffcc18;position:relative;overflow:hidden}.rnk-hero:after{content:"";position:absolute;right:-23px;top:-30px;width:143px;height:200px;background:repeating-linear-gradient(132deg,transparent 0 12px,#161616 12px 16px,transparent 16px 23px);transform:skew(-5deg);opacity:.13;pointer-events:none}.rnk-kicker{font-size:10px;font-weight:700;letter-spacing:1.5px;display:flex;justify-content:space-between;margin-bottom:6px;position:relative;z-index:1}.rnk-hero h2{font-size:clamp(32px,6vw,54px);line-height:.96;font-weight:900;letter-spacing:-2px;margin:0;position:relative;z-index:1}.rnk-hero p{font-size:10px;letter-spacing:.5px;font-weight:700;text-transform:uppercase;margin:10px 0 0;position:relative;z-index:1}.rnk-paper-meta{font-size:10px;display:flex;justify-content:space-between;gap:6px;align-items:center;padding:10px 16px;border-bottom:2px solid #171717;color:#555;font-weight:700}.rnk-paper-meta span:last-child{white-space:nowrap}.rnk-list{margin:0;padding:0 16px;list-style:none}.rnk-row{display:grid;grid-template-columns:48px 1fr auto;align-items:start;gap:10px;border-bottom:1px solid #ccc8bd;padding:12px 0}.rnk-row:last-child{border:0}.rnk-rank{font-weight:900;font-size:29px;letter-spacing:-1.8px;line-height:1.05;color:#555}.rnk-row.rnk-top .rnk-rank{color:#151515}.rnk-row:first-child .rnk-rank{background:#ffcc18;border-radius:3px;text-align:center;padding:4px 0}.rnk-race{min-width:0}.rnk-name{font-size:13px;font-weight:900;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}.rnk-meta{font-size:10px;color:#4e4e4e;line-height:1.35;margin:4px 0}.rnk-org{font-size:9px;color:#555;font-weight:700;letter-spacing:.3px;text-transform:uppercase}.rnk-bar{height:4px;background:#ddd9cf;margin-top:8px;overflow:hidden;border-radius:3px}.rnk-bar i{height:100%;display:block;background:#202020;border-radius:3px}.rnk-top .rnk-bar i{background:#dba500}.rnk-count{text-align:right;font-weight:900;font-size:21px;line-height:1.05;letter-spacing:-.5px;white-space:nowrap}.rnk-count small{display:block;font-size:9px;font-weight:700;letter-spacing:.2px;color:#777;margin-top:3px}.rnk-hide-count .rnk-row{grid-template-columns:48px 1fr}.rnk-hide-count .rnk-count{display:none}.rnk-credit{padding:11px 16px;font-size:9px;color:#4e4e4e;font-weight:700;border-top:2px solid #222;display:flex;justify-content:space-between;gap:6px}.rnk-empty{padding:20px;text-align:center}.rnk-label{font-size:10px;color:#aeb1b5;text-align:center;margin:8px 0 0}.rnk-scope{text-transform:uppercase}.rnk-preview-badge{font-size:10px;font-weight:700;letter-spacing:1px;color:#aaa;margin-bottom:9px}@media(max-width:650px){.rnk-layout{grid-template-columns:1fr;gap:12px}.rnk-filter-grid{grid-template-columns:1fr 1fr}.rnk-filter{padding:11px 12px}.rnk-hero{padding:17px 17px 16px}.rnk-hero h2{font-size:38px}.rnk-paper-meta{padding:9px 13px}.rnk-list{padding:0 13px}.rnk-row{grid-template-columns:43px 1fr auto;gap:8px;padding:10px 0}.rnk-hide-count .rnk-row{grid-template-columns:43px 1fr}.rnk-rank{font-size:27px}.rnk-name{font-size:12px}.rnk-count{font-size:20px}.rnk-meta{font-size:10px}.rnk-credit{padding:10px 13px}}
+.rnk-hero{padding:13px 17px 13px}.rnk-hero h2{font-size:clamp(21px,5.3vw,38px);line-height:1.14;letter-spacing:-.7px;text-transform:uppercase;overflow-wrap:anywhere;outline:none}.rnk-hero h2:focus{outline:2px solid #151515;outline-offset:3px}.rnk-hero .rnk-kicker{margin-bottom:3px;gap:8px;align-items:center}.rnk-hero .rnk-kicker #rnk-edition{letter-spacing:0;text-align:right;text-transform:none;font-size:10px}.rnk-hero:after{width:116px;height:130px;top:-18px;right:-17px}.rnk-paper .rnk-list{padding-bottom:5px}.rnk-hero h2[contenteditable]:empty:before{content:"Most Favorite Races";opacity:.7}#rnk-rank-save{margin-top:14px;width:100%;background:#ffcc18;color:#151515;border:0;border-radius:8px;padding:12px;font:900 14px Poppins,PosterSans,sans-serif;cursor:pointer}#rnk-rank-save:disabled{opacity:.5}#rnk-rank-export{max-width:min(94vw,800px);border:1px solid #444;background:#1c1c20;color:#fff;border-radius:12px;padding:14px;max-height:92dvh;overflow:auto}#rnk-rank-export::backdrop{background:#000b}#rnk-rank-export header{display:flex;justify-content:space-between;align-items:center}#rnk-rank-close{font-size:24px;background:none;border:0;color:white}#rnk-rank-save-hint{text-align:center;color:#ccc}#rnk-rank-images img{display:block;width:100%;height:auto;margin-top:12px;-webkit-touch-callout:default;user-select:none}#rnk-rank-images a{display:block;text-align:center;padding:10px;background:#ffcc18;color:#111;font-weight:700;text-decoration:none;margin:8px 0;border-radius:8px}#rankings-panel[hidden],#workspace[hidden]{display:none!important}#rankings-panel{font:13px/1.45 Poppins,PosterSans,system-ui,sans-serif}#rankings-panel .rnk-toggle input{appearance:auto;width:20px;height:20px;min-height:0;margin:0;padding:0;border:none;accent-color:#ffcc18}#rankings-panel .rnk-hero h2{margin:0;font-weight:900}#rankings-panel .rnk-filter label{color:#ccc}#rnk-tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px;border-bottom:1px solid #414248}#rnk-tabs button{min-height:44px;border:0;border-radius:0;background:none;color:#bdbdc1;font-weight:700;padding:10px;border-bottom:3px solid transparent}#rnk-tabs button[aria-selected=true]{color:#ffcc18;border-color:#ffcc18}#rnk-status{color:#aaa;font-size:12px;margin:8px 0 0}#rnk-paper[hidden]{display:none!important}#rnk-rank-export img{-webkit-touch-callout:default!important;user-select:none;-webkit-user-select:none}#rankings-panel .rnk-filter input[type=number]{min-height:38px}</style></head>
 <body>
 <main>
 <header><small>CN CREATIVES · POSTER GENERATOR</small><h1>RUNRIO Race Calendar</h1><p>Filter the races and save a Canva-style schedule as a high-resolution PNG.</p></header>
-<div id="workspace">
+<nav id="rnk-tabs" aria-label="Poster views"><button type="button" id="rnk-tab-calendar" aria-selected="true">Calendar Poster</button><button type="button" id="rnk-tab-rankings" aria-selected="false">Race Rankings</button></nav><div id="workspace">
 <section class="controls" aria-label="Poster filters">
 <fieldset><legend>Year</legend><div class="chips" id="years"></div></fieldset>
 <fieldset><legend>Quarter</legend><div class="chips" id="quarters"></div></fieldset>
@@ -54,6 +55,7 @@
 <div id="pager" hidden><button class="action" id="prev" aria-label="Previous poster">‹</button><span id="page-text"></span><button class="action" id="next" aria-label="Next poster">›</button></div>
 </section>
 </div>
+<div id="rankings-panel" hidden><div class="rnk-layout"><section class="rnk-filter" aria-label="Rankings filters"><div class="rnk-filter-grid"><label>Year<select id="rnk-year"><option value="">All years</option><option>2026</option><option selected>2027</option></select></label><label>Quarter<select id="rnk-quarter"><option value="">All quarters</option><option value="1">Jan – Mar</option><option value="2">Apr – Jun</option><option value="3">Jul – Sep</option><option value="4">Oct – Dec</option></select></label><label>Organizer<select id="rnk-organizer"><option value="">All organizers</option></select></label><label>Location<select id="rnk-location"><option value="">All locations</option></select></label><label style="grid-column:1/-1">Number of races<input id="rnk-limit" type="number" min="1" max="9999" step="1" inputmode="numeric" placeholder="All races" aria-label="Number of races"></label></div><label class="rnk-toggle">Show number of favorites <input id="rnk-show" type="checkbox" role="switch" checked></label><button type="button" id="rnk-rank-save" disabled>SAVE PNG</button></section><section><div class="rnk-paper" id="rnk-paper" hidden><div class="rnk-hero"><div class="rnk-kicker"><span>PIXHERO / RACE CALENDAR</span><span id="rnk-edition"></span></div><h2 id="rnk-rank-title" contenteditable="true" role="textbox" aria-label="Edit rankings header" spellcheck="false">Most Favorite Races</h2></div><ol class="rnk-list" id="rnk-list" aria-live="polite"></ol></div><p id="rnk-status" aria-live="polite">Loading race rankings…</p></section></div></div><dialog id="rnk-rank-export"><header><strong>Ranking poster</strong><button id="rnk-rank-close" aria-label="Close">×</button></header><p id="rnk-rank-save-hint"></p><div id="rnk-rank-images"></div></dialog>
 </main>
 <dialog id="export-dialog"><header><strong>Your PNG is ready</strong><button id="close-export" aria-label="Close">×</button></header><p class="hint">On iPhone, press and hold the image to save it to Photos, or use Download PNG.</p><img id="export-image" alt="Full resolution RUNRIO calendar poster"><a id="download" class="button">Download PNG</a><button id="png-share" class="action" hidden>Share / Save to Photos</button></dialog>
 <script>
@@ -970,5 +972,287 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </script>
-</body>
+<script id="race-rankings-script">(()=>{'use strict';
+let data=[];
+const LOCATION_GROUPS = [
+  {
+    name: "NCR",
+    keywords: [
+      "caloocan","makati","manila","pasay","quezon city",
+      "taguig","pasig","mandaluyong","marikina","muntinlupa","paranaque"
+    ]
+  },
+  { name: "Cavite", keywords: ["cavite"] },
+
+  // ✅ NEW
+  {
+    name: "Pampanga",
+    keywords: [
+      "pampanga",
+      "san fernando",
+      "angeles",
+      "clark",
+      "guagua",
+      "mabalacat",
+      "mexico",
+      "arayat",
+      "bacolor",
+      "lubao",
+      "floridablanca",
+      "porac",
+      "apali",
+      "macabebe"
+    ]
+  },
+	{
+	  name: "Cebu",
+	  keywords: [
+		"cebu",
+		"cebu city",
+		"mandaue",
+		"lapu-lapu",
+		"lapu lapu",
+		"talisay",
+		"naga cebu",
+		"cordoba",
+		"consolacion"
+	  ]
+	},
+	{
+	  name: "Davao",
+	  keywords: [
+		"davao",
+		"davao city",
+		"davao del sur",
+		"davao del norte",
+		"panabo",
+		"tagum",
+		"samal"
+	  ]
+	},
+  {
+    name: "Luzon (Others)",
+    keywords: [
+      // ❌ REMOVE Pampanga entries from here
+      "bulacan","laguna","los banos","los baños","batangas","rizal",
+      "tarlac","bataan","zambales","nueva ecija",
+      "pangasinan","la union","ilocos","benguet","baguio",
+      "bicol","albay","camarines","naga","sorsogon",
+      "palawan","puerto princesa"
+    ]
+  },
+
+  {
+    name: "Visayas (Others)",
+    keywords: ["iloilo","bacolod","bohol","leyte","dumaguete","aklan","kalibo"]
+  },
+  {
+    name: "Mindanao (Others)",
+    keywords: ["south cotabato","koronadal","cagayan de oro","gensan","zamboanga","butuan"]
+  }
+];
+
+
+function getLocationGroupFromNormalized(normLoc) {
+  const s = (normLoc || "").toLowerCase();
+
+  for (const group of LOCATION_GROUPS) {
+    if (group.keywords.some(k => s.includes(k))) {
+      return group.name;
+    }
+  }
+
+  return "Others"; // ✅ unmatched locations go here
+}
+
+
+function normalizeKey(s) {
+  return (s || '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[.,]/g, '');
+}
+
+function normalizeLocation(rawLocation) {
+  const s = normalizeKey(rawLocation);
+
+  // Fort Santiago (multiple variants)
+  if (
+    s === 'fort santiago' ||
+    s === 'fort santiago intramuros' ||
+    s === 'fort santiago manila' ||
+    s === 'fort santiago manila city' ||
+    s === 'fort santiago, intramuros' ||
+    s === 'fort santiago, manila' ||
+    s === 'fort santiago, manila city'
+  ) return 'Fort Santiago, Intramuros, City of Manila';
+
+  
+  if (
+  (s.includes('quirino') && s.includes('grandstand')) ||
+  s.includes('quirino grand stand')
+	) {
+	  return 'Quirino Grandstand, City of Manila';
+	}
+
+  // MOA
+  if (
+    s === 'moa' ||
+    s === 'mall of asia' ||
+    s === 'mall of asia pasay' ||
+    s === 'mall of asia pasay city'||
+    s === 'mall of asia, pasay' ||
+    s === 'mall of asia, pasay city'
+  ) return 'Mall of Asia, Pasay City';
+
+  // Filinvest
+  if (
+    s === 'filinvest alabang' ||
+    s === 'filinvest alabang muntinlupa' ||
+    s === 'filinvest alabang muntinlupa city'||
+    s === 'filinvest alabang, muntinlupa' ||
+    s === 'filinvest alabang, muntinlupa city'
+  ) return 'Filinvest, Alabang, Muntinlupa City';
+
+  // Ayala Makati
+  if (s === 'ayala makati' || s === 'ayala makati city' || s === 'ayala, makati city') 
+  {
+    return 'Ayala Avenue, Makati City';
+  }
+
+  // UP Diliman
+  if (s === 'up diliman' || s === 'up diliman quezon' || s === 'up diliman, quezon') {
+    return 'UP Diliman, Quezon City';
+  }
+
+if (s === 'vermosa' || s === 'vermosa cavite' || s === 'vermosa cavite city'|| s === 'vermosa, cavite' || s === 'vermosa, cavite city') {
+  return 'Vermosa, Imus, Cavite';
+}
+
+  // default (unchanged)
+  return rawLocation;
+}
+
+
+const $=id=>document.getElementById('rnk-'+id);const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const distances=r=>String(r.distance||'').split(',').map(x=>x.trim().toUpperCase().replace(/\s+/g,'')).filter(Boolean);
+const organizer=r=>String(r.organizer||'Others').trim().toUpperCase();
+for(const name of [...LOCATION_GROUPS.map(x=>x.name),'Others'])$('location').add(new Option(name,name));
+const date=r=>new Date(String(r.date).replace(/(\d+)\s+to\s+\d+,/,'$1,'));
+let visibleRaces=[],loaded=false,loading=false;
+function render(){if(!loaded)return;
+const year=$('year').value,quarter=$('quarter').value,org=$('organizer').value,loc=$('location').value;
+const r=data.filter(x=>(!year||String(parseDate(x.date).year)===year)&&(!quarter||String(parseDate(x.date).quarter)===quarter)&&(!org||organizer(x)===org)&&(!loc||getLocationGroupFromNormalized(normalizeLocation(x.location))===loc)).sort((a,b)=>(b.count??-1)-(a.count??-1)||parseDate(a.date).sort-parseDate(b.date).sort||a.name.localeCompare(b.name));
+const n=Number($("limit").value);if(Number.isInteger(n)&&n>0)r.splice(n);visibleRaces=r;$('rank-save').disabled=!r.length;const max=Math.max(1,...r.map(x=>x.count??0));$('paper').classList.toggle('rnk-hide-count',!$('show').checked);
+$('list').innerHTML=r.map((x,i)=>'<li class="rnk-row '+(i<3?'rnk-top':'')+'"><div class="rnk-rank">'+String(i+1).padStart(2,'0')+'</div><div class="rnk-race"><div class="rnk-name">'+esc(x.name)+'</div><div class="rnk-meta">'+esc(x.date)+' · '+esc(normalizeLocation(x.location))+'</div><div class="rnk-org">'+esc(organizer(x))+' · '+esc(distances(x).join(' / '))+'</div><div class="rnk-bar" aria-hidden="true"><i style="width:'+((x.count??0)/max*100)+'%"></i></div></div><div class="rnk-count">'+(x.count===null?'—':x.count.toLocaleString())+'<small>FAVORITES</small></div></li>').join('')||'<li class="rnk-empty">No races match these filters.</li>';
+}
+$('rank-title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});$('rank-title').addEventListener('blur',e=>{if(!e.target.textContent.trim())e.target.textContent='Most Favorite Races'});
+$('limit').addEventListener('input',render);
+for(const id of ['year','quarter','organizer','location','show'])$(id).addEventListener('change',render);render();
+
+const countKey=r=>JSON.stringify([r.name,r.date,r.location].map(v=>String(v||'').trim().toLowerCase()));
+async function fetchTimed(url,options={}){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);try{const res=await fetch(url,{...options,signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw Error('Data unavailable');return await res.json()}finally{clearTimeout(timer)}}
+async function loadRankings(){
+ if(loading||loaded)return;loading=true;$('status').textContent='Loading race rankings…';$('rank-save').disabled=true;
+ try{
+ const raw=await fetchTimed('https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json?t='+Date.now());
+ if(!Array.isArray(raw))throw Error('Invalid race data');
+ const today=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Manila'}).formatToParts(new Date()),part=k=>today.find(v=>v.type===k)?.value;
+ const cutoff=Date.UTC(+part('year'),+part('month')-1,+part('day'));
+ const unique=new Map(raw.filter(r=>{const d=parseDate(r.date);return d&&d.end>=cutoff}).map(r=>[countKey(r),r]));const keys=[...unique.keys()],counts=new Map(),chunks=[];
+ for(let i=0;i<keys.length;i+=50)chunks.push(keys.slice(i,i+50));
+ await Promise.all(chunks.map(async chunk=>{let result;for(let retry=0;retry<2;retry++){try{result=await fetchTimed('https://cncreatives.com/api/pixhero-favorites/favorite-counts',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({race_keys:chunk})});if(!result.ok||!Array.isArray(result.counts))throw Error('Favorite counts unavailable');break}catch(e){if(retry===1)throw e}}
+ for(const row of result.counts)if(Array.isArray(row)&&chunk.includes(row[0])&&Number.isSafeInteger(row[1])&&row[1]>=0)counts.set(row[0],row[1]);
+ }));
+ if(keys.some(k=>!counts.has(k)))throw Error('Some favorite counts unavailable');
+ data=keys.map(k=>({...unique.get(k),count:counts.get(k)}));
+ const yearOpt=$('year');yearOpt.replaceChildren(new Option('All years',''));
+ const years=[...new Set(data.map(r=>parseDate(r.date).year))].sort((a,b)=>a-b);
+ for(const year of years)yearOpt.add(new Option(year,year));
+ const next=years.find(v=>v>+part('year'));yearOpt.value=String(next||years[0]||'');
+ const orgOpt=$('organizer');orgOpt.replaceChildren(new Option('All organizers',''));for(const name of [...new Set(data.map(organizer))].sort((a,b)=>a==='RUNRIO'?-1:b==='RUNRIO'?1:a.localeCompare(b)))orgOpt.add(new Option(name,name));
+ $('edition').textContent='As of '+new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'Asia/Manila'}).format(new Date());
+ loaded=true;$('status').textContent='';$('paper').hidden=false;render();
+ }catch(e){$('status').textContent='Unable to load favorite counts. Tap Race Rankings to retry.';$('paper').hidden=true;}finally{loading=false}
+}
+const tabA=document.getElementById('rnk-tab-calendar'),tabB=document.getElementById('rnk-tab-rankings');
+function selectTab(rank){document.getElementById('workspace').hidden=rank;document.getElementById('rankings-panel').hidden=!rank;tabA.setAttribute('aria-selected',String(!rank));tabB.setAttribute('aria-selected',String(rank));if(rank)void loadRankings()}
+tabA.addEventListener('click',()=>selectTab(false));tabB.addEventListener('click',()=>selectTab(true));
+
+let rankExportUrls=[];
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+const wrapText=(ctx,s,max)=>{const out=[];let line='';for(const word of String(s).split(/\s+/)){const n=(line+' '+word).trim();if(line&&ctx.measureText(n).width>max){out.push(line);line=word}else line=n}if(line)out.push(line);return out};
+
+const rankCRCtable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function rankPNGchunk(type,bytes){const out=new Uint8Array(12+bytes.length),view=new DataView(out.buffer);view.setUint32(0,bytes.length);for(let i=0;i<4;i++)out[4+i]=type.charCodeAt(i);out.set(bytes,8);let c=0xffffffff;for(let i=4;i<8+bytes.length;i++)c=rankCRCtable[(c^out[i])&255]^(c>>>8);view.setUint32(8+bytes.length,(c^0xffffffff)>>>0);return out}
+async function rankRenderPNG(W,H,draw){
+ const scale=4000/Math.min(W,H),width=Math.round(W*scale),height=Math.round(H*scale);
+ if(width*height<=16000000){
+  const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);draw(ctx);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));c.width=c.height=1;if(!blob)throw Error('Could not generate PNG');return blob;
+ }
+ if(typeof CompressionStream!=='function')throw Error('Your browser does not support large PNG exports. Please use an updated browser.');
+ const stream=new CompressionStream('deflate'),writer=stream.writable.getWriter(),read=new Response(stream.readable).arrayBuffer(),canvas=document.createElement('canvas'),stride=width*4;
+ canvas.width=width;const stripe=Math.max(1,Math.min(256,Math.floor(2000000/width)));
+ try{
+ for(let y=0;y<height;y+=stripe){const h=Math.min(stripe,height-y);canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.setTransform(scale,0,0,scale,0,-y);draw(ctx);const rgba=ctx.getImageData(0,0,width,h).data,scan=new Uint8Array((stride+1)*h);for(let i=0;i<h;i++)scan.set(rgba.subarray(i*stride,(i+1)*stride),i*(stride+1)+1);await writer.write(scan);}
+ await writer.close();const compressed=new Uint8Array(await read),ihdr=new Uint8Array(13),header=new DataView(ihdr.buffer);header.setUint32(0,width);header.setUint32(4,height);ihdr[8]=8;ihdr[9]=6;
+ return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),rankPNGchunk('IHDR',ihdr),rankPNGchunk('IDAT',compressed),rankPNGchunk('IEND',new Uint8Array())],{type:'image/png'});
+ }catch(e){try{await writer.abort(e)}catch{};try{await read}catch{};throw e}finally{canvas.width=canvas.height=1}
+}
+
+async function makeRankPNGs(){
+const items=visibleRaces.slice();if(!items.length)return;
+await Promise.allSettled([document.fonts.load('900 48px Poppins'),document.fonts.load('700 25px Poppins'),document.fonts.load('400 20px Poppins')]);await document.fonts.ready;
+const title=($('rank-title').textContent.trim()||'Most Favorite Races').toUpperCase(),asof=$('edition').textContent,show=$('show').checked,W=860;
+const c=document.createElement('canvas'),m=c.getContext('2d');
+const Font=(ctx,size,weight=400)=>ctx.font=weight+' '+size+'px Poppins, PosterSans, system-ui, sans-serif';
+Font(m,48,900);const heads=wrapText(m,title,W-64),headH=76+heads.length*56;
+const contentW=show?540:678;
+const layouts=items.map((r,i)=>{
+Font(m,25,900);const name=wrapText(m,r.name.toUpperCase(),contentW);
+Font(m,20);const meta=wrapText(m,r.date+' · '+normalizeLocation(r.location),contentW);
+Font(m,17,700);const org=wrapText(m,organizer(r)+' · '+distances(r).join(' / '),W-175);
+return {r,i,name,meta,org,h:42+name.length*31+meta.length*27+org.length*23+18}
+});
+const groups=[];let group=[],h=headH+12;
+for(const row of layouts){if(group.length&&h+row.h>2200){groups.push(group);group=[];h=headH+12}group.push(row);h+=row.h}if(group.length)groups.push(group);
+const max=Math.max(1,...items.map(r=>r.count??0)),result=[];
+for(let page=0;page<groups.length;page++){
+const rows=groups[page],H=headH+rows.reduce((sum,r)=>sum+r.h,0)+10;
+const draw=ctx=>{ctx.textBaseline='top';
+const text=(x,y,value,size,weight,color,align='left')=>{Font(ctx,size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y)};
+ctx.fillStyle='#f3f0e8';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#ffcc18';ctx.fillRect(0,0,W,headH);ctx.save();ctx.beginPath();ctx.rect(0,0,W,headH);ctx.clip();ctx.strokeStyle='#d8ac1a';ctx.lineWidth=4;for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(W-180+i*32,0);ctx.lineTo(W-250+i*32,headH);ctx.stroke()}ctx.restore();
+text(32,18,'PIXHERO / RACE CALENDAR',18,700,'#171717');text(W-32,18,asof,18,700,'#171717','right');
+heads.forEach((s,i)=>text(32,48+i*56,s,48,900,'#151515'));
+let y=headH;
+for(const row of rows){
+const {r,i,name,meta,org}=row;
+if(i===0){ctx.fillStyle='#ffcc18';ctx.fillRect(28,y+19,88,65)}
+text(72,y+20,String(i+1).padStart(2,'0'),52,900,i<3?'#171717':'#555','center');
+if(show){text(W-30,y+20,r.count===null?'—':r.count.toLocaleString(),42,900,'#171717','right');text(W-30,y+69,'FAVORITES',15,700,'#777','right')}
+let yy=y+20;name.forEach(s=>{text(131,yy,s,25,900,'#171717');yy+=31});meta.forEach(s=>{text(131,yy,s,20,400,'#555');yy+=27});org.forEach(s=>{text(131,yy,s,17,700,'#555');yy+=23});
+ctx.fillStyle='#ddd9cf';ctx.fillRect(131,yy+9,W-161,8);ctx.fillStyle=i<3?'#dba500':'#202020';ctx.fillRect(131,yy+9,(W-161)*(r.count??0)/max,8);
+y+=row.h;ctx.fillStyle='#d0ccc1';ctx.fillRect(28,y-1,W-56,1);
+}
+};const blob=await rankRenderPNG(W,H,draw);
+result.push({blob,name:'PixHero-Race-Rankings'+(groups.length>1?'-'+(page+1):'')+'.png'});
+}
+return result
+}
+$('rank-save').addEventListener('click',async()=>{const button=$('rank-save');button.disabled=true;button.textContent='Generating PNG…';try{
+const files=await makeRankPNGs();if(!files?.length)return;
+rankExportUrls.forEach(URL.revokeObjectURL);rankExportUrls=[];
+const out=$('rank-images');out.replaceChildren();
+$('rank-save-hint').textContent=isIOS?'Press and hold the image to save it.':'Download the PNG below.';
+for(const file of files){const url=URL.createObjectURL(file.blob);rankExportUrls.push(url);const img=document.createElement('img');img.src=url;img.alt=file.name;out.append(img);if(!isIOS){const a=document.createElement('a');a.href=url;a.download=file.name;a.textContent='Download PNG';out.append(a)}}
+$('rank-export').showModal();
+}catch(e){alert(e.message||'Could not generate PNG.')}finally{button.disabled=!visibleRaces.length;button.textContent='SAVE PNG'}});
+$('rank-close').addEventListener('click',()=>$('rank-export').close());
+
+
+})();</script></body>
 </html>
