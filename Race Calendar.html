@@ -4,7 +4,12 @@
 const F='pixhero_favorite_races_v1', D='pixhero_my_race_distances_v1', R='pixhero-calendar-registered-v1', O='pixhero-calendar-owner-v1', P='pixhero-calendar-owner-plans-v1', T='pixhero-calendar-owner-tokens-v1', Q='pixhero-calendar-favorite-queue-v1', M='pixhero-calendar-race-metadata-v1', S='pixhero-calendar-favorite-sent-v1';
 const API='https://pixhero-favorites-api.cncreativesph101.workers.dev/favorites', RACES='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode');
+const MAIN='https://cncreatives.com', LEGACY='https://races.cncreatives.com', isLegacy=location.origin===LEGACY, isMain=location.origin===MAIN;
+const relayChild=window.parent!==window&&new URLSearchParams(location.search).get('favoritesRelay')==='1'&&(isLegacy||isMain);
+const relayProfileKey='pixhero-favorites-relay-profile-v1';
+const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode')||(relayChild&&isLegacy);
+const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+
 const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const key=r=>JSON.stringify([r.name,r.date,r.location].map(s=>String(s||'').trim().toLowerCase()));
 const PROFILE='pixhero-favorites-confirmed-profile-v2', ERROR='pixhero-favorites-sync-error-v2';
@@ -20,6 +25,10 @@ function confirmIdentity(p,names){
 }
 const empty=()=>({favorites:[],distances:{},registered:{}});
 function profile(){
+ if(isLegacy){
+   const p=read(relayProfileKey,null);if(!p?.name||!p?.email||!Array.isArray(p.variants)||!p.variants.length)return null;
+   return {name:p.name,email:p.email,variants:p.variants,owner:JSON.stringify([String(p.email).toLowerCase(),normalize(p.name)])};
+ }
  const p=read('journey-confirmed-profile',null);
  if(!p?.name||!p?.email||!/^\S+@\S+\.\S+$/.test(p.email))return null;
  const shared=read(PROFILE,null);
@@ -54,8 +63,9 @@ async function drain(){
  if(running||!enabled())return;running=true;
  try{
   const worker=async()=>{while(true){
-   const job=read(Q,[])[0];if(!job)return;
-   let reply;try{reply=await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});}catch{write(ERROR,'Connection unavailable');notify();return;}
+   const jobs=read(Q,[]),who=profile();
+   const job=isLegacy?jobs.find(x=>x.body.action==='delete'||who&&String(x.body.email).toLowerCase()===String(who.email).toLowerCase()&&normalize(x.body.full_name)===normalize(who.name)):jobs[0];if(!job)return;
+   let reply;try{reply=isLegacy?await proxyWrite(job):await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});}catch{write(ERROR,'Connection unavailable');notify();return;}
    if(!reply.ok){write(ERROR,'Sync server returned '+reply.status);notify();return;}
    const sent=read(S,{}),sigKey=job.signatureKey||JSON.stringify([job.token,job.body.race_key]);
    if(job.body.action==='delete')delete sent[sigKey];else sent[sigKey]=job.signature||JSON.stringify(job.body);
@@ -71,7 +81,9 @@ let catalogPromise;
 async function sync(races=[]){
  if(!enabled())return;
  try{
-  let current=activate(),who=profile();if(!who){void drain();return;}
+  if(isLegacy&&!relayChild)await syncRelayProfile();
+  let current=activate(),who=profile();if(isMain&&!relayChild&&ios)void publishLegacyProfile(who);
+  if(!who){void drain();return;}
   const owner=who.owner,catalog=Object.fromEntries(races.map(r=>[key(r),r])),meta=read(M,{});
   if(current.favorites.some(k=>!catalog[k]&&!meta[k])){
    if(!catalogPromise)catalogPromise=timedFetch(RACES,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).catch(()=>[]).finally(()=>{catalogPromise=null});
@@ -92,7 +104,78 @@ function status(){
  if(confirmed===total)return '✓ '+total+' '+(total===1?'race':'races')+' synced';
  const error=read(ERROR,'');return confirmed+' of '+total+' races synced'+(error?' · '+error:' · Sync pending');
 }
-window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status};
+// Same-site, cross-origin bridge for the existing races.cncreatives.com iOS tab.
+const bridgeType='pixhero-favorites-relay-v1', waits=new Map();
+let peer=null, peerFrame=null, peerPromise=null, readyResolve=null, profileRequest=null, publishInFlight=false, publishAgain=false;
+const otherOrigin=()=>isLegacy?MAIN:LEGACY;
+function sendMessage(target,origin,message){target.postMessage({type:bridgeType,...message},origin);}
+function ensurePeer(){
+ if(relayChild)return Promise.resolve(window.parent);
+ if(!enabled()||!(isMain||isLegacy))return Promise.reject(Error('Bridge unavailable'));
+ if(peerPromise)return peerPromise;
+ peerPromise=new Promise((resolve,reject)=>{
+  if(!document.body){peerPromise=null;reject(Error('Not ready'));return;}
+  peerFrame=document.createElement('iframe');peerFrame.hidden=true;peerFrame.title='PixHero';peerFrame.setAttribute('aria-hidden','true');peerFrame.style.cssText='display:none!important;width:0;height:0;border:0';
+  const frame=peerFrame,timer=setTimeout(()=>{if(peerFrame===frame){frame.remove();peerFrame=null;peer=null;peerPromise=null;readyResolve=null;}reject(Error('Relay timeout'));},10000);
+  readyResolve=()=>{clearTimeout(timer);readyResolve=null;resolve(peer);};
+  frame.src=otherOrigin()+(isLegacy?'/calendar':'/')+'?favoritesRelay=1';document.body.appendChild(frame);peer=frame.contentWindow;
+ });
+ return peerPromise;
+}
+function allowedEvent(event){
+ return event.origin===otherOrigin()&&event.source===(relayChild?window.parent:peer)&&event.data?.type===bridgeType;
+}
+function rpc(target,kind,data){
+ return new Promise((resolve,reject)=>{const id=nonce(),timer=setTimeout(()=>{waits.delete(id);reject(Error('Relay timeout'));},20000);
+ waits.set(id,{resolve,reject,timer});try{sendMessage(target,otherOrigin(),{kind,id,...data})}catch(e){clearTimeout(timer);waits.delete(id);reject(e);}
+ });
+}
+function setRelayProfile(p){
+ const old=read(relayProfileKey,null);
+ const valid=p?.name&&p?.email&&Array.isArray(p.variants)&&p.variants.length?{name:p.name,email:p.email,variants:p.variants}:null;
+ if(JSON.stringify(old)!==JSON.stringify(valid)){write(relayProfileKey,valid);window.dispatchEvent(new Event('pixhero-relay-profile-changed'));}
+}
+function syncRelayProfile(){
+ if(profileRequest)return profileRequest;
+ profileRequest=(async()=>{try{const target=await ensurePeer(),reply=await rpc(target,'get-profile',{});setRelayProfile(reply.profile);}catch(e){/* local hearts are still preserved */}})().finally(()=>{profileRequest=null;});
+ return profileRequest;
+}
+async function publishLegacyProfile(who){
+ if(!isMain||relayChild||!ios||!enabled())return;
+ if(publishInFlight){publishAgain=true;return;}publishInFlight=true;
+ try{const target=await ensurePeer();const latest=profile();await rpc(target,'set-profile',{profile:latest?{name:latest.name,email:latest.email,variants:latest.variants}:null});}
+ catch{}finally{publishInFlight=false;if(publishAgain){publishAgain=false;void publishLegacyProfile(profile());}}
+}
+async function proxyWrite(job){
+ const target=await ensurePeer(),result=await rpc(target,'write-favorite',{token:job.token,body:job.body});
+ return {ok:result.status>=200&&result.status<300,status:result.status};
+}
+async function relayWrite(data){
+ if(!/^[a-f0-9]{64}$/i.test(data.token||'')||!data.body||typeof data.body!=='object'||JSON.stringify(data.body).length>14000)return 400;
+ let body=data.body;
+ if(body.action==='upsert'){
+  const who=profile();if(!who||String(who.email).toLowerCase()!==String(body.email).toLowerCase()||normalize(who.name)!==normalize(body.full_name))return 409;
+  body={...body,email:who.email,full_name:who.name,name_variants:who.variants};
+ }else if(body.action==='delete'){body={action:'delete',race_key:body.race_key};}else return 400;
+ try{const reply=await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+data.token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});return reply.status;}catch{return 503;}
+}
+window.addEventListener('message',async event=>{
+ if(!(isMain||isLegacy)||!allowedEvent(event))return;
+ const d=event.data, target=event.source, origin=event.origin;
+ if(d.kind==='ready'&&!relayChild){readyResolve?.();return;}
+ if(d.kind==='response'){const w=waits.get(d.id);if(w){clearTimeout(w.timer);waits.delete(d.id);w.resolve(d);}return;}
+ if(typeof d.id!=='string'||!/^[a-f0-9]{32}$/i.test(d.id))return;
+ const reply=data=>sendMessage(target,origin,{kind:'response',id:d.id,...data});
+ if(isMain&&d.kind==='get-profile'){
+  const p=profile();reply({profile:p?{name:p.name,email:p.email,variants:p.variants}:null});return;
+ }
+ if(isMain&&d.kind==='write-favorite'){reply({status:await relayWrite(d)});return;}
+ if(isLegacy&&relayChild&&d.kind==='set-profile'){
+  try{setRelayProfile(d.profile);await sync();reply({status:200});}catch{reply({status:503});}
+ }
+});
+if(relayChild){sendMessage(window.parent,otherOrigin(),{kind:'ready'});}
+window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status,publishLegacyProfile};
 })();
 </script>
     <meta charset="UTF-8">
@@ -110,7 +193,7 @@ window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,co
         var iosBrowser = /Safari\/|CriOS\/|FxiOS\/|EdgiOS\/|OPiOS\/|DuckDuckGo|Brave\/|YaBrowser\/|GSA\/|FBAN|FBAV|Instagram|Line\//i.test(ua);
         var iosWebView = isIOS && /AppleWebKit\//i.test(ua) && !iosBrowser;
         var androidWebView = isAndroid && /(?:;\s*wv\b|\bwv\))/i.test(ua) && !/FBAN|FBAV|Instagram|Line\//i.test(ua);
-        var appMode = (isIOS || isAndroid) && (explicitApp || iosWebView || androidWebView);
+        var appMode = (isIOS || isAndroid) && (explicitApp || iosWebView || androidWebView) && !(window.parent!==window&&new URLSearchParams(location.search).get('favoritesRelay')==='1');
         document.documentElement.classList.toggle('pixhero-app-mode', appMode);
         if (!appMode) {
           var favicon = document.querySelector('link[rel="icon"]');
@@ -1965,10 +2048,9 @@ html.pixhero-calendar-my-races .categories-section{background:#23262d}
         try{activateFavoriteOwner();}catch{}
         window.addEventListener('online',()=>syncCalendarFavorites());
         window.addEventListener('pageshow',()=>{syncCalendarFavorites();if(state.races.length)renderRaces();});
-        window.addEventListener('storage',e=>{if(e.key==='journey-confirmed-profile'||e.key==='pixhero-calendar-owner-v1'){syncCalendarFavorites();if(state.races.length)renderRaces();}});
-        function refreshFavoriteSyncStatus(){const el=document.getElementById('myRaceSyncStatus');if(el){const value=favoriteSync.status();el.textContent=value;el.hidden=!value;}}
-        window.addEventListener('pixhero-favorite-sync-status',refreshFavoriteSyncStatus);
-        const resumeFavorites=()=>{if(document.visibilityState==='hidden')return;syncCalendarFavorites();refreshFavoriteSyncStatus();};
+        window.addEventListener('storage',e=>{if(e.key==='journey-confirmed-profile'||e.key==='pixhero-calendar-owner-v1'||e.key==='pixhero-favorites-relay-profile-v1'){syncCalendarFavorites();if(state.races.length)renderRaces();}});
+        window.addEventListener('pixhero-relay-profile-changed',()=>{syncCalendarFavorites();if(state.races.length)renderRaces();});
+        const resumeFavorites=()=>{if(document.visibilityState==='hidden')return;syncCalendarFavorites();};
         window.addEventListener('focus',resumeFavorites);
         document.addEventListener('visibilitychange',resumeFavorites);
         setInterval(()=>{if(document.visibilityState!=='hidden'&&favoriteSync.status()&&!favoriteSync.status().startsWith('✓'))resumeFavorites();},30000);
@@ -3742,7 +3824,6 @@ function renderMyRacesOverview(races) {
       <div class="my-races-stat"><span class="my-races-stat-label">Upcoming Races</span><span class="my-races-stat-value">${races.length}</span></div>
       <div class="my-races-stat"><span class="my-races-stat-label">Next Race</span><span class="my-races-stat-value">${next === null ? 'TBA' : next === 0 ? 'Today' : next + ' <small>' + (next === 1 ? 'day' : 'days') + '</small>'}</span></div>
     </div>`;
-    const syncStatus=document.createElement('p');syncStatus.id='myRaceSyncStatus';syncStatus.setAttribute('role','status');syncStatus.style.cssText='margin:10px 0 0;font-size:12px;color:#a9a9a9';syncStatus.textContent=favoriteSync.status();syncStatus.hidden=!syncStatus.textContent;section.append(syncStatus);
     raceList.prepend(section);
 }
 function renderRaces() {
