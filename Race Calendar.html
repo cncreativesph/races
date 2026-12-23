@@ -1827,11 +1827,11 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 .summary-poster-hint{font-size:12px;line-height:1.5;text-align:center;color:#a8a8a8;margin:4px 0 0}
 .summary-poster-download{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;text-decoration:none;color:#fff;background:#007aff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:900}
 #summaryPosterError{font-size:12px;color:#ff9b8e}
-#journeyAccessDialog{width:calc(100% - 28px);max-width:420px;max-height:calc(100% - 20px);margin:auto;box-sizing:border-box;padding:19px 17px;border:1px solid #3c3e44;border-radius:16px;background:#202126;color:#f4f4f4;font-family:Poppins,sans-serif}
-#journeyAccessDialog::backdrop{background:#000c}
-#journeyAccessDialog h2{font-size:18px;font-weight:700;color:#ffce19;line-height:1.3;margin:0 0 12px}
-#journeyAccessDialog p{font-size:14px;line-height:1.5;color:#c9c9cb;margin:0 0 18px}
-#goToMyJourney{width:100%;padding:12px 10px;background:#ffce19;color:#181818;border:0;border-radius:10px;min-height:46px;font:700 14px Poppins,sans-serif;cursor:pointer}
+#summaryPosterMinimumDialog,#journeyAccessDialog{width:calc(100% - 28px);max-width:420px;max-height:calc(100% - 20px);margin:auto;box-sizing:border-box;padding:19px 17px;border:1px solid #3c3e44;border-radius:16px;background:#202126;color:#f4f4f4;font-family:Poppins,sans-serif}
+#summaryPosterMinimumDialog::backdrop,#journeyAccessDialog::backdrop{background:#000c}
+#summaryPosterMinimumDialog h2,#journeyAccessDialog h2{font-size:18px;font-weight:700;color:#ffce19;line-height:1.3;margin:0 0 12px}
+#summaryPosterMinimumDialog p,#journeyAccessDialog p{font-size:14px;line-height:1.5;color:#c9c9cb;margin:0 0 18px}
+#summaryPosterMinimumClose,#goToMyJourney{width:100%;padding:12px 10px;background:#ffce19;color:#181818;border:0;border-radius:10px;min-height:46px;font:700 14px Poppins,sans-serif;cursor:pointer}
 </style>
 </head>
 <body class="pb-20">
@@ -1951,7 +1951,7 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
                 <option value="not-registered">Not Yet Registered</option>
             </select></label>
             <label for="myRacesOrganizerFilter"><span>Organizer</span><select id="myRacesOrganizerFilter" aria-label="Filter by organizer"><option value="">All</option></select></label>
-            <button id="exportSummaryPoster" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2m4 0h2m-8 3h2m4 0h2"/></svg><span>Export Summary Poster</span></button>
+            <button id="exportSummaryPoster" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2m4 0h2m-8 3h2m4 0h2"/></svg><span>Export Summary Poster</span></button>
         </div>
         <!-- Show Favorite Races Only -->
         <div class="favorites-control">
@@ -2105,6 +2105,11 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 	  </div>
 	</div>
 	
+<dialog id="summaryPosterMinimumDialog" aria-labelledby="summaryPosterMinimumTitle">
+ <h2 id="summaryPosterMinimumTitle">EXPORT SUMMARY POSTER</h2>
+ <p>You need at least 6 upcoming races in My Races to export a summary poster.</p>
+ <button id="summaryPosterMinimumClose" type="button">OK</button>
+</dialog>
 <dialog id="summaryPosterDialog" aria-labelledby="summaryPosterTitle">
  <header><h2 id="summaryPosterTitle">EXPORT SUMMARY POSTER</h2><button type="button" id="summaryPosterClose" aria-label="Close">×</button></header>
  <div class="summary-poster-body">
@@ -4046,7 +4051,6 @@ async function loadBrowserFavoriteCounts(races){
 function renderRaces() {
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
             if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
-            pixheroPoster.update(allMyRaces.length);
             const filteredRaces = filterData(state.races, false);
 			
             sortRacesByDateAndName(filteredRaces);
@@ -5050,16 +5054,17 @@ const pixheroPoster = (() => {
  }
  function open(){
    if(!APP_FEATURES_ENABLED||!favoritesOnly)return;
-   records=createRecords(filterData(state.races,false,true));if(!records.length)return;
+   records=createRecords(filterData(state.races,false,true));if(records.length<6){$('summaryPosterMinimumDialog').showModal();return;}
    pages=split(records);active=true;version++;clearPhotos();destroyPreviews();name.value=favoriteSync.profile()?.name||'';orientation.value='';style.value='retro';error.hidden=true;
    for(let i=0;i<pages.length;i++)photoField(i);
    dialog.showModal();dialog.scrollTop=0;
  }
  trigger.addEventListener('click',open);
+ $('summaryPosterMinimumClose').addEventListener('click',()=>$('summaryPosterMinimumDialog').close());
  $('summaryPosterClose').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{active=false;version++;pending=false;clearTimeout(timer);destroyPreviews();clearPhotos()});
  for(const control of [name,orientation,style])control.addEventListener(control===name?'input':'change',queue);
- return {update(count){trigger.disabled=count===0;},createRecords,split,layout,prepareLayouts,draw,png,stats};
+ return {createRecords,split,layout,prepareLayouts,draw,png,stats};
 })();
 // The Upcoming Races tab checks the same authenticated My Journey profile used by heart sync.
 // Never gate browser visitors, and never mistake a failed network request for a logged-out runner.
