@@ -1,201 +1,126 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(()=> {
+<html lang="en"><head><script>(()=>{
 'use strict';
-const F='pixhero_favorite_races_v1', D='pixhero_my_race_distances_v1', R='pixhero-calendar-registered-v1', O='pixhero-calendar-owner-v1', P='pixhero-calendar-owner-plans-v1', T='pixhero-calendar-owner-tokens-v1', Q='pixhero-calendar-favorite-queue-v1', M='pixhero-calendar-race-metadata-v1', S='pixhero-calendar-favorite-sent-v1';
-const API='https://pixhero-favorites-api.cncreativesph101.workers.dev/favorites', RACES='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const MAIN='https://cncreatives.com', LEGACY='https://races.cncreatives.com', isLegacy=location.origin===LEGACY, isMain=location.origin===MAIN;
-const relayChild=window.parent!==window&&new URLSearchParams(location.search).get('favoritesRelay')==='1'&&(isLegacy||isMain);
-const relayProfileKey='pixhero-favorites-relay-profile-v1';
-const SESSION_API=MAIN+'/api/pixhero-favorites/session', SCOPED_API=MAIN+'/api/pixhero-favorites/favorites';
-async function sessionRequest(data){
- const response=await timedFetch(SESSION_API,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
- if(!response.ok)throw Error('Session endpoint unavailable');const result=await response.json();if(!result.ok)throw Error('Session unavailable');return result;
-}
-
-const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode')||(relayChild&&isLegacy);
-const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-
+const F='pixhero_favorite_races_v1',D='pixhero_my_race_distances_v1',R='pixhero-calendar-registered-v1',O='pixhero-calendar-owner-v1',P='pixhero-calendar-owner-plans-v1',T='pixhero-calendar-owner-tokens-v1',Q='pixhero-pin-favorite-queue-v1',M='pixhero-calendar-race-metadata-v1',S='pixhero-pin-favorite-sent-v1',A='pixhero-pin-profile-v1',C='pixhero-pin-legacy-claim-v1',X='pixhero-pin-favorites-restored-v1';
+const MAIN='https://cncreatives.com',LEGACY='https://races.cncreatives.com',BASE=MAIN+'/api/pixhero-favorites',RACES='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const restoredOwners=new Set();
+const valid=p=>p&&/^[a-f0-9]{64}$/.test(p.profile_id||'')&&p.name&&p.email;
+const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode');
+const key=r=>JSON.stringify([r.name,r.date,r.location].map(x=>String(x||'').trim().toLowerCase()));
 const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const key=r=>JSON.stringify([r.name,r.date,r.location].map(s=>String(s||'').trim().toLowerCase()));
-const PROFILE='pixhero-favorites-confirmed-profile-v2', ERROR='pixhero-favorites-sync-error-v2';
-const nonce=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
-function notify(){window.dispatchEvent(new Event('pixhero-favorite-sync-status'))}
-async function timedFetch(url,options={}){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
- try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer);}
-}
-function confirmIdentity(p,names){
- if(!p?.name||!p?.email||!Array.isArray(names)||!names.length)return;
- write(PROFILE,{name:p.name,email:p.email,variants:names});
-}
 const empty=()=>({favorites:[],distances:{},registered:{}});
-function profile(){
- if(isLegacy){
-   const p=read(relayProfileKey,null);if(!p?.name||!p?.email||!Array.isArray(p.variants)||!p.variants.length)return null;
-   return {name:p.name,email:p.email,variants:p.variants,owner:JSON.stringify([String(p.email).toLowerCase(),normalize(p.name)])};
- }
- const p=read('journey-confirmed-profile',null);
- if(!p?.name||!p?.email||!/^\S+@\S+\.\S+$/.test(p.email))return null;
- const shared=read(PROFILE,null);
- const variants=shared?.name===p.name&&shared?.email===p.email&&Array.isArray(shared.variants)&&shared.variants.length?shared.variants:read('pixhero-journey-runner:'+normalize(p.name),{}).names;
- if(!Array.isArray(variants)||!variants.length)return null;
- return {name:p.name,email:p.email,variants,owner:JSON.stringify([String(p.email).toLowerCase(),normalize(p.name)])};
+const nonce=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function request(path,body,options={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{const r=await fetch(BASE+path,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(options.token?{'Authorization':'Bearer '+options.token}:{})},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});let result;try{result=await r.json()}catch{result={error:'Profile unavailable'}}return {...result,status:r.status,ok:r.ok&&result.ok!==false};}finally{clearTimeout(timer)}
+}
+function profile(){const p=read(A,null);return valid(p)?{...p,owner:p.profile_id}:null}
+function setProfile(p){const clean=valid(p)?{profile_id:p.profile_id,name:p.name,email:p.email,variants:Array.isArray(p.variants)?p.variants:[]}:null;const old=read(A,null);write(A,clean);if(JSON.stringify(old)!==JSON.stringify(clean))window.dispatchEvent(new Event('pixhero-relay-profile-changed'))}
+let refreshPromise;
+async function refreshProfile(){
+ if(!enabled())return null;
+ if(refreshPromise)return refreshPromise;
+ refreshPromise=(async()=>{try{const r=await request('/profile',{action:'get'});if(r.ok)setProfile(r.profile);return profile()}catch{return profile()}})().finally(()=>{refreshPromise=null});return refreshPromise
 }
 function snapshot(){return {favorites:read(F,[]),distances:read(D,{}),registered:read(R,{})}}
 function save(v){write(F,v.favorites);write(D,v.distances);write(R,v.registered)}
+function combine(a,b){return {favorites:[...new Set([...a.favorites,...b.favorites])],distances:{...a.distances,...b.distances},registered:{...a.registered,...b.registered}}}
 function activate(){
  const who=profile(),owner=who?.owner||'',prev=read(O,'');
- if(owner===prev)return snapshot();
+ if(prev===owner||!owner&&prev.startsWith('['))return snapshot();
  const plans=read(P,{}),old=snapshot();plans[prev]=old;
- const next=plans[owner]||empty();
- if(owner&&!prev){next.favorites=[...new Set([...next.favorites,...old.favorites])];next.distances={...next.distances,...old.distances};next.registered={...next.registered,...old.registered};delete plans[''];}
- save(next);write(P,plans);write(O,owner);return next;
+ let next=plans[owner]||empty();
+ if(owner&&!prev){next=combine(next,old);delete plans[''];}
+ if(owner){
+  const legacyKey=JSON.stringify([String(who.email).toLowerCase(),normalize(who.name)]),claims=read(C,{});
+  if(!claims[legacyKey]){
+   const legacy=prev===legacyKey?old:plans[legacyKey],token=read(T,{})[legacyKey];
+   if(legacy){next=combine(legacy,next);delete plans[legacyKey];}
+   if(legacy||token){
+    claims[legacyKey]={owner,token:token||'',done:false};write(C,claims);
+    const legacyDeletes=read('pixhero-calendar-favorite-queue-v1',[]).filter(x=>x.token===token&&x.body?.action==='delete');
+    const q=read(Q,[]);
+    for(const j of legacyDeletes){const k=j.body.race_key,body={action:'delete',profile_id:owner,race_key:k},sk=JSON.stringify([owner,k]);if(!q.some(x=>x.owner===owner&&x.body.race_key===k))q.push({owner,body,sk,sig:JSON.stringify(body),nonce:nonce()});}
+    write(Q,q);
+   }
+  }
+  restoredOwners.delete(owner);
+ }
+ save(next);write(P,plans);write(O,owner);return next
 }
-function tokenFor(owner){const tokens=read(T,{});if(!tokens[owner]){tokens[owner]=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');write(T,tokens)}return tokens[owner]}
 function remember(race){const all=read(M,{});all[key(race)]={name:race.name,date:race.date,location:race.location,organizer:race.organizer};write(M,all)}
 function enqueue(race,deleting=false){
- if(!enabled())return;remember(race);
- const who=profile();if(!who||who.owner!==read(O,''))return;
- const race_key=key(race),v=snapshot(),token=tokenFor(who.owner),signatureKey=JSON.stringify([token,race_key]);
- const body=deleting?{action:'delete',race_key}:{action:'upsert',race_key,email:String(who.email).trim(),full_name:String(who.name).trim(),name_variants:who.variants,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:v.distances[race_key]||null,registered:v.registered[race_key]===1?1:0};
- const signature=JSON.stringify(body),queue=read(Q,[]),existing=queue.find(x=>x.token===token&&x.body.race_key===race_key),sent=read(S,{});
- if(existing&&JSON.stringify(existing.body)===signature)return;
- if(!existing&&!deleting&&sent[signatureKey]===signature)return;
- write(Q,[...queue.filter(x=>x.token!==token||x.body.race_key!==race_key),{token,body,nonce:nonce(),signatureKey,signature}]);notify();
+ if(!enabled())return;remember(race);const who=profile();if(!who||read(O,'')!==who.owner)return;
+ const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:v.distances[k]||null,registered:v.registered[k]===1?1:0};
+ const sig=JSON.stringify(body),q=read(Q,[]),sent=read(S,{}),sk=JSON.stringify([who.owner,k]);
+ const pending=q.find(x=>x.owner===who.owner&&x.body.race_key===k);
+ if(pending&&pending.sig===sig||!pending&&!deleting&&sent[sk]===sig)return;
+ write(Q,[...q.filter(x=>x.owner!==who.owner||x.body.race_key!==k),{owner:who.owner,body,sig,sk,nonce:nonce()}])
 }
-let running=false;
+let restoring;
+async function restore(who){
+ if(!who||profile()?.owner!==who.owner)return false;
+ if(restoredOwners.has(who.owner))return true;
+ if(restoring?.owner===who.owner)return restoring.promise;
+ const promise=(async()=>{
+  try{
+   const claims=read(C,{});
+   for(const [k,claim] of Object.entries(claims)){
+    if(claim.owner!==who.owner||claim.done)continue;
+    if(claim.token){const r=await request('/profile-favorites',{action:'claim-legacy',profile_id:who.owner},{token:claim.token});if(!r.ok)return false;}
+    claim.done=true;write(C,claims);
+   }
+   const r=await request('/profile-favorites',{action:'list',profile_id:who.owner});
+   if(!r.ok||!Array.isArray(r.favorites)||profile()?.owner!==who.owner)return false;
+   const v=activate(),keys=new Set(v.favorites),jobs=read(Q,[]).filter(x=>x.owner===who.owner),pendingDeletes=new Set(jobs.filter(x=>x.body.action==='delete').map(x=>x.body.race_key)),pendingUpserts=new Set(jobs.filter(x=>x.body.action==='upsert').map(x=>x.body.race_key)),remoteKeys=new Set(r.favorites.map(x=>x.race_key)),sent=read(S,{});
+   for(const k of [...keys]){
+    if(!remoteKeys.has(k)&&!pendingUpserts.has(k)&&sent[JSON.stringify([who.owner,k])]){keys.delete(k);delete v.distances[k];delete v.registered[k];}
+   }
+   for(const row of r.favorites){
+    const race={name:row.race_name,date:row.race_date,location:row.location,organizer:row.organizer},k=key(race);
+    if(k!==row.race_key||pendingDeletes.has(k))continue;
+    keys.add(k);remember(race);
+    const old=sent[JSON.stringify([who.owner,k])];
+    let prior=null;try{prior=JSON.parse(old||'null')}catch{}
+    const cleanLocal=prior&&!pendingUpserts.has(k)&&(v.distances[k]||null)===(prior.distance||null)&&(v.registered[k]===1?1:0)===prior.registered;
+    if(cleanLocal){if(row.distance)v.distances[k]=row.distance;else delete v.distances[k];if(row.distance||row.registered===1)v.registered[k]=row.registered===1?1:0;else delete v.registered[k];}
+    else {if(!v.distances[k]&&row.distance)v.distances[k]=row.distance;if(!Object.prototype.hasOwnProperty.call(v.registered,k)&&(row.distance||row.registered===1))v.registered[k]=row.registered===1?1:0}
+   }
+   v.favorites=[...keys];save(v);restoredOwners.add(who.owner);window.dispatchEvent(new Event('pixhero-favorites-restored'));return true
+  }catch{return false}
+ })();
+ restoring={owner:who.owner,promise};promise.finally(()=>{if(restoring?.promise===promise)restoring=null});return promise;
+}
+let draining=false;
 async function drain(){
- if(running||!enabled())return;running=true;
+ if(draining||!enabled())return;draining=true;
  try{
-  const worker=async()=>{while(true){
-   const jobs=read(Q,[]),who=profile();
-   const job=isLegacy?jobs.find(x=>x.body.action==='delete'||who&&String(x.body.email).toLowerCase()===String(who.email).toLowerCase()&&normalize(x.body.full_name)===normalize(who.name)):jobs[0];if(!job)return;
-   let reply;try{reply=isLegacy?await proxyWrite(job):await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});}catch{write(ERROR,'Connection unavailable');notify();return;}
-   if(!reply.ok){write(ERROR,'Sync server returned '+reply.status);notify();return;}
-   const sent=read(S,{}),sigKey=job.signatureKey||JSON.stringify([job.token,job.body.race_key]);
-   if(job.body.action==='delete')delete sent[sigKey];else sent[sigKey]=job.signature||JSON.stringify(job.body);
-   write(S,sent);write(Q,read(Q,[]).filter(x=>x.nonce!==job.nonce));write(ERROR,'');notify();
-  }};
-  if(navigator.locks?.request){let entered=false;try{await navigator.locks.request('pixhero-favorites-queue',()=>{entered=true;return worker()});}catch(e){if(!entered)await worker();else throw e;}}
-  else await worker();
- }catch{write(ERROR,'Sync unavailable on this device');notify();}
- finally{running=false;notify();}
-
+  const who=profile();if(!who||!await restore(who))return;
+  while(profile()?.owner===who.owner){
+   const j=read(Q,[]).find(x=>x.owner===who.owner);if(!j)return;
+   const r=await request('/profile-favorites',j.body);if(!r.ok)return;
+   const sent=read(S,{});if(j.body.action==='delete')delete sent[j.sk];else sent[j.sk]=j.sig;write(S,sent);write(Q,read(Q,[]).filter(x=>x.nonce!==j.nonce));
+  }
+ }catch{}finally{draining=false}
 }
-let catalogPromise;
+let syncing=false,again=false;
 async function sync(races=[]){
  if(!enabled())return;
+ if(syncing){again=true;return;}syncing=true;
  try{
-  if(isLegacy&&!relayChild)await syncRelayProfile();
-  let current=activate(),who=profile();if(isMain&&!relayChild&&ios)void publishLegacyProfile(who);
-  if(!who){void drain();return;}
-  const owner=who.owner,catalog=Object.fromEntries(races.map(r=>[key(r),r])),meta=read(M,{});
-  if(current.favorites.some(k=>!catalog[k]&&!meta[k])){
-   if(!catalogPromise)catalogPromise=timedFetch(RACES,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).catch(()=>[]).finally(()=>{catalogPromise=null});
-   for(const r of await catalogPromise)catalog[key(r)]=r;
-  }
-  if(profile()?.owner!==owner)return;
-  current=activate();
-  for(const k of current.favorites){const race=catalog[k]||meta[k];if(race)enqueue(race);}
-  void drain();notify();
- }catch(e){console.warn('Favorite sync pending.');notify();}
+  await refreshProfile();let v=activate(),who=profile();if(!who||!await restore(who))return;
+  v=activate();const metadata=read(M,{}),catalog=Object.fromEntries(races.map(r=>[key(r),r]));
+  if(v.favorites.some(k=>!metadata[k]&&!catalog[k]))try{const response=await fetch(RACES,{cache:'no-store'});if(response.ok)for(const r of await response.json())catalog[key(r)]=r;}catch{}
+  if(profile()?.owner!==who.owner)return;
+  for(const k of activate().favorites){const race=catalog[k]||metadata[k];if(race)enqueue(race);}
+  await drain();
+ }catch{}finally{syncing=false;if(again){again=false;void sync(races)}}
 }
-function status(){
- const who=profile(),v=snapshot(),total=v.favorites.length;
- if(!total)return '';
- if(!who)return 'Saved on this device. Syncs after My Journey is confirmed.';
- const token=read(T,{})[who.owner],sent=read(S,{}),q=read(Q,[]);
- const confirmed=token?v.favorites.filter(k=>sent[JSON.stringify([token,k])]&&!q.some(x=>x.token===token&&x.body.race_key===k)).length:0;
- if(confirmed===total)return '✓ '+total+' '+(total===1?'race':'races')+' synced';
- const error=read(ERROR,'');return confirmed+' of '+total+' races synced'+(error?' · '+error:' · Sync pending');
-}
-// Same-site, cross-origin bridge for the existing races.cncreatives.com iOS tab.
-const bridgeType='pixhero-favorites-relay-v1', waits=new Map();
-let peer=null, peerFrame=null, peerPromise=null, readyResolve=null, profileRequest=null, publishInFlight=false, publishAgain=false;
-const otherOrigin=()=>isLegacy?MAIN:LEGACY;
-function sendMessage(target,origin,message){target.postMessage({type:bridgeType,...message},origin);}
-function ensurePeer(){
- if(relayChild)return Promise.resolve(window.parent);
- if(!enabled()||!(isMain||isLegacy))return Promise.reject(Error('Bridge unavailable'));
- if(peerPromise)return peerPromise;
- peerPromise=new Promise((resolve,reject)=>{
-  if(!document.body){peerPromise=null;reject(Error('Not ready'));return;}
-  peerFrame=document.createElement('iframe');peerFrame.hidden=true;peerFrame.title='PixHero';peerFrame.setAttribute('aria-hidden','true');peerFrame.style.cssText='display:none!important;width:0;height:0;border:0';
-  const frame=peerFrame,timer=setTimeout(()=>{if(peerFrame===frame){frame.remove();peerFrame=null;peer=null;peerPromise=null;readyResolve=null;}reject(Error('Relay timeout'));},10000);
-  readyResolve=()=>{clearTimeout(timer);readyResolve=null;resolve(peer);};
-  frame.src=otherOrigin()+(isLegacy?'/calendar':'/')+'?favoritesRelay=1';document.body.appendChild(frame);peer=frame.contentWindow;
- });
- return peerPromise;
-}
-function allowedEvent(event){
- return event.origin===otherOrigin()&&event.source===(relayChild?window.parent:peer)&&event.data?.type===bridgeType;
-}
-function rpc(target,kind,data){
- return new Promise((resolve,reject)=>{const id=nonce(),timer=setTimeout(()=>{waits.delete(id);reject(Error('Relay timeout'));},20000);
- waits.set(id,{resolve,reject,timer});try{sendMessage(target,otherOrigin(),{kind,id,...data})}catch(e){clearTimeout(timer);waits.delete(id);reject(e);}
- });
-}
-function setRelayProfile(p){
- const old=read(relayProfileKey,null);
- const valid=p?.name&&p?.email&&Array.isArray(p.variants)&&p.variants.length?{name:p.name,email:p.email,variants:p.variants}:null;
- if(JSON.stringify(old)!==JSON.stringify(valid)){write(relayProfileKey,valid);window.dispatchEvent(new Event('pixhero-relay-profile-changed'));}
-}
-function syncRelayProfile(){
- if(profileRequest)return profileRequest;
- profileRequest=(async()=>{
- let noSession=false;
- try{const result=await sessionRequest({action:'get'});if(result.profile){setRelayProfile(result.profile);return;}noSession=true;}catch{}
- try{const target=await ensurePeer(),reply=await rpc(target,'get-profile',{});setRelayProfile(reply.profile);}catch(e){if(noSession)setRelayProfile(null);}
- })().finally(()=>{profileRequest=null;});
- return profileRequest;
-}
-async function publishLegacyProfile(who){
- if(!isMain||relayChild||!ios||!enabled())return;
- if(publishInFlight){publishAgain=true;return;}publishInFlight=true;
- try{
- const latest=profile();
- try{
-  await sessionRequest(latest?{action:'confirm',name:latest.name,email:latest.email,variants:latest.variants}:{action:'clear'});
- }catch{}
- const target=await ensurePeer(),fresh=profile();await rpc(target,'set-profile',{profile:fresh?{name:fresh.name,email:fresh.email,variants:fresh.variants}:null});
- }
- catch{}finally{publishInFlight=false;if(publishAgain){publishAgain=false;void publishLegacyProfile(profile());}}
-}
-async function proxyWrite(job){
- try{
-  const reply=await timedFetch(SCOPED_API,{method:'POST',credentials:'include',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});
-  if(reply.ok||![401,403,404,409,503].includes(reply.status))return reply;
- }catch{}
- const target=await ensurePeer(),result=await rpc(target,'write-favorite',{token:job.token,body:job.body});
- return {ok:result.status>=200&&result.status<300,status:result.status};
-}
-async function relayWrite(data){
- if(!/^[a-f0-9]{64}$/i.test(data.token||'')||!data.body||typeof data.body!=='object'||JSON.stringify(data.body).length>14000)return 400;
- let body=data.body;
- if(body.action==='upsert'){
-  const who=profile();if(!who||String(who.email).toLowerCase()!==String(body.email).toLowerCase()||normalize(who.name)!==normalize(body.full_name))return 409;
-  body={...body,email:who.email,full_name:who.name,name_variants:who.variants};
- }else if(body.action==='delete'){body={action:'delete',race_key:body.race_key};}else return 400;
- try{const reply=await timedFetch(API,{method:'POST',headers:{'Authorization':'Bearer '+data.token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});return reply.status;}catch{return 503;}
-}
-window.addEventListener('message',async event=>{
- if(!(isMain||isLegacy)||!allowedEvent(event))return;
- const d=event.data, target=event.source, origin=event.origin;
- if(d.kind==='ready'&&!relayChild){readyResolve?.();return;}
- if(d.kind==='response'){const w=waits.get(d.id);if(w){clearTimeout(w.timer);waits.delete(d.id);w.resolve(d);}return;}
- if(typeof d.id!=='string'||!/^[a-f0-9]{32}$/i.test(d.id))return;
- const reply=data=>sendMessage(target,origin,{kind:'response',id:d.id,...data});
- if(isMain&&d.kind==='get-profile'){
-  const p=profile();reply({profile:p?{name:p.name,email:p.email,variants:p.variants}:null});return;
- }
- if(isMain&&d.kind==='write-favorite'){reply({status:await relayWrite(d)});return;}
- if(isLegacy&&relayChild&&d.kind==='set-profile'){
-  try{setRelayProfile(d.profile);await sync();reply({status:200});}catch{reply({status:503});}
- }
-});
-if(relayChild){sendMessage(window.parent,otherOrigin(),{kind:'ready'});}
-window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status,publishLegacyProfile};
+function status(){return read(Q,[]).some(x=>x.owner===profile()?.owner)?'Pending':''}
+function confirmIdentity(p,names){if(valid(p))setProfile({...p,variants:names})}
+async function publishLegacyProfile(p){if(p)return;try{await request('/profile',{action:'clear'})}catch{}setProfile(null);activate()}
+window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status,publishLegacyProfile,refreshProfile,setProfile,request};
 })();
 </script>
     <meta charset="UTF-8">
@@ -2088,10 +2013,11 @@ html.pixhero-calendar-my-races .categories-section{background:#23262d}
         window.addEventListener('pageshow',()=>{syncCalendarFavorites();if(state.races.length)renderRaces();});
         window.addEventListener('storage',e=>{if(e.key==='journey-confirmed-profile'||e.key==='pixhero-calendar-owner-v1'||e.key==='pixhero-favorites-relay-profile-v1'){syncCalendarFavorites();if(state.races.length)renderRaces();}});
         window.addEventListener('pixhero-relay-profile-changed',()=>{syncCalendarFavorites();if(state.races.length)renderRaces();});
+        window.addEventListener('pixhero-favorites-restored',()=>{activateFavoriteOwner();if(state.races.length)renderRaces();});
         const resumeFavorites=()=>{if(document.visibilityState==='hidden')return;syncCalendarFavorites();};
         window.addEventListener('focus',resumeFavorites);
         document.addEventListener('visibilitychange',resumeFavorites);
-        setInterval(()=>{if(document.visibilityState!=='hidden'&&favoriteSync.status()&&!favoriteSync.status().startsWith('✓'))resumeFavorites();},30000);
+        setInterval(()=>{if(document.visibilityState!=='hidden')resumeFavorites();},30000);
 
     }
     let favoritesOnly = false;
