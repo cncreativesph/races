@@ -2165,6 +2165,12 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
     const favoriteSync=window.PixHeroFavoriteSync;
     const registeredStorageKey='pixhero-calendar-registered-v1';
     let myRaceRegistered=new Map();
+    const MY_RACE_DRAFT_KEY='pixhero-my-race-edit-drafts-v1';
+    let myRaceDraftFlags={};
+    if(APP_FEATURES_ENABLED){try{myRaceDraftFlags=JSON.parse(localStorage.getItem(MY_RACE_DRAFT_KEY)||'{}')||{};}catch{}}
+    function myRaceDraftOwner(){return favoriteSync.profile()?.owner||'local';}
+    function myRaceIsDraft(key){return myRaceDraftFlags[myRaceDraftOwner()]?.[key]===true;}
+    function setMyRaceDraft(key,active){const owner=myRaceDraftOwner(),flags={...(myRaceDraftFlags[owner]||{})};if(active)flags[key]=true;else delete flags[key];if(Object.keys(flags).length)myRaceDraftFlags[owner]=flags;else delete myRaceDraftFlags[owner];localStorage.setItem(MY_RACE_DRAFT_KEY,JSON.stringify(myRaceDraftFlags));}
     function persistFavoriteSnapshot(){favoriteSync.save({favorites:[...favoriteRaceKeys],distances:Object.fromEntries(myRaceDistances),registered:Object.fromEntries(myRaceRegistered)});}
     function activateFavoriteOwner(){
         if(!APP_FEATURES_ENABLED)return;
@@ -2216,7 +2222,7 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 
         const deleting=favoriteRaceKeys.has(key);
         if (deleting) {
-            favoriteRaceKeys.delete(key);myRaceDistances.delete(key);myRaceRegistered.delete(key);
+            favoriteRaceKeys.delete(key);myRaceDistances.delete(key);myRaceRegistered.delete(key);try{setMyRaceDraft(key,false);}catch{}
         } else {
             favoriteRaceKeys.add(key);
         }
@@ -3936,7 +3942,8 @@ function renderMyRaceDistance(race, card, titleRow) {
                 localStorage.setItem(MY_RACE_DISTANCE_KEY,JSON.stringify(Object.fromEntries(updated)));
                 myRaceDistances=updated;saved=distances.includes(updated.get(key))?updated.get(key):'';
                 registered=openingSoon?0:Number(statusSelect.value);myRaceRegistered.set(key,registered);
-                persistFavoriteSnapshot();enqueueFavorite(race);
+                // Sync selected values to D1, but only explicit Save confirms the editor.
+                setMyRaceDraft(key,!finish);persistFavoriteSnapshot();enqueueFavorite(race);
                 panel.querySelector('.my-race-distance-error')?.remove();
                 if(finish){
                     draw(false);
@@ -3957,7 +3964,7 @@ function renderMyRaceDistance(race, card, titleRow) {
         if (focus) select.focus();
     }
     pencil.addEventListener('click', () => draw(true,true));
-    draw(!saved&&(distances.length>0||openingSoon||!myRaceRegistered.has(key)));
+    draw(myRaceIsDraft(key)||(!saved&&(distances.length>0||openingSoon||!myRaceRegistered.has(key))));
 }
 function myRaceDaysToGo(race, today = raceToday()) {
     const dates = parseRaceDates(race.date);
