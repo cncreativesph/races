@@ -1815,6 +1815,9 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 #summaryPosterDialog select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23eee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
 .summary-poster-crop{position:relative;margin:3px auto 0;width:min(190px,65%);aspect-ratio:2/3;overflow:hidden;background:#101010;border:2px solid #ffce19;border-radius:6px;touch-action:none;cursor:grab}
 .summary-poster-crop img{position:absolute;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none;-webkit-user-select:none}
+.summary-poster-move-icon{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.8);color:#fff;box-shadow:0 2px 5px #0006;pointer-events:none;transition:opacity .15s ease}
+.summary-poster-move-icon svg{width:23px;height:23px;display:block}
+.summary-poster-crop.is-moving .summary-poster-move-icon{opacity:0}
 .summary-poster-crop-controls{display:grid;grid-template-columns:40px 1fr;gap:3px 10px;align-items:center}
 .summary-poster-crop-controls input{width:100%;accent-color:#ffce19}
 .summary-poster-crop-controls small{grid-column:1/-1;text-align:center;font-size:11px;color:#aaa}
@@ -5017,7 +5020,7 @@ const pixheroPoster = (() => {
    const label=document.createElement('label');label.htmlFor='summaryPhoto'+i;label.textContent=(pages.length===1?'Upload a Photo':'Upload Photo # '+(i+1))+' *';
    const input=document.createElement('input');input.id='summaryPhoto'+i;input.type='file';input.accept='image/*';input.required=true;
    const crop=document.createElement('div');crop.className='summary-poster-crop';crop.hidden=true;crop.setAttribute('aria-label','Drag photo to reposition; pinch to resize');
-   const picture=document.createElement('img');picture.alt='Portrait photo crop';picture.draggable=false;crop.append(picture);
+   const picture=document.createElement('img');picture.alt='Portrait photo crop';picture.draggable=false;crop.append(picture);const moveIcon=document.createElement('span');moveIcon.className='summary-poster-move-icon';moveIcon.setAttribute('aria-hidden','true');moveIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>';crop.append(moveIcon);
    const controls=document.createElement('div');controls.className='summary-poster-crop-controls';controls.hidden=true;
    const zoomLabel=document.createElement('label');zoomLabel.htmlFor='summaryZoom'+i;zoomLabel.textContent='Zoom';
    const zoom=document.createElement('input');zoom.id='summaryZoom'+i;zoom.type='range';zoom.min='1';zoom.max='4';zoom.step='.02';zoom.value='1';controls.append(zoomLabel,zoom);
@@ -5039,9 +5042,9 @@ const pixheroPoster = (() => {
    const pointers=new Map();let lastPinch=0,lastMid=null;
    const clamp=n=>Math.max(-1,Math.min(1,n));
    function drag(dx,dy){const w=crop.clientWidth,h=crop.clientHeight,ratio=Math.max(w/p.image.naturalWidth,h/p.image.naturalHeight)*p.zoom,extraX=p.image.naturalWidth*ratio-w,extraY=p.image.naturalHeight*ratio-h;if(extraX>0)p.x=clamp(p.x+2*dx/extraX);if(extraY>0)p.y=clamp(p.y+2*dy/extraY);}
-   crop.addEventListener('pointerdown',e=>{if(!p.image)return;crop.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const [a,b]=[...pointers.values()];lastPinch=Math.hypot(a.x-b.x,a.y-b.y);lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}});
+   crop.addEventListener('pointerdown',e=>{if(!p.image)return;crop.setPointerCapture(e.pointerId);crop.classList.add('is-moving');pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const [a,b]=[...pointers.values()];lastPinch=Math.hypot(a.x-b.x,a.y-b.y);lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}});
    crop.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!p.image)return;const old=pointers.get(e.pointerId),now={x:e.clientX,y:e.clientY};pointers.set(e.pointerId,now);if(pointers.size===1)drag(now.x-old.x,now.y-old.y);else if(pointers.size===2){const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(lastPinch>0)p.zoom=Math.min(4,Math.max(1,p.zoom*dist/lastPinch));if(lastMid)drag(mid.x-lastMid.x,mid.y-lastMid.y);lastPinch=dist;lastMid=mid;}paint();queue()});
-   const end=e=>{pointers.delete(e.pointerId);lastPinch=0;lastMid=null;};
+   const end=e=>{pointers.delete(e.pointerId);if(!pointers.size)crop.classList.remove('is-moving');lastPinch=0;lastMid=null;};
    crop.addEventListener('pointerup',end);crop.addEventListener('pointercancel',end);crop.addEventListener('lostpointercapture',end);
    box.append(label,input,crop,controls);inputs.append(box);
  }
