@@ -2488,5 +2488,41 @@
       "date": "April 10, 2027",
       "website": "https://empower.myruntime.com/register/manila-mini-marathon-2027",
       "status": "Register"
-    }
+    },
+  {
+    "name": "SHARKIE RUN 2027",
+    "distance": "10KM,5KM,3KM,1KM",
+    "location": "Plaza Moriones, Fort Santiago, Intramuros, Manila",
+    "organizer": "Fun Fest Run",
+    "date": "February 6, 2027",
+    "website": "https://funfestrun.myruntime.com/register/sharkie-run-2027",
+    "status": "Register"
+  },
+  {
+    "name": "ANTIQUE TRAIL MARATHON 2027",
+    "distance": "42KM,25KM,16KM,5KM",
+    "location": "Aningalan, San Remigio, Antique",
+    "organizer": "ARTrunning",
+    "date": "February 13 to 14, 2027",
+    "website": "https://runantiquetrail.com/atm/",
+    "status": "Register"
+  },
+  {
+    "name": "SUBIC BAY VALENTINE RUN 2027",
+    "distance": "21KM,10KM,5KM",
+    "location": "Ayala Malls Harbor Point, Subic Bay Freeport Zone",
+    "organizer": "JRUN Events",
+    "date": "February 14, 2027",
+    "website": "https://myruntime.com/register/subic-bay-valentine-run-2027",
+    "status": "Register"
+  },
+  {
+    "name": "KINETIXSPORTS LEGACY RUN 2027",
+    "distance": "42KM,21KM,10KM,5KM",
+    "location": "Azuela Cove, Davao City",
+    "organizer": "KINETIXSPORTS",
+    "date": "March 7, 2027",
+    "website": "https://racerecord.myruntime.com/register/kinetixsports-legacy-run-2027",
+    "status": "Register"
+  }
 ]
