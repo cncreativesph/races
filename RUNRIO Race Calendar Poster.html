@@ -1178,7 +1178,7 @@ async function loadRankings(){
  }catch(e){$('status').textContent='Unable to load favorite counts. Tap Race Rankings to retry.';$('paper').hidden=true;}finally{loading=false}
 }
 const tabA=document.getElementById('rnk-tab-calendar'),tabB=document.getElementById('rnk-tab-rankings');
-function selectTab(rank){document.getElementById('workspace').hidden=rank;document.getElementById('rankings-panel').hidden=!rank;tabA.setAttribute('aria-selected',String(!rank));tabB.setAttribute('aria-selected',String(rank));if(rank)void loadRankings()}
+function selectTab(rank){const pageHeader=document.querySelector('main > header');if(pageHeader){pageHeader.querySelector('h1').hidden=rank;pageHeader.querySelector('p').hidden=rank}document.getElementById('workspace').hidden=rank;document.getElementById('rankings-panel').hidden=!rank;tabA.setAttribute('aria-selected',String(!rank));tabB.setAttribute('aria-selected',String(rank));if(rank)void loadRankings()}
 tabA.addEventListener('click',()=>selectTab(false));tabB.addEventListener('click',()=>selectTab(true));
 
 let rankExportUrls=[];
