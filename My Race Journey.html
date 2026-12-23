@@ -6,6 +6,12 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const MAIN='https://cncreatives.com', LEGACY='https://races.cncreatives.com', isLegacy=location.origin===LEGACY, isMain=location.origin===MAIN;
 const relayChild=window.parent!==window&&new URLSearchParams(location.search).get('favoritesRelay')==='1'&&(isLegacy||isMain);
 const relayProfileKey='pixhero-favorites-relay-profile-v1';
+const SESSION_API=MAIN+'/api/pixhero-favorites/session', SCOPED_API=MAIN+'/api/pixhero-favorites/favorites';
+async function sessionRequest(data){
+ const response=await timedFetch(SESSION_API,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
+ if(!response.ok)throw Error('Session endpoint unavailable');const result=await response.json();if(!result.ok)throw Error('Session unavailable');return result;
+}
+
 const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode')||(relayChild&&isLegacy);
 const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 
@@ -136,16 +142,30 @@ function setRelayProfile(p){
 }
 function syncRelayProfile(){
  if(profileRequest)return profileRequest;
- profileRequest=(async()=>{try{const target=await ensurePeer(),reply=await rpc(target,'get-profile',{});setRelayProfile(reply.profile);}catch(e){/* local hearts are still preserved */}})().finally(()=>{profileRequest=null;});
+ profileRequest=(async()=>{
+ let noSession=false;
+ try{const result=await sessionRequest({action:'get'});if(result.profile){setRelayProfile(result.profile);return;}noSession=true;}catch{}
+ try{const target=await ensurePeer(),reply=await rpc(target,'get-profile',{});setRelayProfile(reply.profile);}catch(e){if(noSession)setRelayProfile(null);}
+ })().finally(()=>{profileRequest=null;});
  return profileRequest;
 }
 async function publishLegacyProfile(who){
  if(!isMain||relayChild||!ios||!enabled())return;
  if(publishInFlight){publishAgain=true;return;}publishInFlight=true;
- try{const target=await ensurePeer();const latest=profile();await rpc(target,'set-profile',{profile:latest?{name:latest.name,email:latest.email,variants:latest.variants}:null});}
+ try{
+ const latest=profile();
+ try{
+  await sessionRequest(latest?{action:'confirm',name:latest.name,email:latest.email,variants:latest.variants}:{action:'clear'});
+ }catch{}
+ const target=await ensurePeer(),fresh=profile();await rpc(target,'set-profile',{profile:fresh?{name:fresh.name,email:fresh.email,variants:fresh.variants}:null});
+ }
  catch{}finally{publishInFlight=false;if(publishAgain){publishAgain=false;void publishLegacyProfile(profile());}}
 }
 async function proxyWrite(job){
+ try{
+  const reply=await timedFetch(SCOPED_API,{method:'POST',credentials:'include',headers:{'Authorization':'Bearer '+job.token,'Content-Type':'application/json'},body:JSON.stringify(job.body),cache:'no-store'});
+  if(reply.ok||![401,403,404,409,503].includes(reply.status))return reply;
+ }catch{}
  const target=await ensurePeer(),result=await rpc(target,'write-favorite',{token:job.token,body:job.body});
  return {ok:result.status>=200&&result.status<300,status:result.status};
 }
