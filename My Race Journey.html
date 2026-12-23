@@ -3105,10 +3105,7 @@ function expenseReceiptPages(s){
   const height=Math.max(lines.length*29+meta.length*24+(finish?24:0),categories.length*25)+24;
   return {...r,number:i+1,value:expenseValue(r,s.state.races[r.key]),lines,meta,finish,categories,height};
  });
- if(expenseReceiptHeight(s,rows,true)<=2000||rows.length<2)return [rows];
- // Balance the visual height of the two columns; keep chronological order and continuous numbering.
- let split=1,best=Infinity;for(let i=1;i<rows.length;i++){const l=expenseReceiptHeight(s,rows.slice(0,i),false),r=expenseReceiptHeight(s,rows.slice(i),true),score=Math.max(l,r)+Math.abs(l-r)*.15;if(score<best){best=score;split=i;}}
- return [rows.slice(0,split),rows.slice(split)];
+ const pages=[],count=Math.max(1,Math.ceil(rows.length/15));let offset=0;for(let i=0;i<count;i++){const size=Math.ceil((rows.length-offset)/(count-i));pages.push(rows.slice(offset,offset+size));offset+=size;}return pages;
 }
 function expenseReceiptTotals(s){
  const groups=new Map();
@@ -3127,7 +3124,7 @@ function expenseReceiptHeight(s,rows,final){
  const measure=rows.reduce((n,r)=>n+r.height,0),groups=rows.filter((r,i)=>!i||r.period!==rows[i-1].period).length;
  const probe=document.createElement('canvas').getContext('2d');probe.font='bold 25px monospace';
  const nameLines=expenseWrap(probe,s.state.name.trim().toUpperCase().slice(0,150),790).length;
- return Math.max(1000,245+30*nameLines+measure+35*groups+(final?290+Math.max(0,groupTotals.length-2)*34+(allKm.km&&allKm.unknown?28:0)+(s.races.some(r=>expenseValue(r,s.state.races[r.key])===null)?28:0):105));
+ return Math.max(1000,245+30*nameLines+measure+35*groups+(final?290+Math.max(0,groupTotals.length-2)*34+(allKm.km&&allKm.unknown?28:0)+(s.races.some(r=>expenseValue(r,s.state.races[r.key])===null)?28:0):180));
 }
 function expenseDrawReceipt(s,rows,page,count,totals,target=null){
  const groupTotals=expenseReceiptTotals(s),allKm={km:groupTotals.reduce((n,g)=>n+g.km,0),unknown:groupTotals.reduce((n,g)=>n+g.unknown,0)},W=1000,H=expenseReceiptHeight(s,rows,page===count);
@@ -3136,7 +3133,7 @@ function expenseDrawReceipt(s,rows,page,count,totals,target=null){
  cx.fillStyle='#f8f7f2';cx.fillRect(0,0,W,H);cx.fillStyle='#e7e6e0';for(let y=5;y<H;y+=7)cx.fillRect(0,y,W,1);cx.fillStyle='#151515';
  const text=(v,x,y,size=24,weight='normal',align='left')=>{cx.font=weight+' '+size+'px monospace';cx.textAlign=align;cx.textBaseline='top';cx.fillText(String(v),x,y);};const rule=y=>{cx.save();cx.strokeStyle='#333';cx.lineWidth=2;cx.setLineDash([9,7]);cx.beginPath();cx.moveTo(48,y);cx.lineTo(952,y);cx.stroke();cx.restore();};
  text('RACE EXPENSE RECEIPT',500,43,38,'bold','center');text('REGISTRATION FEES',500,91,22,'normal','center');
- let y=135;text('FOR:',50,y,22,'bold');cx.font='bold 25px monospace';const names=expenseWrap(cx,s.state.name.trim().toUpperCase().slice(0,150),790);for(const line of names){text(line,152,y,25,'bold');y+=30;}text('GENERATED: '+expenseToday(),50,y+4,21);y+=50;rule(y);y+=18;text('NO.',50,y,23,'bold');text('ITEM',110,y,23,'bold');text('DISTANCE',665,y,23,'bold','center');text('AMOUNT',950,y,23,'bold','right');y+=42;
+ let y=135;text('FOR:',50,y,22,'bold');cx.font='bold 25px monospace';const names=expenseWrap(cx,s.state.name.trim().toUpperCase().slice(0,150),790);for(const line of names){text(line,152,y,25,'bold');y+=30;}text('GENERATED: '+expenseToday(),50,y+4,21);if(count>1)text('RECEIPT '+page+' OF '+count,950,y+4,21,'normal','right');y+=50;rule(y);y+=18;text('NO.',50,y,23,'bold');text('ITEM',110,y,23,'bold');text('DISTANCE',665,y,23,'bold','center');text('AMOUNT',950,y,23,'bold','right');y+=42;
  let last='';for(const r of rows){
   if(r.period!==last){text(r.period.toUpperCase(),50,y,23,'bold');y+=35;last=r.period;}
   const top=y,contentHeight=r.height-24;text(String(r.number).padStart(2,'0'),50,top,22,'bold');
@@ -3150,21 +3147,27 @@ function expenseDrawReceipt(s,rows,page,count,totals,target=null){
  }rule(y+2);y+=22;
  if(page===count){
  for(const g of groupTotals){text(g.label.toUpperCase(),50,y,24);text(expenseKmLabel(g),665,y,22,'bold','center');text(expenseMoney(g.amount),950,y,25,'bold','right');y+=34;}
- text('TOTAL ('+s.races.length+' RACES)',50,y,29,'bold');text(expenseKmLabel(allKm),665,y,23,'bold','center');text(expenseMoney(totals.total),950,y,29,'bold','right');y+=48;rule(y);y+=12;text('* Excludes Processing Fee and Delivery Fee',500,y,20,'normal','center');y+=28;if(allKm.km&&allKm.unknown){text('* Total distance excludes races with distance TBA.',500,y,19,'normal','center');y+=28;}if(s.races.some(r=>expenseValue(r,s.state.races[r.key])===null)){text('Totals exclude unpriced planned races.',500,y,19,'normal','center');y+=28;}text('Personal summary · not a payment receipt',500,y,19,'normal','center');y+=28;}else{text('CONTINUED ON RIGHT',500,y,22,'normal','center');y+=35;}
- if(page===count)text('Powered by: PixHero app',500,y+8,22,'bold','center');
+ text('TOTAL ('+s.races.length+' RACES)',50,y,29,'bold');text(expenseKmLabel(allKm),665,y,23,'bold','center');text(expenseMoney(totals.total),950,y,29,'bold','right');y+=48;rule(y);y+=12;text('* Excludes Processing Fee and Delivery Fee',500,y,20,'normal','center');y+=28;if(allKm.km&&allKm.unknown){text('* Total distance excludes races with distance TBA.',500,y,19,'normal','center');y+=28;}if(s.races.some(r=>expenseValue(r,s.state.races[r.key])===null)){text('Totals exclude unpriced planned races.',500,y,19,'normal','center');y+=28;}text('Personal summary · not a payment receipt',500,y,19,'normal','center');y+=28;}else{const subset={...s,races:rows},g=expenseReceiptTotals(subset),subtotal={km:g.reduce((n,x)=>n+x.km,0),unknown:g.reduce((n,x)=>n+x.unknown,0)};text('SUBTOTAL ('+rows.length+' RACES)',50,y,24,'bold');text(expenseKmLabel(subtotal),665,y,22,'bold','center');text(expenseMoney(rows.reduce((n,r)=>n+r.value,0)),950,y,24,'bold','right');y+=38;rule(y);y+=12;text('* Excludes Processing Fee and Delivery Fee',500,y,20,'normal','center');y+=28;text('CONTINUED IN NEXT COLUMN',500,y,19,'normal','center');y+=28;}
+ text('Powered by: PixHero app',500,y+8,22,'bold','center');
  if(y+40>H)throw Error('Receipt exceeds page height');
  cx.restore();return canvas;
 }
 function expenseRenderPNG(s,totals){
- const pages=expenseReceiptPages(s);
- if(pages.length===1)return expenseDrawReceipt(s,pages[0],1,1,totals);
- // Single landscape file, never more than 8000 pixels long, 4000 pixels short.
- const heights=pages.map((r,i)=>expenseReceiptHeight(s,r,i===pages.length-1)),maxH=Math.max(...heights);
- const scale=Math.min(3.94,3920/maxH),panelW=1000*scale;
- const canvas=document.createElement('canvas');canvas.height=4000;canvas.width=Math.min(8000,Math.max(5000,Math.ceil(2*panelW+120)));
- const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,canvas.width,canvas.height);
- const half=canvas.width/2;for(let i=0;i<2;i++)expenseDrawReceipt(s,pages[i],i+1,2,totals,{canvas,x:i*half+(half-panelW)/2,y:40,scale});
- ctx.strokeStyle='#aaa';ctx.lineWidth=3;ctx.setLineDash([15,15]);ctx.beginPath();ctx.moveTo(half,40);ctx.lineTo(half,3960);ctx.stroke();return canvas;
+ const pages=expenseReceiptPages(s),heights=pages.map((r,i)=>expenseReceiptHeight(s,r,i===pages.length-1)),maxH=Math.max(...heights);
+ const canvas=document.createElement('canvas');
+ if(pages.length===1){canvas.width=4000;canvas.height=Math.min(6000,Math.max(4000,Math.ceil(maxH*4)));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(4,canvas.height/maxH);return expenseDrawReceipt(s,pages[0],1,1,totals,{canvas,x:(canvas.width-1000*scale)/2,y:0,scale});}
+ // Each column has at most 15 races. Compose them directly onto one high-resolution image.
+ // Keep the total canvas area bounded for mobile devices rather than allocating separate large buffers.
+ const n=pages.length,gap=36,maxArea=48000000,maxWidth=12000;
+ let scale=Math.min(4,6000/maxH,Math.sqrt(maxArea/(maxH*1000*n)));
+ let height=Math.min(6000,Math.max(4000,Math.floor(maxH*scale)));
+ let width=Math.min(maxWidth,Math.floor(maxArea/height),Math.max(height+100,Math.ceil(n*1000*scale+(n-1)*gap)));
+ if(width<4000){height=Math.min(height,Math.floor(maxArea/4000));width=4000;}
+ scale=Math.min(scale,height/maxH,(width-(n-1)*gap)/(n*1000));
+ if(!(scale>0))throw Error('Receipt too large');
+ canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,width,height);
+ const slot=(width-(n-1)*gap)/n,panelW=1000*scale;for(let i=0;i<n;i++){const x=i*(slot+gap)+(slot-panelW)/2;expenseDrawReceipt(s,pages[i],i+1,n,totals,{canvas,x,y:0,scale});if(i<n-1){ctx.strokeStyle='#aaa';ctx.lineWidth=2;ctx.setLineDash([12,12]);ctx.beginPath();ctx.moveTo((i+1)*slot+i*gap+gap/2,15);ctx.lineTo((i+1)*slot+i*gap+gap/2,height-15);ctx.stroke();}}
+ return canvas;
 }
 function expenseFocusPlanned(){const first=$('expenseList')?.querySelector('.expense-planned-highlight');if(first){first.scrollIntoView({block:'center',behavior:'instant'});first.querySelector('select[id^="expenseRegistration-"]')?.focus({preventScroll:true});}}
 function expenseConfirmPlanned(session,planned){
