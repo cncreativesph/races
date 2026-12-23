@@ -4892,9 +4892,9 @@ const pixheroPoster = (() => {
      win(x,y,w,h,'RACE SUMMARY');
      const fs=land?28:40, cy=y+35+(h-35)/2;
      line(x+w*.46,y+40,x+w*.46,y+h-7,p.line);
-     if(land){t(stat.count,x+w*.23,cy-6,fs,p.ink,400,'center',w*.38,'PosterAnton');t('UPCOMING RACES',x+w*.23,cy+15,12,p.ink,700,'center',w*.38);}else{const digits=String(stat.count);ctx.font='400 '+fs+'px PosterAnton,sans-serif';const nw=ctx.measureText(digits).width;t(digits,x+16,cy,fs,p.ink,400,'left',w*.18,'PosterAnton');t('UPCOMING RACES',x+26+nw,cy+2,17,p.ink,700,'left',w*.46-36-nw);}
-     t(kmText(stat.total)+' KM',x+w*.73,cy-6,fs,p.ink,400,'center',w*.51,'PosterAnton');
-     t('TOTAL DISTANCE',x+w*.73,cy+15,12,p.ink,700,'center',w*.5);
+     if(land){t(stat.count,x+w*.23,y+53,fs,p.ink,400,'center',w*.38,'PosterAnton');t('UPCOMING RACES',x+w*.23,y+73,12,p.ink,700,'center',w*.38);}else{const digits=String(stat.count);ctx.font='400 '+fs+'px PosterAnton,sans-serif';const nw=ctx.measureText(digits).width;t(digits,x+16,cy,fs,p.ink,400,'left',w*.18,'PosterAnton');t('UPCOMING RACES',x+26+nw,cy+2,17,p.ink,700,'left',w*.46-36-nw);}
+     t(kmText(stat.total)+' KM',x+w*.73,y+(land?53:64),fs,p.ink,400,'center',w*.51,'PosterAnton');
+     t('TOTAL DISTANCE',x+w*.73,y+(land?73:95),12,p.ink,700,'center',w*.5);
    }
    function monthly(x,y,w,h){
      win(x,y,w,h,'UPCOMING DISTANCE',33);
