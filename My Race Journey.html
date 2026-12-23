@@ -3063,7 +3063,7 @@ async function expenseOpen(){
  let prices=[],calendar=[],warnings=[];const [p,c,f]=await Promise.allSettled([expenseFetch('PixHero Race Registration Prices.csv').then(csv),expenseFetch('racesphil.json').then(JSON.parse),window.PixHeroFavoriteSync.request('/profile-favorites',{action:'list',profile_id:owner})]);if(expenseSession!==session||profile.profile_id!==owner||!d.open)return;
  if(p.status==='fulfilled')prices=p.value;else warnings.push('Price catalog unavailable. Enter prices manually.');
  if(c.status==='fulfilled'&&Array.isArray(c.value))calendar=c.value;
- const past=journeyAllRaceRows().map(r=>({id:r.id,original:r,name:r.race,day:r.day,location:r.location,dist:r.dist||((r.km||0)+'KM'),finish:seconds(r.chip)>0?r.chip:seconds(r.gun)>0?r.gun:'',period:'Past races'}));
+ const past=journeyAllRaceRows().filter(r=>r.manualReason!=='personal').map(r=>({id:r.id,original:r,name:r.race,day:r.day,location:r.location,dist:r.dist||((r.km||0)+'KM'),finish:seconds(r.chip)>0?r.chip:seconds(r.gun)>0?r.gun:'',period:'Past races'}));
  const sync=window.PixHeroFavoriteSync,local=sync.profile()?.owner===owner?sync.activate():{favorites:[],distances:{},registered:{}},meta=read('pixhero-calendar-race-metadata-v1',{}),catalog=new Map(calendar.map(r=>[JSON.stringify([r.name,r.date,r.location].map(v=>String(v||'').trim().toLowerCase())),r]));
  const remote=f.status==='fulfilled'&&f.value.ok&&Array.isArray(f.value.favorites)?f.value.favorites:null;
  const favorites=new Map((remote||[]).map(r=>[r.race_key,{name:r.race_name,date:r.race_date,location:r.location,dist:r.distance,registered:Number(r.registered)===1?1:0}]));
