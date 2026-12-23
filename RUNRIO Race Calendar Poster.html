@@ -20,7 +20,7 @@
 #edit-toggle[aria-pressed=true]{background:#ffcc1d;color:#111;border-color:#ffcc1d}
 #poster.layout-editing{touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
 .preview-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto}.preview-actions .action{min-height:38px;padding:7px 10px;font-size:12px}
-#editor-element{margin-bottom:8px}#editor-hint{margin:0 0 8px;color:#c5c5c5;font-size:12px}.editor-size-row{margin-top:8px}
+#editor-element{margin-bottom:8px}#editor-texts{display:grid;gap:8px;margin:10px 0}#editor-texts[hidden]{display:none}#editor-texts input{font-size:14px}#delete-element{color:#ffb0ac;border-color:#9b5552}#delete-element[data-hidden=true]{color:#8de8b1;border-color:#438c63}#hidden-note{font-size:12px;color:#aab0b7;margin:5px 0}#editor-hint{margin:0 0 8px;color:#c5c5c5;font-size:12px}.editor-size-row{margin-top:8px}
 #save-preview{background:#ffcc1d;color:#111;border-color:#ffcc1d}
 </style>
 </head>
@@ -33,6 +33,8 @@
 <fieldset><legend>Quarter</legend><div class="chips" id="quarters"></div></fieldset>
 <fieldset><legend>Location</legend><div class="chips" id="locations"></div><p class="hint">Same location groups as the PixHero Calendar. Select multiple locations if needed.</p></fieldset>
 <fieldset><legend>Custom date range (optional)</legend><div id="dates"><label>From<input type="date" id="start"></label><label>To<input type="date" id="end"></label></div></fieldset>
+<fieldset><legend>Canva style</legend><select id="design-style" aria-label="Canva style"><option value="retro">Retro Windows (Original)</option><option value="bib">Race Bib</option><option value="receipt">Race Receipt</option><option value="departures">Departure Board</option><option value="timeline">Finish Line Timeline</option><option value="editorial">Sports Editorial</option></select></fieldset>
+<fieldset><legend>Logo wordmark color</legend><select id="logo-color" aria-label="Logo wordmark color"><option value="auto">Auto (transparent)</option><option value="light">White text (transparent)</option><option value="dark">Dark text (transparent)</option></select></fieldset>
 <fieldset><legend>Race layout</legend><select id="group-mode" aria-label="Race layout"><option value="year">One window per year</option><option value="quarter">Separate windows per quarter</option><option value="quarterPoster">One PNG poster per quarter</option></select></fieldset>
 <fieldset><legend>Image format</legend><label for="format" class="control" hidden>Image format</label><select id="format"><option value="auto">Auto fit · 4000px wide</option><option value="square">Square · 4000 × 4000px</option></select><p class="hint">Long schedules are divided into posters to keep the original readable spacing.</p></fieldset>
 <div class="actions"><button class="action primary" id="save" disabled>Save PNG</button><button class="action" id="reset">Reset filters</button></div>
@@ -45,7 +47,8 @@
 <label for="editor-element">Selected element</label><select id="editor-element"></select>
 <div class="editor-grid"><div><label for="editor-x">Move X</label><input type="number" id="editor-x" min="-900" max="900" step="1" inputmode="decimal"></div><div><label for="editor-y">Move Y</label><input type="number" id="editor-y" min="-900" max="900" step="1" inputmode="decimal"></div></div>
 <div class="editor-size-row"><label for="editor-scale">Size</label><div class="editor-size"><input id="editor-scale" type="range" min="25" max="250" step="1" value="100"><output id="editor-scale-value" for="editor-scale">100%</output></div></div>
-<div class="editor-buttons"><button class="action" id="reset-element">Reset selected</button><button class="action" id="reset-layout">Reset layout</button></div>
+<div id="editor-texts" hidden></div><p id="hidden-note" hidden>Deleted from the poster only. Select this item to restore it.</p>
+<div class="editor-buttons"><button class="action" id="delete-element" data-hidden="false">Delete selected</button><button class="action" id="reset-element">Reset selected</button><button class="action" id="reset-layout">Reset layout</button></div>
 </div>
 <canvas id="poster" aria-label="RUNRIO race schedule poster"></canvas>
 <div id="pager" hidden><button class="action" id="prev" aria-label="Previous poster">‹</button><span id="page-text"></span><button class="action" id="next" aria-label="Next poster">›</button></div>
@@ -234,6 +237,16 @@ const QUARTER=['1ST','2ND','3RD','4TH'];
 const byId=id=>document.getElementById(id);
 const DATA_URL='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
 const logo=new Image();logo.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAAA0CAYAAADR7YUKAAAOOklEQVR4nO2beXRc1X3HP7/73oxGm7VY3rEx2MaSzWqDk7DFEJ8YaOEANthAaB0IUhsSs2XpCZA6DqVwUkogDTAONIGWzZAEQwOBGMxSYhy8YZaRKXjBm4xG22g0kua9e3/9QxpZlpckjZb0nHzPmTNz3nv3d+/93t/9bfeNxCv5C7phhnoAf074Cxm9MORkVCcUErrv9xBi6MjoJuHoVZQ98ZpeXLOzuJyOMy6Zm5jrDxUp/lB0+tRy9UbUIS/9lqsbMuHioNh/nXQYkrdj+QSKXu9gXk11QmuXAVTJoI1rUDWjplsbPvqUk596ld821DfeRltLRZh7QBSxrSfF7PrfEc585FK+VjQ3MXfQFmxQyKgBSCiT3qT4pid5dduHyefD5vrJ2DCCs/tPVgBxYJIXlOrzuydgvkxCB8WeyIDGGQmlBpjzLtH1W1jaWN96DWHW4WwEAM+3OBseNabiua0XFT6rOmIFjtb9ZCgOUxBxcvpJps1spTAeLBugrTNwmpFQ1r1OZNQzXLRyE7WNe5JXk233cDaCZyyeF+D5ndHyiv/s6JCvQvvBl14waMYa99IGYmtfaOevxs1NzPUZAE0ZGDISypIVzPr3Xby6d2/jg6SSJTjXrQ3G4kWcVzJ8FbL3jB8tkJuWLCR7oJADVt9CclaMRO2RrnHJl7mquL8J6VfjVAPAiKLSp7ivuSV1LmEAznoAiLEAFJZ9jHR+0y7ktThToEq62/WC4AKJNd7P+H/+Gtt+IAROnPoIiLOK7l0cCZu/co1/zpckwcplVf0z/n7XDL+2/qjmVOsZhFmvxzYYL6C4vIX8/Ot46ltnxK8oeI0qOazbjKhyXVXTo97nO+e/zvhH1JiIGulyPAKYbFSChou39+OCDozbkl6TFGMpLf0pH2z4p/jSmS0suguqhHivx+MJpUb6EGPx4om1GWDl7KqKNRyR/7vG35TfUCbNU1AMqkYj3kG21/8dA+vDPWPxop3x6d5SFs5M76cJvfZ7y1adBNFDCBHi0MpveKycMxKq/70apF9JyGFwApoStAb2aUNCgVr/1lemTmmul4dG5Mkm8J4/nIiaKmCtFfIHbpiDGo7XJJQ48IOXGV3XULk03Zq+iKDT2THD3xnMcRwKg0ZGHHhhK3nfeofFLc3tN5BJ54F6CHawxvD7MDhkRJGbn2FestXeSqZpPNZ5PffECyPgIxhQDhJfDBoGngxrva+v4oVsqrESnOkhQoxFEK9s+HthjO8TVVPBnNn15o0XIUgPBSUDm6hZ52GDvGwqOQ0bRvZphFoprWjFhPPuW8AXdj/841N1+rzX3uDf1piiXQufZfIDQ1FpGZwurfPwfIvxAvKKMv7IUXc9sJSJ2pDcWj3t8p28+ZsHSLaVVE24LKUnX3HJK/NWLpXzR88BoJ+iyz8Eg2MzxFg8E5jC0hddYtnioOmIPAqfe5r7684FArTHXnSwJXnuPbsuSd4zadq3+eaSXSQ0M1BZal8MrGZ4xuJHA0rK15LHec8fRY2+tnkxv3rwE+rr5qBqUe0ag4gDQNUnGzo+2HMnLyQ2cfGNc6oTSjyh5BdGQWTAvE+/kxEFEKOoKkXldUSkhrYHL9DH750098oFH7H1428SuCyuFwkRL0rRhFWIOARwalCgtXMk67etYMYVr1Z/+/aJ7SetLFolYx9QY3yMBP099n4nIwt4eQXKsKLb8epOUb9ktf7wjTW8v+EnZDuHkYvCBRDxGDnpsVeu+vlI2fHIErFzziOWB9KdkDnAOksyPYMn127U4vMuP/uzk24zf1O4ICllm1V7ueh+QL9WumoANjOOm57IcO2mdl3Y8At21Z2OoWtiPb0CxYXpRy9/9MS2C2ioPg4rVdIVpheVnLPy+JaWL+y6eBWqHfu2ESA4Il6E06dcLct/uOa5zD+mdvOdhv4ysgNS9qtJjfqMlp/7OKlUAWoL6FuDKYiEm956atzxZbT3roD31DV2jynA40s6ftFnaUpcDN3bBrpIUUImj/mEVfef2J/GdcBqoDXbIidyzN6stl7/GLZ1Aji/RzsEMFrAkSMfYHLpd3noB40HJeXj6BQm3DhWTf1tdDZOR51PND/JKd+4VB6fubZvKeBPxcCRAYDCnpHnfDD+08aqtgXPYINYl+HsZTxjvuPIUd/i1uMf5szq/Yq9NXTXOvzI5++alm28sejmc+W8K+/VW6o6BsLdDmh1vGeFt5eUkT/9FB19/RG0Pv4jRIMeb2IAFY9heZ8wbezXWf6vKwH6TvaO2sroP2iiq47x/646TlemGgc4sqUp3vDmS7Ljb1+SVDCfolEbu4MshwNULanOMazZ9jQzvvQqd989pm+xd2tlbfb3lQr/VAzsuUkf9GydrWUnMGp5VCPxN8i6VtTldY0GEBMSlSLmnzlr2TPXbxy80Q0yGTnkTtjIz78889n2XfkfX/gcIg7VCBOmxaXkye/Ff/Vxy2Ces8IQkQG97Mnm4cVUlM3XsefMla/c8ffxrxU21fSzl/hDMWRk5JAjJZ5QqjnQcA4mDkpGzqUBf7zB6m34hnBih8Uh5nZgCp9QFAjQ4kjbektCM8sOJ7hP+X8uQV4hLlZBXsuygxz/VQOHlJcLyf8I1FTJ/gvX/Xu/630ws43IiYV1BV5CW/Z7ByReue9DJZSv0zLrtN5pkHVqO9TZTes1EWm1utVpmAo1vPitZvcvTl1GXXpMrh2VRJKhPuw07HAaZNXZlFV7yqnrdJZTl3bqMk5tRm1Y16SJ6Jkb9UynNt0lx6WcutWosq5Vl1mnLepcSq39r4d2a4112tzV3mWcutYt7e6LLaFucmozVM6Y5NRlrLrWmz/RselQP3LqMlxRXdDdb0/fTjtGNVv3tFPb7jTIqg0bs65zSlyVeOVB4oylI1mkYossxjmcUZHpo5hQpELEQVQxizMqFsjbr+EZS48o88LLFPUsxlrRCLg7dltE0ajiIgoRaxhWqlO/syOrPmie4iKgBUA+VRIpj3Csis2z4qIIk+o6EUTzHdZ3hD5Q0OrEOCUGxCgoSbc6aVSItIaUCpQCMQCHjTpsRNB8kLxLPsjTEsM8B8ZiQjVa7Il3VnX3FA4go6qYKhC1auatT/uPguX1pgLpUjgVgz21PMpEyYXUOZx1WQSMGqfvR8pGf9WgUZDSrsNW1Kn3H3fsNNc6TKBixzknqghplbulYvQ4U2VOhJmREXl6dDr0dqVDb7cTN+7mhec/6YuZazC+wWswYyZWnFAi6wEEZM7PXknt7tRaUDKOUt8QA6ds2RIREEGysmjJcFMybNTPp8tkAM/pjsiK5s90Or8JpCM3hQPIyBeGAeTZMHPZO/z4J0l//kM7SSuoYlQRPbYgvNDtn5RDxXgDikqkiWz7/9yz27tkW7t3Y6q7BOOhsTOHMVlUEEfSGBVQUyg6yzbUfTlM2CtpayuJoeWdSl2b41NB8vXlJwL1aM51E9+zval3t01NhB9m5D0QRng62pcw4pCd7Pwo1vWEePZnS64NW1I1zL5wN4AaHd98fvn5LzUw/UHMIzkPdgAZUU99QUU93718Wu3G6gp+ufLSqYIoDulost6HfdsAkA27ky/Htra33yoYK784Op/XuhXDOHHzPjfMXm/EFrWJf29ou8p8Ap9T5LuCLiLbMVLAE6WxJeBTRVQLYzHcAUWAHvzwNOT1Jt4XnJk1TKaBqKjbQGcQAVDUA73FoEtaVj2dvmqzXJXFay8yeutfj3Bbrqbz+JzRPYCM9lACRRQJjHRMPTvE3bpo+WYjgA/uug/1+/sfs+fISHdNG2cmVs2PXaPBEoetzo+AIvpp4G0MnNdiMEYk07O6dYH37He3y6U7Au8WPB0rIOVRN3tyoTtLwBObKjgUEQAzvIy5by+bBfGPzudYRVSFNxGXm1tw925z2cOfmvnWeqmfXnjyk7HjTrvg2ST3gYsajS6YS61/UDLSlhbAiZOSBisLfLVLLxxHMSoI6j125pj6jPWS0neb7HhPQDAqZdTtOkvwbgG9Ib9r9TUibGiy1Ia49gKNzXbS9erJaN9trT6y9tcvRljN8PElXdriCjw0poCT0mLM4Y/Z2t9+JVCwlflujuA8df4a1OQ0T28q2fPrRSNZUV4cG2cTbyfdu2/e+Xe1PAiCEA7PyTmAjDea+ADUc8Z74oRCe6WKp1OK2Vd8bdi79ql67hftE6P88v58RcWKVtqmxuVWNARNtnffLvVddE+WLYBV9Oxot81AuO5InZKutvYtbnwgqZBNW++OFUlzJzhnjT2q6+jxMPhgdScoHlosiG9NkMB12XxFoxSMbla0g/iGDgP5is7Yc7qu68qcTd0hybj9iyekrfMCcB4IgTMfXldLSi2iEMSn0nr1qce+H2BSULiv4bpVdWtT3i8Eo+Ciop7rwL8h1Q6qxnqIfbmRt1U9VTEzM4FYxQQgWDynnrjvzZ4+1SFBsafJuk6pV7xOwaskxDg1WaX7mMBDFKzLvaex7mXr1AtQT516WR+XBVD1LeqrE1Gnwpr5VWFtBy+rGgXNQ/3OAPvoi1SGcJBwvCahEI2cyvTTDLazhU2r3wUQkdkai9YxMVtLcngxzakpTA7W906oarbGJlI2/Cimzkrzu1c+imeam2p8mYZSQemI9TTVT0IooXz4BhoajkYo6WlcxFoy/gmEoaD6WyIyA0cRx8xczfZ1RXRyHMoOprKV7cTo4GSEIH4Ma2q2U0Ynx3Uvb0M80Pe/IVKchplqurezkGIKG9mVfwR5ZVM5+sQWtqzZHK9PtuYi0APJ6P6OQ9d7nN0ZZO/r+z3Tp22uHbDfy2uHknEw9L1/sD4PJ+tQ8nPX+84thyHPWv+cMOR/sfhzwl/I6IX/Berk+Fq9ZcpQAAAAAElFTkSuQmCC';
+let darkLogoCanvas=null;
+function renderLogo(ctx,box,style){
+ if(!logo.complete||!logo.naturalWidth)return;
+ const mode=byId('logo-color').value;const dark=mode==='dark'||(mode==='auto'&&['bib','receipt','timeline'].includes(style));
+ if(dark&&!darkLogoCanvas){
+   const c=document.createElement('canvas');c.width=logo.naturalWidth;c.height=logo.naturalHeight;const g=c.getContext('2d');g.drawImage(logo,0,0);
+   const word=g.getImageData(0,35,c.width,c.height-35);for(let i=0;i<word.data.length;i+=4){word.data[i]=20;word.data[i+1]=27;word.data[i+2]=36;}g.putImageData(word,0,35);darkLogoCanvas=c;
+ }
+ ctx.drawImage(dark?darkLogoCanvas:logo,box.x,box.y,box.w,box.h);
+}
 let records=[],selectedYears=new Set(),selectedQuarters=new Set(),selectedLocations=new Set(),page=0,pages=[],filtered=[],source='Embedded snapshot · Dec 23, 2026',initialized=false,exportURL=null,exportFile=null,refreshing=false;
 const norm=r=>String(r.organizer||'').trim().toUpperCase()==='RUNRIO';
 function parseDate(raw){
@@ -305,9 +318,9 @@ function compactLocation(raw){
 function distanceLine(raw){return String(raw||'TBA').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).join(' | ')||'TBA'}
 const W=450,TOP=17.3,ROW=18.7,GAP=16,HEADER=21.0,PAD_TOP=8,PAD_BOTTOM=9;
 const panelHeight=n=>HEADER+PAD_TOP+n*ROW+PAD_BOTTOM;
-function heightFor(groups){return TOP+groups.reduce((s,g)=>s+panelHeight(g.items.length),0)+Math.max(0,groups.length-1)*GAP+18}
+function heightFor(groups){if(currentStyle()!=='retro')return altHeightFor(ALT_STYLES[currentStyle()],groups);return TOP+groups.reduce((s,g)=>s+panelHeight(g.items.length),0)+Math.max(0,groups.length-1)*GAP+18}
 function buildPages(items){
- const maxHeight=byId('format').value==='square'?450:585;
+ const maxHeight=byId('format').value==='square'?450:currentStyle()==='retro'?585:675;
  const mode=byId('group-mode').value;
  let out=[],chunk=[];
  const flush=()=>{if(chunk.length){out.push(groupsFor(chunk));chunk=[]}};
@@ -335,22 +348,30 @@ function textFit(ctx,txt,x,y,maxWidth,font,color,minScale=.50){
 function designHeight(groups){return byId('format').value==='square'?450:Math.max(450,Math.ceil(heightFor(groups)))}
 function exportSize(groups){const h=designHeight(groups);return [4000,Math.round(4000*h/W)]}
 /* Editable drawing layers; transformations are stored locally, never in the race JSON. */
-const layoutStorage='pixhero.runrio.poster.layout.v1';
+const layoutStorage='pixhero.runrio.poster.layout.v1';const contentStorage='pixhero.runrio.poster.content.v1';
+let deletedElements=new Set(),textOverrides=Object.create(null);
+try{const saved=JSON.parse(localStorage.getItem(contentStorage)||'{}');if(Array.isArray(saved.deleted))deletedElements=new Set(saved.deleted.filter(x=>typeof x==='string'));if(saved.text&&typeof saved.text==='object'){for(const [key,fields] of Object.entries(saved.text))if(fields&&typeof fields==='object'){textOverrides[key]=Object.create(null);for(const [id,v] of Object.entries(fields))if(typeof v==='string')textOverrides[key][id]=v.slice(0,220)}}}catch(e){}
+const field=(id,label,value)=>({id,label,value:String(value??'')});
+const textValue=(key,id,fallback)=>Object.hasOwn(textOverrides[key]||{},id)?textOverrides[key][id]:String(fallback??'');
+const raceKey=(key,r)=>key+':list:row:'+encodeURIComponent([r.name,r.date,r.location].join('|'));
+const raceTextFields=(r)=>[field('date','Date text',r._date.label),field('race','Race name & location',String(r.name||'').trim().toUpperCase()+' ('+compactLocation(r.location)+')'),field('distance','Distance categories',distanceLine(r.distance))];
+const hidden=key=>deletedElements.has(key);
 let layoutEditing=false,selectedElement='title',elementBounds=[],editorHeight=450,layoutOverrides={},snapGuides={x:null,y:null};
 try{const saved=JSON.parse(localStorage.getItem(layoutStorage)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))for(const [key,v] of Object.entries(saved))if(v&&[v.dx,v.dy,v.scale].every(Number.isFinite))layoutOverrides[key]={dx:Math.max(-900,Math.min(900,v.dx)),dy:Math.max(-900,Math.min(900,v.dy)),scale:Math.max(.25,Math.min(2.5,v.scale))}}catch(e){}
 const baselineTransform=()=>({dx:0,dy:0,scale:1});
 const getTransform=key=>layoutOverrides[key]||baselineTransform();
-function storeLayout(){try{localStorage.setItem(layoutStorage,JSON.stringify(layoutOverrides))}catch(e){}}
-function withElement(ctx,key,label,b,capture,fn,p={s:1,tx:0,ty:0}){
+function storeLayout(){try{localStorage.setItem(layoutStorage,JSON.stringify(layoutOverrides));localStorage.setItem(contentStorage,JSON.stringify({deleted:[...deletedElements],text:textOverrides}))}catch(e){}}
+function withElement(ctx,key,label,b,capture,fn,p={s:1,tx:0,ty:0},fields=[]){
  const o=getTransform(key),cx=b.x+b.w/2,cy=b.y+b.h/2;
  const tx=o.dx+cx*(1-o.scale),ty=o.dy+cy*(1-o.scale);
  const world={s:p.s*o.scale,tx:p.tx+p.s*tx,ty:p.ty+p.s*ty};
- if(capture)elementBounds.push({key,label,b,parentScale:p.s,parent:p,world,x:world.tx+world.s*b.x,y:world.ty+world.s*b.y,w:b.w*world.s,h:b.h*world.s});
+ if(capture)elementBounds.push({key,label,b,parentScale:p.s,parent:p,world,x:world.tx+world.s*b.x,y:world.ty+world.s*b.y,w:b.w*world.s,h:b.h*world.s,fields,hidden:hidden(key)});
+ if(hidden(key))return;
  ctx.save();ctx.translate(tx,ty);ctx.scale(o.scale,o.scale);fn(world);ctx.restore();
 }
 function selectedBounds(){return elementBounds.find(e=>e.key===selectedElement)}
 function guideCorners(b){return [[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]]}
-function drawGuide(ctx){const b=selectedBounds();if(!b)return;
+function drawGuide(ctx){const b=selectedBounds();if(!b||b.hidden)return;
  ctx.save();
  // Magnetic alignment guides are drawn only on the editable preview.
  ctx.strokeStyle='#d100d1';ctx.lineWidth=1.45;ctx.setLineDash([5,3]);
@@ -362,16 +383,29 @@ function drawGuide(ctx){const b=selectedBounds();if(!b)return;
 }
 function refreshEditorControls(){
  if(!layoutEditing)return;
- if(!selectedBounds())selectedElement=elementBounds.some(e=>e.key==='title')?'title':(elementBounds[0]?.key||'');
+ if(!selectedBounds())selectedElement=elementBounds.some(e=>e.key===editorDefaultKey())?editorDefaultKey():(elementBounds[0]?.key||'');
  const list=byId('editor-element');
  const current=Array.from(list.options).map(o=>o.value+'|'+o.textContent).join('\n');
- const wanted=elementBounds.map(e=>e.key+'|'+e.label).join('\n');
- if(current!==wanted){list.replaceChildren();for(const e of elementBounds){const op=document.createElement('option');op.value=e.key;op.textContent=e.label;list.append(op)}}
+ const wanted=elementBounds.map(e=>e.key+'|'+e.label+(e.hidden?' · Deleted':'')).join('\n');
+ if(current!==wanted){list.replaceChildren();for(const e of elementBounds){const op=document.createElement('option');op.value=e.key;op.textContent=e.label+(e.hidden?' · Deleted':'');list.append(op)}}
  list.value=selectedElement;
  const o=getTransform(selectedElement);
  byId('editor-scale').value=String(Math.round(o.scale*100));byId('editor-scale-value').textContent=Math.round(o.scale*100)+'%';
  if(document.activeElement!==byId('editor-x'))byId('editor-x').value=o.dx.toFixed(1);
  if(document.activeElement!==byId('editor-y'))byId('editor-y').value=o.dy.toFixed(1);
+ const b=selectedBounds(),isHidden=!!b?.hidden,del=byId('delete-element');
+ del.textContent=isHidden?'Restore selected':'Delete selected';del.dataset.hidden=String(isHidden);
+ byId('hidden-note').hidden=!isHidden;
+ for(const id of ['editor-scale','editor-x','editor-y'])byId(id).disabled=isHidden;
+ const area=byId('editor-texts'),fields=b?.fields||[],signature=selectedElement+'|'+fields.map(f=>f.id).join(',');
+ area.hidden=!fields.length;
+ if(area.dataset.signature!==signature){
+  area.dataset.signature=signature;area.replaceChildren();
+  for(const f of fields){const lab=document.createElement('label');lab.textContent=f.label;const input=document.createElement('input');input.type='text';input.maxLength=220;input.id='text-edit-'+f.id;input.dataset.field=f.id;lab.htmlFor=input.id;area.append(lab,input);
+   input.addEventListener('input',()=>{if(!textOverrides[selectedElement])textOverrides[selectedElement]=Object.create(null);textOverrides[selectedElement][f.id]=input.value;storeLayout();renderEdited()});
+  }
+ }
+ for(const f of fields){const el=area.querySelector('[data-field="'+f.id+'"]');if(el){if(document.activeElement!==el)el.value=textValue(selectedElement,f.id,f.value);el.disabled=isHidden}}
 }
 function renderEdited(){if(!pages.length)return;draw(byId('poster'),pages[page],900);refreshEditorControls()}
 function constrain(key,t){
@@ -396,7 +430,7 @@ function snapTransform(key,t){
  const targets={x:[0,W/2,W],y:[0,editorHeight/2,editorHeight]};
  for(const b of elementBounds){
    // Descendants of a moving group translate with it and aren't alignment targets.
-   if(b.key===key||b.key.startsWith(key+':'))continue;
+   if(b.hidden||b.key===key||b.key.startsWith(key+':'))continue;
    targets.x.push(b.x,b.x+b.w/2,b.x+b.w);
    targets.y.push(b.y,b.y+b.h/2,b.y+b.h);
  }
@@ -426,8 +460,9 @@ byId('edit-toggle').onclick=()=>{
 byId('editor-element').onchange=e=>{selectedElement=e.target.value;snapGuides={x:null,y:null};renderEdited()};
 byId('editor-scale').oninput=e=>{applyEdit(selectedElement,{...getTransform(selectedElement),scale:Number(e.target.value)/100})};
 for(const [id,axis] of [['editor-x','dx'],['editor-y','dy']])byId(id).addEventListener('change',e=>{applyEdit(selectedElement,{...getTransform(selectedElement),[axis]:Number(e.target.value)});e.target.value=getTransform(selectedElement)[axis].toFixed(1)});
-byId('reset-element').onclick=()=>{delete layoutOverrides[selectedElement];storeLayout();renderEdited()};
-byId('reset-layout').onclick=()=>{layoutOverrides={};storeLayout();renderEdited()};
+byId('delete-element').onclick=()=>{if(hidden(selectedElement))deletedElements.delete(selectedElement);else deletedElements.add(selectedElement);snapGuides={x:null,y:null};storeLayout();renderEdited()};
+byId('reset-element').onclick=()=>{delete layoutOverrides[selectedElement];delete textOverrides[selectedElement];deletedElements.delete(selectedElement);storeLayout();renderEdited()};
+byId('reset-layout').onclick=()=>{const st=currentStyle(),belongs=key=>st==='retro'?!key.startsWith('style-'):key.startsWith('style-'+st+':');for(const key of Object.keys(layoutOverrides))if(belongs(key))delete layoutOverrides[key];for(const key of Object.keys(textOverrides))if(belongs(key))delete textOverrides[key];for(const key of [...deletedElements])if(belongs(key))deletedElements.delete(key);storeLayout();renderEdited()};
 const pointers=new Map();
 let gesture=null;
 const coord=e=>{const rect=byId('poster').getBoundingClientRect();return {x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*editorHeight/rect.height}};
@@ -436,7 +471,7 @@ const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 function inside(p,b,fudge=0){return p.x>=b.x-fudge&&p.x<=b.x+b.w+fudge&&p.y>=b.y-fudge&&p.y<=b.y+b.h+fudge}
 function cornerHit(p,b){return guideCorners(b).some(([x,y])=>dist(p,{x:Math.max(4,Math.min(W-4,x)),y:Math.max(4,Math.min(editorHeight-4,y))})<11)}
 function startPinch(){
- const b=selectedBounds();if(!b||pointers.size<2)return;
+ const b=selectedBounds();if(!b||b.hidden||pointers.size<2)return;
  const [a,c]=[...pointers.values()];gesture={kind:'pinch',key:b.key,start:mid(a,c),distance:Math.max(1,dist(a,c)),parentScale:b.parentScale,base:{...getTransform(b.key)}};
 }
 const editorCanvas=byId('poster');
@@ -444,9 +479,9 @@ editorCanvas.addEventListener('pointerdown',e=>{
  if(!layoutEditing||e.button>0)return;e.preventDefault();
  const p=coord(e);pointers.set(e.pointerId,p);try{editorCanvas.setPointerCapture(e.pointerId)}catch(_){}
  if(pointers.size>=2){startPinch();return}
- let b=selectedBounds(),kind=b&&cornerHit(p,b)?'resize':'move';
- if(kind!=='resize'&&(!b||!inside(p,b,2))){b=[...elementBounds].reverse().find(x=>inside(p,x,3));if(b){selectedElement=b.key;renderEdited();b=selectedBounds()}}
- if(!b||(!inside(p,b,5)&&kind!=='resize')){gesture=null;return}
+ let b=selectedBounds(),kind=b&&!b.hidden&&cornerHit(p,b)?'resize':'move';
+ if(kind!=='resize'&&(!b||b.hidden||!inside(p,b,2))){b=[...elementBounds].reverse().find(x=>!x.hidden&&inside(p,x,3));if(b){selectedElement=b.key;renderEdited();b=selectedBounds()}}
+ if(!b||b.hidden||(!inside(p,b,5)&&kind!=='resize')){gesture=null;return}
  const center={x:b.x+b.w/2,y:b.y+b.h/2};
  gesture={kind,key:b.key,start:p,base:{...getTransform(b.key)},center,startDist:Math.max(1,dist(p,center)),parentScale:b.parentScale};
 });
@@ -465,6 +500,7 @@ editorCanvas.addEventListener('keydown',e=>{
 });
 
 function draw(canvas,groups,pixelWidth){
+ const style=currentStyle();if(style!=='retro')return drawAlternative(canvas,groups,pixelWidth,style);
  const H=designHeight(groups);canvas.width=pixelWidth;canvas.height=Math.round(pixelWidth*H/W);
  const ctx=canvas.getContext('2d',{alpha:false});const k=pixelWidth/W;ctx.scale(k,k);const capture=canvas===byId('poster');if(capture){elementBounds=[];editorHeight=H}
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
@@ -477,50 +513,214 @@ function draw(canvas,groups,pixelWidth){
  });
  withElement(ctx,'sidebar','Brown title strip',{x:28.3,y:0,w:45.2,h:H},capture,()=>{ctx.fillStyle='#992800';ctx.fillRect(28.3,0,45.2,H)});
  const ys=[...new Set((byId('group-mode').value==='quarterPoster'?groups.flatMap(g=>g.items):filtered).map(r=>r._date.year))].sort();const yr=ys.length>1?ys[0]+' - '+ys.at(-1):ys[0]||[...selectedYears].sort().join(' - ');
- const titleText='RUNRIO RACES '+yr;ctx.save();ctx.font='306px PosterAnton, Impact, sans-serif';const titleLen=Math.min(H-100,ctx.measureText(titleText).width/10);ctx.restore();
+ const titleDefault='RUNRIO RACES '+yr,titleText=textValue('title','title',titleDefault);ctx.save();ctx.font='306px PosterAnton, Impact, sans-serif';const titleLen=Math.max(10,Math.min(H-100,ctx.measureText(titleText).width/10));ctx.restore();
  let y=TOP;
  if(!groups.length){
   groups=[{year:ys[0]||[...selectedYears][0],items:[]}];
  }
  for(const group of groups){
-  const X=110,PW=269.9,PH=group.items.length?panelHeight(group.items.length):83;
-  const key='window:'+group.year+':'+(group.quarter||'all')+':'+page,label=groupTitle(group);
+  const X=110,PW=269.9,key='window:'+group.year+':'+(group.quarter||'all')+':'+page,label=groupTitle(group);
+  const visibleRows=group.items.filter(r=>!hidden(raceKey(key,r))).length;
+  const PH=group.items.length?panelHeight(Math.max(1,visibleRows)):83;
   withElement(ctx,key,label+' window',{x:X-1.5,y:y-1.5,w:PW+8,h:PH+8},capture,parent=>{
   ctx.fillStyle='#272324';rr(ctx,X+6.5,y+6.3,PW,PH,11);ctx.fill();
   ctx.fillStyle='#ffe8c6';rr(ctx,X,y,PW,PH,11);ctx.fill();ctx.strokeStyle='#272324';ctx.lineWidth=3.1;ctx.stroke();
   ctx.save();rr(ctx,X,y,PW,PH,11);ctx.clip();ctx.fillStyle='#fe763c';ctx.fillRect(X,y,PW,HEADER);ctx.restore();
   rr(ctx,X,y,PW,PH,11);ctx.lineWidth=3.1;ctx.strokeStyle='#272324';ctx.stroke();
   ctx.beginPath();ctx.moveTo(X,y+HEADER);ctx.lineTo(X+PW,y+HEADER);ctx.lineWidth=3.0;ctx.stroke();
-  withElement(ctx,key+':heading',label+' heading',{x:X+15,y:y+4,w:PW-65,h:14},capture,()=>textFit(ctx,group.items.length?groupTitle(group):'RUNRIO RACES',X+17.4,y+15.1,PW-65,'700 8.9px PosterSans,Arial,sans-serif','#000'),parent);
+  const headingDefault=group.items.length?groupTitle(group):'RUNRIO RACES';
+  withElement(ctx,key+':heading',label+' heading',{x:X+15,y:y+4,w:PW-65,h:14},capture,()=>textFit(ctx,textValue(key+':heading','heading',headingDefault),X+17.4,y+15.1,PW-65,'700 8.9px PosterSans,Arial,sans-serif','#000'),parent,[field('heading','Window heading',headingDefault)]);
   // Retro window controls.
   ctx.strokeStyle='#272324';ctx.fillStyle='#272324';ctx.lineWidth=1.15;
   const cy=y+11,ctrl=X+PW-42.5;
   ctx.beginPath();ctx.moveTo(ctrl,cy+1.7);ctx.lineTo(ctrl+4.5,cy+1.7);ctx.stroke();
   ctx.strokeRect(ctrl+11,cy-2.2,4.4,4.3);
   ctx.beginPath();ctx.moveTo(ctrl+22,cy-2.3);ctx.lineTo(ctrl+26.5,cy+2.2);ctx.moveTo(ctrl+26.5,cy-2.3);ctx.lineTo(ctrl+22,cy+2.2);ctx.stroke();
-  withElement(ctx,key+':list',label+' race list',{x:X+10,y:y+HEADER+PAD_TOP,w:PW-20,h:Math.max(ROW,ROW*group.items.length)},capture,()=>{
+  withElement(ctx,key+':list',label+' race list',{x:X+10,y:y+HEADER+PAD_TOP,w:PW-20,h:Math.max(ROW,ROW*visibleRows)},capture,listParent=>{
   if(!group.items.length){textFit(ctx,'NO RACES MATCH THESE FILTERS',X+12,y+50,PW-24,'700 9px PosterSans,Arial,sans-serif','#252525');}
-  for(const [i,r] of group.items.entries()){
-   const baseline=y+HEADER+PAD_TOP+i*ROW;
-   const dt=r._date.label;
-   ctx.save();ctx.textAlign='right';textFit(ctx,dt,X+46.7,baseline+12.9,34.5,'11.65px PosterAnton, Impact, sans-serif','#000');ctx.restore();
-   const title=String(r.name||'').trim().toUpperCase()+' ('+compactLocation(r.location)+')';
-   textFit(ctx,title,X+50.9,baseline+7.4,PW-61,'700 7.05px PosterSans,Arial,sans-serif','#000');
-   const distances=distanceLine(r.distance);
-   textFit(ctx,distances,X+50.9,baseline+13.9,PW-63,'400 5.85px PosterSans,Arial,sans-serif',distances==='TBA'?'#f91c4b':'#000');
+  let visibleI=0;
+  for(const r of group.items){
+   const rowKey=raceKey(key,r),baseline=y+HEADER+PAD_TOP+visibleI*ROW,fields=raceTextFields(r);
+   if(!hidden(rowKey))visibleI++;
+   withElement(ctx,rowKey,fields[0].value+' · '+String(r.name).toUpperCase(),{x:X+9,y:baseline,w:PW-18,h:ROW},capture,()=>{
+    const dt=textValue(rowKey,'date',fields[0].value),title=textValue(rowKey,'race',fields[1].value),distances=textValue(rowKey,'distance',fields[2].value);
+    ctx.save();ctx.textAlign='right';textFit(ctx,dt,X+46.7,baseline+12.9,34.5,'11.65px PosterAnton, Impact, sans-serif','#000');ctx.restore();
+    textFit(ctx,title,X+50.9,baseline+7.4,PW-61,'700 7.05px PosterSans,Arial,sans-serif','#000');
+    textFit(ctx,distances,X+50.9,baseline+13.9,PW-63,'400 5.85px PosterSans,Arial,sans-serif',distances==='TBA'?'#f91c4b':'#000');
+   },listParent,fields);
   }
   },parent);
   });
   y+=PH+GAP;
  }
  withElement(ctx,'logo','CN Creatives logo',{x:90/2.4,y:48/2.4,w:67/2.4,h:52/2.4},capture,()=>{
-  if(logo.complete&&logo.naturalWidth){ctx.drawImage(logo,90/2.4,48/2.4,67/2.4,52/2.4);}
+  renderLogo(ctx,{x:90/2.4,y:48/2.4,w:67/2.4,h:52/2.4},'retro');
  });
  withElement(ctx,'title',titleText,{x:50.75-15,y:H/2-titleLen/2,w:30,h:titleLen},capture,()=>{
   ctx.save();ctx.translate(50.75,H/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.scale(.1,.1);ctx.font='306px PosterAnton, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(titleText,0,0,(H-100)*10);ctx.restore();
- });
- if(capture&&layoutEditing){if(!elementBounds.some(e=>e.key===selectedElement))selectedElement='title';drawGuide(ctx);}
+ },undefined,[field('title','Title text',titleDefault)]);
+ if(capture&&layoutEditing){if(!elementBounds.some(e=>e.key===selectedElement))selectedElement=editorDefaultKey();drawGuide(ctx);}
 }
+const ALT_STYLES={
+ bib:{name:'Race Bib',top:113,row:18.8,header:19,pad:7,foot:19,gap:11,bg:'#eef1f6',ink:'#152749',accent:'#dc3b43'},
+ receipt:{name:'Race Receipt',top:110,row:18.4,header:19,pad:5,foot:41,gap:7,bg:'#859a91',ink:'#14251b',accent:'#405747'},
+ departures:{name:'Departure Board',top:102,row:18.5,header:17,pad:5,foot:25,gap:9,bg:'#0d1728',ink:'#eef2f6',accent:'#ffcf3e'},
+ timeline:{name:'Finish Line Timeline',top:105,row:18.8,header:19,pad:6,foot:18,gap:10,bg:'#e5f3e9',ink:'#153e37',accent:'#d55246'},
+ editorial:{name:'Sports Editorial',top:114,row:19,header:20,pad:6,foot:20,gap:10,bg:'#f8d65a',ink:'#101b2b',accent:'#fb5537'}
+};
+const currentStyle=()=>byId('design-style').value;
+function altPanelHeight(m,n){return m.header+m.pad*2+m.row*n}
+function altHeightFor(m,groups){return m.top+groups.reduce((s,g)=>s+altPanelHeight(m,g.items.length),0)+Math.max(0,groups.length-1)*m.gap+m.foot}
+function themeKey(id,key){return 'style-'+id+':'+key}
+function editorDefaultKey(){return currentStyle()==='retro'?'title':themeKey(currentStyle(),'title')}
+function themeYears(groups){const years=[...new Set((byId('group-mode').value==='quarterPoster'?groups.flatMap(g=>g.items):filtered).map(r=>r._date.year))].sort();return years.length>1?years[0]+'–'+years.at(-1):String(years[0]||[...selectedYears].at(-1)||'')}
+function solidRound(ctx,x,y,w,h,r,fill,stroke,line=1){ctx.fillStyle=fill;rr(ctx,x,y,w,h,r);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+function line(ctx,a,b,x,y,color,width=1,dash=[]){ctx.save();ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(x,y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.restore()}
+function pillText(ctx,t,x,y,w,h,bg,color,font='700 8px PosterSans,Arial,sans-serif'){solidRound(ctx,x,y,w,h,h/2,bg);ctx.save();ctx.textAlign='center';textFit(ctx,t,x+w/2,y+h*.72,w-8,font,color);ctx.restore()}
+function headerText(ctx,txt,x,y,w,size,color,weight=700){textFit(ctx,txt,x,y,w,weight+' '+size+'px PosterSans,Arial,sans-serif',color)}
+function condensed(ctx,txt,x,y,w,size,color){textFit(ctx,txt,x,y,w,size+'px PosterAnton, Impact,sans-serif',color)}
+function drawAlternative(canvas,groups,pixelWidth,id){
+ const m=ALT_STYLES[id],H=designHeight(groups),capture=canvas===byId('poster'),k=pixelWidth/W;
+ canvas.width=pixelWidth;canvas.height=Math.round(pixelWidth*H/W);const ctx=canvas.getContext('2d',{alpha:false});ctx.scale(k,k);
+ if(capture){elementBounds=[];editorHeight=H}
+ const yr=themeYears(groups);
+ ctx.fillStyle=m.bg;ctx.fillRect(0,0,W,H);
+ let X=23,PW=404,brand={x:382,y:21,w:28,h:22};
+ // Flexible background accents, independent from titles and race lists.
+ withElement(ctx,themeKey(id,'decor'),'Background design',{x:0,y:0,w:W,h:H},capture,()=>{
+   if(id==='bib'){
+    ctx.fillStyle='#244bb3';ctx.fillRect(0,0,W,8);ctx.fillRect(0,H-8,W,8);
+    for(let y=12;y<H;y+=12)for(let x=6;x<W;x+=12){ctx.fillStyle='#cfd9ed';ctx.fillRect(x,y,.9,.9)}
+    solidRound(ctx,19,16,412,89,9,'#fff','#152749',2.1);
+    line(ctx,19,83,431,83,'#152749',1,[4,3]);for(const x of [29,421]){ctx.fillStyle=m.bg;ctx.beginPath();ctx.arc(x,35,3.4,0,Math.PI*2);ctx.fill()}
+    ctx.fillStyle='#244bb3';ctx.fillRect(19,16,412,7);brand={x:382,y:29,w:28,h:22};
+    for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#dc3b43':'#152749';ctx.fillRect(23+i*7,H-13,4,5)}
+   }else if(id==='receipt'){
+    ctx.fillStyle='#495c55';ctx.fillRect(47,16,366,H-29);
+    ctx.fillStyle='#fbf5e6';ctx.fillRect(42,12,366,H-27);
+    for(let x=42;x<408;x+=9){ctx.fillStyle=m.bg;ctx.beginPath();ctx.arc(x,12,3.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,H-15,3.3,0,Math.PI*2);ctx.fill()}
+    line(ctx,56,97,394,97,'#829185',1,[5,3]);line(ctx,56,H-35,394,H-35,'#829185',1,[5,3]);
+    for(let i=0,x=135;i<57;i++){let w=1+((i*7)%4===0?2:0);ctx.fillStyle='#14251b';ctx.fillRect(x,H-29,w,9+(i%3===0?2:0));x+=w+1.5;}
+    brand={x:359,y:27,w:24,h:19};
+   }else if(id==='departures'){
+    ctx.fillStyle='#172942';ctx.fillRect(0,0,W,86);ctx.fillStyle='#ffcf3e';ctx.fillRect(0,0,W,5);ctx.fillRect(0,H-5,W,5);
+    line(ctx,20,88,430,88,'#314661',1);
+    headerText(ctx,'DATE',27,98,44,6.8,'#9eacc1');headerText(ctx,'RACE / DISTANCES',83,98,285,6.8,'#9eacc1');
+    brand={x:382,y:18,w:28,h:22};
+    headerText(ctx,yr+' SEASON  /  CN CREATIVES',26,H-10,300,5.6,'#95a6bc');
+   }else if(id==='timeline'){
+    ctx.fillStyle='#cde7d9';ctx.beginPath();ctx.arc(422,0,97,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='#f5e5c0';ctx.beginPath();ctx.arc(430,H,77,0,2*Math.PI);ctx.fill();
+    line(ctx,0,6,450,6,'#153e37',2);line(ctx,19,H-11,431,H-11,'#9db8a8',.6);
+    brand={x:383,y:25,w:26,h:20};
+    line(ctx,30,92,420,92,'#8fb5a4',.8);
+   }else{
+    ctx.fillStyle='#101b2b';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,93);ctx.lineTo(0,107);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fb5537';ctx.beginPath();ctx.moveTo(330,0);ctx.lineTo(450,0);ctx.lineTo(450,93);ctx.lineTo(387,97);ctx.closePath();ctx.fill();
+    for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#101b2b':'#fff7dd';ctx.fillRect(352+i*10,87,10,10);ctx.fillStyle=i%2?'#fff7dd':'#101b2b';ctx.fillRect(352+i*10,97,10,10);}
+    for(let i=0;i<15;i++){ctx.fillStyle=i%2?'#101b2b':'#fb5537';ctx.fillRect(24+i*10,H-10,10,5);}
+    brand={x:390,y:18,w:28,h:22};
+   }
+ });
+ // Draw title as a single freely movable, scalable element.
+ let titleBounds={x:24,y:24,w:346,h:57};
+ if(id==='receipt')titleBounds={x:57,y:24,w:335,h:63};
+ if(id==='timeline')titleBounds={x:26,y:21,w:347,h:63};
+ const tk=themeKey(id,'title');
+ const titleFieldsMap={
+ bib:[field('main','Main title','RUNRIO'),field('sub','Second line','RACE CALENDAR'),field('year','Year text',yr),field('tag','Tagline','CN CREATIVES  ·  RACE GUIDE')],
+ receipt:[field('main','Main title','RUNRIO RACES'),field('year','Subtitle',yr+'  /  RACE SCHEDULE'),field('tag','Small heading','DATE  •  RACE NAME  •  DISTANCE')],
+ departures:[field('main','Main title','RUNRIO  /  RACE DEPARTURES'),field('year','Year text',yr),field('tag','Subtitle','RACE SCHEDULE')],
+ timeline:[field('tag','Top tagline','YOUR SEASON, MAPPED OUT'),field('main','Main title','RUNRIO RACES'),field('year','Subtitle',yr+'  /  THE START LINE AWAITS')],
+ editorial:[field('main','Main title','RUNRIO'),field('sub','Second line','RACE SEASON'),field('year','Year text',yr)]
+ };
+ const titleFields=titleFieldsMap[id],t=f=>textValue(tk,f,titleFields.find(x=>x.id===f)?.value||'');
+ withElement(ctx,tk,'RUNRIO RACES '+yr,titleBounds,capture,()=>{
+   if(id==='bib'){
+    headerText(ctx,t('main'),35,46,169,18,'#152749');
+    condensed(ctx,t('sub'),34,76,236,29,'#152749');
+    ctx.save();ctx.textAlign='right';condensed(ctx,t('year'),365,75,105,31,'#dc3b43');ctx.restore();
+    headerText(ctx,t('tag'),35,94,290,6.5,'#244bb3');
+   }else if(id==='receipt'){
+    ctx.save();ctx.textAlign='center';condensed(ctx,t('main'),225,51,305,29,'#14251b');headerText(ctx,t('year'),225,66,300,10,'#405747');headerText(ctx,t('tag'),225,84,320,7.1,'#526052');ctx.restore();
+   }else if(id==='departures'){
+    headerText(ctx,t('main'),24,37,350,15,'#ffcf3e');
+    condensed(ctx,t('year'),23,72,260,35,'#f8f9fb');headerText(ctx,t('tag'),145,69,221,10,'#9eacc1');
+   }else if(id==='timeline'){
+    headerText(ctx,t('tag'),28,30,327,7.5,'#427b68');
+    condensed(ctx,t('main'),26,65,309,32,'#153e37');
+    headerText(ctx,t('year'),29,81,350,8.5,'#427b68');
+   }else{
+    condensed(ctx,t('main'),25,43,320,38,'#fff7dd');
+    condensed(ctx,t('sub'),26,83,305,36,'#f8d65a');
+    ctx.save();ctx.textAlign='right';headerText(ctx,t('year'),371,76,95,17,'#fff7dd');ctx.restore();
+   }
+ },undefined,titleFields);
+ if(id==='receipt'){X=57;PW=336}
+ if(id==='timeline'){X=23;PW=404}
+ let y=m.top;
+ if(!groups.length)groups=[{year:+yr||2027,quarter:null,items:[]}];
+ for(const g of groups){
+   const key=themeKey(id,'window:'+g.year+':'+(g.quarter||'all')+':'+page),label=groupTitle(g);
+   const n=g.items.filter(r=>!hidden(raceKey(key,r))).length,PH=altPanelHeight(m,Math.max(1,n)),head=m.header;
+   withElement(ctx,key,label+' window',{x:X,y,w:PW,h:PH},capture,parent=>{
+    if(id==='bib'){
+     solidRound(ctx,X+2,y+2,PW,PH,6,'#c6d0e1');
+     solidRound(ctx,X,y,PW,PH,6,'#fff','#152749',.85);
+     solidRound(ctx,X+1,y+1,PW-2,head,4,'#244bb3');
+    }else if(id==='receipt'){
+     ctx.fillStyle='#f3ead5';ctx.fillRect(X,y,PW,head);line(ctx,X,y+head,X+PW,y+head,'#728075',.8,[3,2]);
+    }else if(id==='departures'){
+     solidRound(ctx,X,y,PW,PH,4,'#18263a','#314661',.8);ctx.fillStyle='#2b405d';ctx.fillRect(X+1,y+1,PW-2,head);
+    }else if(id==='timeline'){
+     solidRound(ctx,X,y,PW,PH,9,'#f9fcf6','#b7d3c1',.8);solidRound(ctx,X+6,y+4,PW-12,head-4,8,'#153e37');
+    }else{
+     ctx.fillStyle='#101b2b';ctx.fillRect(X+4,y+4,PW,PH);
+     ctx.fillStyle='#fff7dd';ctx.fillRect(X,y,PW,PH);ctx.strokeStyle='#101b2b';ctx.lineWidth=1.5;ctx.strokeRect(X,y,PW,PH);
+     ctx.fillStyle='#fb5537';ctx.fillRect(X,y,PW,head);line(ctx,X,y+head,X+PW,y+head,'#101b2b',1.5);
+    }
+    const headingColor=id==='bib'||id==='timeline'?'#fff':id==='departures'?'#ffcf3e':m.ink;
+    withElement(ctx,key+':heading',label+' heading',{x:X+9,y:y+2,w:PW-50,h:head-2},capture,()=>{
+      headerText(ctx,textValue(key+':heading','heading',g.items.length?label:'NO MATCHING RACES'),X+11,y+head-4.7,PW-58,9.1,headingColor);
+      ctx.save();ctx.textAlign='right';headerText(ctx,n+' RACES',X+PW-11,y+head-5,40,6.2,headingColor);ctx.restore();
+    },parent,[field('heading','Window heading',g.items.length?label:'NO MATCHING RACES')]);
+    const listTop=y+head+m.pad;
+    withElement(ctx,key+':list',label+' race list',{x:X+7,y:listTop,w:PW-14,h:m.row*Math.max(n,1)},capture,listParent=>{
+      if(!g.items.length){headerText(ctx,'Try selecting another location or date range.',X+12,listTop+12,PW-24,8,m.ink);return;}
+      if(id==='timeline'&&n>0){line(ctx,X+19,listTop+5,X+19,listTop+m.row*(n-1)+7,'#8db7a3',1.2)}
+      let visibleI=0;
+      for(const r of g.items){
+       const rowKey=raceKey(key,r),i=visibleI,row=listTop+i*m.row,fields=raceTextFields(r);if(!hidden(rowKey))visibleI++;
+       withElement(ctx,rowKey,fields[0].value+' · '+String(r.name).toUpperCase(),{x:X+7,y:row,w:PW-14,h:m.row},capture,()=>{
+       const dt=textValue(rowKey,'date',fields[0].value),name=textValue(rowKey,'race',fields[1].value),distance=textValue(rowKey,'distance',fields[2].value);
+       let dx=X+9,tx=X+65,dateW=48,titleColor=m.ink,distColor=id==='departures'?'#aab8c9':m.ink;
+       if(id==='bib'){
+        if(i%2===1)ctx.fillStyle='#f0f4fc',ctx.fillRect(X+4,row-1,PW-8,m.row);
+        pillText(ctx,dt,X+9,row+1,48,14,'#dc3b43','#fff','700 8.3px PosterSans,Arial,sans-serif');
+       }else if(id==='receipt'){
+        tx=X+60;dateW=43;condensed(ctx,dt,dx,row+13,44,11.3,m.ink);if(i<n-1)line(ctx,X+7,row+m.row-1,X+PW-7,row+m.row-1,'#c2c6b1',.45,[2,2]);
+       }else if(id==='departures'){
+        if(i%2===0){ctx.fillStyle='#111d30';ctx.fillRect(X+3,row-1,PW-6,m.row);}
+        condensed(ctx,dt,dx,row+13.0,48,12.0,'#ffcf3e');line(ctx,X+60,row,X+60,row+m.row-2,'#2f4057',.6);
+       }else if(id==='timeline'){
+        ctx.beginPath();ctx.arc(X+19,row+6.8,3.4,0,Math.PI*2);ctx.fillStyle='#d55246';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.7;ctx.stroke();
+        dx=X+28;tx=X+80;dateW=45;condensed(ctx,dt,dx,row+13.0,dateW,11.6,'#153e37');
+       }else{
+        ctx.fillStyle=i%2?'#f6dc94':'#f8d65a';ctx.fillRect(X+4,row,X+60-(X+4),m.row-2);
+        condensed(ctx,dt,dx,row+13.0,48,11.6,'#101b2b');if(i<n-1)line(ctx,X+65,row+m.row-1,X+PW-8,row+m.row-1,'#c9b177',.55);
+       }
+       headerText(ctx,name,tx,row+8.4,X+PW-tx-9,id==='receipt'?8.0:8.9,titleColor);
+       headerText(ctx,distance,tx,row+15.4,X+PW-tx-9,6.65,distance==='TBA'?id==='departures'?'#ff7773':'#d55246':distColor,400);
+       },listParent,fields);
+      }
+    },parent);
+   });
+   y+=PH+m.gap;
+ }
+ withElement(ctx,themeKey(id,'logo'),'CN Creatives logo',brand,capture,()=>{renderLogo(ctx,brand,id)});
+ if(capture&&layoutEditing){if(!elementBounds.some(e=>e.key===selectedElement))selectedElement=editorDefaultKey();drawGuide(ctx)}
+}
+
 function redraw(){
  const years=availableYears();
  chips('years',years.map(y=>[y,String(y)]),selectedYears,'All',()=>{selectedYears=new Set(years)});
@@ -546,10 +746,10 @@ async function refresh(){
  }catch(e){source=source.startsWith('Live')?source+' · refresh unavailable':'Using embedded snapshot · Dec 23, 2026 (live refresh unavailable)';byId('source').textContent=source}
  finally{refreshing=false;byId('refresh').disabled=false}
 }
-for(const id of ['start','end','format','group-mode'])byId(id).addEventListener('change',()=>{page=0;redraw()});
+for(const id of ['start','end','format','group-mode','design-style','logo-color'])byId(id).addEventListener('change',()=>{page=0;redraw()});
 byId('prev').onclick=()=>{page--;redraw()};byId('next').onclick=()=>{page++;redraw()};
 byId('refresh').onclick=refresh;
-byId('reset').onclick=()=>{selectedYears=new Set([defaultYear()]);selectedQuarters.clear();selectedLocations.clear();byId('start').value='';byId('end').value='';byId('format').value='auto';byId('group-mode').value='year';page=0;redraw()};
+byId('reset').onclick=()=>{selectedYears=new Set([defaultYear()]);selectedQuarters.clear();selectedLocations.clear();byId('start').value='';byId('end').value='';byId('format').value='auto';byId('group-mode').value='year';byId('design-style').value='retro';byId('logo-color').value='auto';page=0;redraw()};
 byId('save').onclick=async()=>{
  if(!filtered.length)return;
  const btn=byId('save');btn.disabled=true;byId('save-preview').disabled=true;btn.textContent='Preparing PNG…';
@@ -558,7 +758,7 @@ byId('save').onclick=async()=>{
    const blob=await new Promise((ok,fail)=>c.toBlob(b=>b?ok(b):fail(Error('Unable to create PNG')),'image/png'));
    if(exportURL)URL.revokeObjectURL(exportURL);exportURL=URL.createObjectURL(blob);
    const years=[...new Set(groups.map(g=>g.year))].join('-');
-   const quarter=byId('group-mode').value==='quarterPoster'&&groups[0]?.quarter?'-Q'+groups[0].quarter:'';const fname='RUNRIO-Races-'+years+quarter+(pages.length>1?'-Poster-'+(page+1):'')+'.png';
+   const quarter=byId('group-mode').value==='quarterPoster'&&groups[0]?.quarter?'-Q'+groups[0].quarter:'';const stylePart=currentStyle()==='retro'?'':'-'+currentStyle();const fname='RUNRIO-Races-'+years+quarter+stylePart+(pages.length>1?'-Poster-'+(page+1):'')+'.png';
    exportFile=new File([blob],fname,{type:'image/png'});
    byId('export-image').src=exportURL;byId('download').href=exportURL;byId('download').download=fname;
    const share=byId('png-share');share.hidden=!navigator.canShare?.({files:[exportFile]});
