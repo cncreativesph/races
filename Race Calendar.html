@@ -1665,7 +1665,7 @@ html.mobile-compact .suggestion-item {font-size:10.5px;padding:9.6px 12.8px;}
 #pixheroCalendarTabs button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border:0;border-bottom:2px solid transparent;font:600 13px/1.2 Poppins,sans-serif;color:var(--text-secondary);background:transparent;cursor:pointer;text-transform:none}
 #pixheroCalendarTabs button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--text-primary)}
 #pixheroCalendarTabs button:focus-visible{outline:2px solid var(--accent-color);outline-offset:-2px}
-.browser-favorite-count{display:block;flex-basis:100%;font:400 11px/1.3 Poppins,sans-serif;color:var(--text-secondary);margin:4px 0 0 1px}.browser-favorite-count[hidden]{display:none!important}
+
 html.pixhero-calendar-my-races .header .favorites-control,
 html.pixhero-calendar-my-races #filtersContainer,
 html.pixhero-calendar-my-races #stickyCollapsedFilters{display:none!important}
@@ -4056,37 +4056,6 @@ function renderMyRacesOverview(races) {
     if(previous)previous.replaceWith(section);else raceList.prepend(section);
 }
 // Browser-visible aggregate counts only. App visits never fetch or render them.
-const browserFavoriteCounts=new Map(),browserFavoritePending=new Set();
-function paintBrowserFavoriteCounts(){
- if(APP_FEATURES_ENABLED)return;
- for(const el of document.querySelectorAll('.browser-favorite-count')){
-  const item=browserFavoriteCounts.get(el.dataset.raceKey);
-  if(!item)continue;
-  el.textContent=item.count.toLocaleString('en-PH')+' '+(item.count===1?'Favorite':'Favorites');
-  el.hidden=false;
- }
-}
-function browserFavoriteCountLabel(raceKey){
- const el=document.createElement('small');el.className='browser-favorite-count';el.dataset.raceKey=raceKey;el.hidden=true;
- const item=browserFavoriteCounts.get(raceKey);if(item){el.textContent=item.count.toLocaleString('en-PH')+' '+(item.count===1?'Favorite':'Favorites');el.hidden=false;}
- return el;
-}
-async function loadBrowserFavoriteCounts(races){
- if(APP_FEATURES_ENABLED)return;
- const now=Date.now(),keys=[...new Set(races.map(raceFavoriteKey))].filter(k=>!browserFavoritePending.has(k)&&now-(browserFavoriteCounts.get(k)?.checkedAt||0)>90000);
- for(let i=0;i<keys.length;i+=50){
-  const chunk=keys.slice(i,i+50);chunk.forEach(k=>browserFavoritePending.add(k));
-  try{
-   const response=await fetch('https://cncreatives.com/api/pixhero-favorites/favorite-counts',{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({race_keys:chunk})});
-   if(!response.ok)continue;
-   const result=await response.json();if(!result.ok||!Array.isArray(result.counts))continue;
-   const checkedAt=Date.now();
-   for(const row of result.counts){if(Array.isArray(row)&&chunk.includes(row[0])&&Number.isSafeInteger(row[1])&&row[1]>=0)browserFavoriteCounts.set(row[0],{count:row[1],checkedAt});}
-   paintBrowserFavoriteCounts();
-  }catch{}finally{chunk.forEach(k=>browserFavoritePending.delete(k));}
- }
-}
-
 function renderRaces() {
             normalizeOpeningSoonFavorites(state.races);
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
@@ -4269,7 +4238,7 @@ detailsSection.appendChild(raceTitleRow);
 					});
 
                     
-                    if(!APP_FEATURES_ENABLED)categoriesDiv.appendChild(browserFavoriteCountLabel(raceKey));
+                    
                     categoriesSection.appendChild(categoriesDiv);
                     
                     // Register button - Use status from JSON directly
@@ -4313,11 +4282,11 @@ detailsSection.appendChild(raceTitleRow);
                     
                     categoriesSection.appendChild(registerButton);
                     card.appendChild(categoriesSection);
-                }else if(!APP_FEATURES_ENABLED){card.appendChild(browserFavoriteCountLabel(raceKey));}
+                }
                 
                 raceList.appendChild(card);
             });
-            if(!APP_FEATURES_ENABLED)void loadBrowserFavoriteCounts(pageItems);
+            
 			
 			
         }
@@ -4814,7 +4783,7 @@ refreshButton.addEventListener('click', async () => {
     document.dispatchEvent(new Event('pixhero:refresh-start'));
     try {
         // Keep the current Calendar section during refresh.
-        allFavoritesFilter=false;updateAllFavoritesFilter();if(!APP_FEATURES_ENABLED)browserFavoriteCounts.clear();
+        allFavoritesFilter=false;updateAllFavoritesFilter();
         await resetToDefault();
     } finally {
         document.dispatchEvent(new Event('pixhero:refresh-end'));
