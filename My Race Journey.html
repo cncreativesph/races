@@ -213,6 +213,32 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 .sticky-journey #runnerToolbar .journey-removed-back{display:inline-flex;align-items:center;justify-content:flex-start;justify-self:start;gap:4px;min-width:0;min-height:38px;width:auto;max-width:100%;padding:3px 0;background:transparent;border-color:transparent;font-size:12px;font-weight:600;line-height:1.2;text-align:left;color:var(--gold)}
 .journey-removed-back svg{flex:none}
 #view .journey-removed-empty{color:#aaa;font-size:13px}
+#expenseOpen{width:100%;margin:10px 0 0;border-radius:12px;min-height:44px;font-weight:800;text-transform:uppercase}
+#expenseDialog{padding:0;width:min(96vw,680px);max-width:96vw;max-height:min(90dvh,850px);background:#191b20;color:#f6f7fa;border:1px solid #383b42;border-radius:16px;overflow:auto;overscroll-behavior:contain}
+#expenseDialog::backdrop{background:#000b}
+.expense-modal-header{position:sticky;top:0;background:#191b20;z-index:2;padding:12px 16px;border-bottom:1px solid #383b42;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.expense-modal-header h2{font-size:17px;color:#ffce19;font-weight:800;margin:0}
+#expenseClose{background:none;border:0;font-size:25px;min-height:36px;padding:0 5px}
+.expense-modal-body{padding:14px 16px}
+#expenseDialog label{color:#ddd;font-size:12px}
+#expenseDialog input:not([type=checkbox]),#expenseDialog select{font-size:14px;min-height:40px;width:100%;margin:3px 0 6px;padding:8px 10px}
+#expenseDialog [aria-invalid="true"]{border-color:#ff7777;outline:2px solid #ff7777}
+.expense-row{padding:10px 12px;background:#22252b;border:1px solid #383b42;border-radius:10px;margin:8px 0}
+.expense-heading{display:flex;gap:12px;align-items:start;justify-content:space-between;margin-bottom:6px}
+.expense-heading b{font-size:14px;display:block;line-height:1.35;text-transform:uppercase}
+.expense-heading small{display:block;font-size:11px;color:#aaa}
+.expense-heading strong{color:#ffce19;font-size:14px;white-space:nowrap}
+.expense-free{display:flex;gap:6px;align-items:center;margin:4px 0 5px}
+.expense-free input{accent-color:#ffce19}
+#expenseList h3{color:#ffce19;font-size:15px;margin:14px 0 4px}
+.expense-field-error,.expense-warning{color:#ff8a80!important;font-size:12px}
+.expense-note{font-size:12px;color:#aaa;margin:7px 0 12px}
+.expense-totals{margin-top:12px;padding:12px;background:#202126;border:1px solid #383b42;border-radius:10px}
+.expense-totals>div{display:flex;justify-content:space-between;font-size:13px;gap:10px;margin:4px 0}
+.expense-grand{border-top:1px solid #383b42;padding-top:8px;color:#ffce19;font-weight:800}
+#expenseExport{width:100%;font-weight:800}
+#expensePreview img{display:block;width:100%;height:auto;user-select:auto;-webkit-touch-callout:default;margin:10px 0}
+.expense-download{display:block;text-align:center;border-radius:9px;background:#ffce19;color:#111;padding:10px;font-weight:800;text-decoration:none}
 </style><script data-cfasync="false">
       (function () {
         var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -2987,8 +3013,165 @@ function renderMonthlyDistance(charts,unit){
  const max=Math.max(1,...charts.flatMap(chart=>chart.entries.map(entry=>entry.value)));
  return charts.map(({year,title,entries})=>`<section aria-labelledby="monthlyDistanceTitle-${year}"><h3 class="monthly-chart-title" id="monthlyDistanceTitle-${year}">${esc(title)}</h3><span class="monthly-chart-unit">${esc(unit)}</span><div class="bars" role="list" aria-label="${year} monthly distance in kilometers">${entries.map(({month,value,text})=>`<div class="bar" role="listitem" title="${month}: ${text} km"><span class="monthly-value">${text}</span><i aria-hidden="true" style="height:${value/max*100}px"></i><span>${month}</span></div>`).join('')}</div></section>`).join('');
 }
+// Registration expense planner. Deliberately isolated from official results and favorite edits.
+const expenseStoreKey=()=>profileKey()+':expense-receipt-v1';
+let expenseSession=null,expenseGeneration=0,expenseUrls=[];
+const expenseMoney=v=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const expenseDay=v=>{const s=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):date(s.replace(/\s*\([^)]*\)\s*$/,''));};
+const expenseToday=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+const expenseDistance=v=>{let s=norm(v),n=String(v||'').trim().match(/^(\d+(?:\.\d+)?)\s*(?:K(?:M)?|KILOMETERS?)\b/i);if(!n){n=String(v||'').match(/^(\d+(?:\.\d+)?)\s*(?:KM?|KILOMETERS?)?\b/i);}if(!n)return {km:null,tag:s};let k=Number(n[1]);if(Math.abs(k-42.195)<.02)k=42;if(Math.abs(k-21.0975)<.02)k=21;let tag=norm(String(v||'').replace(/^\d+(?:\.\d+)?\s*(?:K(?:M)?|KILOMETERS?)?\s*/i,'')).replace(/^(?:HALF|FULL) MARATHON$/,'');return {km:k,tag};};
+const expenseRaceKey=r=>JSON.stringify([r.day,journeyRaceKey(r.name),journeyVenueMatchKey(r.location),r.id||'']);
+const expenseText=(r,k)=>get(r,k);
+function expensePhase(v){const s=norm(v);if(s==='GENERAL'||s==='REGULAR RATE')return 'Regular';return String(v||'Published rate').trim()||'Published rate';}
+function expensePriceChoices(r,prices){
+ if(!r.dist||/^(TBA|TBD|NOT SET|—)$/i.test(r.dist))return [];
+ const config=r.original?journeyRaceConfig(r.original):null;
+ const names=new Set([r.name,config?.nameP].filter(Boolean).map(journeyRaceKey)),venue=journeyVenueMatchKey(r.location),cfgVenue=journeyVenueMatchKey(config?.locationP);
+ let entries=prices.filter(p=>expenseDay(get(p,'Race Date'))===r.day&&names.has(journeyRaceKey(get(p,'Race Name'))));
+ let exact=entries.filter(p=>[venue,cfgVenue].filter(Boolean).includes(journeyVenueMatchKey(get(p,'Location'))));if(exact.length)entries=exact;
+ else if(new Set(entries.map(p=>journeyVenueMatchKey(get(p,'Location')))).size>1||entries.some(p=>venue&&journeyVenueMatchKey(get(p,'Location'))&&journeyVenueMatchKey(get(p,'Location'))!==venue))return [];
+ const d=expenseDistance(r.dist),dist=entries.filter(p=>{const c=expenseDistance(get(p,'Category'));return d.km!==null&&c.km===d.km&&c.tag===d.tag||d.km===null&&norm(get(p,'Category'))===norm(r.dist);});
+ const unique=new Map();for(const p of dist){const raw=get(p,'Base Registration Fee (PHP)'),n=Number(raw);if(!raw||!Number.isFinite(n)||n<0)continue;const phase=expensePhase(get(p,'Pricing Phase')),value=JSON.stringify([phase,n]),choice={value,phase,amount:n,verified:norm(get(p,'Status'))==='VERIFIED'};if(!unique.has(value)||choice.verified)unique.set(value,choice);}
+ return [...unique.values()].sort((a,b)=>{const order=v=>/PRE.SALE/i.test(v)?0:/SUPER EARLY/i.test(v)?1:/EARLY/i.test(v)?2:/REGULAR|GENERAL/i.test(v)?3:/LATE/i.test(v)?4:5;return order(a.phase)-order(b.phase)||a.amount-b.amount;});
+}
+function expenseState(){let d=read(expenseStoreKey(),{});return {name:typeof d.name==='string'?d.name:displayRunner(prefs().names),races:d.races&&typeof d.races==='object'&&!Array.isArray(d.races)?d.races:{}};}
+function expenseDefault(r){const regular=r.choices.filter(x=>/^regular$/i.test(x.phase));return regular.length===1?regular[0].value:r.choices.length===1?r.choices[0].value:'';}
+function expenseValue(r,s){const raw=String(s.custom??'').trim();if(raw!==''){if(!/^\d+(?:\.\d{0,2})?$/.test(raw)||Number(raw)>99999999)return null;return Number(raw);}if(s.free)return 0;const c=r.choices.find(x=>x.value===s.phase);return c?c.amount:null;}
+function expenseSave(){if(!expenseSession||expenseSession.owner!==profile.profile_id)return;write(expenseSession.store,expenseSession.state);}
+function expenseInvalidate(){expenseGeneration++;for(const u of expenseUrls)URL.revokeObjectURL(u);expenseUrls=[];const p=$('expensePreview');if(p){p.replaceChildren();p.hidden=true;}}
+function expenseSetTotals(){const s=expenseSession;if(!s)return;let past=0,upcoming=0,missing=0;for(const [i,r] of s.races.entries()){const n=expenseValue(r,s.state.races[r.key]);if(n===null)missing++;else if(r.period==='Past races')past+=n;else upcoming+=n;const t=$('expensePrice-'+i);if(t)t.textContent=n===null?'—':n===0?'FREE':expenseMoney(n);}
+ $('expensePast').textContent=expenseMoney(past);$('expenseUpcoming').textContent=expenseMoney(upcoming);$('expenseTotal').textContent=expenseMoney(past+upcoming);$('expenseMissing').textContent=missing?missing+' race'+(missing===1?' needs':'s need')+' a price.':'All race prices entered.';$('expenseMissing').classList.toggle('expense-warning',missing>0);
+ return {past,upcoming,missing,total:past+upcoming};}
+function expenseRender(){
+ const s=expenseSession;if(!s)return;const host=$('expenseList');host.replaceChildren();
+ let last='';for(const [i,r] of s.races.entries()){if(r.period!==last){const h=document.createElement('h3');h.textContent=r.period.toUpperCase();host.append(h);last=r.period;}const st=s.state.races[r.key]||(s.state.races[r.key]={phase:expenseDefault(r),free:false,custom:''});
+ if(!r.choices.some(x=>x.value===st.phase)&&!st.free)st.phase=expenseDefault(r);
+ const box=document.createElement('div');box.className='expense-row';box.innerHTML=`<div class="expense-heading"><div><small>${esc(r.day)} · ${esc(r.dist||'Distance not set')}</small><b>${esc(r.name)}</b></div><strong id="expensePrice-${i}"></strong></div>${r.choices.length?`<label for="expensePhase-${i}">Registration rate</label><select id="expensePhase-${i}"><option value="">Choose a rate</option></select>`:''}<label class="expense-free"><input type="checkbox" id="expenseFree-${i}"> Free / complimentary</label><label for="expenseAmount-${i}">${r.choices.length?'Customize amount (PHP)':'Enter price (PHP)'}</label><input id="expenseAmount-${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" aria-describedby="expenseError-${i}"><small class="expense-field-error" id="expenseError-${i}" role="alert"></small>`;
+ host.append(box);const sel=$('expensePhase-'+i),free=$('expenseFree-'+i),amt=$('expenseAmount-'+i),err=$('expenseError-'+i);if(sel){for(const c of r.choices)sel.add(new Option(c.phase+' · '+(c.amount===0?'FREE':expenseMoney(c.amount))+(c.verified?'':' (reported)'),c.value));sel.value=st.phase;}
+ free.checked=!!st.free;amt.value=st.custom??'';
+ const update=()=>{err.textContent='';amt.removeAttribute('aria-invalid');expenseSave();expenseInvalidate();expenseSetTotals();};
+ if(sel)sel.onchange=()=>{st.phase=sel.value;st.free=false;free.checked=false;update();};
+ free.onchange=()=>{st.free=free.checked;if(st.free){st.custom='';amt.value='';}update();};
+ amt.oninput=()=>{st.custom=amt.value;update();};
+ }
+ if(!s.races.length)host.textContent='No past or upcoming favorite races yet.';
+ $('expenseName').value=s.state.name;$('expenseName').oninput=e=>{s.state.name=e.target.value;$('expenseNameError').textContent='';e.target.removeAttribute('aria-invalid');expenseSave();expenseInvalidate();};
+ expenseSave();expenseSetTotals();$('expenseExport').disabled=!s.races.length;
+}
+async function expenseFetch(file){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(BASE+encodeURIComponent(file),{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Data unavailable');return await response.text();}finally{clearTimeout(timer);}}
+async function expenseOpen(){
+ const d=$('expenseDialog');if(d.open||!profile.profile_id)return;const owner=profile.profile_id,store=expenseStoreKey(),state=expenseState();expenseSession={owner,store,state,races:[]};expenseInvalidate();$('expenseName').value=state.name;$('expenseList').textContent='Loading races and prices…';$('expenseStatus').textContent='';$('expenseExport').disabled=true;d.showModal();const session=expenseSession;
+ let prices=[],calendar=[],warnings=[];const [p,c,f]=await Promise.allSettled([expenseFetch('PixHero Race Registration Prices.csv').then(csv),expenseFetch('racesphil.json').then(JSON.parse),window.PixHeroFavoriteSync.request('/profile-favorites',{action:'list',profile_id:owner})]);if(expenseSession!==session||profile.profile_id!==owner||!d.open)return;
+ if(p.status==='fulfilled')prices=p.value;else warnings.push('Price catalog unavailable. Enter prices manually.');
+ if(c.status==='fulfilled'&&Array.isArray(c.value))calendar=c.value;
+ const past=journeyAllRaceRows().map(r=>({id:r.id,original:r,name:r.race,day:r.day,location:r.location,dist:r.dist||((r.km||0)+'KM'),finish:seconds(r.chip)>0?r.chip:seconds(r.gun)>0?r.gun:'',period:'Past races'}));
+ const sync=window.PixHeroFavoriteSync,local=sync.profile()?.owner===owner?sync.activate():{favorites:[],distances:{},registered:{}},meta=read('pixhero-calendar-race-metadata-v1',{}),catalog=new Map(calendar.map(r=>[JSON.stringify([r.name,r.date,r.location].map(v=>String(v||'').trim().toLowerCase())),r]));
+ const remote=f.status==='fulfilled'&&f.value.ok&&Array.isArray(f.value.favorites)?f.value.favorites:null;
+ const favorites=new Map((remote||[]).map(r=>[r.race_key,{name:r.race_name,date:r.race_date,location:r.location,dist:r.distance}]));
+ if(!remote)warnings.push('Upcoming races may be incomplete while offline.');
+ const pending=read('pixhero-pin-favorite-queue-v1',[]).filter(j=>j.owner===owner),deletes=new Set(pending.filter(j=>j.body?.action==='delete').map(j=>j.body.race_key));
+ for(const k of local.favorites||[]){let a=favorites.get(k)||catalog.get(k)||meta[k];if(!a)try{const [name,date,location]=JSON.parse(k);a={name,date,location};}catch{}if(a)favorites.set(k,{...a,dist:local.distances[k]||a.dist||null});}
+ for(const k of deletes)favorites.delete(k);
+ const upcoming=[];for(const [k,a] of favorites){const m=catalog.get(k)||meta[k]||a,day=expenseDay(m.date||a.date);if(day&&day>=expenseToday()&&!past.some(r=>r.day===day&&journeyRaceKey(r.name)===journeyRaceKey(m.name||a.name)&&journeyVenueMatchKey(r.location)===journeyVenueMatchKey(m.location||a.location)))upcoming.push({id:'favorite:'+k,name:m.name||a.name,day,location:m.location||a.location,dist:a.dist||local.distances[k]||'TBA',period:'Upcoming races'});}
+ const unique=new Map();for(const r of [...past.sort((a,b)=>a.day.localeCompare(b.day)),...upcoming.sort((a,b)=>a.day.localeCompare(b.day))]){r.key=expenseRaceKey(r);r.choices=expensePriceChoices(r,prices);if(!unique.has(r.key))unique.set(r.key,r);}
+ session.races=[...unique.values()];$('expenseStatus').textContent=warnings.join(' ');expenseRender();
+}
+function expenseValidate(){const s=expenseSession;if(!s)return false;if(!s.state.name.trim()){$('expenseNameError').textContent='Customize Your Name is required.';$('expenseName').setAttribute('aria-invalid','true');$('expenseName').scrollIntoView({block:'center'});$('expenseName').focus();return false;}
+ for(const [i,r] of s.races.entries())if(expenseValue(r,s.state.races[r.key])===null){const el=$('expenseAmount-'+i);$('expenseError-'+i).textContent='Enter a valid price for '+r.name+' or select FREE.';el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true});return false;}return s.races.length>0;}
+function expenseWrap(ctx,text,max){const lines=[];for(let word of String(text).split(/\s+/)){if(!word)continue;while(ctx.measureText(word).width>max){let i=1;while(i<word.length&&ctx.measureText(word.slice(0,i+1)).width<=max)i++;lines.push(word.slice(0,i));word=word.slice(i);}if(!lines.length||ctx.measureText(lines.at(-1)+' '+word).width>max)lines.push(word);else lines[lines.length-1]+=' '+word;}return lines.length?lines:[''];}
+function expenseReceiptLocation(value){
+ const s=String(value||'').trim(),n=s.toUpperCase().replace(/\./g,'').replace(/[,–-]+/g,' ').replace(/\s+/g,' ').trim();
+ if(/^(?:SM )?(?:MALL OF ASIA|MOA)(?: (?:COMPLEX|GROUNDS|ARENA|BY THE BAY|SMX))?(?: PASAY(?: CITY)?)?(?: METRO MANILA)?$/.test(n))return 'MOA, Pasay';
+ if(/^(?:UP|U P|UNIVERSITY OF THE PHILIPPINES) DILIMAN(?: (?:QC|QUEZON CITY))?(?: METRO MANILA)?$/.test(n))return 'UP Diliman, QC';
+ if(/^QUIRINO GRANDSTAND(?: (?:RIZAL PARK|LUNETA))?(?: (?:MANILA(?: CITY)?|MNL))?(?: METRO MANILA)?$/.test(n))return 'Quirino Grandstand, MNL';
+ return s.length>28?s.replace(/\bQuezon City\b/gi,'QC').replace(/\bPasay City\b/gi,'Pasay').replace(/\bManila City\b/gi,'MNL'):s;
+}
+function expenseReceiptPages(s){
+ const probe=document.createElement('canvas').getContext('2d');
+ const rows=s.races.map((r,i)=>{
+  probe.font='bold 24px monospace';const lines=expenseWrap(probe,r.name.toUpperCase(),465);
+  probe.font='20px monospace';const dateLabel=new Date(r.day+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).toUpperCase();
+  const meta=expenseWrap(probe,dateLabel+(r.location?' · '+expenseReceiptLocation(r.location).toUpperCase():''),465);
+  const finish=r.finish?String(r.finish):'';
+  probe.font='bold 22px monospace';const categories=expenseWrap(probe,String(r.dist||'TBA').toUpperCase(),160);
+  const height=Math.max(lines.length*29+meta.length*24+(finish?24:0),categories.length*25)+24;
+  return {...r,number:i+1,value:expenseValue(r,s.state.races[r.key]),lines,meta,finish,categories,height};
+ });
+ if(expenseReceiptHeight(s,rows,true)<=2000||rows.length<2)return [rows];
+ // Balance the visual height of the two columns; keep chronological order and continuous numbering.
+ let split=1,best=Infinity;for(let i=1;i<rows.length;i++){const l=expenseReceiptHeight(s,rows.slice(0,i),false),r=expenseReceiptHeight(s,rows.slice(i),true),score=Math.max(l,r)+Math.abs(l-r)*.15;if(score<best){best=score;split=i;}}
+ return [rows.slice(0,split),rows.slice(split)];
+}
+function expenseReceiptTotals(s){
+ const groups=new Map();
+ for(const r of s.races){
+  const year=/^\d{4}/.test(r.day)?r.day.slice(0,4):'',id=r.period+' ('+year+')';
+  const g=groups.get(id)||{label:id,km:0,unknown:0,amount:0};
+  const raw=String(r.dist||'').match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:K(?:M)?|KILOMETERS?)?\b/i),km=Number(r.original?.km||raw?.[1]?.replace(',','.'));
+  if(Number.isFinite(km)&&km>0)g.km+=km;else g.unknown++;
+  g.amount+=expenseValue(r,s.state.races[r.key])||0;groups.set(id,g);
+ }
+ return [...groups.values()];
+}
+const expenseKmLabel=g=>g.km?Number(g.km.toFixed(2)).toLocaleString('en-PH')+' KM'+(g.unknown?'*':''):g.unknown?'TBA':'0 KM';
+function expenseReceiptHeight(s,rows,final){
+ const groupTotals=expenseReceiptTotals(s),allKm={km:groupTotals.reduce((n,g)=>n+g.km,0),unknown:groupTotals.reduce((n,g)=>n+g.unknown,0)};
+ const measure=rows.reduce((n,r)=>n+r.height,0),groups=rows.filter((r,i)=>!i||r.period!==rows[i-1].period).length;
+ const probe=document.createElement('canvas').getContext('2d');probe.font='bold 25px monospace';
+ const nameLines=expenseWrap(probe,s.state.name.trim().toUpperCase().slice(0,150),790).length;
+ return Math.max(1000,245+30*nameLines+measure+35*groups+(final?290+Math.max(0,groupTotals.length-2)*34+(allKm.km&&allKm.unknown?28:0):105));
+}
+function expenseDrawReceipt(s,rows,page,count,totals,target=null){
+ const groupTotals=expenseReceiptTotals(s),allKm={km:groupTotals.reduce((n,g)=>n+g.km,0),unknown:groupTotals.reduce((n,g)=>n+g.unknown,0)},W=1000,H=expenseReceiptHeight(s,rows,page===count);
+ const canvas=target?.canvas||document.createElement('canvas');if(!target){canvas.width=4000;canvas.height=H*4;}
+ const cx=canvas.getContext('2d');if(!cx)throw Error('Canvas unavailable');cx.save();if(target){cx.translate(target.x,target.y);cx.scale(target.scale,target.scale);}else cx.scale(4,4);
+ cx.fillStyle='#f8f7f2';cx.fillRect(0,0,W,H);cx.fillStyle='#e7e6e0';for(let y=5;y<H;y+=7)cx.fillRect(0,y,W,1);cx.fillStyle='#151515';
+ const text=(v,x,y,size=24,weight='normal',align='left')=>{cx.font=weight+' '+size+'px monospace';cx.textAlign=align;cx.textBaseline='top';cx.fillText(String(v),x,y);};const rule=y=>{cx.save();cx.strokeStyle='#333';cx.lineWidth=2;cx.setLineDash([9,7]);cx.beginPath();cx.moveTo(48,y);cx.lineTo(952,y);cx.stroke();cx.restore();};
+ text('RACE EXPENSE RECEIPT',500,43,38,'bold','center');text('REGISTRATION FEES',500,91,22,'normal','center');
+ let y=135;text('FOR:',50,y,22,'bold');cx.font='bold 25px monospace';const names=expenseWrap(cx,s.state.name.trim().toUpperCase().slice(0,150),790);for(const line of names){text(line,152,y,25,'bold');y+=30;}text('GENERATED: '+expenseToday(),50,y+4,21);y+=50;rule(y);y+=18;text('NO.',50,y,23,'bold');text('ITEM',110,y,23,'bold');text('DISTANCE',665,y,23,'bold','center');text('AMOUNT',950,y,23,'bold','right');y+=42;
+ let last='';for(const r of rows){
+  if(r.period!==last){text(r.period.toUpperCase(),50,y,23,'bold');y+=35;last=r.period;}
+  const top=y,contentHeight=r.height-24;text(String(r.number).padStart(2,'0'),50,top,22,'bold');
+  for(const line of r.lines){text(line,110,y,24,'bold');y+=29;}
+  for(const line of r.meta){text(line,110,y,20);y+=24;}
+  if(r.finish){text(r.finish,110,y,20);y+=24;}
+  let cy=top+Math.max(0,(contentHeight-r.categories.length*25)/2);
+  for(const line of r.categories){text(line,665,cy,22,'bold','center');cy+=25;}
+  const amount=r.value===0?'FREE':expenseMoney(r.value);let amountSize=23;cx.font='bold '+amountSize+'px monospace';while(cx.measureText(amount).width>195&&amountSize>12){amountSize--;cx.font='bold '+amountSize+'px monospace';}
+  text(amount,950,top+(contentHeight-amountSize)/2,amountSize,'bold','right');y=top+r.height;
+ }rule(y+2);y+=22;
+ if(page===count){
+ for(const g of groupTotals){text(g.label.toUpperCase(),50,y,24);text(expenseKmLabel(g),665,y,22,'bold','center');text(expenseMoney(g.amount),950,y,25,'bold','right');y+=34;}
+ text('TOTAL ('+s.races.length+' RACES)',50,y,29,'bold');text(expenseKmLabel(allKm),665,y,23,'bold','center');text(expenseMoney(totals.total),950,y,29,'bold','right');y+=48;rule(y);y+=12;text('* Excludes Processing Fee and Delivery Fee',500,y,20,'normal','center');y+=28;if(allKm.km&&allKm.unknown){text('* Total distance excludes races with distance TBA.',500,y,19,'normal','center');y+=28;}text('Personal summary · not a payment receipt',500,y,19,'normal','center');y+=28;}else{text('CONTINUED ON RIGHT',500,y,22,'normal','center');y+=35;}
+ if(page===count)text('Powered by: PixHero app',500,y+8,22,'bold','center');
+ if(y+40>H)throw Error('Receipt exceeds page height');
+ cx.restore();return canvas;
+}
+function expenseRenderPNG(s,totals){
+ const pages=expenseReceiptPages(s);
+ if(pages.length===1)return expenseDrawReceipt(s,pages[0],1,1,totals);
+ // Single landscape file, never more than 8000 pixels long, 4000 pixels short.
+ const heights=pages.map((r,i)=>expenseReceiptHeight(s,r,i===pages.length-1)),maxH=Math.max(...heights);
+ const scale=Math.min(3.94,3920/maxH),panelW=1000*scale;
+ const canvas=document.createElement('canvas');canvas.height=4000;canvas.width=Math.min(8000,Math.max(5000,Math.ceil(2*panelW+120)));
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,canvas.width,canvas.height);
+ const half=canvas.width/2;for(let i=0;i<2;i++)expenseDrawReceipt(s,pages[i],i+1,2,totals,{canvas,x:i*half+(half-panelW)/2,y:40,scale});
+ ctx.strokeStyle='#aaa';ctx.lineWidth=3;ctx.setLineDash([15,15]);ctx.beginPath();ctx.moveTo(half,40);ctx.lineTo(half,3960);ctx.stroke();return canvas;
+}
+async function expenseExport(){
+ if(!expenseValidate())return;expenseInvalidate();const generation=expenseGeneration,s=expenseSession,totals=expenseSetTotals(),btn=$('expenseExport');btn.disabled=true;$('expenseStatus').textContent='Preparing high-resolution receipt…';try{
+ const preview=$('expensePreview');if(generation!==expenseGeneration||!$('expenseDialog').open)return;
+ const c=expenseRenderPNG(s,totals);let blob;try{blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error('PNG export failed')),'image/png'));}finally{c.width=c.height=1;}
+ if(generation!==expenseGeneration||!$('expenseDialog').open)return;
+ const url=URL.createObjectURL(blob);expenseUrls.push(url);const img=document.createElement('img');img.src=url;img.alt='Race expense receipt';preview.append(img);
+ if(document.documentElement.dataset.pixheroDevice!=='ios'){const a=document.createElement('a');a.className='expense-download';a.href=url;a.download='PixHero Race Expense Receipt.png';a.textContent='SAVE PNG';preview.append(a);}
+ preview.hidden=false;$('expenseStatus').textContent=document.documentElement.dataset.pixheroDevice==='ios'?'Press and hold the receipt image to save a full-resolution copy.':'Tap SAVE PNG below the receipt to download.';preview.scrollIntoView({block:'start'});
+ }catch(e){$('expenseStatus').textContent='Unable to generate the PNG. Please try again.';expenseInvalidate();}finally{btn.disabled=false;}
+}
+function expenseInstall(){if($('expenseDialog'))return;const d=document.createElement('dialog');d.id='expenseDialog';d.setAttribute('aria-labelledby','expenseTitle');d.innerHTML=`<div class="expense-modal-header"><h2 id="expenseTitle">COMPUTE MY EXPENSES</h2><button id="expenseClose" type="button" aria-label="Close">×</button></div><div class="expense-modal-body"><label for="expenseName">Customize Your Name *</label><input id="expenseName" required maxlength="150" autocomplete="off"><small class="expense-field-error" id="expenseNameError" role="alert"></small><p class="expense-note">Registration fees only. Excludes Processing Fee and Delivery Fee. Adjust any price to reflect what you paid or plan to spend.</p><div id="expenseList"></div><div class="expense-totals"><div>Past races <b id="expensePast">—</b></div><div>Upcoming races <b id="expenseUpcoming">—</b></div><div class="expense-grand">Total <b id="expenseTotal">—</b></div></div><p id="expenseMissing" class="expense-note" aria-live="polite"></p><button class="gold" type="button" id="expenseExport" disabled>SAVE THE RECEIPT</button><p id="expenseStatus" class="expense-note" role="status"></p><div id="expensePreview" hidden></div></div>`;document.body.append(d);$('expenseClose').onclick=()=>d.close();$('expenseExport').onclick=expenseExport;d.addEventListener('close',()=>{expenseInvalidate();expenseSession=null;});}
+
 function renderJourneyAchievements({labels,metrics,groups,records,organizers,charts}){
- return `<section><h2>${labels.stats}</h2><div class="grid">${metrics.map(({label,value,parts})=>parts?durationMetric(label,parts):metric(label,value)).join('')}</div></section><section><h3>${labels.badges}</h3>${groups.map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.stats)).join('')}</div></div>`).join('')||labels.emptyBadges}</section><section><h3>${labels.records}</h3>${records.map(({distance,finish,subtitle})=>`<div class="pb"><span class="distance"><span class="pb-distance-text">${esc(distance)}</span></span><div><b>${esc(finish)}</b><small>${esc(subtitle)}</small></div></div>`).join('')||labels.emptyRecords}</section><section><h3>${labels.organizers}</h3>${organizers.map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section>${renderMonthlyDistance(charts,labels.chartUnit)}`;
+ return `<button type="button" class="gold" id="expenseOpen">Compute My Expenses</button><section><h2>${labels.stats}</h2><div class="grid">${metrics.map(({label,value,parts})=>parts?durationMetric(label,parts):metric(label,value)).join('')}</div></section><section><h3>${labels.badges}</h3>${groups.map(g=>`<div class="achievement-year-group">${g.title?`<h4 class="achievement-year-title">${esc(g.title)}</h4>`:''}<div class="achievement-grid">${g.items.map(b=>achievementCard(b,g.stats)).join('')}</div></div>`).join('')||labels.emptyBadges}</section><section><h3>${labels.records}</h3>${records.map(({distance,finish,subtitle})=>`<div class="pb"><span class="distance"><span class="pb-distance-text">${esc(distance)}</span></span><div><b>${esc(finish)}</b><small>${esc(subtitle)}</small></div></div>`).join('')||labels.emptyRecords}</section><section><h3>${labels.organizers}</h3>${organizers.map(([k,v])=>`<p class="row"><span>${esc(k)}</span><b>${v}</b></p>`).join('')}</section>${renderMonthlyDistance(charts,labels.chartUnit)}`;
 }
 function fitJourneyRecordDistances(){
  const rows=[...$('view').querySelectorAll('.pb-distance-text')];
@@ -3005,7 +3188,7 @@ function render(){pinSchedule();$('switch').hidden=true;const showRecap=tab==='o
 const achievementView=showRecap?journeyAchievementSnapshot($('year').value):null;
 document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});
 if(showRecap)$('view').innerHTML=renderJourneyAchievements(achievementView);else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyGpsPrompt" hidden></div><div id="journeyNoChipPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyGpsPrompts(visible);renderJourneyNoChipPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt('CREATE MY RACE RECAP');return}recapData=achievementView||journeyAchievementSnapshot($('year').value);$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
-if(showRecap){fitJourneyRecordDistances();if(document.fonts?.status==='loading')document.fonts.ready.then(fitJourneyRecordDistances);}
+if(showRecap){expenseInstall();$('expenseOpen').onclick=expenseOpen;fitJourneyRecordDistances();if(document.fonts?.status==='loading')document.fonts.ready.then(fitJourneyRecordDistances);}
 scheduleJourneyRemovedUpdate();}
 function bindJourneyRaceRemoval(){
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
@@ -3140,7 +3323,7 @@ function showJourneyRestoreToast(){
  toast.hidden=false;toast.textContent='Race restored';
  journeyRestoreToastTimer=window.setTimeout(()=>{toast.hidden=true;toast.textContent='';},2600);
 }
-$('changeRunner').onclick=()=>{const d=$('changeRunnerDialog');d.returnValue='cancel';d.showModal()};$('changeRunnerDialog').onclose=async()=>{if($('changeRunnerDialog').returnValue!=='continue')return;await pinFlush();pinIdentityReady=false;clearTimeout(pinSyncTimer);write('journey-confirmed-profile',null);try{await window.PixHeroFavoriteSync.publishLegacyProfile(null)}catch{}pinClearInputs();forgetJourneyResults();$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('matches').hidden=true;if($('recap').open)$('recap').close();$('status').classList.remove('search-error');$('status').textContent='';showIdentity(true);$('identityToggleRow').hidden=true;$('name').value='';$('email').value='';photo=null;previewPhoto=null;$('photo').value='';document.querySelectorAll('.clear-field').forEach(b=>b.hidden=true);tab='races';journeyRaceQuery='';$('year').value=journeyCurrentYear();$('name').focus();window.scrollTo(0,0)};let opts=[journeyAchievementLabels.stats,journeyAchievementLabels.records,journeyAchievementLabels.organizers,'Monthly chart',journeyAchievementLabels.badges];$('recapOptions').innerHTML=opts.map((o,i)=>`<label class="check"><input type="checkbox" checked data-opt="${i+1}">${o}</label>`).join('');const isIOSRecap=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let recapPlacement={x:.5,y:1,scale:.65},badgePlacement={x:1,y:0,scale:.9},recapBounds=null,badgeBounds=null,photoBounds=null,photoPlacement={x:.5,y:.5,scale:1},selectedGroup='badges',photoHandleOffset={x:0,y:0},defaultStatsPending=true;let recapGestureMoving=false,recapFrame=0,previewPhoto=null,recapData=null,badgeFrame=0;const recapCreditText='Powered by PixHero',recapCreditX=24,recapCreditY=70,recapMargin=12;
+$('changeRunner').onclick=()=>{const d=$('changeRunnerDialog');d.returnValue='cancel';d.showModal()};$('changeRunnerDialog').onclose=async()=>{if($('changeRunnerDialog').returnValue!=='continue')return;await pinFlush();pinIdentityReady=false;clearTimeout(pinSyncTimer);write('journey-confirmed-profile',null);try{await window.PixHeroFavoriteSync.publishLegacyProfile(null)}catch{}pinClearInputs();forgetJourneyResults();$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('matches').hidden=true;if($('recap').open)$('recap').close();if($('expenseDialog')?.open)$('expenseDialog').close();$('status').classList.remove('search-error');$('status').textContent='';showIdentity(true);$('identityToggleRow').hidden=true;$('name').value='';$('email').value='';photo=null;previewPhoto=null;$('photo').value='';document.querySelectorAll('.clear-field').forEach(b=>b.hidden=true);tab='races';journeyRaceQuery='';$('year').value=journeyCurrentYear();$('name').focus();window.scrollTo(0,0)};let opts=[journeyAchievementLabels.stats,journeyAchievementLabels.records,journeyAchievementLabels.organizers,'Monthly chart',journeyAchievementLabels.badges];$('recapOptions').innerHTML=opts.map((o,i)=>`<label class="check"><input type="checkbox" checked data-opt="${i+1}">${o}</label>`).join('');const isIOSRecap=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let recapPlacement={x:.5,y:1,scale:.65},badgePlacement={x:1,y:0,scale:.9},recapBounds=null,badgeBounds=null,photoBounds=null,photoPlacement={x:.5,y:.5,scale:1},selectedGroup='badges',photoHandleOffset={x:0,y:0},defaultStatsPending=true;let recapGestureMoving=false,recapFrame=0,previewPhoto=null,recapData=null,badgeFrame=0;const recapCreditText='Powered by PixHero',recapCreditX=24,recapCreditY=70,recapMargin=12;
 let recapCreditBounds=null;
 function measureRecapCredit(ctx){
  ctx.save();ctx.font='400 21px Poppins, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
