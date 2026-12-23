@@ -237,7 +237,7 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 .expense-totals>div{display:flex;justify-content:space-between;font-size:13px;gap:10px;margin:4px 0}
 .expense-grand{border-top:1px solid #383b42;padding-top:8px;color:#ffce19;font-weight:800}
 #expenseExport{width:100%;font-weight:800}
-#expensePreview img{display:block;width:100%;height:auto;user-select:auto;-webkit-touch-callout:default;margin:10px 0}
+#expensePreview,#expenseStatus{-webkit-user-select:none;user-select:none}#expensePreview img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:default;touch-action:auto;pointer-events:auto;margin:10px 0}
 .expense-download{display:block;text-align:center;border-radius:9px;background:#ffce19;color:#111;padding:10px;font-weight:800;text-decoration:none}
 </style><script data-cfasync="false">
       (function () {
@@ -3181,7 +3181,7 @@ async function expenseExport(confirmed=false){
  const preview=$('expensePreview');if(generation!==expenseGeneration||!$('expenseDialog').open)return;
  const c=expenseRenderPNG(s,totals);let blob;try{blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error('PNG export failed')),'image/png'));}finally{c.width=c.height=1;}
  if(generation!==expenseGeneration||!$('expenseDialog').open)return;
- const url=URL.createObjectURL(blob);expenseUrls.push(url);const img=document.createElement('img');img.src=url;img.alt='Race expense receipt';preview.append(img);
+ const url=URL.createObjectURL(blob);expenseUrls.push(url);const img=document.createElement('img');img.src=url;img.alt='Race expense receipt';img.draggable=false;img.addEventListener('selectstart',e=>e.preventDefault());preview.append(img);
  if(document.documentElement.dataset.pixheroDevice!=='ios'){const a=document.createElement('a');a.className='expense-download';a.href=url;a.download='PixHero Race Expense Receipt.png';a.textContent='SAVE PNG';preview.append(a);}
  preview.hidden=false;$('expenseStatus').textContent=document.documentElement.dataset.pixheroDevice==='ios'?'Press and hold the receipt image to save a full-resolution copy.':'Tap SAVE PNG below the receipt to download.';preview.scrollIntoView({block:'start'});
  }catch(e){$('expenseStatus').textContent='Unable to generate the PNG. Please try again.';expenseInvalidate();}finally{btn.disabled=false;}
