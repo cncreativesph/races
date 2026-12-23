@@ -1700,7 +1700,66 @@ html.pixhero-calendar-my-races .categories-section{background:#23262d}
 .my-race-registration{width:100%;padding:10px;background:#22252b;border:1px solid #41454e;border-radius:9px;color:#f3f3f3}
 .my-race-distance-panel .my-race-distance-save{width:100%;margin-top:9px}
 .my-race-status{font-size:14px;font-weight:700;margin-top:8px;color:#a9a9a9}.my-race-status.registered{color:#66d69a}
-</style></head>
+</style>
+<style id="my-races-retro-style">
+/* Retro planner only; the public All Races cards retain their original styling. */
+html.pixhero-calendar-my-races .my-races-overview,
+html.pixhero-calendar-my-races .race-card {
+  --retro-ink:#232120;--retro-paper:#ffe7c1;--retro-orange:#ff873e;
+  background:var(--retro-paper);color:var(--retro-ink);border:2.5px solid var(--retro-ink);
+  border-radius:12px;box-shadow:4px 5px 0 #080808;padding:0;overflow:hidden;margin:8px 4px 14px 0;
+}
+html.pixhero-calendar-my-races .race-card:hover,
+html.pixhero-calendar-my-races .race-card:active{transform:none;box-shadow:4px 5px 0 #080808}
+html.pixhero-calendar-my-races .my-races-overview-title,
+html.pixhero-calendar-my-races .race-card .race-title-row {
+  background:var(--retro-orange);color:var(--retro-ink);border-bottom:2px solid var(--retro-ink);
+  padding:7px 11px;margin:0;letter-spacing:0;font-size:13px;font-weight:700;line-height:1.28;
+}
+html.pixhero-calendar-my-races .race-card .race-title-row{gap:4px;min-height:40px}
+html.pixhero-calendar-my-races .race-card .race-name{color:var(--retro-ink);font-weight:700!important;font-size:14px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;margin:0}
+html.pixhero-calendar-my-races .race-card .race-detail{color:var(--retro-ink);margin:5px 11px 0;font-size:11px;line-height:1.35;letter-spacing:0}
+html.pixhero-calendar-my-races .race-card .race-detail:nth-child(2){margin-top:9px}
+html.pixhero-calendar-my-races .race-card .race-detail svg{flex:none}
+html.pixhero-calendar-my-races .race-card .my-race-remove,
+html.pixhero-calendar-my-races .race-card .my-race-pencil{color:var(--retro-ink);align-self:center}
+html.pixhero-calendar-my-races .race-card .my-races-countdown{background:var(--retro-ink);border-color:var(--retro-ink);color:#ffce19;margin:7px 11px 2px;padding:3px 7px;font-size:11px}
+html.pixhero-calendar-my-races .my-races-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:9px 10px 6px}
+html.pixhero-calendar-my-races .my-races-stat{padding:2px 3px;text-align:center;background:transparent;border:0;border-radius:0;min-width:0}
+html.pixhero-calendar-my-races .my-races-stat+.my-races-stat{border-left:1px solid #cdb18c}
+html.pixhero-calendar-my-races .my-races-stat-label{color:var(--retro-ink);font-size:clamp(9px,2.65vw,11px);font-weight:500;line-height:1.2}
+html.pixhero-calendar-my-races .my-races-stat-value{color:var(--retro-ink);font-size:clamp(17px,4.8vw,22px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+html.pixhero-calendar-my-races .my-races-stat-value small{font-size:inherit;font-weight:700}
+.my-races-monthly{margin:0 11px 10px;padding-top:6px;border-top:1px solid #cdb18c;color:#232120}
+.my-races-monthly-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10px;font-weight:700;line-height:1.2}
+.my-races-monthly-heading small{font-size:9px;font-weight:400}
+.my-races-monthly-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px 0;margin-top:4px}
+.my-races-monthly-cell{display:grid;grid-template-rows:15px 33px auto;align-items:end;justify-items:center;min-width:0;position:relative;color:#232120;font-size:8px;font-weight:600;line-height:1.15}
+.my-races-monthly-bararea{height:33px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.my-races-monthly-bar{width:58%;background:#ff873e;border:1px solid #232120;border-radius:2px 2px 0 0;display:block;box-sizing:border-box}
+.my-races-monthly-bar.is-zero{height:1px!important;border:0;background:#cdb18c;border-radius:0}
+.my-races-monthly-number{position:absolute;bottom:calc(var(--bar-height) + 2px);font-size:8px;font-weight:700;white-space:nowrap;max-width:100%;letter-spacing:-.4px}
+.my-races-monthly-year{font-size:8px;font-weight:500;text-align:center;color:#675543}
+html.pixhero-calendar-my-races .race-card .my-race-distance-panel{margin:7px 11px 0;background:#fff0d3;border:1.5px solid var(--retro-ink);border-radius:9px;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px}
+html.pixhero-calendar-my-races .race-card .my-race-distance-label,
+html.pixhero-calendar-my-races .race-card .my-race-registration-label{color:var(--retro-ink);font-size:11px;font-weight:600;line-height:1.2;margin:0;align-self:center}
+html.pixhero-calendar-my-races .race-card .my-race-distance-panel.is-editing .my-race-distance-label{grid-column:1;grid-row:1}
+html.pixhero-calendar-my-races .race-card .my-race-distance-panel.is-editing .my-race-registration-label{grid-column:2;grid-row:1}
+html.pixhero-calendar-my-races .race-card .my-race-distance-controls{grid-column:1;grid-row:2;min-width:0}
+html.pixhero-calendar-my-races .race-card .my-race-registration{grid-column:2;grid-row:2;min-width:0}
+html.pixhero-calendar-my-races .race-card .my-race-distance-select,
+html.pixhero-calendar-my-races .race-card .my-race-registration{width:100%;background:#fffae9;color:var(--retro-ink);border:1.5px solid var(--retro-ink);border-radius:7px;padding:8px 5px;font-size:clamp(11px,3.1vw,13px);min-height:38px;box-sizing:border-box}
+html.pixhero-calendar-my-races .race-card .my-race-distance-save{grid-column:1/-1;margin:1px 0 0;min-height:36px;padding:5px 8px;font-size:13px;font-weight:700;color:#232120;background:#ffce19;border-radius:6px}
+html.pixhero-calendar-my-races .race-card .my-race-distance-save:disabled{opacity:.55}
+html.pixhero-calendar-my-races .race-card .my-race-distance-error{grid-column:1/-1;color:#a1241a}
+html.pixhero-calendar-my-races .race-card .my-race-distance-panel:not(.is-editing) .my-race-distance-label{grid-column:1/-1}
+html.pixhero-calendar-my-races .race-card .my-race-distance-value{color:var(--retro-ink);font-size:19px;line-height:1.2;font-weight:700}
+html.pixhero-calendar-my-races .race-card .my-race-status{margin:0;align-self:center;text-align:right;color:#5e513b;font-size:11px;font-weight:600}
+html.pixhero-calendar-my-races .race-card .my-race-status.registered{color:#167444}
+html.pixhero-calendar-my-races .race-card .my-race-view-details{width:calc(100% - 22px);margin:7px 11px 10px;min-height:38px;font-size:13px;font-weight:700}
+html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){padding-bottom:10px}
+</style>
+</head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
     <!-- PixHero App Promo Section (Yellow) -->
@@ -3708,10 +3767,11 @@ function renderMyRaceDistance(race, card, titleRow) {
     card.appendChild(panel);
     function draw(editing, focus = false) {
         panel.replaceChildren();
+        panel.classList.toggle('is-editing',editing);
         pencil.hidden = editing;
         const label = document.createElement('div');
         label.className = 'my-race-distance-label';
-        label.textContent = editing ? 'Select your distance' : 'Distance';
+        label.textContent = 'Distance';
         panel.appendChild(label);
         if (!editing) {
             const value = document.createElement('div');
@@ -3753,6 +3813,7 @@ function renderMyRaceDistance(race, card, titleRow) {
                 saved = select.value;
                 registered=Number(statusSelect.value);myRaceRegistered.set(key,registered);persistFavoriteSnapshot();enqueueFavorite(race);
                 draw(false);
+                if(favoritesOnly)renderMyRacesOverview(filterData(state.races,false));
             } catch (error) {
                 let status = panel.querySelector('.my-race-distance-error');
                 if (!status) {
@@ -3777,17 +3838,70 @@ function myRaceDaysToGo(race, today = raceToday()) {
     const next = dates.find(d => d >= today);
     return next ? Math.round((next - today) / RACE_DAY_MS) : null;
 }
+function myRacePlannedKm(race) {
+    const saved = myRaceDistances.get(raceFavoriteKey(race));
+    if (!saved) return 0;
+    const categories=String(race.distance||'').split(',').map(d=>normalizeDistance(d.trim()));
+    if (!categories.includes(saved)) return 0;
+    const match=String(saved).match(/^(\d+(?:\.\d+)?)\s*(KM|M)(?:\b|$)/i);
+    if (!match) return 0;
+    const value=Number(match[1])/(match[2].toUpperCase()==='M'?1000:1);
+    return Number.isFinite(value)&&value>0?value:0;
+}
+function myRaceMonthlyPlan(races, today = raceToday()) {
+    const monthIndex=d=>d.getUTCFullYear()*12+d.getUTCMonth();
+    const start=monthIndex(today), totals=new Map();
+    let total=0, last=start+11;
+    for(const race of races){
+        const km=myRacePlannedKm(race);
+        if(!km)continue;
+        total+=km;
+        const dates=parseRaceDates(race.date);
+        const date=dates[0]?.monthOnly ? dates[0] : dates.find(d=>d>=today);
+        if(!date)continue;
+        const month=monthIndex(date);
+        if(month<start)continue;
+        totals.set(month,(totals.get(month)||0)+km);
+        last=Math.max(last,month);
+    }
+    return {total,start,last,totals};
+}
+function myRaceKmText(km){return Number(km.toFixed(3)).toLocaleString('en-PH',{maximumFractionDigits:3});}
+function renderMyRaceMonthlyChart(plan){
+    const max=Math.max(1,...plan.totals.values());
+    const rows=[];
+    // Rolling 12 months, additional rows only for saved distances further in the future.
+    for(let first=plan.start;first<=plan.last;first+=12){
+        const cells=[],years=[];
+        for(let i=0;i<12;i++){
+            const index=first+i,year=Math.floor(index/12),month=index%12;
+            const km=plan.totals.get(index)||0;
+            const h=km?Math.max(2,km/max*33):0;
+            const label=RACE_MONTHS[month].slice(0,3).toUpperCase();
+            const yearGroup=years[years.length-1];
+            if(yearGroup&&yearGroup.year===year)yearGroup.span++;else years.push({year,span:1});
+            cells.push(`<div class="my-races-monthly-cell" role="listitem" aria-label="${label} ${year}: ${myRaceKmText(km)} km" title="${label} ${year}: ${myRaceKmText(km)} km">
+              <span aria-hidden="true"></span><div class="my-races-monthly-bararea" style="--bar-height:${h}px">${km?`<span class="my-races-monthly-number">${myRaceKmText(km)}</span>`:''}<i aria-hidden="true" class="my-races-monthly-bar${km?'':' is-zero'}" style="height:${h}px"></i></div><span>${label}</span></div>`);
+        }
+        rows.push(`<div class="my-races-monthly-grid" role="list" aria-label="Upcoming monthly distance in kilometers">${cells.join('')}${years.map(g=>`<span class="my-races-monthly-year" aria-hidden="true" style="grid-column:span ${g.span}">${g.year}</span>`).join('')}</div>`);
+    }
+    return `<div class="my-races-monthly"><div class="my-races-monthly-heading"><span>UPCOMING MONTHLY DISTANCE</span><small>KM</small></div>${rows.join('')}</div>`;
+}
 function renderMyRacesOverview(races) {
-    const days = races.map(race => myRaceDaysToGo(race)).filter(d => d !== null);
+    const today=raceToday();
+    const days = races.map(race => myRaceDaysToGo(race,today)).filter(d => d !== null);
     const next = days.length ? Math.min(...days) : null;
+    const plan=myRaceMonthlyPlan(races,today);
     const section = document.createElement('section');
     section.className = 'my-races-overview';
     section.innerHTML = `<div class="my-races-overview-title">MY UPCOMING RACES</div>
     <div class="my-races-stats">
       <div class="my-races-stat"><span class="my-races-stat-label">Upcoming Races</span><span class="my-races-stat-value">${races.length}</span></div>
       <div class="my-races-stat"><span class="my-races-stat-label">Next Race</span><span class="my-races-stat-value">${next === null ? 'TBA' : next === 0 ? 'Today' : next + ' <small>' + (next === 1 ? 'day' : 'days') + '</small>'}</span></div>
-    </div>`;
-    raceList.prepend(section);
+      <div class="my-races-stat"><span class="my-races-stat-label">Total Distance</span><span class="my-races-stat-value">${myRaceKmText(plan.total)} <small>KM</small></span></div>
+    </div>${renderMyRaceMonthlyChart(plan)}`;
+    const previous=raceList.querySelector('.my-races-overview');
+    if(previous)previous.replaceWith(section);else raceList.prepend(section);
 }
 // Browser-visible aggregate counts only. App visits never fetch or render them.
 const browserFavoriteCounts=new Map(),browserFavoritePending=new Set();
