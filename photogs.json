@@ -4476,5 +4476,93 @@
       "https://photos.cncreatives.com/galleries/2024TBR"
     ],
     "resultsURL": "https://www.tbrdream.com/race-info/race-results/"
+  },
+  {
+    "nameP": "Philippine Marine Corps PMC Kabayanihan Run",
+    "locationP": "Fort Bonifacio, Taguig City",
+    "dateP": "August 30, 2026",
+    "organizer": "PHILIPPINE MARINE CORPS",
+    "distanceP": "3.2KM,5KM,10KM,21KM,42KM,50KM",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Available",
+    "resultsURL": "https://myruntime.com/results/pmc-kabayanihan-run-2026-taguig",
+    "resultsCsv": "2026 PMC Kabayanihan Run - Taguig.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#F0C878",
+    "categoryTextColor": "#181810"
+  },
+  {
+    "nameP": "Philippine Marine Corps PMC Kabayanihan Run",
+    "locationP": "Ferdinand E. Marcos Memorial Stadium, Laoag City, Ilocos Norte",
+    "dateP": "August 30, 2026",
+    "organizer": "PHILIPPINE MARINE CORPS",
+    "distanceP": "3.2KM,5KM,10KM,21KM,42KM,50KM",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Available",
+    "resultsURL": "https://myruntime.com/results/pmc-kabayanihan-run-2026-laoag",
+    "resultsCsv": "2026 PMC Kabayanihan Run - Laoag.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#F0C878",
+    "categoryTextColor": "#181810"
+  },
+  {
+    "nameP": "Philippine Marine Corps PMC Kabayanihan Run",
+    "locationP": "Ramon V Mitra Sports Complex, Brgy. Sta. Monica, Puerto Princesa City, Palawan",
+    "dateP": "August 30, 2026",
+    "organizer": "PHILIPPINE MARINE CORPS",
+    "distanceP": "3.2KM,5KM,10KM,21KM,42KM,50KM",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Available",
+    "resultsURL": "https://myruntime.com/results/pmc-kabayanihan-run-2026-puerto-princesa",
+    "resultsCsv": "2026 PMC Kabayanihan Run - Puerto Princesa.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#F0C878",
+    "categoryTextColor": "#181810"
+  },
+  {
+    "nameP": "Philippine Marine Corps PMC Kabayanihan Run",
+    "locationP": "Remy Field, Subic Bay Freeport Zone, Zambales",
+    "dateP": "October 2, 2026",
+    "organizer": "PHILIPPINE MARINE CORPS",
+    "distanceP": "3.2KM,5KM,10KM,21KM,42KM,50KM",
+    "listOfPhotogs": [],
+    "photogsURL": [],
+    "resultsStatus": "Available",
+    "resultsURL": "https://myruntime.com/results/pmc-kabayanihan-run-2026-subic",
+    "resultsCsv": "2026 PMC Kabayanihan Run - Subic.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace"
+    ],
+    "categoryColor": "#F0C878",
+    "categoryTextColor": "#181810"
   }
 ]
