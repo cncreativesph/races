@@ -3023,13 +3023,19 @@ const expenseDistance=v=>{let s=norm(v),n=String(v||'').trim().match(/^(\d+(?:\.
 const expenseRaceKey=r=>JSON.stringify([r.day,journeyRaceKey(r.name),journeyVenueMatchKey(r.location),r.id||'']);
 const expenseText=(r,k)=>get(r,k);
 function expensePhase(v){const s=norm(v);if(s==='GENERAL'||s==='REGULAR RATE')return 'Regular';return String(v||'Published rate').trim()||'Published rate';}
+const expenseTitleKey=v=>journeyRaceKey(v).replace(/\s+/g,'');
+function expenseVenueKey(v){
+ const x=journeyVenueMatchKey(v);
+ if(/^AYALA(?: AVE| AVENUE)? MAKATI(?: CITY)?$/.test(x))return 'AYALA MAKATI';
+ return x.replace(/\b(MAKATI|PASAY|PASIG|TAGUIG|MANDALUYONG|MARIKINA|MUNTINLUPA|MANDAUE|CEBU|ILOILO|DAVAO|BAGUIO|CALOOCAN|MANILA|ANGELES|PUERTO PRINCESA) CITY\b/g,'$1');
+}
 function expensePriceChoices(r,prices){
  if(!r.dist||/^(TBA|TBD|NOT SET|—)$/i.test(r.dist))return [];
  const config=r.original?journeyRaceConfig(r.original):null;
- const names=new Set([r.name,config?.nameP].filter(Boolean).map(journeyRaceKey)),venue=journeyVenueMatchKey(r.location),cfgVenue=journeyVenueMatchKey(config?.locationP);
- let entries=prices.filter(p=>expenseDay(get(p,'Race Date'))===r.day&&names.has(journeyRaceKey(get(p,'Race Name'))));
- let exact=entries.filter(p=>[venue,cfgVenue].filter(Boolean).includes(journeyVenueMatchKey(get(p,'Location'))));if(exact.length)entries=exact;
- else if(new Set(entries.map(p=>journeyVenueMatchKey(get(p,'Location')))).size>1||entries.some(p=>venue&&journeyVenueMatchKey(get(p,'Location'))&&journeyVenueMatchKey(get(p,'Location'))!==venue))return [];
+ const names=new Set([r.name,config?.nameP].filter(Boolean).map(expenseTitleKey)),venue=expenseVenueKey(r.location),cfgVenue=expenseVenueKey(config?.locationP);
+ let entries=prices.filter(p=>expenseDay(get(p,'Race Date'))===r.day&&names.has(expenseTitleKey(get(p,'Race Name'))));
+ let exact=entries.filter(p=>[venue,cfgVenue].filter(Boolean).includes(expenseVenueKey(get(p,'Location'))));if(exact.length)entries=exact;
+ else if(new Set(entries.map(p=>expenseVenueKey(get(p,'Location')))).size>1||entries.some(p=>venue&&expenseVenueKey(get(p,'Location'))&&expenseVenueKey(get(p,'Location'))!==venue))return [];
  const d=expenseDistance(r.dist);let dist=entries.filter(p=>{const c=expenseDistance(get(p,'Category'));return d.km!==null&&c.km===d.km&&c.tag===d.tag||d.km===null&&norm(get(p,'Category'))===norm(r.dist);});let packageFallback=false;if(!d.tag&&d.km!==null&&/^JCO RUN(?: PHILIPPINES)?$/.test(journeyRaceKey(r.name))&&!dist.some(p=>get(p,'Base Registration Fee (PHP)'))){const variants=entries.filter(p=>{const c=expenseDistance(get(p,'Category'));return c.km===d.km&&/^(?:SOLO|GROUP)$/.test(c.tag);});if(variants.length){dist=variants;packageFallback=true;}}
  const unique=new Map();for(const p of dist){const raw=get(p,'Base Registration Fee (PHP)'),n=Number(raw);if(!raw||!Number.isFinite(n)||n<0)continue;const phase=packageFallback?(expenseDistance(get(p,'Category')).tag==='GROUP'?'Group total':'Solo')+' · '+expensePhase(get(p,'Pricing Phase')):expensePhase(get(p,'Pricing Phase')),value=JSON.stringify([phase,n]),choice={value,phase,amount:n,effectiveAmount:/^JCO RUN(?: PHILIPPINES)?$/.test(journeyRaceKey(r.name))&&expenseDistance(get(p,'Category')).tag==='GROUP'?n/4:n,verified:norm(get(p,'Status'))==='VERIFIED'};if(!unique.has(value)||choice.verified)unique.set(value,choice);}
  const rates=[...unique.values()];return rates.filter(x=>!/^published(?: rate)?$/i.test(x.phase)||!rates.some(y=>!/^published(?: rate)?$/i.test(y.phase)&&y.amount===x.amount)).sort((a,b)=>{const order=v=>/PRE.SALE/i.test(v)?0:/SUPER EARLY/i.test(v)?1:/EARLY/i.test(v)?2:/REGULAR|GENERAL/i.test(v)?3:/LATE/i.test(v)?4:5;return order(a.phase)-order(b.phase)||a.amount-b.amount;});
