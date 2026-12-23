@@ -49,11 +49,11 @@ function activate(){
  }
  save(next);write(P,plans);write(O,owner);return next
 }
-function remember(race){const all=read(M,{}),k=key(race);all[k]={...(all[k]||{}),name:race.name,date:race.date,location:race.location,organizer:race.organizer,...(Object.prototype.hasOwnProperty.call(race,'distance')?{distance:race.distance}: {})};write(M,all)}
-function raceDistanceTba(race){return Object.prototype.hasOwnProperty.call(race,'distance')&&!String(race.distance||'').split(',').map(x=>x.trim()).some(x=>x&&!/^(TBA|TBD|TO BE ANNOUNCED|TO BE DETERMINED|N\/A|-)$/i.test(x))}
+function remember(race){const all=read(M,{}),k=key(race);all[k]={...(all[k]||{}),name:race.name,date:race.date,location:race.location,organizer:race.organizer,...(Object.prototype.hasOwnProperty.call(race,'distance')?{distance:race.distance}: {}),...(Object.prototype.hasOwnProperty.call(race,'status')?{status:race.status}: {})};write(M,all)}
+function raceRegistrationOpeningSoon(race){return String(race.status||'').trim().toLowerCase()==='opening soon'}
 function enqueue(race,deleting=false){
  if(!enabled())return;remember(race);const who=profile();if(!who||read(O,'')!==who.owner)return;
- const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:raceDistanceTba(race)?null:v.distances[k]||null,registered:!raceDistanceTba(race)&&v.registered[k]===1?1:0};
+ const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:v.distances[k]||null,registered:!raceRegistrationOpeningSoon(race)&&v.registered[k]===1?1:0};
  const sig=JSON.stringify(body),q=read(Q,[]),sent=read(S,{}),sk=JSON.stringify([who.owner,k]);
  const pending=q.find(x=>x.owner===who.owner&&x.body.race_key===k);
  if(pending&&pending.sig===sig||!pending&&!deleting&&sent[sk]===sig)return;
@@ -2191,8 +2191,9 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
     let myRaceStatusFilter = 'all';
     let myRaceOrganizerFilter = '';
     function myRaceAvailableDistances(race){return [...new Set(String(race.distance||'').split(',').map(d=>normalizeDistance(d.trim())).filter(d=>d&&!/^(TBA|TBD|TO BE ANNOUNCED|TO BE DETERMINED|N\/A|-)$/i.test(d)))];}
-    function myRaceSavedStatus(key,race){return race&&!myRaceAvailableDistances(race).length?0:myRaceRegistered.get(key)===1?1:0;}
-    function normalizeTbaFavorites(races){if(!APP_FEATURES_ENABLED)return;const changed=[];for(const race of races){const key=raceFavoriteKey(race);if(!favoriteRaceKeys.has(key)||myRaceAvailableDistances(race).length)continue;if(myRaceRegistered.get(key)!==0||myRaceDistances.has(key)){myRaceRegistered.set(key,0);myRaceDistances.delete(key);changed.push(race);}}if(changed.length){persistFavoriteSnapshot();for(const race of changed)enqueueFavorite(race);}}
+    function myRaceOpeningSoon(race){return String(race?.status||'').trim().toLowerCase()==='opening soon';}
+    function myRaceSavedStatus(key,race){return myRaceOpeningSoon(race)?0:myRaceRegistered.get(key)===1?1:0;}
+    function normalizeOpeningSoonFavorites(races){if(!APP_FEATURES_ENABLED)return;const changed=[];for(const race of races){const key=raceFavoriteKey(race);if(!favoriteRaceKeys.has(key)||!myRaceOpeningSoon(race))continue;if(myRaceRegistered.get(key)!==0){myRaceRegistered.set(key,0);changed.push(race);}}if(changed.length){persistFavoriteSnapshot();for(const race of changed)enqueueFavorite(race);}}
     function matchesMyRaceStatus(race){const registered=myRaceSavedStatus(raceFavoriteKey(race),race);return myRaceStatusFilter==='all'||(myRaceStatusFilter==='registered'?registered===1:registered===0);}
     function matchesMyRaceOrganizer(race){return !myRaceOrganizerFilter||normalizeOrganizerName(race.organizer)===myRaceOrganizerFilter;}
     function updateMyRaceOrganizerOptions(races){const select=document.getElementById('myRacesOrganizerFilter');const names=[...new Set(races.map(r=>normalizeOrganizerName(r.organizer)).filter(Boolean))].sort((a,b)=>a==='RUNRIO'?-1:b==='RUNRIO'?1:a.localeCompare(b));if(myRaceOrganizerFilter&&!names.includes(myRaceOrganizerFilter))myRaceOrganizerFilter='';select.replaceChildren(new Option('All',''),...names.map(name=>new Option(name,name)));select.value=myRaceOrganizerFilter;}
@@ -3860,7 +3861,7 @@ function confirmMyRaceRemoval(race, button) {
 }
 function renderMyRaceDistance(race, card, titleRow) {
     const key = raceFavoriteKey(race);
-    const distances = myRaceAvailableDistances(race);
+    const distances = myRaceAvailableDistances(race),openingSoon=myRaceOpeningSoon(race);
     let saved = distances.includes(myRaceDistances.get(key)) ? myRaceDistances.get(key) : '';
     let registered=myRaceSavedStatus(key,race);
     const editOwner=favoriteSync.profile()?.owner||'';
@@ -3912,12 +3913,12 @@ function renderMyRaceDistance(race, card, titleRow) {
         if(!distances.length)placeholder.textContent='TBA';
         const statusLabel=document.createElement('label');statusLabel.className='my-race-registration-label';statusLabel.textContent='Registration Status';
         const statusSelect=document.createElement('select');statusSelect.className='my-race-registration';statusSelect.setAttribute('aria-label','Registration status');
-        statusSelect.append(new Option('Planned','0'),new Option('Registered','1'));statusSelect.value=String(registered);statusSelect.disabled=!distances.length;
+        statusSelect.append(new Option('Planned','0'),new Option('Registered','1'));statusSelect.value=String(registered);statusSelect.disabled=openingSoon;
         const save = document.createElement('button');
         save.type = 'button';
         save.className = 'my-race-distance-save';
         save.textContent = 'Save';
-        const updateSaveState=()=>{save.disabled=!distances.length||!select.value||!['0','1'].includes(statusSelect.value);};
+        const updateSaveState=()=>{save.disabled=(distances.length>0&&!select.value)||(openingSoon&&!distances.length)||!['0','1'].includes(statusSelect.value);};
         updateSaveState();
         function persistAnswers(field,finish=false) {
             if((favoriteSync.profile()?.owner||'')!==editOwner){syncCalendarFavorites();renderRaces();return;}
@@ -3931,7 +3932,7 @@ function renderMyRaceDistance(race, card, titleRow) {
             try {
                 localStorage.setItem(MY_RACE_DISTANCE_KEY,JSON.stringify(Object.fromEntries(updated)));
                 myRaceDistances=updated;saved=distances.includes(updated.get(key))?updated.get(key):'';
-                registered=Number(statusSelect.value);myRaceRegistered.set(key,registered);
+                registered=openingSoon?0:Number(statusSelect.value);myRaceRegistered.set(key,registered);
                 persistFavoriteSnapshot();enqueueFavorite(race);
                 panel.querySelector('.my-race-distance-error')?.remove();
                 if(finish){
@@ -3953,7 +3954,7 @@ function renderMyRaceDistance(race, card, titleRow) {
         if (focus) select.focus();
     }
     pencil.addEventListener('click', () => draw(true,true));
-    draw(!distances.length||Boolean(!saved&&!myRaceRegistered.has(key)));
+    draw(!saved&&(distances.length>0||openingSoon||!myRaceRegistered.has(key)));
 }
 function myRaceDaysToGo(race, today = raceToday()) {
     const dates = parseRaceDates(race.date);
@@ -4059,7 +4060,7 @@ async function loadBrowserFavoriteCounts(races){
 }
 
 function renderRaces() {
-            normalizeTbaFavorites(state.races);
+            normalizeOpeningSoonFavorites(state.races);
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
             if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
             const filteredRaces = filterData(state.races, false);
