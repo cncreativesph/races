@@ -4917,8 +4917,9 @@ const pixheroPoster = (() => {
      const n=l.orgCols,rows=Math.ceil(stat.pairs.length/n),cw=(w-20)/n,max=Math.max(1,...stat.pairs.map(o=>o[1]));
      stat.pairs.forEach(([label,count],i)=>{
        const col=Math.floor(i/rows),row=i%rows,xx=x+10+col*cw,yy=y+39+row*25;
-       t(label,xx,yy+7,13,p.ink,700,'left',cw-37);t(count,xx+cw-8,yy+7,15,p.ink,400,'right',28,'PosterAnton');
-       rounded(xx,yy+15,Math.max(2,(cw-12)*count/max),4,2,p.bar);
+       let fs=13;ctx.font='700 '+fs+'px PosterPoppins,sans-serif';while(ctx.measureText(label).width>cw-37&&fs>10){fs--;ctx.font='700 '+fs+'px PosterPoppins,sans-serif';}
+       t(label,xx,yy+7,fs,p.ink,700,'left',cw-37);t(count,xx+cw-8,yy+7,fs,p.ink,700,'right',28);
+       rounded(xx,yy+17,Math.max(2,(cw-38)*count/max),3,1.5,p.bar);
      });
    }
    function raceRow(x,y,w,r){
