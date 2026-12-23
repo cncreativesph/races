@@ -3158,13 +3158,14 @@ function expenseRenderPNG(s,totals){
  if(pages.length===1){canvas.width=4000;canvas.height=Math.min(6000,Math.max(4000,Math.ceil(maxH*4)));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(4,canvas.height/maxH);return expenseDrawReceipt(s,pages[0],1,1,totals,{canvas,x:(canvas.width-1000*scale)/2,y:0,scale});}
  // Each column has at most 15 races. Compose them directly onto one high-resolution image.
  // Keep the total canvas area bounded for mobile devices rather than allocating separate large buffers.
- const n=pages.length,gap=36,maxArea=48000000,maxWidth=12000;
+ const n=pages.length,gap=24,maxArea=48000000,maxWidth=12000;
  let scale=Math.min(4,6000/maxH,Math.sqrt(maxArea/(maxH*1000*n)));
  let height=Math.min(6000,Math.max(4000,Math.floor(maxH*scale)));
- let width=Math.min(maxWidth,Math.floor(maxArea/height),Math.max(height+100,Math.ceil(n*1000*scale+(n-1)*gap)));
+ let width=Math.min(maxWidth,Math.floor(maxArea/height),Math.max(4000,Math.ceil(n*1000*scale+(n-1)*gap)));
  if(width<4000){height=Math.min(height,Math.floor(maxArea/4000));width=4000;}
  scale=Math.min(scale,height/maxH,(width-(n-1)*gap)/(n*1000));
  if(!(scale>0))throw Error('Receipt too large');
+ width=Math.max(4000,Math.min(width,Math.ceil(n*1000*scale+(n-1)*gap)));height=Math.max(4000,Math.min(height,Math.ceil(maxH*scale)));
  canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='#f8f7f2';ctx.fillRect(0,0,width,height);
  const slot=(width-(n-1)*gap)/n,panelW=1000*scale;for(let i=0;i<n;i++){const x=i*(slot+gap)+(slot-panelW)/2;expenseDrawReceipt(s,pages[i],i+1,n,totals,{canvas,x,y:0,scale});if(i<n-1){ctx.strokeStyle='#aaa';ctx.lineWidth=2;ctx.setLineDash([12,12]);ctx.beginPath();ctx.moveTo((i+1)*slot+i*gap+gap/2,15);ctx.lineTo((i+1)*slot+i*gap+gap/2,height-15);ctx.stroke();}}
  return canvas;
