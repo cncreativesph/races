@@ -4830,15 +4830,32 @@ const pixheroPoster = (() => {
  function group(rs){ const g=new Map();for(const r of rs){const key=r.year? r.year+'-'+r.quarter:'TBA'; if(!g.has(key))g.set(key,[]);g.get(key).push(r);}return [...g.entries()];}
  function groupHeight(rs,cols,rh=72){const gs=group(rs);return gs.reduce((sum,[,g])=>sum+42+Math.ceil(g.length/(g.length<=2?1:cols))*rh,0)+Math.max(0,gs.length-1)*9;}
  function split(rs){
-   if(rs.length<=20)return [rs];
-   const num=Math.ceil(rs.length/16), cols=rs.length<=22?1:2;let rest=rs.slice(),out=[];
-   for(let p=0;p<num-1;p++){
-     const left=num-p,lo=Math.max(1,rest.length-(left-1)*16),hi=Math.min(16,rest.length-left+1);
-     let best=lo,score=Infinity;
-     for(let i=lo;i<=hi;i++){const s=Math.abs(groupHeight(rest.slice(0,i),cols)-groupHeight(rest.slice(i),cols)/(left-1))+Math.abs(i-rest.length/left)*30;if(s<score){score=s;best=i}}
-     out.push(rest.slice(0,best));rest=rest.slice(best);
+   if(!rs.length)return [];
+   const out=[];
+   if(rs.length<=20)out.push(rs);
+   else{
+     const num=Math.ceil(rs.length/16),cols=rs.length<=22?1:2;let rest=rs.slice();
+     for(let p=0;p<num-1;p++){
+       const left=num-p,lo=Math.max(1,rest.length-(left-1)*16),hi=Math.min(16,rest.length-left+1);
+       let best=lo,score=Infinity;
+       for(let i=lo;i<=hi;i++){const v=Math.abs(groupHeight(rest.slice(0,i),cols)-groupHeight(rest.slice(i),cols)/(left-1))+Math.abs(i-rest.length/left)*30;if(v<score){score=v;best=i}}
+       out.push(rest.slice(0,best));rest=rest.slice(best);
+     }
+     out.push(rest);
    }
-   out.push(rest);return out;
+   // All pages fit both orientation choices, keeping the photo fields stable when orientation changes.
+   function cost(chunk){const p=layout(chunk,rs,'portrait'),l=layout(chunk,rs,'landscape');return Math.max(p.H/1620,l.H/1200,l.W/l.H/1.5);}
+   function fit(chunk){
+     if(cost(chunk)<=1||chunk.length===1)return [chunk];
+     let best=1,score=Infinity;
+     for(let i=1;i<chunk.length;i++){
+       const left=chunk.slice(0,i),right=chunk.slice(i),lc=cost(left),rc=cost(right);
+       const v=Math.max(lc,rc)+Math.abs(lc-rc)*.05+Math.abs(i-chunk.length/2)*.002;
+       if(v<score){score=v;best=i}
+     }
+     return [...fit(chunk.slice(0,best)),...fit(chunk.slice(best))];
+   }
+   return out.flatMap(fit);
  }
  function stats(rs){
    const org=new Map(),monthly=new Map();let total=0,first=Infinity,last=-Infinity;
@@ -4848,16 +4865,29 @@ const pixheroPoster = (() => {
    const years=rs.map(r=>r.year).filter(Boolean);return {count:rs.length,total,pairs,chart,span:years.length?Math.min(...years)+(Math.min(...years)!==Math.max(...years)?'–'+Math.max(...years):''):''};
  }
  function layout(chunk,all,orient){
-   const land=orient==='landscape',cols=land||(all.length>20?all.length>22:chunk.length>13)?2:1,rh=land?70:72,stat=stats(all);
-   const monthRows=Math.max(1,Math.ceil(stat.chart.length/12)),chartHeight=land?36+monthRows*106:36+monthRows*106;
-   const orgCols=land?(stat.pairs.length>12?2:1):stat.pairs.length>10?2:1;
-   const orgHeight=Math.max(105,41+Math.ceil(stat.pairs.length/orgCols)*25);
-   const listHeight=groupHeight(chunk,cols,rh);
-   const sidebarH=410+11+83+10+chartHeight+10+orgHeight;
-   const top=150+Math.max(365,112+13+Math.max(chartHeight,orgHeight))+16;
-   let W=land?Math.max(1350,130+Math.max(sidebarH,listHeight)+53+180):1080;
-   let H=land?Math.max(990,130+Math.max(sidebarH,listHeight)+53):Math.max(1140,top+listHeight+49);
-   return {W,H,land,cols,rh,stat,chartHeight,orgHeight,orgCols,listHeight,top};
+   const land=orient==='landscape',rh=land?70:72,global=stats(all);
+   let cols=land||(all.length>20?all.length>22:chunk.length>13)?2:1;
+   function breakdownMetrics(stat){
+     const monthRows=Math.max(1,Math.ceil(stat.chart.length/12)),chartHeight=36+monthRows*106;
+     const orgCols=land?(stat.pairs.length>12?2:1):stat.pairs.length>10?2:1;
+     const orgHeight=Math.max(105,41+Math.ceil(stat.pairs.length/orgCols)*25);
+     const sidebarH=410+11+83+10+chartHeight+10+orgHeight;
+     const top=150+Math.max(365,112+13+Math.max(chartHeight,orgHeight))+16;
+     return {chartHeight,orgHeight,orgCols,sidebarH,top};
+   }
+   let stat=global,metrics=breakdownMetrics(stat),pageBreakdown=false;
+   // Keep total race count and distance global; use the page's chart/organizers only
+   // when an exceptionally large global infographic would overwhelm the poster.
+   if((land&&metrics.sidebarH+183>1200)||(!land&&metrics.top>1000)){
+     const local=stats(chunk);stat={...global,pairs:local.pairs,chart:local.chart};metrics=breakdownMetrics(stat);pageBreakdown=chunk.length!==all.length;
+   }
+   const {chartHeight,orgHeight,orgCols,sidebarH,top}=metrics;
+   let listHeight=groupHeight(chunk,cols,rh);
+   // Preserve full-size race text: use two columns before adding pages.
+   if(!land&&cols===1&&top+listHeight+49>1620){cols=2;listHeight=groupHeight(chunk,cols,rh);}
+   const H=land?Math.max(990,130+Math.max(sidebarH,listHeight)+53):Math.max(1140,top+listHeight+49);
+   const W=land?Math.max(1350,H+180):1080;
+   return {W,H,land,cols,rh,stat,chartHeight,orgHeight,orgCols,listHeight,top,pageBreakdown};
  }
  function prepareLayouts(pages,rs,orient){const ls=pages.map(p=>layout(p,rs,orient));if(ls.length>1){const w=Math.max(...ls.map(l=>l.W)),h=Math.max(...ls.map(l=>l.H));for(const l of ls){l.W=w;l.H=h;}}return ls;}
  const kmText=n=>myRaceKmText(n);
@@ -4897,7 +4927,7 @@ const pixheroPoster = (() => {
      t('TOTAL DISTANCE',x+w*.73,y+(land?73:95),12,p.ink,700,'center',w*.5);
    }
    function monthly(x,y,w,h){
-     win(x,y,w,h,'UPCOMING DISTANCE',33);
+     win(x,y,w,h,l.pageBreakdown?'UPCOMING DISTANCE - PAGE':'UPCOMING DISTANCE',33);
      const vals=stat.chart,max=Math.max(1,...vals.map(o=>o.km));
      if(!vals.length){t('DATES TBA',x+w/2,y+75,17,p.ink,700,'center',w-22);return}
      for(let i=0;i<vals.length;i+=12){
@@ -4913,7 +4943,7 @@ const pixheroPoster = (() => {
      }
    }
    function orgBox(x,y,w,h){
-     win(x,y,w,h,'RACES PER ORGANIZER',33);
+     win(x,y,w,h,l.pageBreakdown?'ORGANIZERS - PAGE':'RACES PER ORGANIZER',33);
      const n=l.orgCols,rows=Math.ceil(stat.pairs.length/n),cw=(w-20)/n,max=Math.max(1,...stat.pairs.map(o=>o[1]));
      stat.pairs.forEach(([label,count],i)=>{
        const col=Math.floor(i/rows),row=i%rows,xx=x+10+col*cw,yy=y+39+row*25;
@@ -4972,6 +5002,7 @@ const pixheroPoster = (() => {
  }
  async function png(l,render,valid){
    const scale=4000/Math.min(l.W,l.H),w=Math.round(l.W*scale),h=Math.round(l.H*scale);
+   if(Math.min(w,h)!==4000||Math.max(w,h)>6000)throw Error('Poster page size exceeds the export limit');
    const canvas=document.createElement('canvas');canvas.width=w;
    if(typeof CompressionStream==='undefined'){
      canvas.height=h;const c=canvas.getContext('2d',{alpha:false});c.scale(scale,scale);render(c);
