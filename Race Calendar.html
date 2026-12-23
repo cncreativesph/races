@@ -2116,7 +2116,7 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
   <div id="summaryPosterPhotos"></div>
   <div class="summary-poster-field"><label for="summaryPosterName">Customize Your Name *</label><input id="summaryPosterName" type="text" maxlength="100" placeholder="Enter your published name" autocomplete="off" required></div>
   <div class="summary-poster-field"><label for="summaryPosterOrientation">Choose an Orientation *</label><select id="summaryPosterOrientation" required><option value="" selected disabled>Choose an orientation</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
-  <div class="summary-poster-field"><label for="summaryPosterStyle">Poster Style</label><select id="summaryPosterStyle"><option value="retro">Retro Windows</option><option value="bib">Race Bib</option><option value="itinerary">Race Itinerary</option><option value="editorial">Editorial Timeline</option></select></div>
+  <div class="summary-poster-field"><label for="summaryPosterStyle">Poster Style</label><select id="summaryPosterStyle"><option value="retro">Retro Windows</option><option value="bib">Race Bib</option><option value="itinerary">Race Itinerary</option><option value="editorial">Editorial Timeline</option><option value="receipt">Race Receipt</option></select></div>
   <p id="summaryPosterError" hidden role="alert"></p>
   <div id="summaryPosterPreviews" hidden></div>
  </div>
@@ -4804,7 +4804,8 @@ const pixheroPoster = (() => {
   retro:{ink:'#232120',paper:'#ffe7c1',bar:'#ff873e',bg:'#fffdf7',grid:'#edf0ed',line:'#bea479'},
   bib:{ink:'#162135',paper:'#f7f2e9',bar:'#dcfa46',bg:'#162135',grid:'#202d43',line:'#afad9d'},
   itinerary:{ink:'#252341',paper:'#f2efff',bar:'#bdb4ec',bg:'#e9e5f7',grid:'#dad5f2',line:'#a6a0c8'},
-  editorial:{ink:'#27231e',paper:'#fff9ee',bar:'#edb3a0',bg:'#faf4e9',grid:'#efe4d4',line:'#c8aa96'}
+  editorial:{ink:'#27231e',paper:'#fff9ee',bar:'#edb3a0',bg:'#faf4e9',grid:'#efe4d4',line:'#c8aa96'},
+  receipt:{ink:'#201f1d',paper:'#fffdf5',bar:'#45413c',bg:'#dfded8',grid:'#f3f1e8',line:'#8b8680'}
  };
  const months=RACE_MONTHS.map(m=>m.slice(0,3).toUpperCase()), upper=s=>String(s||'').trim().toUpperCase();
  let records=[], pages=[], photos=[], urls=[], version=0, timer=0, active=false, running=false, pending=false, fontPromise;
@@ -4907,6 +4908,7 @@ const pixheroPoster = (() => {
        const cy=y+bar/2;line(x+w-53,cy,x+w-44,cy,p.ink,2);ctx.strokeStyle=p.ink;ctx.lineWidth=2;ctx.strokeRect(x+w-35,cy-4,8,8);line(x+w-19,cy-4,x+w-11,cy+4,p.ink,2);line(x+w-19,cy+4,x+w-11,cy-4,p.ink,2);
      }else if(theme==='bib'){rounded(x,y,w,h,8,p.paper,p.ink,2);rect(x+2,y+2,w-4,bar-1,p.bar);line(x+8,y+bar,x+w-8,y+bar,p.ink,2);}
      else if(theme==='itinerary'){rounded(x,y,w,h,14,p.paper,p.line,2);rounded(x+2,y+2,w-4,bar+1,10,p.bar);ctx.save();ctx.setLineDash([4,4]);line(x+8,y+bar,x+w-8,y+bar,p.line,1);ctx.restore();}
+     else if(theme==='receipt'){rect(x,y,w,h,p.paper);ctx.save();ctx.setLineDash([7,5]);line(x,y,x+w,y,p.ink,1.5);line(x,y+bar,x+w,y+bar,p.ink,1);line(x,y+h,x+w,y+h,p.line,1);ctx.restore();}
      else{rect(x,y,w,h,p.paper);rect(x,y,w,bar,p.bar);line(x,y+bar,x+w,y+bar,p.ink,1.5);line(x,y+h,x+w,y+h,p.line);}
      t(label,x+12,y+bar/2,titleSize,p.ink,700,'left',w-(theme==='retro'?75:24));
    }
@@ -4966,11 +4968,11 @@ const pixheroPoster = (() => {
      const whole=new Map(group(all));
      for(const [key,g] of group(chunk)){
        const r=g[0],total=whole.get(key),continuation=total.length>g.length?(total[0]===g[0]?' - PART 1':' - CONTINUED'):'';
-       const label=(r.year?['1ST','2ND','3RD','4TH'][r.quarter-1]+' QUARTER '+r.year:'DATE TBA')+continuation+' - '+g.length+' '+(g.length===1?'RACE':'RACES');
+       const label=(r.year?['1ST','2ND','3RD','4TH'][r.quarter-1]+' QUARTER '+r.year:'DATE TBA')+continuation;
        const n=g.length<=2?1:cols,rowCount=Math.ceil(g.length/n),h=42+rowCount*rh,cw=(w-6)/n;
        win(x,y,w,h,label);
        if(n===2)line(x+3+cw,y+39,x+3+cw,y+h-7,p.line);
-       g.forEach((r,i)=>raceRow(x+3+Math.floor(i/rowCount)*cw,y+36+(i%rowCount)*rh,cw,r));
+       g.forEach((r,i)=>{const xx=x+3+Math.floor(i/rowCount)*cw,yy=y+36+(i%rowCount)*rh;raceRow(xx,yy,cw,r);if(theme==='receipt'&&i%rowCount<rowCount-1&&i+1<g.length){ctx.save();ctx.setLineDash([3,5]);line(xx+9,yy+rh-5,xx+cw-9,yy+rh-5,p.line,.8);ctx.restore();}});
        y+=h+9;
      }
    }
@@ -4979,17 +4981,22 @@ const pixheroPoster = (() => {
    if(theme==='retro') ['#922400','#008cc8','#fce917','#ff2754','#12b76b'].forEach((c,i)=>rect(i*13,0,10,H,c));
    else if(theme==='bib')rect(0,0,48,H,p.bar);
    else if(theme==='itinerary')rect(0,0,36,H,'#6554c0');
-   else rect(0,0,40,H,'#d14c30');
+   else if(theme==='receipt'){
+     rect(48,7,W-64,H-14,'#bab8b1');rect(40,0,W-62,H,p.paper);
+     ctx.fillStyle=p.bg;for(let x=40;x<W-22;x+=20){for(const bottom of [false,true]){ctx.beginPath();const yy=bottom?H:0,dy=bottom?-7:7;ctx.moveTo(x,yy);ctx.lineTo(Math.min(x+10,W-22),yy+dy);ctx.lineTo(Math.min(x+20,W-22),yy);ctx.closePath();ctx.fill();}}
+     ctx.save();ctx.setLineDash([6,5]);line(61,18,61,H-28,p.line,.8);line(W-35,18,W-35,H-28,p.line,.8);ctx.restore();
+   }else rect(0,0,40,H,'#d14c30');
    const mainInk=theme==='bib'?'#f7f2e9':p.ink;
    t('MY UPCOMING RACES',78,land?52:57,land?57:65,mainInk,400,'left',W-112,'PosterAnton');
    t(upper(published)+(stat.span?'  /  '+stat.span:''),80,land?104:115,24,mainInk,700,'left',W-112);
+   if(theme==='receipt'){t('RACE RECEIPT',W-46,land?53:57,18,p.ink,700,'right',180);ctx.save();ctx.setLineDash([9,6]);line(78,land?119:137,W-39,land?119:137,p.ink,1.5);ctx.restore();}
    if(land){
      photoBox(78,130,272,410);summary(78,551,272,83);monthly(78,644,272,l.chartHeight);orgBox(78,654+l.chartHeight,272,l.orgHeight);
      const y=130+Math.max(0,(H-183-l.listHeight)/2);raceList(366,y,W-398);
    }else{
      photoBox(78,150,245,365);summary(340,150,705,112);monthly(340,275,350,l.chartHeight);orgBox(702,275,343,l.orgHeight);raceList(78,l.top,967);
    }
-   t('PIXHERO',78,H-18,19,mainInk,700);
+   t('Powered by: PixHero app',78,H-18,19,mainInk,700,'left',W-280);
    if(pageCount>1)t('PAGE '+pageNo+' OF '+pageCount,W-34,H-18,19,mainInk,700,'right');
  }
  // The native iOS canvas limit can be smaller than a 4000px-short-edge poster.
