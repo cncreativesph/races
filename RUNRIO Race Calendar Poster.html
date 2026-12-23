@@ -1138,7 +1138,7 @@ if (s === 'vermosa' || s === 'vermosa cavite' || s === 'vermosa cavite city'|| s
 
 const $=id=>document.getElementById('rnk-'+id);const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const distances=r=>String(r.distance||'').split(',').map(x=>x.trim().toUpperCase().replace(/\s+/g,'')).filter(Boolean);
-const organizer=r=>String(r.organizer||'Others').trim().toUpperCase();
+const organizer=r=>{const name=String(r.organizer||'Others').trim().toUpperCase().replace(/\s+/g,' ');const short=[[/^RUNRIO\b/,'RUNRIO'],[/^RSRJ\b/,'RSRJ'],[/^SUNRISE EVENTS\b/,'SUNRISE EVENTS'],[/^PINOY FITNESS\b/,'PINOY FITNESS'],[/^HYVESPORTS\b/,'HYVESPORTS'],[/^GREEN MEDIA\b/,'GREEN MEDIA'],[/^SMOKE10\b/,'SMOKE10']];return short.find(([re])=>re.test(name))?.[1]||name;};
 for(const name of [...LOCATION_GROUPS.map(x=>x.name),'Others'])$('location').add(new Option(name,name));
 const date=r=>new Date(String(r.date).replace(/(\d+)\s+to\s+\d+,/,'$1,'));
 let visibleRaces=[],loaded=false,loading=false;
