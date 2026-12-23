@@ -49,10 +49,11 @@ function activate(){
  }
  save(next);write(P,plans);write(O,owner);return next
 }
-function remember(race){const all=read(M,{});all[key(race)]={name:race.name,date:race.date,location:race.location,organizer:race.organizer};write(M,all)}
+function remember(race){const all=read(M,{}),k=key(race);all[k]={...(all[k]||{}),name:race.name,date:race.date,location:race.location,organizer:race.organizer,...(Object.prototype.hasOwnProperty.call(race,'distance')?{distance:race.distance}: {})};write(M,all)}
+function raceDistanceTba(race){return Object.prototype.hasOwnProperty.call(race,'distance')&&!String(race.distance||'').split(',').map(x=>x.trim()).some(x=>x&&!/^(TBA|TBD|TO BE ANNOUNCED|TO BE DETERMINED|N\/A|-)$/i.test(x))}
 function enqueue(race,deleting=false){
  if(!enabled())return;remember(race);const who=profile();if(!who||read(O,'')!==who.owner)return;
- const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:v.distances[k]||null,registered:v.registered[k]===1?1:0};
+ const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:raceDistanceTba(race)?null:v.distances[k]||null,registered:!raceDistanceTba(race)&&v.registered[k]===1?1:0};
  const sig=JSON.stringify(body),q=read(Q,[]),sent=read(S,{}),sk=JSON.stringify([who.owner,k]);
  const pending=q.find(x=>x.owner===who.owner&&x.body.race_key===k);
  if(pending&&pending.sig===sig||!pending&&!deleting&&sent[sk]===sig)return;
@@ -1762,7 +1763,8 @@ html.pixhero-calendar-my-races .race-card:not(:has(.my-race-view-details)){paddi
 </style>
 <style id="my-races-search-filter-style">
 .my-races-registration-filter{display:none}
-html.pixhero-calendar-my-races .my-races-registration-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 2px;color:var(--text-color,#aaa);font-size:10px;font-weight:600;line-height:1.2}
+html.pixhero-calendar-my-races .my-races-registration-filter{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:5px 12px 0;padding:10px 16px 12px;background:#202020;border:1px solid var(--card-border,#383838);border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.18);color:var(--text-color,#aaa);font-size:10px;font-weight:600;line-height:1.2}
+html.mobile-compact.pixhero-calendar-my-races .my-races-registration-filter{margin:4px 9.6px 0;padding:8px 12.8px 10px;border-radius:16px;}
 .my-races-registration-filter label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px;min-width:0}
 .my-races-registration-filter label span{white-space:nowrap}
 .my-races-registration-filter select{flex:1;min-width:0;width:100%;color:inherit;background:var(--card-bg,#202020);border:1px solid var(--card-border,#3c3c3c);padding:4px 8px;border-radius:7px;font:inherit;min-height:30px;color-scheme:dark}
@@ -1944,15 +1946,6 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 
         </div>
 
-        <div class="my-races-registration-filter">
-            <label for="myRacesRegistrationFilter"><span>Status</span><select id="myRacesRegistrationFilter" aria-label="Filter by registration status">
-                <option value="all">All</option>
-                <option value="registered">Registered</option>
-                <option value="not-registered">Not Yet Registered</option>
-            </select></label>
-            <label for="myRacesOrganizerFilter"><span>Organizer</span><select id="myRacesOrganizerFilter" aria-label="Filter by organizer"><option value="">All</option></select></label>
-            <button id="exportSummaryPoster" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2m4 0h2m-8 3h2m4 0h2"/></svg><span>Export Summary Poster</span></button>
-        </div>
         <!-- Show Favorite Races Only -->
         <div class="favorites-control">
             <span id="favoritesLabelStar" class="favorites-label-star" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0 L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
@@ -1974,6 +1967,17 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
     </div>
     <div id="stickyCollapsedFilters"></div>
   </div>
+
+    <div class="my-races-registration-filter" id="myRacesNonStickyControls">
+            <label for="myRacesRegistrationFilter"><span>Status</span><select id="myRacesRegistrationFilter" aria-label="Filter by registration status">
+                <option value="all">All</option>
+                <option value="registered">Registered</option>
+                <option value="not-registered">Planned</option>
+            </select></label>
+            <label for="myRacesOrganizerFilter"><span>Organizer</span><select id="myRacesOrganizerFilter" aria-label="Filter by organizer"><option value="">All</option></select></label>
+            <button id="exportSummaryPoster" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h2m4 0h2m-8 3h2m4 0h2"/></svg><span>Export Summary Poster</span></button>
+        </div>
+
 
     <div class="flex justify-between items-center px-4 py-2">
         <button id="refreshButton" class="toggle-button refresh flex items-center" aria-label="Refresh races" title="Refresh races">
@@ -2186,8 +2190,10 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
     let allFavoritesFilter = false;
     let myRaceStatusFilter = 'all';
     let myRaceOrganizerFilter = '';
-    function myRaceSavedStatus(key){const value=myRaceRegistered.get(key);return value===1?1:value===0?0:myRaceDistances.has(key)?0:null;}
-    function matchesMyRaceStatus(race){const registered=myRaceSavedStatus(raceFavoriteKey(race));return myRaceStatusFilter==='all'||(myRaceStatusFilter==='registered'?registered===1:registered===0);}
+    function myRaceAvailableDistances(race){return [...new Set(String(race.distance||'').split(',').map(d=>normalizeDistance(d.trim())).filter(d=>d&&!/^(TBA|TBD|TO BE ANNOUNCED|TO BE DETERMINED|N\/A|-)$/i.test(d)))];}
+    function myRaceSavedStatus(key,race){return race&&!myRaceAvailableDistances(race).length?0:myRaceRegistered.get(key)===1?1:0;}
+    function normalizeTbaFavorites(races){if(!APP_FEATURES_ENABLED)return;const changed=[];for(const race of races){const key=raceFavoriteKey(race);if(!favoriteRaceKeys.has(key)||myRaceAvailableDistances(race).length)continue;if(myRaceRegistered.get(key)!==0||myRaceDistances.has(key)){myRaceRegistered.set(key,0);myRaceDistances.delete(key);changed.push(race);}}if(changed.length){persistFavoriteSnapshot();for(const race of changed)enqueueFavorite(race);}}
+    function matchesMyRaceStatus(race){const registered=myRaceSavedStatus(raceFavoriteKey(race),race);return myRaceStatusFilter==='all'||(myRaceStatusFilter==='registered'?registered===1:registered===0);}
     function matchesMyRaceOrganizer(race){return !myRaceOrganizerFilter||normalizeOrganizerName(race.organizer)===myRaceOrganizerFilter;}
     function updateMyRaceOrganizerOptions(races){const select=document.getElementById('myRacesOrganizerFilter');const names=[...new Set(races.map(r=>normalizeOrganizerName(r.organizer)).filter(Boolean))].sort((a,b)=>a==='RUNRIO'?-1:b==='RUNRIO'?1:a.localeCompare(b));if(myRaceOrganizerFilter&&!names.includes(myRaceOrganizerFilter))myRaceOrganizerFilter='';select.replaceChildren(new Option('All',''),...names.map(name=>new Option(name,name)));select.value=myRaceOrganizerFilter;}
 
@@ -3854,9 +3860,9 @@ function confirmMyRaceRemoval(race, button) {
 }
 function renderMyRaceDistance(race, card, titleRow) {
     const key = raceFavoriteKey(race);
-    const distances = [...new Set(String(race.distance || '').split(',').map(d => normalizeDistance(d.trim())).filter(d => d && !/^(TBA|TBD|TO BE ANNOUNCED|TO BE DETERMINED|N\/A|-)$/i.test(d)))];
+    const distances = myRaceAvailableDistances(race);
     let saved = distances.includes(myRaceDistances.get(key)) ? myRaceDistances.get(key) : '';
-    let registered=myRaceSavedStatus(key);
+    let registered=myRaceSavedStatus(key,race);
     const editOwner=favoriteSync.profile()?.owner||'';
     const pencil = document.createElement('button');
     pencil.type = 'button';
@@ -3889,7 +3895,7 @@ function renderMyRaceDistance(race, card, titleRow) {
             value.className = 'my-race-distance-value';
             value.textContent = saved || 'TBA';
             panel.appendChild(value);
-            const reg=document.createElement('div');reg.className='my-race-status '+(registered?'registered':'not-registered');reg.textContent=registered?'✓ Registered':'Not Yet Registered';panel.appendChild(reg);
+            const reg=document.createElement('div');reg.className='my-race-status '+(registered?'registered':'not-registered');reg.textContent=registered?'✓ Registered':'Planned';panel.appendChild(reg);
             return;
         }
         const controls = document.createElement('div');
@@ -3906,44 +3912,48 @@ function renderMyRaceDistance(race, card, titleRow) {
         if(!distances.length)placeholder.textContent='TBA';
         const statusLabel=document.createElement('label');statusLabel.className='my-race-registration-label';statusLabel.textContent='Registration Status';
         const statusSelect=document.createElement('select');statusSelect.className='my-race-registration';statusSelect.setAttribute('aria-label','Registration status');
-        const statusPlaceholder=new Option('Choose status','');statusPlaceholder.disabled=true;
-        statusSelect.append(statusPlaceholder,new Option('Not Yet Registered','0'),new Option('Registered','1'));statusSelect.value=registered===null?'':String(registered);
+        statusSelect.append(new Option('Planned','0'),new Option('Registered','1'));statusSelect.value=String(registered);statusSelect.disabled=!distances.length;
         const save = document.createElement('button');
         save.type = 'button';
         save.className = 'my-race-distance-save';
         save.textContent = 'Save';
-        const updateSaveState=()=>{save.disabled=(distances.length>0&&!select.value)||!['0','1'].includes(statusSelect.value);};
+        const updateSaveState=()=>{save.disabled=!distances.length||!select.value||!['0','1'].includes(statusSelect.value);};
         updateSaveState();
-        select.addEventListener('change',updateSaveState);statusSelect.addEventListener('change',updateSaveState);
-        save.addEventListener('click', () => {
+        function persistAnswers(field,finish=false) {
             if((favoriteSync.profile()?.owner||'')!==editOwner){syncCalendarFavorites();renderRaces();return;}
-            if ((distances.length&&!distances.includes(select.value))||!['0','1'].includes(statusSelect.value)) return;
-            const next = new Map(myRaceDistances);
-            if(select.value)next.set(key,select.value);else next.delete(key);
+            if(!favoriteRaceKeys.has(key)||!['0','1'].includes(statusSelect.value))return;
+            if(select.value&&!distances.includes(select.value))return;
+            if(finish&&distances.length&&!distances.includes(select.value))return;
+            const updated=new Map(myRaceDistances);
+            // A status-only edit must not erase an existing distance. Persist each actual change immediately.
+            if((field==='distance'||finish)&&select.value)updated.set(key,select.value);
+            else if(finish&&!distances.length)updated.delete(key);
             try {
-                localStorage.setItem(MY_RACE_DISTANCE_KEY,JSON.stringify(Object.fromEntries(next)));
-                myRaceDistances = next;
-                saved = select.value;
-                registered=Number(statusSelect.value);myRaceRegistered.set(key,registered);persistFavoriteSnapshot();enqueueFavorite(race);
-                draw(false);
-                if(favoritesOnly){if(myRaceStatusFilter!=='all'){renderRaces();}else renderMyRacesOverview(filterData(state.races,false,true));}
-            } catch (error) {
-                let status = panel.querySelector('.my-race-distance-error');
-                if (!status) {
-                    status = document.createElement('div');
-                    status.className = 'my-race-distance-error';
-                    status.setAttribute('role','alert');
-                    panel.appendChild(status);
+                localStorage.setItem(MY_RACE_DISTANCE_KEY,JSON.stringify(Object.fromEntries(updated)));
+                myRaceDistances=updated;saved=distances.includes(updated.get(key))?updated.get(key):'';
+                registered=Number(statusSelect.value);myRaceRegistered.set(key,registered);
+                persistFavoriteSnapshot();enqueueFavorite(race);
+                panel.querySelector('.my-race-distance-error')?.remove();
+                if(finish){
+                    draw(false);
+                    if(favoritesOnly&&myRaceStatusFilter!=='all'){renderRaces();return;}
                 }
-                status.textContent = 'Unable to save your distance. Please try again.';
+                if(favoritesOnly)renderMyRacesOverview(filterData(state.races,false,true));
+            }catch(error){
+                let status=panel.querySelector('.my-race-distance-error');
+                if(!status){status=document.createElement('div');status.className='my-race-distance-error';status.setAttribute('role','alert');panel.appendChild(status);}
+                status.textContent='Unable to save your selection. Please try again.';
             }
-        });
+        }
+        select.addEventListener('change',()=>{updateSaveState();persistAnswers('distance');});
+        statusSelect.addEventListener('change',()=>{updateSaveState();persistAnswers('status');});
+        save.addEventListener('click',()=>persistAnswers('both',true));
         controls.append(select);
         panel.append(controls,statusLabel,statusSelect,save);
         if (focus) select.focus();
     }
     pencil.addEventListener('click', () => draw(true,true));
-    draw(registered===null||Boolean(!saved&&!myRaceRegistered.has(key)));
+    draw(!distances.length||Boolean(!saved&&!myRaceRegistered.has(key)));
 }
 function myRaceDaysToGo(race, today = raceToday()) {
     const dates = parseRaceDates(race.date);
@@ -4049,6 +4059,7 @@ async function loadBrowserFavoriteCounts(races){
 }
 
 function renderRaces() {
+            normalizeTbaFavorites(state.races);
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
             if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
             const filteredRaces = filterData(state.races, false);
@@ -4824,7 +4835,7 @@ const pixheroPoster = (() => {
      const date=d?(months[m]+' '+(d.monthOnly?'TBA':String(day).padStart(2,'0')+(last&&+last!==+d&&last.getUTCMonth()===m?'–'+String(last.getUTCDate()).padStart(2,'0'):''))):'TBA';
      const key=raceFavoriteKey(r), km=myRacePlannedKm(r), saved=myRaceDistances.get(key);
      const categories=String(r.distance||'').split(',').map(x=>normalizeDistance(x.trim()));
-     return {name:upper(r.name)||'UNNAMED RACE',location:upper(r.location||r.locationP)||'LOCATION TBA',date,month:d?y*12+m:null,year:y??null,quarter:d?Math.floor(m/3)+1:null,km,dist:saved&&categories.includes(saved)?upper(saved):'DISTANCE TBA',registered:myRaceSavedStatus(key)===1,organizer:organizer(r)};
+     return {name:upper(r.name)||'UNNAMED RACE',location:upper(r.location||r.locationP)||'LOCATION TBA',date,month:d?y*12+m:null,year:y??null,quarter:d?Math.floor(m/3)+1:null,km,dist:saved&&categories.includes(saved)?upper(saved):'DISTANCE TBA',registered:myRaceSavedStatus(key,r)===1,organizer:organizer(r)};
    });
  }
  function group(rs){ const g=new Map();for(const r of rs){const key=r.year? r.year+'-'+r.quarter:'TBA'; if(!g.has(key))g.set(key,[]);g.get(key).push(r);}return [...g.entries()];}
