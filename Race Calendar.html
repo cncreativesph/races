@@ -5,6 +5,9 @@ const F='pixhero_favorite_races_v1',D='pixhero_my_race_distances_v1',R='pixhero-
 const MAIN='https://cncreatives.com',LEGACY='https://races.cncreatives.com',BASE=MAIN+'/api/pixhero-favorites',RACES='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const restoredOwners=new Set();
+const DRAFT='pixhero-my-race-edit-drafts-v1';
+function draftFlag(owner,k){const f=read(DRAFT,{});return f[owner]?.[k];}
+function setDraftFlag(owner,k,value){const f=read(DRAFT,{}),entry={...(f[owner]||{})};if(typeof value==='boolean')entry[k]=value;else delete entry[k];if(Object.keys(entry).length)f[owner]=entry;else delete f[owner];write(DRAFT,f);}
 const valid=p=>p&&/^[a-f0-9]{64}$/.test(p.profile_id||'')&&p.name&&p.email;
 const enabled=()=>document.documentElement.classList.contains('pixhero-app-mode');
 const key=r=>JSON.stringify([r.name,r.date,r.location].map(x=>String(x||'').trim().toLowerCase()));
@@ -54,6 +57,7 @@ function raceRegistrationOpeningSoon(race){return String(race.status||'').trim()
 function enqueue(race,deleting=false){
  if(!enabled())return;remember(race);const who=profile();if(!who||read(O,'')!==who.owner)return;
  const k=key(race),v=snapshot(),body=deleting?{action:'delete',profile_id:who.owner,race_key:k}:{action:'upsert',profile_id:who.owner,race_key:k,race_name:String(race.name||'').trim(),race_date:String(race.date||'').trim(),location:String(race.location||'').trim(),organizer:String(race.organizer||'').trim(),distance:v.distances[k]||null,registered:!raceRegistrationOpeningSoon(race)&&v.registered[k]===1?1:0};
+ const flag=draftFlag(who.owner,k);if(!deleting&&typeof flag==='boolean')body.plan_confirmed=flag?0:1;
  const sig=JSON.stringify(body),q=read(Q,[]),sent=read(S,{}),sk=JSON.stringify([who.owner,k]);
  const pending=q.find(x=>x.owner===who.owner&&x.body.race_key===k);
  if(pending&&pending.sig===sig||!pending&&!deleting&&sent[sk]===sig)return;
@@ -76,19 +80,24 @@ async function restore(who){
    if(!r.ok||!Array.isArray(r.favorites)||profile()?.owner!==who.owner)return false;
    const v=activate(),keys=new Set(v.favorites),jobs=read(Q,[]).filter(x=>x.owner===who.owner),pendingDeletes=new Set(jobs.filter(x=>x.body.action==='delete').map(x=>x.body.race_key)),pendingUpserts=new Set(jobs.filter(x=>x.body.action==='upsert').map(x=>x.body.race_key)),remoteKeys=new Set(r.favorites.map(x=>x.race_key)),sent=read(S,{});
    for(const k of [...keys]){
-    if(!remoteKeys.has(k)&&!pendingUpserts.has(k)&&sent[JSON.stringify([who.owner,k])]){keys.delete(k);delete v.distances[k];delete v.registered[k];}
+    if(!remoteKeys.has(k)&&!pendingUpserts.has(k)&&sent[JSON.stringify([who.owner,k])]){keys.delete(k);delete v.distances[k];delete v.registered[k];setDraftFlag(who.owner,k,undefined);}
    }
    for(const row of r.favorites){
     const race={name:row.race_name,date:row.race_date,location:row.location,organizer:row.organizer},k=key(race);
     if(k!==row.race_key||pendingDeletes.has(k))continue;
     keys.add(k);remember(race);
-    const old=sent[JSON.stringify([who.owner,k])];
+    const sk=JSON.stringify([who.owner,k]);
+    if(!pendingUpserts.has(k)){
+      if(row.plan_confirmed===0||row.plan_confirmed===1)setDraftFlag(who.owner,k,row.plan_confirmed===0);
+      else if(Object.prototype.hasOwnProperty.call(row,'plan_confirmed')&&typeof draftFlag(who.owner,k)==='boolean')delete sent[sk];
+    }
+    const old=sent[sk];
     let prior=null;try{prior=JSON.parse(old||'null')}catch{}
     const cleanLocal=prior&&!pendingUpserts.has(k)&&(v.distances[k]||null)===(prior.distance||null)&&(v.registered[k]===1?1:0)===prior.registered;
     if(cleanLocal){if(row.distance)v.distances[k]=row.distance;else delete v.distances[k];if(row.distance||row.registered===1)v.registered[k]=row.registered===1?1:0;else delete v.registered[k];}
     else {if(!v.distances[k]&&row.distance)v.distances[k]=row.distance;if(!Object.prototype.hasOwnProperty.call(v.registered,k)&&(row.distance||row.registered===1))v.registered[k]=row.registered===1?1:0}
    }
-   v.favorites=[...keys];save(v);restoredOwners.add(who.owner);window.dispatchEvent(new Event('pixhero-favorites-restored'));return true
+   v.favorites=[...keys];save(v);write(S,sent);restoredOwners.add(who.owner);window.dispatchEvent(new Event('pixhero-favorites-restored'));return true
   }catch{return false}
  })();
  restoring={owner:who.owner,promise};promise.finally(()=>{if(restoring?.promise===promise)restoring=null});return promise;
@@ -121,7 +130,7 @@ async function sync(races=[]){
 function status(){return read(Q,[]).some(x=>x.owner===profile()?.owner)?'Pending':''}
 function confirmIdentity(p,names){if(valid(p))setProfile({...p,variants:names})}
 async function publishLegacyProfile(p){if(p)return;try{await request('/profile',{action:'clear'})}catch{}setProfile(null);activate()}
-window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status,publishLegacyProfile,refreshProfile,profileChecked:()=>checkedProfile,setProfile,request};
+window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,confirmIdentity,status,publishLegacyProfile,refreshProfile,profileChecked:()=>checkedProfile,setProfile,request,draftFlag,setDraftFlag};
 })();
 </script>
     <meta charset="UTF-8">
@@ -2168,12 +2177,10 @@ html.mobile-compact #exportSummaryPoster svg{width:14.4px;height:14.4px}
     const favoriteSync=window.PixHeroFavoriteSync;
     const registeredStorageKey='pixhero-calendar-registered-v1';
     let myRaceRegistered=new Map();
-    const MY_RACE_DRAFT_KEY='pixhero-my-race-edit-drafts-v1';
-    let myRaceDraftFlags={};
-    if(APP_FEATURES_ENABLED){try{myRaceDraftFlags=JSON.parse(localStorage.getItem(MY_RACE_DRAFT_KEY)||'{}')||{};}catch{}}
     function myRaceDraftOwner(){return favoriteSync.profile()?.owner||'local';}
-    function myRaceIsDraft(key){return myRaceDraftFlags[myRaceDraftOwner()]?.[key]===true;}
-    function setMyRaceDraft(key,active){const owner=myRaceDraftOwner(),flags={...(myRaceDraftFlags[owner]||{})};if(active)flags[key]=true;else delete flags[key];if(Object.keys(flags).length)myRaceDraftFlags[owner]=flags;else delete myRaceDraftFlags[owner];localStorage.setItem(MY_RACE_DRAFT_KEY,JSON.stringify(myRaceDraftFlags));}
+    // Unknown confirmation is a draft: never infer an explicit Save from selected fields.
+    function myRaceIsDraft(key){return favoriteSync.draftFlag(myRaceDraftOwner(),key)!==false;}
+    function setMyRaceDraft(key,active){favoriteSync.setDraftFlag(myRaceDraftOwner(),key,active);}
     function persistFavoriteSnapshot(){favoriteSync.save({favorites:[...favoriteRaceKeys],distances:Object.fromEntries(myRaceDistances),registered:Object.fromEntries(myRaceRegistered)});}
     function activateFavoriteOwner(){
         if(!APP_FEATURES_ENABLED)return;
@@ -2225,9 +2232,9 @@ html.mobile-compact #exportSummaryPoster svg{width:14.4px;height:14.4px}
 
         const deleting=favoriteRaceKeys.has(key);
         if (deleting) {
-            favoriteRaceKeys.delete(key);myRaceDistances.delete(key);myRaceRegistered.delete(key);try{setMyRaceDraft(key,false);}catch{}
+            favoriteRaceKeys.delete(key);myRaceDistances.delete(key);myRaceRegistered.delete(key);try{setMyRaceDraft(key,undefined);}catch{}
         } else {
-            favoriteRaceKeys.add(key);
+            favoriteRaceKeys.add(key);setMyRaceDraft(key,true);
         }
 
         try {
@@ -3966,7 +3973,7 @@ function renderMyRaceDistance(race, card, titleRow) {
         panel.append(controls,statusLabel,statusSelect,save);
         if (focus) select.focus();
     }
-    pencil.addEventListener('click', () => draw(true,true));
+    pencil.addEventListener('click', () => {setMyRaceDraft(key,true);enqueueFavorite(race);draw(true,true);});
     draw(myRaceIsDraft(key)||(!saved&&(distances.length>0||openingSoon||!myRaceRegistered.has(key))));
 }
 function myRaceDaysToGo(race, today = raceToday()) {
