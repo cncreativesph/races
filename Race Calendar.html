@@ -1815,6 +1815,9 @@ html.pixhero-calendar-my-races .my-races-registration-filter select {
 #summaryPosterDialog input[type=file]{font-size:12px}
 #summaryPosterDialog input[type=file]::file-selector-button{background:#343434;border:1px solid #505050;padding:5px 8px;border-radius:6px;color:#fff;font:600 12px Poppins,sans-serif;margin-right:8px}
 #summaryPosterDialog select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23eee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+#summaryPosterOrientation:invalid{border-color:#ffce19;animation:summaryOrientationGlow 1.8s ease-in-out infinite}
+@keyframes summaryOrientationGlow{0%,100%{box-shadow:0 0 0 1px #ffce1955,0 0 4px #ffce1933}50%{box-shadow:0 0 0 1px #ffeaaa,0 0 9px #ffce19,0 0 16px #ffce1966}}
+@media(prefers-reduced-motion:reduce){#summaryPosterOrientation:invalid{animation:none;box-shadow:0 0 0 1px #ffce1980,0 0 5px #ffce1944}}
 .summary-poster-crop{position:relative;margin:3px auto 0;width:min(190px,65%);aspect-ratio:2/3;overflow:hidden;background:#101010;border:2px solid #ffce19;border-radius:6px;touch-action:none;cursor:grab}
 .summary-poster-crop img{position:absolute;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none;-webkit-user-select:none}
 .summary-poster-move-icon{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.8);color:#fff;box-shadow:0 2px 5px #0006;pointer-events:none;transition:opacity .15s ease}
