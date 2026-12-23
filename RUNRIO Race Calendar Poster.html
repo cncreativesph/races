@@ -513,7 +513,13 @@ function draw(canvas,groups,pixelWidth){
  });
  withElement(ctx,'sidebar','Brown title strip',{x:28.3,y:0,w:45.2,h:H},capture,()=>{ctx.fillStyle='#992800';ctx.fillRect(28.3,0,45.2,H)});
  const ys=[...new Set((byId('group-mode').value==='quarterPoster'?groups.flatMap(g=>g.items):filtered).map(r=>r._date.year))].sort();const yr=ys.length>1?ys[0]+' - '+ys.at(-1):ys[0]||[...selectedYears].sort().join(' - ');
- const titleDefault='RUNRIO RACES '+yr,titleText=textValue('title','title',titleDefault);ctx.save();ctx.font='306px PosterAnton, Impact, sans-serif';const titleLen=Math.max(10,Math.min(H-100,ctx.measureText(titleText).width/10));ctx.restore();
+ const titleDefault='RUNRIO RACES '+yr,titleText=textValue('title','title',titleDefault);
+ // Center the ink bounds rather than the font's em box (especially important after rotation).
+ ctx.save();ctx.font='306px PosterAnton, Impact, sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ const tm=ctx.measureText(titleText),tl=tm.actualBoundingBoxLeft||0,tr=tm.actualBoundingBoxRight||0,ta=tm.actualBoundingBoxAscent||0,td=tm.actualBoundingBoxDescent||0;
+ const titleFit=Math.min(1,(H-100)*10/Math.max(1,tm.width));
+ const titleInkW=Math.max(10,(ta+td)/10+2),titleInkH=Math.max(10,(tl+tr)*titleFit/10+2);
+ const titleX=(tl-tr)/2,titleY=(ta-td)/2;ctx.restore();
  let y=TOP;
  if(!groups.length){
   groups=[{year:ys[0]||[...selectedYears][0],items:[]}];
@@ -556,8 +562,8 @@ function draw(canvas,groups,pixelWidth){
  withElement(ctx,'logo','CN Creatives logo',{x:90/2.4,y:48/2.4,w:67/2.4,h:52/2.4},capture,()=>{
   renderLogo(ctx,{x:90/2.4,y:48/2.4,w:67/2.4,h:52/2.4},'retro');
  });
- withElement(ctx,'title',titleText,{x:50.75-15,y:H/2-titleLen/2,w:30,h:titleLen},capture,()=>{
-  ctx.save();ctx.translate(50.75,H/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.scale(.1,.1);ctx.font='306px PosterAnton, Impact, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(titleText,0,0,(H-100)*10);ctx.restore();
+ withElement(ctx,'title',titleText,{x:50.75-titleInkW/2,y:H/2-titleInkH/2,w:titleInkW,h:titleInkH},capture,()=>{
+  ctx.save();ctx.translate(50.75,H/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.scale(.1*titleFit,.1);ctx.font='306px PosterAnton, Impact, sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(titleText,titleX,titleY);ctx.restore();
  },undefined,[field('title','Title text',titleDefault)]);
  if(capture&&layoutEditing){if(!elementBounds.some(e=>e.key===selectedElement))selectedElement=editorDefaultKey();drawGuide(ctx);}
 }
