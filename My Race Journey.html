@@ -3073,11 +3073,11 @@ async function expenseOpen(){
  for(const k of local.favorites||[]){let a=favorites.get(k)||catalog.get(k)||meta[k];if(!a)try{const [name,date,location]=JSON.parse(k);a={name,date,location};}catch{}if(a)favorites.set(k,{...a,dist:local.distances[k]||a.dist||null});}
  for(const k of deletes)favorites.delete(k);
  const upcoming=[];for(const [k,a] of favorites){const m=catalog.get(k)||meta[k]||a,day=expenseDay(m.date||a.date);if(day&&day>=expenseToday()&&!past.some(r=>r.day===day&&journeyRaceKey(r.name)===journeyRaceKey(m.name||a.name)&&journeyVenueMatchKey(r.location)===journeyVenueMatchKey(m.location||a.location)))upcoming.push({id:'favorite:'+k,name:m.name||a.name,day,location:m.location||a.location,dist:a.dist||local.distances[k]||'TBA',period:'Upcoming races'});}
- const unique=new Map();for(const r of [...past.sort((a,b)=>a.day.localeCompare(b.day)),...upcoming.sort((a,b)=>a.day.localeCompare(b.day))]){r.key=expenseRaceKey(r);r.choices=expensePriceChoices(r,prices);if(!unique.has(r.key))unique.set(r.key,r);}
+ const unique=new Map();for(const r of [...past.sort((a,b)=>b.day.localeCompare(a.day)),...upcoming.sort((a,b)=>b.day.localeCompare(a.day))]){r.key=expenseRaceKey(r);r.choices=expensePriceChoices(r,prices);if(!unique.has(r.key))unique.set(r.key,r);}
  session.races=[...unique.values()];$('expenseStatus').textContent=warnings.join(' ');expenseRender();
 }
-function expenseValidate(){const s=expenseSession;if(!s)return false;if(!s.state.name.trim()){$('expenseNameError').textContent='Customize Your Name is required.';$('expenseName').setAttribute('aria-invalid','true');$('expenseName').scrollIntoView({block:'center'});$('expenseName').focus();return false;}
- for(const [i,r] of s.races.entries())if(expenseValue(r,s.state.races[r.key])===null){const el=$('expenseAmount-'+i);$('expenseError-'+i).textContent='Enter a valid price for '+r.name+' or select FREE.';el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true});return false;}return s.races.length>0;}
+function expenseValidate(){const s=expenseSession;if(!s)return false;if(!s.state.name.trim()){$('expenseNameError').textContent='Customize Your Name is required.';$('expenseName').setAttribute('aria-invalid','true');$('expenseName').focus({preventScroll:true});$('expenseName').scrollIntoView({block:'center',behavior:'instant'});return false;}
+ for(const [i,r] of s.races.entries())if(expenseValue(r,s.state.races[r.key])===null){const el=$('expenseAmount-'+i);$('expenseError-'+i).textContent='Enter a valid price for '+r.name+' or select FREE.';el.setAttribute('aria-invalid','true');el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'instant'});return false;}return s.races.length>0;}
 function expenseWrap(ctx,text,max){const lines=[];for(let word of String(text).split(/\s+/)){if(!word)continue;while(ctx.measureText(word).width>max){let i=1;while(i<word.length&&ctx.measureText(word.slice(0,i+1)).width<=max)i++;lines.push(word.slice(0,i));word=word.slice(i);}if(!lines.length||ctx.measureText(lines.at(-1)+' '+word).width>max)lines.push(word);else lines[lines.length-1]+=' '+word;}return lines.length?lines:[''];}
 function expenseReceiptLocation(value){
  const s=String(value||'').trim(),n=s.toUpperCase().replace(/\./g,'').replace(/[,–-]+/g,' ').replace(/\s+/g,' ').trim();
@@ -10328,5 +10328,19 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 #finisher-editor input[type=range],#certificate-editor input[type=range]{min-height:0;padding:0;margin:0}
 #finisher-editor [type=checkbox],#certificate-editor [type=checkbox]{min-height:0}
 .journey-race-actions button.journey-action{width:100%;border:0}
+</style>
+<style id="expense-compact-v2">
+#expenseDialog .expense-row{padding:8px 10px!important;margin:6px 0!important;border-radius:9px;line-height:1.25}
+#expenseDialog .expense-heading{margin:0 0 5px!important;gap:8px}
+#expenseDialog .expense-heading b{line-height:1.28}
+#expenseDialog .expense-heading small{line-height:1.2}
+#expenseDialog .expense-row>label:not(.expense-free){display:block;line-height:1.22;margin:0!important;padding:0!important;font-size:12px}
+#expenseDialog .expense-row>select,#expenseDialog .expense-row>input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;min-height:32px!important;height:32px!important;padding:5px 8px!important;margin:3px 0 5px!important;font-size:13px!important;line-height:1.2!important;border-radius:7px}
+#expenseDialog .expense-row>input:not([type=checkbox]){margin-bottom:0!important}
+#expenseDialog .expense-row>label.expense-free{display:flex!important;align-items:center!important;gap:6px!important;padding:0!important;margin:4px 0 5px!important;min-height:0!important;height:auto!important;font-size:12px!important;line-height:15px!important}
+#expenseDialog .expense-free input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;max-height:13px!important;flex:0 0 13px!important;padding:0!important;margin:0!important;border-radius:3px!important;accent-color:#ffce19}
+#expenseDialog [aria-invalid="true"]{scroll-margin-top:65px}
+#expenseDialog .expense-field-error:empty{display:none}
+#expenseDialog #expenseList h3{margin:10px 0 4px!important}
 </style>
 </body></html>
