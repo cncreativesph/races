@@ -2306,6 +2306,7 @@ Only the selected font is decoded; no additional network requests are needed. --
 #finisher-editor .pilot-name-font-row select{min-height:40px;padding:7px 10px;max-width:100%;width:100%;border-radius:10px;border:1px solid #41474b;background:#202223;color:inherit;font-size:13px}
 #finisher-editor .pilot-name-font-sample{font-size:20px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4;padding:3px 4px;color:inherit}
 #finisher-editor .pilot-name-font-note:empty{display:none}
+#finisher-editor.pixhero-pilot-editor .pilot-name-font-row>span,#finisher-editor.pixhero-pilot-editor .pilot-name-layout-picker>span{font:400 13px/1.3 Poppins,Arial,sans-serif;color:inherit}
 #finisher-editor .pilot-name-font-sample[hidden],#finisher-editor .pilot-name-options .pilot-tool-help[hidden]{display:none!important}
 </style>
 <!-- Embedded Bebas Neue and Inter (SIL OFL; see Fonts/ for notices). -->
@@ -2555,6 +2556,16 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar,html.pixhero-re
 #finisher-editor .pilot-strip-picker input::file-selector-button{font:700 12px Poppins,Arial,sans-serif;display:block;width:100%;padding:6px 8px;border:0;border-radius:5px;background:#85ced1;color:#10252a;cursor:pointer}
 #finisher-editor .pilot-strip-picker input:disabled{opacity:.45}
 #finisher-editor .pilot-strip-picker:has(input:disabled){border-color:#607477}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center{position:absolute;left:50%;top:var(--pilot-upload-center-y,50%);transform:translate(-50%,-50%);width:min(220px,52%);max-width:52%;padding:7px 9px;gap:4px;box-sizing:border-box;pointer-events:auto}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center small{display:none}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center svg{width:24px;height:24px;padding:2px}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center strong{font-size:11px;line-height:1.3}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center input[type=file],#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-blank-strip-picker input[type=file]{width:132px!important;max-width:100%!important;min-height:37px!important;padding:3px!important;border:1px solid #45575a!important;border-radius:7px!important;color:transparent;font-size:0;pointer-events:auto!important}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center input::file-selector-button,#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-blank-strip-picker input::file-selector-button{font:700 12px Poppins,Arial,sans-serif;width:100%;padding:6px 8px;display:block;border-radius:5px;background:#85ced1;color:#10252a;border:0}
+#finisher-editor.pixhero-pilot-editor .pilot-strip-initial .pilot-upload-center,#finisher-editor.pixhero-pilot-editor .pilot-strip-initial .pilot-blank-strip-picker{width:160px;max-width:72%;gap:4px;padding:5px 11px;border:1px solid #85ced1;border-radius:10px;background:#11191a;box-shadow:none;box-sizing:border-box}
+#finisher-editor.pixhero-pilot-editor .pilot-strip-initial .pilot-upload-center svg{display:none}
+#finisher-editor.pixhero-pilot-editor .pilot-blank-strip-picker{pointer-events:auto}
+#finisher-editor.pixhero-pilot-editor .pilot-template-picker .pilot-upload-center input:disabled{opacity:.45!important}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;pointer-events:none}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-race{font:800 14px/1.25 Poppins,sans-serif;color:#85ced1;text-align:left}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-art small{font:400 10px Poppins;color:#d5d9da}
@@ -6892,7 +6903,7 @@ window.pixheroRaceIdentity=(()=>{
  const form = dialog.querySelector('form');
  const fields = form.elements;
  let stripSplitsEnabled=false,stripOtherSplits=true;let raceSplits=[], receiptBib="", receiptDate="", receiptLocation="", receiptCropBackup=null, receiptSavedCrops=null, receiptInsetPicture=null, receiptCutoutAsset=null, receiptCutoutBusy=false;
- let privatePilotOfficial=null, pilotPhotoRequested=false;
+ let privatePilotOfficial=null, pilotPhotoRequested=false,pilotInitialPhotoBusy=false;
  // Optional experimental features are intentionally disabled for the photo-only release.
  const PILOT_VIDEO_ENABLED=false,PILOT_SATELLITE_ENABLED=false;
  const pilotHiddenSections=new Set(),pilotElementColors=new Map();let pilotColorSection=null;
@@ -8598,7 +8609,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  const EXPORT_DELAY=450;
  function clearPreview(){
-   photoUploadRevision++;closePilotRefine();photoCustomization.hidden=true;receiptCropBackup=null;receiptSavedCrops=null;
+   pilotInitialPhotoBusy=false;photoUploadRevision++;closePilotRefine();photoCustomization.hidden=true;receiptCropBackup=null;receiptSavedCrops=null;
    if(receiptInsetPicture){receiptInsetPicture.width=receiptInsetPicture.height=1;receiptInsetPicture=null;}
    if(receiptCutoutAsset?.canvas)receiptCutoutAsset.canvas.width=receiptCutoutAsset.canvas.height=1;receiptCutoutAsset=null;receiptCutoutBusy=false;
    closeCropEditor();
@@ -9107,12 +9118,27 @@ window.pixheroRaceIdentity=(()=>{
  // A genuine visible file field lets iOS anchor its menu to the actual input.
  // Avoid synthesizing clicks on the custom upload card on iPhone/iPad.
  function openPilotPhotoPicker(){if(!privatePilotOfficial)return;fields.photo.click();}
- pilotUpload.addEventListener('click',e=>{if(!privatePilotOfficial||iosDevice||e.target===fields.photo||selectedPhotos.length)return;e.preventDefault();e.stopPropagation();openPilotPhotoPicker();});
- pilotUpload.addEventListener('keydown',e=>{if(e.target===pilotUpload&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPilotPhotoPicker();}});
+ pilotUpload.addEventListener('click',e=>{if(!privatePilotOfficial||iosDevice||pilotUpload.classList.contains('pilot-template-picker')||e.target===fields.photo||selectedPhotos.length)return;e.preventDefault();e.stopPropagation();openPilotPhotoPicker();});
+ pilotUpload.addEventListener('keydown',e=>{if(e.target===pilotUpload&&!pilotUpload.classList.contains('pilot-template-picker')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPilotPhotoPicker();}});
  
  const pilotUploadCanvas=document.createElement('canvas');pilotUploadCanvas.className='pilot-upload-layout';pilotUploadCanvas.width=pilotUploadCanvas.height=1;pilotUploadCanvas.hidden=true;pilotUploadCanvas.setAttribute('aria-hidden','true');pilotUpload.append(pilotUploadCanvas);
  const pilotUploadArt=document.createElement('div');pilotUploadArt.className='pilot-upload-art';pilotUploadArt.hidden=true;pilotUpload.append(pilotUploadArt);
  const pilotUploadCenter=document.createElement('div');pilotUploadCenter.className='pilot-upload-center';pilotUploadCenter.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12v14H3z M3 16l4-4 4 4 4-3 M18 3v8 M14 7h8"/></svg><strong>UPLOAD RACE PHOTO</strong><small>Tap to choose a photo</small>';pilotUploadArt.append(pilotUploadCenter);
+ const pilotBlankStripPickers=[1,2].map(slot=>{const root=document.createElement('div');root.className='pilot-strip-picker pilot-blank-strip-picker';root.hidden=true;root.dataset.blankStripSlot=String(slot+1);const title=document.createElement('strong');title.textContent='＋ Add photo '+(slot+1);const input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('aria-label','Upload photo '+(slot+1));root.append(title,input);pilotUpload.append(root);
+   for(const event of ['pointerdown','pointerup','click'])root.addEventListener(event,e=>e.stopPropagation());
+   input.onchange=()=>{const file=input.files?.[0];input.value='';if(file&&isActionStripsLayout()&&!selectedPhotos.length)queuePosterExtras([file],slot);};return {root,title,input,slot};});
+ function syncBlankUploadPickers(){
+   if(!privatePilotOfficial)return;const empty=!selectedPhotos.length,receipt=empty&&isReceiptLayout(),strips=empty&&isActionStripsLayout(),fixed=receipt||strips,preparing=pilotInitialPhotoBusy||photoReplaceBusy||posterExtrasPending||pilotMaskPending;
+   pilotUpload.classList.toggle('pilot-template-picker',fixed);pilotUpload.classList.toggle('pilot-strip-initial',strips);pilotUpload.classList.toggle('pilot-direct-picker',iosDevice||fixed);
+   if(pilotAnchors.length){const parent=iosDevice||fixed?pilotUploadCenter:pilotUpload;if(fields.photo.parentElement!==parent)parent.append(fields.photo);}
+   if(!iosDevice){if(fixed){pilotUpload.removeAttribute('role');pilotUpload.removeAttribute('aria-label');pilotUpload.removeAttribute('tabindex');}else{pilotUpload.setAttribute('role','button');pilotUpload.setAttribute('aria-label','Choose a race photo');pilotUpload.tabIndex=0;}}
+   if(fixed){const b=receipt?receiptInsetBounds(480,720,true):actionStripFrameBounds(0,480,720);pilotUpload.style.setProperty('--pilot-upload-center-y',(100*(b.y+b.h/2))+'%');}else pilotUpload.style.removeProperty('--pilot-upload-center-y');
+   pilotUploadCenter.querySelector('strong').textContent=strips?(pilotInitialPhotoBusy?'Preparing photo 1…':'＋ Add photo 1'):selectedPhotos.length?'CHANGE RACE PHOTO':'UPLOAD RACE PHOTO';
+   fields.photo.setAttribute('aria-label',strips?'Upload photo 1':'Upload race photo');fields.photo.disabled=empty&&preparing;
+   for(const p of pilotBlankStripPickers){const idx=posterExtraSlots.indexOf(p.slot),pending=idx>=0&&!posterExtraAssets[idx]&&posterExtrasPending,failed=idx>=0&&posterExtraAssets[idx]?.failed;p.root.hidden=!strips||!!stripSlotSource(p.slot);p.input.disabled=preparing;
+     if(!p.root.hidden){const b=actionStripFrameBounds(p.slot,480,720);p.root.style.top=(100*(b.y+b.h/2))+'%';p.title.textContent=pending?'Preparing photo '+(p.slot+1)+'…':failed?'Retry photo '+(p.slot+1):'＋ Add photo '+(p.slot+1);}
+   }
+ }
  let pilotBlankFrame=0,pilotBlankSignature=null,pilotBlankMarkSession=-1,pilotBlankBase=null,pilotBlankRevision=0;
  function pilotBlankSource(){if(!pilotBlankBase){const blank=document.createElement('canvas');blank.width=240;blank.height=360;Object.defineProperties(blank,{naturalWidth:{value:240},naturalHeight:{value:360}});const x=blank.getContext('2d'),g=x.createLinearGradient(0,0,240,360);g.addColorStop(0,'#243d40');g.addColorStop(1,'#11191b');x.fillStyle=g;x.fillRect(0,0,240,360);pilotBlankBase=blank;}return pilotBlankBase;}
  function clearPilotBlank(){if(pilotBlankFrame)cancelAnimationFrame(pilotBlankFrame);pilotBlankFrame=0;pilotBlankSignature=null;pilotBlankMarkSession=-1;if(pilotBlankBase)pilotBlankBase.width=pilotBlankBase.height=1;pilotBlankBase=null;pilotBlankRevision++;pilotUploadCanvas.width=pilotUploadCanvas.height=1;pilotUploadCanvas.hidden=true;}
@@ -9120,11 +9146,11 @@ window.pixheroRaceIdentity=(()=>{
    if(pilotBlankFrame||!privatePilotOfficial||!dialog.open||photoEditor.hidden||selectedPhotos.length)return;
    pilotBlankFrame=requestAnimationFrame(()=>{
      pilotBlankFrame=0;if(!privatePilotOfficial||!dialog.open||photoEditor.hidden||selectedPhotos.length)return;
-     const session=editorSession,revision=previewRevision;
+     syncBlankUploadPickers();const session=editorSession,revision=previewRevision;
      if(!photoOverlayFontsReady){ensurePhotoOverlayFonts().then(()=>{if(session===editorSession)schedulePilotBlank()}).catch(()=>{});return;}
      // Load the configured portrait logo once; the actual upload will choose its own orientation.
      if(pilotBlankMarkSession!==session){pilotBlankMarkSession=session;getPhotoWatermark(false,revision).then(()=>{if(session===editorSession)schedulePilotBlank()}).catch(()=>{});}
-     const signature=[session,revision,routeGeometry,markCache?.image||null,JSON.stringify([fields.resultsLayout.value,pilotNameStyle,pilotNameFontChoice,fields.runner.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,fields.showSplits.checked,fields.splitsColor.value,fields.splitsText.value,fields.splitsOpacity.value,fields.compactTextColor.value,fields.compactGradientDirection.value,fields.compactGradientOpacity.value,[...hiddenOfficialStats],...Object.values(fieldMap).map(k=>fields[k].value)])];
+     const signature=[session,revision,routeGeometry,markCache?.image||null,posterExtraAssets[0]||null,posterExtraAssets[1]||null,posterExtraFiles.length,posterExtraSlots.join(','),posterExtrasPending,JSON.stringify([fields.resultsLayout.value,pilotNameStyle,pilotNameFontChoice,fields.runner.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,fields.showSplits.checked,fields.splitsColor.value,fields.splitsText.value,fields.splitsOpacity.value,fields.compactTextColor.value,fields.compactGradientDirection.value,fields.compactGradientOpacity.value,[...hiddenOfficialStats],...Object.values(fieldMap).map(k=>fields[k].value)])];
      if(pilotBlankSignature&&signature.every((v,i)=>v===pilotBlankSignature[i]))return;
      pilotBlankSignature=signature;
      // A plain temporary photo surface feeds the real layout renderer. It never enters
@@ -9140,7 +9166,7 @@ window.pixheroRaceIdentity=(()=>{
      finally{resultTransforms=priorTransforms;markCache=priorMark;selectedWatermarkVersion=priorVersion;lastWatermarkSample=priorSample;for(const prop of Object.keys(pilotUploadCanvas))if(prop.startsWith('_'))delete pilotUploadCanvas[prop];}
    });
  }
- function pilotUploadPlaceholder(){pilotUploadArt.hidden=!privatePilotOfficial;if(!privatePilotOfficial)return;pilotUploadCenter.querySelector('strong').textContent=selectedPhotos.length?'CHANGE RACE PHOTO':'UPLOAD RACE PHOTO';pilotUploadCenter.querySelector('small').textContent='Tap to choose a photo';schedulePilotBlank();}
+ function pilotUploadPlaceholder(){pilotUploadArt.hidden=!privatePilotOfficial;if(!privatePilotOfficial)return;pilotUploadCenter.querySelector('strong').textContent=selectedPhotos.length?'CHANGE RACE PHOTO':'UPLOAD RACE PHOTO';pilotUploadCenter.querySelector('small').textContent='Tap to choose a photo';syncBlankUploadPickers();schedulePilotBlank();}
  const pilotMedia=document.createElement('div');pilotMedia.className='pilot-media-tools';pilotMedia.hidden=true;photoCustomization.before(pilotMedia);
  let pilotMotionMode='neon';let pilotMediaMode='photo',pilotRaf=0,pilotAbort=null,pilotMediaNode=null,pilotVideoUrl=null,pilotVideoBlob=null,pilotPlaybackRelease=null;
  const pilotButton=(label,path)=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';return b};
@@ -9151,9 +9177,9 @@ window.pixheroRaceIdentity=(()=>{
  const pilotToolHeader=document.createElement('div');pilotToolHeader.className='pilot-tool-header';pilotToolHeader.hidden=true;const pilotToolTitle=document.createElement('span'),pilotDone=document.createElement('button');pilotDone.type='button';pilotDone.textContent='✓  Done';pilotDone.onclick=()=>setPilotTab('home');pilotToolHeader.append(pilotToolTitle,pilotDone);pilotPanel.append(pilotToolHeader);
  let pilotAnchors=[];
  function unmountPilotPanel(){closePilotRefine();for(const [node,anchor] of pilotAnchors){anchor.replaceWith(node);}pilotAnchors=[];pilotUpload.hidden=true;pilotStage.remove();pilotPanel.remove();}
- function mountPilotPanel(){if(pilotAnchors.length)return;const move=(node,target)=>{const anchor=document.createComment('pilot-original-position');node.before(anchor);pilotAnchors.push([node,anchor]);target.append(node);};photoEditor.append(pilotStage,pilotPanel);for(const node of [pilotUpload,preview,status])move(node,pilotStage);move(fields.photo,iosDevice?pilotUploadCenter:pilotUpload);if(iosDevice)fields.photo.setAttribute('aria-label','Upload race photo');pilotUpload.hidden=false;for(const node of [pilotMedia,pilotDock,photoCustomization])move(node,pilotPanel);pilotStage.append(pilotRefineStage);pilotPanel.append(pilotRefineTools);pilotStage.scrollTop=0;}
+ function mountPilotPanel(){if(pilotAnchors.length)return;const move=(node,target)=>{const anchor=document.createComment('pilot-original-position');node.before(anchor);pilotAnchors.push([node,anchor]);target.append(node);};photoEditor.append(pilotStage,pilotPanel);for(const node of [pilotUpload,preview,status])move(node,pilotStage);move(fields.photo,iosDevice?pilotUploadCenter:pilotUpload);if(iosDevice)fields.photo.setAttribute('aria-label','Upload race photo');pilotUpload.hidden=false;for(const node of [pilotMedia,pilotDock,photoCustomization])move(node,pilotPanel);pilotStage.append(pilotRefineStage);pilotPanel.append(pilotRefineTools);pilotStage.scrollTop=0;syncBlankUploadPickers();}
 
- function syncPilotMedia(){pilotMedia.hidden=!privatePilotOfficial;const ready=dialog.classList.contains('pilot-photo-ready')&&!activeCrop;if(!PILOT_VIDEO_ENABLED)pilotMediaMode='photo';photoMode.hidden=!PILOT_VIDEO_ENABLED;videoMode.hidden=!PILOT_VIDEO_ENABLED;photoMode.setAttribute('aria-pressed',String(pilotMediaMode==='photo'));videoMode.setAttribute('aria-pressed',String(pilotMediaMode==='video'));playMode.hidden=!PILOT_VIDEO_ENABLED||pilotMediaMode!=='video';syncPilotMotionUi();const preparing=!!privatePilotOfficial&&(photoReplaceBusy||pilotMaskPending&&(pilotSubjectFront||pilotBlur)||posterExtrasPending||pilotSatelliteEnabled&&fields.includeRoute.checked&&(pilotSatelliteLoading||routeLoading));const missing=!actionStripsComplete();playMode.disabled=!ready||!!pilotAbort||preparing||missing;exportMode.disabled=!ready||!!pilotAbort||preparing||missing;exportMode.textContent=preparing?'PREPARING PHOTO…':missing?'ADD ALL 3 PHOTOS ('+actionStripPhotoCount()+'/3)':pilotMediaMode==='photo'?'EXPORT PHOTO':'EXPORT VIDEO';}
+ function syncPilotMedia(){pilotMedia.hidden=!privatePilotOfficial;const ready=dialog.classList.contains('pilot-photo-ready')&&!activeCrop;if(!PILOT_VIDEO_ENABLED)pilotMediaMode='photo';photoMode.hidden=!PILOT_VIDEO_ENABLED;videoMode.hidden=!PILOT_VIDEO_ENABLED;photoMode.setAttribute('aria-pressed',String(pilotMediaMode==='photo'));videoMode.setAttribute('aria-pressed',String(pilotMediaMode==='video'));playMode.hidden=!PILOT_VIDEO_ENABLED||pilotMediaMode!=='video';syncPilotMotionUi();const preparing=!!privatePilotOfficial&&(pilotInitialPhotoBusy||photoReplaceBusy||pilotMaskPending&&(pilotSubjectFront||pilotBlur)||posterExtrasPending||pilotSatelliteEnabled&&fields.includeRoute.checked&&(pilotSatelliteLoading||routeLoading));const missing=!actionStripsComplete();playMode.disabled=!ready||!!pilotAbort||preparing||missing;exportMode.disabled=!ready||!!pilotAbort||preparing||missing;exportMode.textContent=preparing?'PREPARING PHOTO…':missing?'ADD ALL 3 PHOTOS ('+actionStripPhotoCount()+'/3)':pilotMediaMode==='photo'?'EXPORT PHOTO':'EXPORT VIDEO';}
  function clearPilotMedia(){if(pilotRaf)cancelAnimationFrame(pilotRaf);pilotRaf=0;pilotPlaybackRelease?.();pilotPlaybackRelease=null;pilotAbort?.abort();pilotAbort=null;if(pilotMediaNode){if(pilotMediaNode.tagName==='CANVAS'){pilotMediaNode.width=1;pilotMediaNode.height=1;}if(pilotMediaNode.tagName==='VIDEO'){pilotMediaNode.pause();pilotMediaNode.removeAttribute('src');pilotMediaNode.load();}pilotMediaNode.remove();pilotMediaNode=null;}if(pilotVideoUrl)URL.revokeObjectURL(pilotVideoUrl);pilotVideoUrl=null;pilotVideoBlob=null;}
  function switchPilotMode(mode){if(!PILOT_VIDEO_ENABLED&&mode==='video')return;clearPilotMedia();pilotMediaMode=mode;if(PILOT_SATELLITE_ENABLED&&mode==='video'&&!pilotSatelliteChosen&&!pilotSatelliteEnabled){pilotSatelliteEnabled=true;syncPilotSatellite();render(true);}syncPilotMedia();}
  photoMode.onclick=()=>switchPilotMode('photo');videoMode.onclick=()=>switchPilotMode('video');
@@ -9264,9 +9290,9 @@ function pilotMp4(samples,description,w,h){
 
  const pilotAssign=(element,tab)=>{if(element)element.dataset.pilotPanel=tab};
  pilotAssign(fields.runner.closest('label'),'name');for(const input of [fields.countryCode,fields.dogName])pilotAssign(input.closest('label'),'stats');
- const pilotNameOptions=document.createElement('div');pilotNameOptions.className='pilot-name-options';pilotNameOptions.dataset.pilotOnly='';pilotAssign(pilotNameOptions,'name');const pilotNamePick=document.createElement('div');pilotNamePick.className='pilot-name-layout-picker';const pilotNameCaption=document.createElement('span');pilotNameCaption.textContent='Name layout';const pilotNameCarousel=document.createElement('div');pilotNameCarousel.className='pilot-layout-carousel pilot-name-carousel';pilotNameCarousel.setAttribute('role','group');pilotNameCarousel.setAttribute('aria-label','Name layout');pilotNamePick.append(pilotNameCaption,pilotNameCarousel);const pilotNameHint=document.createElement('p');pilotNameHint.className='pilot-tool-help';const pilotNameFontRow=document.createElement('label');pilotNameFontRow.className='pilot-name-font-row';const pilotNameFontLabel=document.createElement('span');pilotNameFontLabel.textContent='Name font';const pilotNameFontSelect=document.createElement('select');pilotNameFontSelect.setAttribute('aria-label','Name font');for(const [key,f] of Object.entries(pilotNameFonts)){const o=document.createElement('option');o.value=key;o.textContent=f.label;pilotNameFontSelect.append(o);}pilotNameFontRow.append(pilotNameFontLabel,pilotNameFontSelect);const pilotNameFontSample=document.createElement('div');pilotNameFontSample.className='pilot-name-font-sample';pilotNameFontSample.setAttribute('aria-hidden','true');const pilotNameFontNote=document.createElement('p');pilotNameFontNote.className='pilot-tool-help pilot-name-font-note';pilotNameFontNote.setAttribute('role','status');
+ const pilotNameOptions=document.createElement('div');pilotNameOptions.className='pilot-name-options';pilotNameOptions.dataset.pilotOnly='';pilotAssign(pilotNameOptions,'name');const pilotNamePick=document.createElement('div');pilotNamePick.className='pilot-name-layout-picker';const pilotNameCaption=document.createElement('span');pilotNameCaption.textContent='Name Layout';const pilotNameCarousel=document.createElement('div');pilotNameCarousel.className='pilot-layout-carousel pilot-name-carousel';pilotNameCarousel.setAttribute('role','group');pilotNameCarousel.setAttribute('aria-label','Name Layout');pilotNamePick.append(pilotNameCaption,pilotNameCarousel);const pilotNameHint=document.createElement('p');pilotNameHint.className='pilot-tool-help';const pilotNameFontRow=document.createElement('label');pilotNameFontRow.className='pilot-name-font-row';const pilotNameFontLabel=document.createElement('span');pilotNameFontLabel.textContent='Name Font';const pilotNameFontSelect=document.createElement('select');pilotNameFontSelect.setAttribute('aria-label','Name Font');for(const [key,f] of Object.entries(pilotNameFonts)){const o=document.createElement('option');o.value=key;o.textContent=f.label;pilotNameFontSelect.append(o);}pilotNameFontRow.append(pilotNameFontLabel,pilotNameFontSelect);const pilotNameFontSample=document.createElement('div');pilotNameFontSample.className='pilot-name-font-sample';pilotNameFontSample.setAttribute('aria-hidden','true');const pilotNameFontNote=document.createElement('p');pilotNameFontNote.className='pilot-tool-help pilot-name-font-note';pilotNameFontNote.setAttribute('role','status');
  async function choosePilotNameFont(key){const f=pilotNameFonts[key];if(!f)return;const ticket=++pilotNameFontRequest;pilotNameFontSelect.disabled=true;pilotNameFontNote.textContent=f.family?'Loading font…':'';try{if(f.family){const loaded=await Promise.race([document.fonts.load(f.weight+' 24px "'+f.family+'"',pilotRequiredName()||'Runner'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Font timeout')),8000))]);if(!loaded.length||loaded.some(face=>face.status!=='loaded'))throw Error('Font unavailable');}if(ticket!==pilotNameFontRequest||!privatePilotOfficial)return;pilotNameFontChoice=key;pilotNameFontNote.textContent='';syncPilotNameUi();render(true);}catch(e){if(ticket===pilotNameFontRequest){pilotNameFontSelect.value=pilotNameFontChoice;pilotNameFontNote.textContent='Could not load that font. Try again.';}}finally{if(ticket===pilotNameFontRequest)pilotNameFontSelect.disabled=false;}}
- pilotNameFontSelect.onchange=()=>choosePilotNameFont(pilotNameFontSelect.value);pilotNameOptions.append(pilotNameFontRow,pilotNameFontSample,pilotNameFontNote,pilotNamePick,pilotNameHint);fields.runner.closest('label').after(pilotNameOptions);
+ pilotNameFontSelect.onchange=()=>choosePilotNameFont(pilotNameFontSelect.value);pilotNameOptions.append(pilotNameFontRow,pilotNameFontNote,pilotNamePick,pilotNameHint);fields.runner.closest('label').after(pilotNameOptions);
  const nameChoices=[['standard-behind','Standard - Behind'],['standard-front','Standard - Front'],['big-behind','Big Name - Behind'],['big-two-behind','Big Name - Two Lines']];
  for(const [key,label] of nameChoices){const b=document.createElement('button');b.type='button';b.dataset.pilotNameLayout=key;const thumb=document.createElement('span');thumb.className='pilot-template-thumb';thumb.setAttribute('aria-hidden','true');const c=document.createElement('canvas');c.width=c.height=1;c.hidden=true;const wait=document.createElement('small');wait.textContent='Loading preview';thumb.append(c,wait);const title=document.createElement('span');title.textContent=label;b.append(thumb,title);b.onclick=()=>{if(pilotNameStyle===key)return;pilotNameStyle=key;Object.assign(sectionTransform(NAME_SECTION),{x:0,y:0,z:1,angle:0});pilotHiddenSections.delete(fields.resultsLayout.value+':'+NAME_SECTION);const existing=pilotLayerOrders.get(fields.resultsLayout.value);if(existing){const order=existing.filter(id=>id!==NAME_SECTION);const at=order.indexOf(PRIMARY_SUBJECT_SECTION);order.splice(at<0?Math.min(1,order.length):at+(key==='standard-front'?1:0),0,NAME_SECTION);pilotLayerOrders.set(fields.resultsLayout.value,order);}syncPilotNameUi();render(true);};pilotNameCarousel.append(b);}
  function syncPilotNameUi(){if(!privatePilotOfficial)return;hiddenOfficialStats.delete('name');if(!pilotNameFontSelect.disabled)pilotNameFontSelect.value=pilotNameFontChoice;pilotNameFontSample.style.font=pilotNameFontString(20,'900 20px Poppins,Arial,sans-serif');pilotNameFontSample.textContent=pilotNameDisplay(pilotRequiredName()||'YOUR NAME');const fixedName=isReceiptLayout()||isActionStripsLayout();pilotNamePick.hidden=fixedName;pilotNameHint.hidden=fixedName;pilotNameFontSample.hidden=fixedName;for(const b of pilotNameCarousel.children)b.setAttribute('aria-pressed',String(b.dataset.pilotNameLayout===pilotNameStyle));pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({'standard-behind':'Original name styling, behind the runner.','standard-front':'Original name styling, in front of the runner.','big-behind':'Tip: Customize your name above to use your surname, nickname, or any name you prefer.','big-two-behind':'Tip: First name above surname. Customize your name above to use any name you prefer.'}[pilotNameStyle]||'');schedulePilotThumbnails();}
@@ -9409,7 +9435,7 @@ function pilotMp4(samples,description,w,h){
  const posterExtraClear=document.createElement('button');posterExtraClear.type='button';posterExtraClear.textContent='Remove additional photos';posterExtraClear.onclick=()=>{clearPosterExtras();syncPosterPhotoUi();render(true);};
  const posterExtraNote=document.createElement('p');posterExtraNote.className='pilot-tool-help';posterExtraPanel.append(posterExtraInput,posterExtraButton,posterExtraClear,posterExtraNote);photoCustomization.append(posterExtraPanel);
  posterExtraInput.onchange=()=>{const list=Array.from(posterExtraInput.files||[]).slice(0,2);if(list.length)queuePosterExtras(list);posterExtraInput.value='';};
- function syncPosterPhotoUi(){fields.photo.multiple=false;posterExtraPanel.hidden=!privatePilotOfficial||!selectedPhotos.length;if(!privatePilotOfficial)return;const remaining=2-posterExtraFiles.length;posterExtraInput.multiple=remaining>1;posterExtraButton.hidden=!remaining;posterExtraButton.disabled=photoReplaceBusy||posterExtrasPending||pilotMaskPending;posterExtraButton.textContent=remaining===2?'Add up to 2 more photos':'Add another photo';posterExtraClear.hidden=!posterExtraFiles.length;posterExtraClear.disabled=photoReplaceBusy||posterExtrasPending;posterExtraNote.textContent=receiptCutoutBusy?'Preparing receipt cutout…':posterExtrasPending?'Preparing additional cutouts ('+posterExtraAssets.filter(Boolean).length+'/'+posterExtraFiles.length+')…':posterExtraFiles.length?(1+posterExtraAssets.filter(Boolean).length)+' photo(s) ready'+(posterExtraAssets.some(a=>a&&!a.canvas)?' · Refine any unisolated photo in Background Magic Eraser.':''):isActionStripsLayout()?'Add photos to both empty strips. All three photos are required for export.':'Optional: add up to two additional runner cutouts.';}
+ function syncPosterPhotoUi(){fields.photo.multiple=false;posterExtraPanel.hidden=!privatePilotOfficial||!selectedPhotos.length;if(!privatePilotOfficial)return;syncBlankUploadPickers();const remaining=2-posterExtraFiles.length;posterExtraInput.multiple=remaining>1;posterExtraButton.hidden=!remaining;posterExtraButton.disabled=photoReplaceBusy||posterExtrasPending||pilotMaskPending;posterExtraButton.textContent=remaining===2?'Add up to 2 more photos':'Add another photo';posterExtraClear.hidden=!posterExtraFiles.length;posterExtraClear.disabled=photoReplaceBusy||posterExtrasPending;posterExtraNote.textContent=receiptCutoutBusy?'Preparing receipt cutout…':posterExtrasPending?'Preparing additional cutouts ('+posterExtraAssets.filter(Boolean).length+'/'+posterExtraFiles.length+')…':posterExtraFiles.length?(1+posterExtraAssets.filter(Boolean).length)+' photo(s) ready'+(posterExtraAssets.some(a=>a&&!a.canvas)?' · Refine any unisolated photo in Background Magic Eraser.':''):isActionStripsLayout()?'Add photos to both empty strips. All three photos are required for export.':'Optional: add up to two additional runner cutouts.';}
  // Additional uploads have persistent slots so the runner can fill panel 3 before panel 2.
  function stripSlotAsset(slot){const i=posterExtraSlots.indexOf(slot);return i<0?null:posterExtraAssets[i];}
  function stripSlotSource(slot){const a=stripSlotAsset(slot);return a?.stripSource?.width>1?a.stripSource:a?.background?.width>1?a.background:null;}
@@ -9442,7 +9468,7 @@ function pilotMp4(samples,description,w,h){
    posterExtraFiles=saved.files.slice();posterExtraSlots=saved.slots.slice();posterExtraRestoreCache=saved.cache.slice();posterExtraAssets=posterExtraFiles.map(()=>null);
    posterExtrasPending=!!posterExtraFiles.length;if(posterExtrasPending)void runPosterExtras();
  }
- function queuePosterExtras(files,requestedSlot=null){if(photoReplaceBusy||posterExtrasRunning||posterExtrasPending||!files.length)return;
+ function queuePosterExtras(files,requestedSlot=null){if(pilotInitialPhotoBusy||photoReplaceBusy||posterExtrasRunning||posterExtrasPending||!files.length)return;
    let added=0;for(const file of files){const slot=requestedSlot??[1,2].find(n=>!posterExtraSlots.includes(n));if(slot!==1&&slot!==2)break;const idx=posterExtraSlots.indexOf(slot);
      if(idx>=0){if(requestedSlot==null||stripSlotSource(slot))break;posterExtraFiles[idx]=file;posterExtraAssets[idx]=null;posterExtraRestoreCache[idx]=null;}
      else{posterExtraSlots.push(slot);posterExtraFiles.push(file);posterExtraAssets.push(null);posterExtraRestoreCache.push(null);}
@@ -10454,8 +10480,9 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    ctx.beginPath();if(spill){/* No artificial top boundary: the full cutout can rise over preceding strips. */ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w,bottom-skew);ctx.lineTo(0,bottom);}
    else{ctx.moveTo(x+slant,y+skew);ctx.lineTo(r,y);ctx.lineTo(r-slant,bottom-skew);ctx.lineTo(x,bottom);}ctx.closePath();
  }
+ function actionStripFrameBounds(i,w,h){const count=3,available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;return {x:.035,y:.145+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};}
  function drawActionStripPanel(ctx,picture,index,b,w,h,blank,accent){
-   const id=ACTION_STRIP_SECTIONS[index],extra=index?stripSlotAsset(index):null,sourceImage=blank?null:index?stripSlotSource(index):picture;b.emptyStrip=!sourceImage;
+   const id=ACTION_STRIP_SECTIONS[index],extra=index?stripSlotAsset(index):null,sourceImage=index?stripSlotSource(index):blank?null:picture;b.emptyStrip=!sourceImage;
    const box=index?extra?.panelBox:pilotMaskBounds,validMask=!!sourceImage&&!!box&&pilotSubjectFront&&(index?!!extra?.canvas:pilotHasMask(true));
    b.imageAspect=sourceImage?(sourceImage.naturalWidth||sourceImage.width)/(sourceImage.naturalHeight||sourceImage.height):1.5;
    b.focusX=box?box.x+box.w*.5:.5;b.focusTop=box?box.y:.28;b.spill=.068;b.subjectBox=validMask?{...box}:null;
@@ -10486,16 +10513,16 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    ctx.canvas._stripMotionGeometry=[];
    // A dark full-canvas backdrop reuses the original middle photo, not its cutout.
    ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
-   const backdrop=blank?null:(stripSlotSource(1)||picture);
+   const backdrop=stripSlotSource(1)||(blank?null:picture);
    if(backdrop){const iw=backdrop.naturalWidth||backdrop.width,ih=backdrop.naturalHeight||backdrop.height,sw=Math.min(iw,ih*w/h),sh=sw*h/w;ctx.save();ctx.globalAlpha=.10;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(backdrop,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);ctx.restore();}
    const val=k=>fieldEnabled(k)&&!hiddenOfficialStats.has(k)?String(fields[fieldMap[k]]?.value||'').trim():'',name=templatePhotoName(),distance=val('distance'),chip=val('chipTime')||String(isFunRun?fields.funRunTime.value:'').trim(),pace=val('averagePace')||(isFunRun?fields.funRunPace.value:'');
    const text=(v,x,y,size,color=ink,limit=w*.88,weight=800,align='left')=>{if(!v)return;ctx.font=weight+' '+size+'px "Inter",Arial,sans-serif';ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=color;photoInkText(ctx,String(v),x,y,limit);};
    const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.035,h*.016,w*.72,h*.057);text(name,w*.035,h*.065,w*.04575,ink,w*.69);endResultSection(ctx);};
    // Action Strips always uses its native independently movable header.
    // All three strips remain present; missing photos are drawn as empty upload slots.
-   const count=3,available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;
+   const count=3;
    // Compensate for the diagonal edges so the visible gap stays narrow, not gap + skew.
-   for(let i=0;i<count;i++){const b={x:.035,y:.145+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
+   for(let i=0;i<count;i++)drawActionStripPanel(ctx,picture,i,actionStripFrameBounds(i,w,h),w,h,blank,accent);
    headerName();
    if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;if(!privatePilotOfficial)ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
    if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.035,y=h*.079,bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
@@ -11316,7 +11343,9 @@ function placement(value){
  fields.photo.onchange=async()=>{
    const files=Array.from(fields.photo.files||[]),posterMode=!!privatePilotOfficial&&fields.resultsLayout.value==='poster-cutout';
    if(privatePilotOfficial&&selectedPhotos.length){if(files[0])void replacePrimaryPhoto(files[0]);return;}
-   clearPreview();selectedPhotos=[];cropPositions=[];cropFocusIndex=null;
+   // A runner can fill strip 2 or 3 before strip 1. Keep those layout-specific photos.
+   if(privatePilotOfficial){if(!files.length||pilotInitialPhotoBusy||posterExtrasPending)return;pilotInitialPhotoBusy=true;++photoUploadRevision;pilotPhotoRequested=false;clearPilotMedia();clearPilotMask();photoCache=null;renderKey=null;syncBlankUploadPickers();syncPilotMedia();}
+   else{clearPreview();selectedPhotos=[];cropPositions=[];cropFocusIndex=null;}
    photoHintStates.clear();resetWatermarkCache(!privatePilotOfficial);
    status.textContent='';updateControls();
    if(!files.length)return;
@@ -11326,13 +11355,13 @@ function placement(value){
    try{await cachedPhoto(file);}
    catch{
      if(stillSelected()){
-       fields.photo.value='';
+       fields.photo.value='';pilotInitialPhotoBusy=false;if(privatePilotOfficial){syncBlankUploadPickers();syncPilotMedia();schedulePilotBlank();}
        status.textContent='Could not open your photo. Please choose a JPEG or PNG.';
      }
      return;
    }
    if(!stillSelected())return;
-   selectedPhotos=files.slice(0,MAX_PHOTOS);
+   pilotInitialPhotoBusy=false;selectedPhotos=files.slice(0,MAX_PHOTOS);if(privatePilotOfficial)syncBlankUploadPickers();
    cropPositions=selectedPhotos.map(()=>({x:.5,y:isReceiptLayout()&&photoCache?.image?.naturalHeight>photoCache?.image?.naturalWidth?0.18:0.5,zoom:1}));
    selectionNote=posterMode?(files.length>3?'Only the first three photos were selected.':''):files.length>MAX_PHOTOS?'Only the first photo was selected.':'';
    photoCustomization.hidden=false;
