@@ -2737,6 +2737,7 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar:not(#personaliz
 #finisher-editor.pixhero-pilot-editor .pilot-choose-photo:has(input:disabled){opacity:.55;box-shadow:none}
 #finisher-editor.pixhero-pilot-editor .pilot-choose-photo:has(input:disabled) .finisher-hint-ring{display:none}
 #finisher-editor.pixhero-pilot-editor .pilot-choose-photo:focus-within{outline:2px solid #fff;outline-offset:2px}
+#finisher-editor.pixhero-pilot-editor.pilot-letter-layout .pilot-choose-photo{padding:0 7px;min-height:38px}#finisher-editor.pixhero-pilot-editor.pilot-letter-layout .pilot-choose-photo-face{gap:4px}#finisher-editor.pixhero-pilot-editor.pilot-letter-layout .pilot-choose-photo-face strong{font-size:10px!important}#finisher-editor.pixhero-pilot-editor.pilot-letter-layout .pilot-choose-photo-face svg{width:14px!important;height:14px!important}
 </style>
 <style id="pixhero-fixed-pagination-style">
 html.pixhero-pagination-fixed #paginationDragHandle { display:none!important; }
@@ -7194,7 +7195,9 @@ window.pixheroRaceIdentity=(()=>{
  function automaticRouteKey(){return JSON.stringify([routeKey,fields.resultsLayout.value]);}
  function lockedRoutePlacement(){return automaticRoutePlacements.get(automaticRouteKey());}
  const isReceiptLayout=()=>fields.resultsLayout.value==='race-receipt';
- const ACTION_PHOTO_LAYOUTS=['action-strips','torn-paper','comic-panels','speed-shards'];
+ const LETTER_PHOTO_LAYOUTS=['letter-run','letter-distance'];
+ const ACTION_PHOTO_LAYOUTS=['action-strips','torn-paper','comic-panels','speed-shards',...LETTER_PHOTO_LAYOUTS];
+ const isLetterLayout=()=>!!privatePilotOfficial&&LETTER_PHOTO_LAYOUTS.includes(fields.resultsLayout.value);
  const isActionStripsKey=key=>ACTION_PHOTO_LAYOUTS.includes(key);
  const isActionStripsLayout=()=>!!privatePilotOfficial&&isActionStripsKey(fields.resultsLayout.value);
  const isCinematicLayout=()=>!!privatePilotOfficial&&fields.resultsLayout.value==='cinematic-poster';
@@ -9176,14 +9179,14 @@ window.pixheroRaceIdentity=(()=>{
    input.onchange=()=>{const file=input.files?.[0];input.value='';if(file&&isThreePhotoLayout()&&!selectedPhotos.length)queuePosterExtras([file],slot);};return {root,title,input,slot};});
  function syncBlankUploadPickers(){
    if(!privatePilotOfficial)return;const empty=!selectedPhotos.length,receipt=empty&&isReceiptLayout(),strips=empty&&isThreePhotoLayout(),fixed=receipt||strips,preparing=pilotInitialPhotoBusy||photoReplaceBusy||posterExtrasPending||pilotMaskPending;
-   pilotUpload.classList.toggle('pilot-template-picker',fixed);pilotUpload.classList.toggle('pilot-strip-initial',strips);pilotUpload.classList.add('pilot-direct-picker');
+   dialog.classList.toggle('pilot-letter-layout',isLetterLayout());pilotUpload.classList.toggle('pilot-template-picker',fixed);pilotUpload.classList.toggle('pilot-strip-initial',strips);pilotUpload.classList.add('pilot-direct-picker');
    if(pilotAnchors.length&&fields.photo.parentElement!==pilotMainPicker)pilotMainPicker.append(fields.photo);
    if(!iosDevice){if(fixed){pilotUpload.removeAttribute('role');pilotUpload.removeAttribute('aria-label');pilotUpload.removeAttribute('tabindex');}else{pilotUpload.setAttribute('role','button');pilotUpload.setAttribute('aria-label','Choose a race photo');pilotUpload.tabIndex=0;}}
    if(fixed){const b=receipt?receiptInsetBounds(480,720,true):threePhotoSlotBounds(0,480,720);pilotUpload.style.setProperty('--pilot-upload-center-y',(100*(b.y+b.h/2))+'%');pilotUpload.style.setProperty('--pilot-upload-center-x',(100*(b.x+b.w/2))+'%');}else{pilotUpload.style.removeProperty('--pilot-upload-center-y');pilotUpload.style.removeProperty('--pilot-upload-center-x');}
-   pilotMainTitle.textContent=pilotInitialPhotoBusy?'Opening Photo…':strips?'Choose Photo 1':selectedPhotos.length?'Replace Photo':'Choose a Photo';
+   pilotMainTitle.textContent=pilotInitialPhotoBusy?'Opening Photo…':strips?(isLetterLayout()?'Photo 1':'Choose Photo 1'):selectedPhotos.length?'Replace Photo':'Choose a Photo';
    fields.photo.setAttribute('aria-label',strips?'Upload photo 1':'Upload race photo');fields.photo.disabled=empty&&preparing;
    for(const p of pilotBlankStripPickers){const idx=posterExtraSlots.indexOf(p.slot),pending=idx>=0&&!posterExtraAssets[idx]&&posterExtrasPending,failed=idx>=0&&posterExtraAssets[idx]?.failed;p.root.hidden=!strips||!!stripSlotSource(p.slot);p.input.disabled=preparing;
-     if(!p.root.hidden){const b=threePhotoSlotBounds(p.slot,480,720);p.root.style.top=(100*(b.y+b.h/2))+'%';p.root.style.left=(100*(b.x+b.w/2))+'%';p.title.textContent=pending?'Preparing Photo '+(p.slot+1)+'…':failed?'Retry Photo '+(p.slot+1):'Choose Photo '+(p.slot+1);}
+     if(!p.root.hidden){const b=threePhotoSlotBounds(p.slot,480,720);p.root.style.top=(100*(b.y+b.h/2))+'%';p.root.style.left=(100*(b.x+b.w/2))+'%';p.title.textContent=pending?'Preparing Photo '+(p.slot+1)+'…':failed?'Retry Photo '+(p.slot+1):(isLetterLayout()?'Photo ':'Choose Photo ')+(p.slot+1);}
    }
  }
  let pilotBlankFrame=0,pilotBlankSignature=null,pilotBlankMarkSession=-1,pilotBlankBase=null,pilotBlankRevision=0;
@@ -9505,7 +9508,7 @@ function pilotMp4(samples,description,w,h){
  function actionStripsComplete(){return !isThreePhotoLayout()||actionStripPhotoCount()===3;}
  function syncStripPickers(item,live){if(!item._stripPickers)return;for(const p of item._stripPickers){const b=live._resultBounds?.[ACTION_STRIP_SECTIONS[p.slot]],idx=posterExtraSlots.indexOf(p.slot),busy=idx>=0&&!posterExtraAssets[idx]&&posterExtrasPending,failed=idx>=0&&posterExtraAssets[idx]?.failed;
    p.root.hidden=!isThreePhotoLayout()||!selectedPhotos.length||!b||!b.emptyStrip||!!activeCrop||!!pilotMediaNode;
-   if(!p.root.hidden){p.root.style.top=(100*(b.y+b.h/2))+'%';p.root.style.left=(100*(b.x+b.w/2))+'%';p.title.textContent=busy?'Preparing Photo '+(p.slot+1)+'…':failed?'Retry Photo '+(p.slot+1):'Choose Photo '+(p.slot+1);p.input.disabled=photoReplaceBusy||posterExtrasPending||pilotMaskPending||!!pilotAbort;}
+   if(!p.root.hidden){p.root.style.top=(100*(b.y+b.h/2))+'%';p.root.style.left=(100*(b.x+b.w/2))+'%';p.title.textContent=busy?'Preparing Photo '+(p.slot+1)+'…':failed?'Retry Photo '+(p.slot+1):(isLetterLayout()?'Photo ':'Choose Photo ')+(p.slot+1);p.input.disabled=photoReplaceBusy||posterExtrasPending||pilotMaskPending||!!pilotAbort;}
  }}
  function releasePosterAsset(a){if(!a)return;for(const c of new Set([a.canvas,a.background,a.stripSource].filter(Boolean)))c.width=c.height=1;}
  function releasePosterLayout(record){if(record)for(const a of record.thumbs||[])releasePosterAsset(a);}
@@ -10528,7 +10531,8 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  // Action Strips: fixed angled windows; only the source crop pans/zooms.
  function actionStripPlacement(b,t){
    const z=Math.max(1,Math.min(4,Number(t.z)||1)),imageAspect=b.imageAspect||1.5;
-   const dw=Math.max(b.w,b.h*imageAspect/b.aspect)*z,dh=dw*b.aspect/imageAspect;
+   const cover=Math.max(b.w,b.h*imageAspect/b.aspect),letterCover=b.letter?Math.min(cover*2.2,Math.max(cover,(b.h+(b.spill||0)*.45)*imageAspect/b.aspect/Math.max(.3,1-(b.focusTop??.25)))):cover;
+   const dw=letterCover*z,dh=dw*b.aspect/imageAspect;
    const clamp=(v,a,c)=>Math.max(a,Math.min(c,v)),x0=clamp(b.x+b.w*.5-(b.focusX??.5)*dw,b.x+b.w-dw,b.x),y0=clamp(b.y-(b.spill||0)*.45-(b.focusTop??.5)*dh,b.y+b.h-dh,b.y);
    return {x:clamp(x0+(Number(t.x)||0),b.x+b.w-dw,b.x),y:clamp(y0+(Number(t.y)||0),b.y+b.h-dh,b.y),w:dw,h:dh};
  }
@@ -10537,9 +10541,31 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    if(!hidden){ctx.canvas._resultBounds[id]=b;if(!ctx.canvas._pilotNaturalOrder.includes(id))ctx.canvas._pilotNaturalOrder.push(id);}
    ctx.canvas._inkSection=id;ctx.save();if(hidden)ctx.globalAlpha=0;
  }
+ // Three independent photo slots. Numeric categories retain their own value and unit;
+ // a one-digit kilometre category uses 5KM/3KM to give all three photos a glyph.
+ function distanceLetterGroups(value){
+   const raw=String(value||'').trim().toUpperCase(),key=routeDistanceKey(raw);
+   const km=key.match(/^(\d+(?:\.\d+)?)KM$/)||raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:KILOMETERS?|KILOMETRES?|KM|K)(?=$|[^A-Z]|MARATHON|RUN|DOG)/)||raw.match(/^(\d+(?:[.,]\d+)?)$/);
+   const mi=raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:MI(?:LES?|LER)?)(?:\b|$)/);
+   const meters=raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:M|METERS?|METRES?)(?:\b|$)/);
+   let label;
+   if(km){const n=km[1].replace(',','.');label=n+(n.length===1?'KM':'K');}
+   else if(mi)label=mi[1].replace(',','.')+'MI';
+   else if(meters)label=meters[1].replace(',','.')+'M';
+   else label=raw.replace(/[^A-Z0-9.]/g,'');
+   if(!label||label.length<3)label='RUN';
+   if(label.length===3)return [...label];
+   const unit=label.match(/(?:KM|MI|K|M)$/)?.[0];
+   if(unit&&label.length-unit.length>=2){
+     const n=label.slice(0,-unit.length),cut=Math.ceil(n.length/2);return [n.slice(0,cut),n.slice(cut),unit];
+   }
+   const a=Math.ceil(label.length/3),b=Math.ceil((label.length-a)/2);return [label.slice(0,a),label.slice(a,a+b),label.slice(a+b)];
+ }
+ function letterLayoutGroups(style){return style==='letter-run'?['R','U','N']:distanceLetterGroups(fields.distance.value);}
  function actionStripPath(ctx,b,w,h,spill=false){
    const x=b.x*w,y=b.y*h,r=(b.x+b.w)*w,bottom=(b.y+b.h)*h,skew=Math.min(.024*h,b.h*h*.14),slant=Math.min(.08*w,b.w*w*.09);
    // The background is clipped to the shape; the exact same crop is used by the foreground cutout.
+   if(b.letter){ctx.beginPath();ctx.rect(Math.max(0,x-w*.085),0,Math.min(w,r+w*.085)-Math.max(0,x-w*.085),bottom);return;}
    if(b.style==='torn-paper'){
      const n=108,edge=(j,k)=>{const phase=(b.index+1)*47.13+k*39.29,q=Math.sin((j+1)*91.73+phase)*43758.5453,noise=q-Math.floor(q);return .20+.19*Math.sin(j*.17+phase)+.12*Math.sin(j*.51-phase)+.49*noise;},amp=Math.min(b.h*h*.075,h*.012);
      const topPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*j/n,y+amp*edge(j,0)]),bottomPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*(n-j)/n,bottom-amp*edge(n-j,1)]);
@@ -10567,6 +10593,10 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  }
  function actionStripFrameBounds(i,w,h){
    const style=fields.resultsLayout.value;
+   if(LETTER_PHOTO_LAYOUTS.includes(style)){
+     const groups=letterLayoutGroups(style),weights=groups.map(g=>Math.sqrt(Math.max(1,g.length))),sum=weights.reduce((a,b)=>a+b,0),gap=.014,usable=.93-gap*2,x=.035+weights.slice(0,i).reduce((a,b)=>a+b,0)/sum*usable+i*gap;
+     return {x,y:.242,w:weights[i]/sum*usable,h:.453,index:i,style,letter:groups[i],aspect:w/h,fixedStrip:true};
+   }
    if(style==='comic-panels'){const box=[{x:.04,y:.145,w:.92,h:.275},{x:.04,y:.432,w:.448,h:.273},{x:.505,y:.432,w:.455,h:.273}][i];return {...box,index:i,style,aspect:w/h,fixedStrip:true};}
    if(style==='torn-paper'){const top=.145,gap=.009,panelH=(.56-2*gap)/3;return {x:.035,y:top+i*(panelH+gap),w:.93,h:panelH,index:i,style,aspect:w/h,fixedStrip:true};}
    if(style==='speed-shards'){const boxes=[{x:.055,y:.144,w:.91,h:.19},{x:.035,y:.326,w:.93,h:.19},{x:.05,y:.51,w:.915,h:.195}];return {...boxes[i],index:i,style,aspect:w/h,fixedStrip:true};}
@@ -10574,18 +10604,32 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  }
  function cinemaSlotBounds(i,w,h){const boxes=[{x:.38,y:.095,w:.59,h:.455},{x:.035,y:.205,w:.48,h:.375},{x:.30,y:.412,w:.46,h:.295}];return {...boxes[i],aspect:w/h,cinematicPhoto:true};}
  function threePhotoSlotBounds(i,w,h){return isCinematicLayout()?cinemaSlotBounds(i,w,h):actionStripFrameBounds(i,w,h);}
+ // Render a real glyph alpha mask, not a rectangular image with text on top.
+ // Letter backgrounds remain strictly inside the characters even when panned or zoomed.
+ function drawLetterPhoto(ctx,b,w,h,sourceImage,dx,dy,dw,dh,accent){
+   const x=b.x*w,y=b.y*h,ww=Math.max(1,Math.ceil(b.w*w)),hh=Math.max(1,Math.ceil(b.h*h)),layer=document.createElement('canvas'),mask=document.createElement('canvas');layer.width=mask.width=ww;layer.height=mask.height=hh;
+   const l=layer.getContext('2d'),m=mask.getContext('2d'),font='900 200px "Poppins","Arial Black",Arial,sans-serif';
+   const setup=c=>{c.font=font;c.textAlign='left';c.textBaseline='alphabetic';};
+   setup(m);const metrics=m.measureText(b.letter),left=metrics.actualBoundingBoxLeft||0,right=metrics.actualBoundingBoxRight||metrics.width,ascent=metrics.actualBoundingBoxAscent||150,descent=metrics.actualBoundingBoxDescent||2,pad=Math.max(1,w*.003),sx=Math.max(.01,(ww-pad*2)/Math.max(1,left+right)),sy=Math.max(.01,(hh-pad*2)/Math.max(1,ascent+descent));
+   const glyph=(c,stroke)=>{c.save();c.translate(pad+left*sx,pad+ascent*sy);c.scale(sx,sy);setup(c);if(stroke){c.strokeStyle=accent;c.lineWidth=Math.max(.35,w*.0022/Math.max(sx,sy));c.lineJoin='round';c.strokeText(b.letter,0,0);}else{c.fillStyle='#fff';c.fillText(b.letter,0,0);}c.restore();};
+   glyph(m,false);l.imageSmoothingEnabled=true;l.imageSmoothingQuality='high';
+   if(sourceImage)l.drawImage(sourceImage,dx-x,dy-y,dw,dh);else{l.fillStyle='#202b30';l.fillRect(0,0,ww,hh);}
+   l.globalCompositeOperation='destination-in';l.drawImage(mask,0,0);l.globalCompositeOperation='source-over';glyph(l,true);
+   ctx.drawImage(layer,x,y,b.w*w,b.h*h);layer.width=layer.height=mask.width=mask.height=1;
+ }
  function drawActionStripPanel(ctx,picture,index,b,w,h,blank,accent){
    const id=ACTION_STRIP_SECTIONS[index],extra=index?stripSlotAsset(index):null,sourceImage=index?stripSlotSource(index):blank?null:picture;b.emptyStrip=!sourceImage;
    const box=index?extra?.panelBox:pilotMaskBounds,validMask=!!sourceImage&&!!box&&pilotSubjectFront&&(index?!!extra?.canvas:pilotHasMask(true));
    b.imageAspect=sourceImage?(sourceImage.naturalWidth||sourceImage.width)/(sourceImage.naturalHeight||sourceImage.height):1.5;
-   b.focusX=box?box.x+box.w*.5:.5;b.focusTop=box?box.y:.28;b.spill=.068;b.subjectBox=validMask?{...box}:null;
+   b.focusX=box?box.x+box.w*.5:.5;b.focusTop=box?box.y:.28;b.spill=b.letter?.12:.068;b.subjectBox=validMask?{...box}:null;
    const tr=sectionTransform(id),p=actionStripPlacement(b,tr),dx=p.x*w,dy=p.y*h,dw=p.w*w,dh=p.h*h;
    beginActionStrip(ctx,id,b);photoInkRect(ctx,b.x*w,b.y*h,b.w*w,b.h*h);
-   ctx.save();actionStripPath(ctx,b,w,h);ctx.clip();
+   if(b.letter)drawLetterPhoto(ctx,b,w,h,sourceImage,dx,dy,dw,dh,accent);
+   else{ctx.save();actionStripPath(ctx,b,w,h);ctx.clip();
    if(sourceImage){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sourceImage,dx,dy,dw,dh);}
    else{ctx.fillStyle='#202b30';ctx.fillRect(b.x*w,b.y*h,b.w*w,b.h*h);ctx.fillStyle='#68878a';ctx.font='700 '+Math.max(8,w*.03)+'px Inter,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PHOTO '+(index+1),(b.x+b.w/2)*w,(b.y+b.h/2)*h);}
    ctx.restore();
-   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=b.style==='torn-paper'?'#e4dfd6':b.style==='comic-panels'?'#f5f5f5':accent;ctx.globalAlpha=b.style==='torn-paper'||b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();
+   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=b.style==='torn-paper'?'#e4dfd6':b.style==='comic-panels'?'#f5f5f5':accent;ctx.globalAlpha=b.style==='torn-paper'||b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}
    // Upper-edge overflow has no background; both passes share precisely the same source transform.
    if(validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
      const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
@@ -11429,7 +11473,7 @@ function placement(value){
      ? [['Distance Focus','fun-bold'],['Minimalist','fun-minimal'],['Finisher Focus','fun-celebrate']]
      : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026 && resolveFinisherFields(appearance.finisherFields,isRunrio).filter(key=>key!=='distance' && key!=='ageGroup').length>=5?[['Three Columns','compact-horizontal']]:[]),...(!isAia2026?[['Finisher Card','finisher-card'],['Performance Bar','performance-bar']]:[])];
    // Poster Cutout is retained in the renderer but no longer exposed in the layout list.
-   if(privatePilotOfficial)layoutChoices.splice(1,0,['Race Receipt','race-receipt'],['Action Strips','action-strips'],['Torn Paper','torn-paper'],['Comic Panels','comic-panels'],['Speed Shards','speed-shards']);else layoutChoices.push(['Race Receipt','race-receipt']);
+   if(privatePilotOfficial)layoutChoices.splice(1,0,['Race Receipt','race-receipt'],['Action Strips','action-strips'],['Torn Paper','torn-paper'],['Comic Panels','comic-panels'],['Speed Shards','speed-shards'],['RUN Letters','letter-run'],['Distance Letters','letter-distance']);else layoutChoices.push(['Race Receipt','race-receipt']);
    fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));setRaceSplits([]);
 
    isHelloKitty2026=isHelloKittyRace2026(name,date);
