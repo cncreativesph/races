@@ -2151,6 +2151,7 @@ html.pixhero-calendar-my-races #pixhero-sticky-top > .header .search-bar { margi
   <div class="summary-poster-field"><label for="summaryPosterName">Customize Your Name *</label><input id="summaryPosterName" type="text" maxlength="100" placeholder="Enter your published name" autocomplete="off" required></div>
   <div class="summary-poster-field"><label for="summaryPosterOrientation">Choose an Orientation *</label><select id="summaryPosterOrientation" required><option value="" selected disabled>Choose an orientation</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
   <div class="summary-poster-field"><label for="summaryPosterStyle">Poster Style</label><select id="summaryPosterStyle"><option value="retro">Retro Windows</option><option value="bib">Race Bib</option><option value="itinerary">Race Itinerary</option><option value="editorial">Editorial Timeline</option></select></div>
+  <div class="summary-poster-field"><label for="summaryPosterColor">Color</label><select id="summaryPosterColor"><option value="aqua" selected>AQUA SPLASH (PANTONE BLUE)</option><option value="lime">NEON GREEN</option><option value="pink">NEON PINK</option><option value="orange">ELECTRIC ORANGE</option><option value="violet">VIOLET</option><option value="yellow">GOLDEN YELLOW</option><option value="white">WHITE</option></select></div>
   <p id="summaryPosterError" hidden role="alert"></p>
   <div id="summaryPosterPreviews" hidden></div>
  </div>
@@ -4814,14 +4815,30 @@ document.getElementById('myRacesOrganizerFilter').addEventListener('change',even
 });
 /* Local-only My Planned Races summary poster. No runner photo or published name is transmitted. */
 const pixheroPoster = (() => {
- const $=id=>document.getElementById(id), dialog=$('summaryPosterDialog'), trigger=$('exportSummaryPoster'), inputs=$('summaryPosterPhotos'), name=$('summaryPosterName'), orientation=$('summaryPosterOrientation'), style=$('summaryPosterStyle'), previews=$('summaryPosterPreviews'), error=$('summaryPosterError');
+ const $=id=>document.getElementById(id), dialog=$('summaryPosterDialog'), trigger=$('exportSummaryPoster'), inputs=$('summaryPosterPhotos'), name=$('summaryPosterName'), orientation=$('summaryPosterOrientation'), style=$('summaryPosterStyle'), color=$('summaryPosterColor'), previews=$('summaryPosterPreviews'), error=$('summaryPosterError');
  const device=document.documentElement.dataset.pixheroDevice;
  const palette={
-  retro:{ink:'#232120',paper:'#ffe7c1',bar:'#ff873e',bg:'#fffdf7',grid:'#edf0ed',line:'#bea479'},
-  bib:{ink:'#162135',paper:'#f7f2e9',bar:'#dcfa46',bg:'#162135',grid:'#202d43',line:'#afad9d'},
-  itinerary:{ink:'#252341',paper:'#f2efff',bar:'#bdb4ec',bg:'#e9e5f7',grid:'#dad5f2',line:'#a6a0c8'},
-  editorial:{ink:'#27231e',paper:'#fff9ee',bar:'#edb3a0',bg:'#faf4e9',grid:'#efe4d4',line:'#c8aa96'}
+  retro:{ink:'#232120',bg:'#fffdf7',grid:'#e6eceb'},
+  bib:{ink:'#162135',bg:'#162135',grid:'#202d43'},
+  itinerary:{ink:'#252341',bg:'#f4f7f7',grid:'#e6eceb'},
+  editorial:{ink:'#27231e',bg:'#faf9f5',grid:'#e6eceb'}
  };
+ // Accent, tinted paper, legible separators and a darker monochrome stripe.
+ const posterColors={
+  aqua:{bar:'#85CED1',paper:'#E0F4F3',line:'#A9C8C9',stripe:'#287B80'},
+  lime:{bar:'#DFFF00',paper:'#F6FBD9',line:'#B7C58A',stripe:'#687C1B'},
+  pink:{bar:'#FF79B5',paper:'#FCE4EF',line:'#DAB2C4',stripe:'#A53569'},
+  orange:{bar:'#FF923B',paper:'#FFE7C1',line:'#CDB18C',stripe:'#A34E1D'},
+  violet:{bar:'#C4A8FF',paper:'#F0E9FC',line:'#BAACD3',stripe:'#6D4CA6'},
+  yellow:{bar:'#FFCE19',paper:'#FFF4CF',line:'#D1BC74',stripe:'#A17910'},
+  white:{bar:'#F8F7F2',paper:'#F8FAFA',line:'#B6C1C3',stripe:'#6D787B'}
+ };
+ function posterPalette(theme,key){return {...(palette[theme]||palette.retro),...(posterColors[key]||posterColors.aqua)};}
+ function photoWindowFrame(w,h,theme){
+   const inset=theme==='retro'?1.5:theme==='editorial'?0:1;
+   return {x:inset,y:34,w:w-inset*2,h:h-34-inset,r:theme==='retro'?10.5:theme==='itinerary'?12:theme==='bib'?7:0};
+ }
+ function cropAspect(orient,theme){const g=orient==='landscape'?photoWindowFrame(272,410,theme):photoWindowFrame(245,365,theme);return g.w/g.h;}
  const months=RACE_MONTHS.map(m=>m.slice(0,3).toUpperCase()), upper=s=>String(s||'').trim().toUpperCase();
  let records=[], pages=[], photos=[], urls=[], version=0, timer=0, active=false, running=false, pending=false, fontPromise;
  function organizer(r) {
@@ -4907,8 +4924,8 @@ const pixheroPoster = (() => {
  }
  function prepareLayouts(pages,rs,orient){const ls=pages.map(p=>layout(p,rs,orient));if(ls.length>1){const w=Math.max(...ls.map(l=>l.W)),h=Math.max(...ls.map(l=>l.H));for(const l of ls){l.W=w;l.H=h;}}return ls;}
  const kmText=n=>myRaceKmText(n);
- function draw(ctx,l,chunk,all,photo,published,pageNo,pageCount,theme){
-   const p=palette[theme]||palette.retro,{W,H,land,cols,rh,stat}=l, titleSize=19, detail=15, gap=21;
+ function draw(ctx,l,chunk,all,photo,published,pageNo,pageCount,theme,colorKey='aqua'){
+   const p=posterPalette(theme,colorKey),{W,H,land,cols,rh,stat}=l, titleSize=19, detail=15, gap=21;
    const t=(s,x,y,size=titleSize,color=p.ink,weight=700,align='left',max=Infinity,family='PosterPoppins')=>{
      s=String(s);ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillStyle=color;let fs=size;ctx.font=weight+' '+fs+'px '+family+', sans-serif';
      while(ctx.measureText(s).width>max&&fs>10){fs--;ctx.font=weight+' '+fs+'px '+family+', sans-serif'}
@@ -4927,12 +4944,16 @@ const pixheroPoster = (() => {
      t(label,x+12,y+bar/2,titleSize,p.ink,700,'left',w-(theme==='retro'?75:24));
    }
    function photoBox(x,y,w,h){
-     win(x,y,w,h,'RUNNER PHOTO');
-     const iw=Math.min(w-20,(h-46)*2/3),ih=iw*1.5,fx=x+(w-iw)/2,fy=y+37+(h-46-ih)/2;
+     win(x,y,w,h,'RACE PHOTO');
+     const g=photoWindowFrame(w,h,theme),iw=g.w,ih=g.h,fx=x+g.x,fy=y+g.y,r=g.r;
      const im=photo.image,ratio=Math.max(iw/im.naturalWidth,ih/im.naturalHeight)*photo.zoom;
      const dw=im.naturalWidth*ratio,dh=im.naturalHeight*ratio;
      const dx=fx+(iw-dw)/2+(dw-iw)*photo.x/2,dy=fy+(ih-dh)/2+(dh-ih)*photo.y/2;
-     ctx.save();ctx.beginPath();ctx.rect(fx,fy,iw,ih);ctx.clip();ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();
+     // Fill the window directly below its title bar, preserving only the frame border.
+     ctx.save();ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+iw,fy);ctx.lineTo(fx+iw,fy+ih-r);
+     if(r)ctx.arcTo(fx+iw,fy+ih,fx+iw-r,fy+ih,r);else ctx.lineTo(fx+iw,fy+ih);
+     ctx.lineTo(fx+r,fy+ih);if(r)ctx.arcTo(fx,fy+ih,fx,fy+ih-r,r);else ctx.lineTo(fx,fy+ih);
+     ctx.closePath();ctx.clip();ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();
    }
    function summary(x,y,w,h){
      win(x,y,w,h,'RACE SUMMARY');
@@ -4992,10 +5013,10 @@ const pixheroPoster = (() => {
    }
    rect(0,0,W,H,p.bg);
    if(theme==='retro'||theme==='itinerary'){for(let x=0;x<W;x+=60)line(x,0,x,H,p.grid,2);for(let y=0;y<H;y+=60)line(0,y,W,y,p.grid,2);}
-   if(theme==='retro') ['#922400','#008cc8','#fce917','#ff2754','#12b76b'].forEach((c,i)=>rect(i*13,0,10,H,c));
+   if(theme==='retro'){rect(0,0,48,H,p.bar);rect(48,0,3,H,p.bg);rect(51,0,7,H,p.stripe);}
    else if(theme==='bib')rect(0,0,48,H,p.bar);
-   else if(theme==='itinerary')rect(0,0,36,H,'#6554c0');
-   else rect(0,0,40,H,'#d14c30');
+   else if(theme==='itinerary')rect(0,0,36,H,p.bar);
+   else rect(0,0,40,H,p.bar);
    const mainInk=theme==='bib'?'#f7f2e9':p.ink;
    t('MY UPCOMING RACES',78,land?52:57,land?57:65,mainInk,400,'left',W-112,'PosterAnton');
    t(upper(published)+(stat.span?'  /  '+stat.span:''),80,land?104:115,24,mainInk,700,'left',W-112);
@@ -5005,7 +5026,7 @@ const pixheroPoster = (() => {
    }else{
      photoBox(78,150,245,365);summary(340,150,705,112);monthly(340,275,350,l.chartHeight);orgBox(702,275,343,l.orgHeight);raceList(78,l.top,967);
    }
-   t('Powered by: PixHero app',78,H-18,19,mainInk,700,'left',W-280);
+   t('Powered by: PIXHERO APP',78,H-18,19,mainInk,700,'left',W-280);
    if(pageCount>1)t('PAGE '+pageNo+' OF '+pageCount,W-34,H-18,19,mainInk,700,'right');
  }
  // The native iOS canvas limit can be smaller than a 4000px-short-edge poster.
@@ -5048,11 +5069,11 @@ const pixheroPoster = (() => {
  function queue(){version++;clearTimeout(timer);destroyPreviews();error.hidden=true;pending=false;if(ready())timer=setTimeout(()=>{pending=true;run()},220);}
  async function fonts(){if(!fontPromise)fontPromise=Promise.all([document.fonts.load('400 26px PosterAnton'),document.fonts.load('400 15px PosterPoppins'),document.fonts.load('700 19px PosterPoppins')]);await fontPromise;}
  async function run(){
-   if(running||!pending)return;pending=false;if(!ready())return;running=true;const v=version,valid=()=>active&&version===v&&ready(),theme=style.value,chosen=orientation.value,who=name.value.trim();
+   if(running||!pending)return;pending=false;if(!ready())return;running=true;const v=version,valid=()=>active&&version===v&&ready(),theme=style.value,colorKey=color.value,chosen=orientation.value,who=name.value.trim();
    const snapshot=photos.map(p=>({image:p.image,zoom:p.zoom,x:p.x,y:p.y}));const chunks=pages.slice(),all=records.slice(),layouts=prepareLayouts(chunks,all,chosen),generated=[];
    try{
      await fonts();
-     for(let i=0;i<chunks.length;i++){if(!valid())return;const blob=await png(layouts[i],c=>draw(c,layouts[i],chunks[i],all,snapshot[i],who,i+1,chunks.length,theme),valid);if(!valid())return;generated.push(blob);}
+     for(let i=0;i<chunks.length;i++){if(!valid())return;const blob=await png(layouts[i],c=>draw(c,layouts[i],chunks[i],all,snapshot[i],who,i+1,chunks.length,theme,colorKey),valid);if(!valid())return;generated.push(blob);}
      if(!valid())return;
      for(let i=0;i<generated.length;i++){
        const url=URL.createObjectURL(generated[i]);urls.push(url);
@@ -5079,10 +5100,12 @@ const pixheroPoster = (() => {
    const hint=document.createElement('small');hint.textContent='Drag to move • Pinch to resize';controls.append(hint);
    const p={image:null,url:null,zoom:1,x:0,y:0};photos.push(p);
    function paint(){
+     crop.style.aspectRatio=String(cropAspect(orientation.value,style.value));
      if(!p.image)return;const w=crop.clientWidth,h=crop.clientHeight;if(!w||!h)return;
      const ratio=Math.max(w/p.image.naturalWidth,h/p.image.naturalHeight)*p.zoom,dw=p.image.naturalWidth*ratio,dh=p.image.naturalHeight*ratio;
      picture.style.width=dw+'px';picture.style.height=dh+'px';picture.style.left=((w-dw)/2+(dw-w)*p.x/2)+'px';picture.style.top=((h-dh)/2+(dh-h)*p.y/2)+'px';zoom.value=p.zoom;
    }
+   p.repaint=paint;paint();
    input.addEventListener('change',async()=>{
      queue();p.image=null;if(p.url)URL.revokeObjectURL(p.url);p.url=null;crop.hidden=controls.hidden=true;destroyPreviews();
      const file=input.files?.[0];if(!file)return;
@@ -5103,7 +5126,7 @@ const pixheroPoster = (() => {
  function open(){
    if(!APP_FEATURES_ENABLED||!favoritesOnly)return;
    records=createRecords(filterData(state.races,false,true));if(records.length<6){$('summaryPosterMinimumDialog').showModal();return;}
-   pages=split(records);active=true;version++;clearPhotos();destroyPreviews();name.value=favoriteSync.profile()?.name||'';orientation.value='';style.value='retro';error.hidden=true;
+   pages=split(records);active=true;version++;clearPhotos();destroyPreviews();name.value=favoriteSync.profile()?.name||'';orientation.value='';style.value='retro';color.value='aqua';error.hidden=true;
    for(let i=0;i<pages.length;i++)photoField(i);
    dialog.showModal();dialog.scrollTop=0;
  }
@@ -5111,7 +5134,7 @@ const pixheroPoster = (() => {
  $('summaryPosterMinimumClose').addEventListener('click',()=>$('summaryPosterMinimumDialog').close());
  $('summaryPosterClose').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{active=false;version++;pending=false;clearTimeout(timer);destroyPreviews();clearPhotos()});
- for(const control of [name,orientation,style])control.addEventListener(control===name?'input':'change',queue);
+ for(const control of [name,orientation,style,color])control.addEventListener(control===name?'input':'change',()=>{if(control===orientation||control===style)for(const p of photos)p.repaint?.();queue();});
  return {createRecords,split,layout,prepareLayouts,draw,png,stats};
 })();
 // The Upcoming Races tab checks the same authenticated My Journey profile used by heart sync.
