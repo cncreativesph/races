@@ -1946,7 +1946,7 @@ html.pixhero-calendar-my-races #pixhero-sticky-top > .header .search-bar { margi
 
         <div id="pixheroCalendarTabs" role="tablist" aria-label="Race calendar sections">
             <button type="button" role="tab" id="pixheroCalendarAll" data-favorites="no" aria-selected="true" aria-controls="raceList" tabindex="0">All Races</button>
-            <button type="button" role="tab" id="pixheroCalendarUpcoming" data-favorites="yes" aria-selected="false" aria-controls="raceList" tabindex="-1">My Races</button>
+            <button type="button" role="tab" id="pixheroCalendarUpcoming" data-favorites="yes" aria-selected="false" aria-controls="raceList" tabindex="-1">My Planned Races</button>
         </div>
         
         <div class="search-bar flex items-center p-2 mb-2 relative">
@@ -2134,7 +2134,7 @@ html.pixhero-calendar-my-races #pixhero-sticky-top > .header .search-bar { margi
 	
 <dialog id="summaryPosterMinimumDialog" aria-labelledby="summaryPosterMinimumTitle">
  <h2 id="summaryPosterMinimumTitle">EXPORT SUMMARY POSTER</h2>
- <p>You need at least 6 upcoming races in My Races to export a summary poster.</p>
+ <p>You need at least 6 upcoming races in My Planned Races to export a summary poster.</p>
  <button id="summaryPosterMinimumClose" type="button">OK</button>
 </dialog>
 <dialog id="summaryPosterDialog" aria-labelledby="summaryPosterTitle">
@@ -2179,7 +2179,7 @@ html.pixhero-calendar-my-races #pixhero-sticky-top > .header .search-bar { margi
                 myRaceDistances = new Map(Object.entries(saved).filter(([key,value]) => typeof value === 'string'));
             }
         } catch (error) {
-            console.warn('My Races distances could not be loaded:', error);
+            console.warn('My Planned Races distances could not be loaded:', error);
         }
     }
     const favoriteSync=window.PixHeroFavoriteSync;
@@ -3865,7 +3865,7 @@ function confirmMyRaceRemoval(race, button) {
     dialog.id = 'myRaceRemoveDialog';
     dialog.setAttribute('aria-labelledby','myRaceRemoveTitle');
     dialog.setAttribute('aria-describedby','myRaceRemoveQuestion');
-    dialog.innerHTML = `<form method="dialog"><header><h2 id="myRaceRemoveTitle">REMOVE THIS RACE</h2><button type="submit" value="cancel" class="my-race-dialog-close" aria-label="Close">×</button></header><div class="my-race-dialog-body"><div class="my-race-dialog-preview"><strong></strong><small></small><small></small></div><p id="myRaceRemoveQuestion">Are you sure you want to remove this race from My Races?</p><div class="my-race-dialog-actions"><button value="cancel" autofocus>Cancel</button><button value="remove">Remove</button></div></div></form>`;
+    dialog.innerHTML = `<form method="dialog"><header><h2 id="myRaceRemoveTitle">REMOVE THIS RACE</h2><button type="submit" value="cancel" class="my-race-dialog-close" aria-label="Close">×</button></header><div class="my-race-dialog-body"><div class="my-race-dialog-preview"><strong></strong><small></small><small></small></div><p id="myRaceRemoveQuestion">Are you sure you want to remove this race from My Planned Races?</p><div class="my-race-dialog-actions"><button value="cancel" autofocus>Cancel</button><button value="remove">Remove</button></div></div></form>`;
     dialog.querySelector('strong').textContent = String(race.name || '').toUpperCase();
     const details = dialog.querySelectorAll('small');
     details[0].textContent = [formatDate(race.date),normalizeLocation(race.location)].filter(Boolean).join(' · ');
@@ -3880,7 +3880,7 @@ function confirmMyRaceRemoval(race, button) {
         if (favoriteRaceKeys.has(key)) toggleRaceFavorite(race);
         myRaceDistances.delete(key);
         try {localStorage.setItem(MY_RACE_DISTANCE_KEY,JSON.stringify(Object.fromEntries(myRaceDistances)));}
-        catch (error) {console.warn('My Races distance could not be removed:',error);}
+        catch (error) {console.warn('My Planned Races distance could not be removed:',error);}
         state.pagination.page = 1;
         renderRaces();
     },{once:true});
@@ -4208,7 +4208,7 @@ detailsSection.appendChild(raceTitleRow);
                 }
                 card.appendChild(detailsSection);
                 
-                // My Races is a personal planner, not a registration listing.
+                // My Planned Races is a personal planner, not a registration listing.
                 if (favoritesOnly) {
                     renderMyRaceDistance(race, card, raceTitleRow);
                     if (race.website && /^https?:\/\//i.test(race.website)) {
@@ -4750,7 +4750,7 @@ function updateFavoritesControl() {
 }
 function selectCalendarSection(button) {
     const nextFavoritesOnly = button.dataset.favorites === 'yes';
-    if (!APP_FEATURES_ENABLED) { if(nextFavoritesOnly)window.openFinisherAppPrompt('MY RACES'); return; }
+    if (!APP_FEATURES_ENABLED) { if(nextFavoritesOnly)window.openFinisherAppPrompt('MY PLANNED RACES'); return; }
     if(nextFavoritesOnly === favoritesOnly) return;
     favoritesOnly = nextFavoritesOnly;
     myRaceStatusFilter='all';myRaceOrganizerFilter='';document.getElementById('myRacesRegistrationFilter').value='all';document.getElementById('myRacesOrganizerFilter').value='';
@@ -4805,7 +4805,7 @@ document.getElementById('myRacesOrganizerFilter').addEventListener('change',even
     searchSuggestions.classList.add('hidden');
     resetPaginationForSearch();renderRaces();
 });
-/* Local-only My Races summary poster. No runner photo or published name is transmitted. */
+/* Local-only My Planned Races summary poster. No runner photo or published name is transmitted. */
 const pixheroPoster = (() => {
  const $=id=>document.getElementById(id), dialog=$('summaryPosterDialog'), trigger=$('exportSummaryPoster'), inputs=$('summaryPosterPhotos'), name=$('summaryPosterName'), orientation=$('summaryPosterOrientation'), style=$('summaryPosterStyle'), previews=$('summaryPosterPreviews'), error=$('summaryPosterError');
  const device=document.documentElement.dataset.pixheroDevice;
