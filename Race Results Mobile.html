@@ -7493,7 +7493,7 @@ window.pixheroRaceIdentity=(()=>{
    const g=routeGeometry,t=sectionTransform(ROUTE_SECTION);
    const orientation=w>h?'landscape':'portrait',layout=fields.resultsLayout.value;
    const preset=ROUTE_DEFAULTS[layout]?.[orientation],funPreset=FUN_RUN_ROUTE_DEFAULTS[layout]?.[orientation];
-   const stroke=Math.max(1,Math.min(w,h)*(isReceiptLayout()?.0044:.0022)*Number(fields.routeThickness.value)/3),pad=stroke/2;
+   const stroke=Math.max(1,Math.min(w,h)*((isReceiptLayout()||isActionStripsLayout())?.0044:.0022)*Number(fields.routeThickness.value)/3),pad=stroke/2;
    if(t.baseBounds)placement={bounds:t.baseBounds,clear:true};
    else if(isFunRun&&funPreset)placement={bounds:fitFunRunRouteBounds(w,h,stroke,funPreset,layout,ctx.canvas._resultBounds,ctx.canvas._creditBounds),clear:true};
    else if(isReceiptLayout()&&placement){/* The live receipt stats determine the available map band. */}
@@ -7514,7 +7514,7 @@ window.pixheroRaceIdentity=(()=>{
    const scale=Math.max(0,Math.min((b.w*w-stroke)/g.w,(b.h*h-stroke)/g.h));
    beginResultSection(ctx,ROUTE_SECTION,w,h,b.x*w,b.y*h,b.w*w,b.h*h);
    paintPilotSatellite(ctx,g,x,y,scale,w,h);
-   ctx.globalAlpha=Number(fields.routeOpacity.value)/100;ctx.strokeStyle=fields.routeColor.value==='race'?raceRouteColor():routePalette[fields.routeColor.value]||raceRouteColor();ctx.lineWidth=stroke;ctx.lineCap='round';ctx.lineJoin='round';if(isReceiptLayout()){ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=w*.005;}
+   ctx.globalAlpha=Number(fields.routeOpacity.value)/100;ctx.strokeStyle=fields.routeColor.value==='race'?raceRouteColor():routePalette[fields.routeColor.value]||raceRouteColor();ctx.lineWidth=stroke;ctx.lineCap='round';ctx.lineJoin='round';if(isReceiptLayout()||isActionStripsLayout()){ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=w*.005;}
    const hintExtrema=ctx.canvas.classList.contains('finisher-live-preview')?{}:null;
    const hintRoutePoints=hintExtrema?[]:null;
    if(ctx.canvas._overlayInk&&ctx.globalAlpha>0)ctx.canvas._inkRoute={x,y,scale,stroke,segments:g.segments};
@@ -9166,7 +9166,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  function pilotMotionBatchBounds(still,ids){
    const w=still.width,h=still.height,pad=Math.ceil(Math.min(w,h)*.035);let l=w,r=0,t=h,b=0;
-   for(const id of ids){if(id===null)return [0,0,w,h];const base=still._resultBounds?.[id];if(!base)return [0,0,w,h];const tr=id===FIXED_FOOTER?{x:0,y:0,z:1,angle:0}:sectionTransform(id),q=transformedBounds(base,tr);l=Math.min(l,base.fixedStrip?0:q.x*w);r=Math.max(r,base.fixedStrip?w:(q.x+q.w)*w);t=Math.min(t,(q.y-(base.fixedStrip?base.spill:0))*h);b=Math.max(b,(q.y+q.h)*h);}
+   for(const id of ids){if(id===null)return [0,0,w,h];const base=still._resultBounds?.[id];if(!base)return [0,0,w,h];const tr=id===FIXED_FOOTER?{x:0,y:0,z:1,angle:0}:sectionTransform(id),q=transformedBounds(base,tr);l=Math.min(l,base.fixedStrip?0:q.x*w);r=Math.max(r,base.fixedStrip?w:(q.x+q.w)*w);const strip=base.fixedStrip?still._stripMotionGeometry?.find(g=>g?.section===id):null;t=Math.min(t,q.y*h,strip?strip.bounds.y*h:h);b=Math.max(b,(q.y+q.h)*h);}
    l=Math.max(0,Math.floor(l-pad));r=Math.min(w,Math.ceil(r+pad));t=Math.max(0,Math.floor(t-pad));b=Math.min(h,Math.ceil(b+pad));return [l,t,Math.max(0,r-l),Math.max(0,b-t)];
  }
  function pilotMotionStaticBatches(still,capture,image,mark,crop,placement){
@@ -10351,7 +10351,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  }
  function actionStripPath(ctx,b,w,h,spill=false){
    const x=b.x*w,y=b.y*h,r=(b.x+b.w)*w,bottom=(b.y+b.h)*h,skew=Math.min(.024*h,b.h*h*.14),slant=Math.min(.08*w,b.w*w*.09);
-   ctx.beginPath();if(spill){ctx.moveTo(0,y-b.spill*h);ctx.lineTo(w,y-b.spill*h);ctx.lineTo(w,bottom-skew);ctx.lineTo(0,bottom);}
+   ctx.beginPath();if(spill){/* No artificial top boundary: the full cutout can rise over preceding strips. */ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w,bottom-skew);ctx.lineTo(0,bottom);}
    else{ctx.moveTo(x+slant,y+skew);ctx.lineTo(r,y);ctx.lineTo(r-slant,bottom-skew);ctx.lineTo(x,bottom);}ctx.closePath();
  }
  function drawActionStripPanel(ctx,picture,index,b,w,h,blank,accent){
@@ -10368,7 +10368,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=accent;ctx.globalAlpha=.62;ctx.lineWidth=Math.max(1,w*.0016);ctx.stroke();ctx.restore();
    // Upper-edge overflow has no background; both passes share precisely the same source transform.
    if(validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
-     const left=Math.max(0,dx+box.x*dw),top=Math.max(0,(b.y-b.spill)*h,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
+     const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
      if(right>left&&bottom>top){
        const iw=sourceImage.naturalWidth||sourceImage.width,ih=sourceImage.naturalHeight||sourceImage.height;
        if(index){ctx.drawImage(extra.canvas,dx+box.x*dw,dy+box.y*dh,box.w*dw,box.h*dh);}
@@ -10381,31 +10381,51 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    }
    endResultSection(ctx);
  }
- function drawActionStrips(ctx,picture,watermark,crop,placement,lockRoute){
-   const w=ctx.canvas.width,h=ctx.canvas.height,blank=picture!==photoCache?.image,accent=fields.compactTextColor.value==='white'?'#85CED1':compactTextColorValue(),ink=fields.compactTextColor.value==='white'?'#fff':compactTextColorValue();
-   ctx.canvas._stripMotionGeometry=[];
-   const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#080b0c');bg.addColorStop(.55,'#13252a');bg.addColorStop(1,'#070b0d');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-   const edge=ctx.createRadialGradient(w*.06,h*.02,0,w*.06,h*.02,h*.27);edge.addColorStop(0,accent);edge.addColorStop(1,'#0000');ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);ctx.restore();
-   const val=k=>fieldEnabled(k)&&!hiddenOfficialStats.has(k)?String(fields[fieldMap[k]]?.value||'').trim():'',name=templatePhotoName(),distance=val('distance'),chip=val('chipTime')||String(isFunRun?fields.funRunTime.value:'').trim(),pace=val('averagePace')||(isFunRun?fields.funRunPace.value:'');
-   const text=(v,x,y,size,color=ink,limit=w*.88,weight=700,align='left')=>{if(!v)return;ctx.font=weight+' '+size+'px "Bebas Neue",Inter,Arial,sans-serif';ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=color;photoInkText(ctx,String(v),x,y,limit);};
-   const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.055,h*.039,w*.72,h*.065);text(name,w*.055,h*.09,w*.075,ink,w*.72);endResultSection(ctx);};
-   if(pilotNameStyle==='standard-behind')headerName();if(['big-behind','big-two-behind'].includes(pilotNameStyle))drawPilotNameLayer(ctx,w,h);
-   // The exact number of uploaded photographs determines panel count, with no duplicated or invented photos.
-   const count=blank?3:Math.min(3,1+posterExtraFiles.length),available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;
-   // Compensate for the diagonal edges so the visible gap stays narrow, not gap + skew.
-   for(let i=0;i<count;i++){const b={x:.035,y:.18+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
-   if(pilotNameStyle==='standard-front')headerName();
-   if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
-   if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='700 '+w*.03+'px "Bebas Neue",Inter,Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036),x=w*.055,y=h*.112,bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);text(badge,x+w*.017,y+bh*.71,w*.03,categoryTextColor,bw-w*.034);endResultSection(ctx);}
-   if(fields.includeRoute.checked&&routeGeometry)drawRaceRoute(ctx,w,h,watermark,[],placement,lockRoute);
-   const stats=[['CHIP TIME',chip],['GUN TIME',val('gunTime')],['OVERALL PACE',pace]].filter(a=>a[1]),ranks=[['OVERALL PLACE',val('overallRank')],['GENDER PLACE',val('genderPlace')],['AGE GROUP PLACE',val('ageGroupPlace')]].filter(a=>a[1]);
-   const statrow=(rows,y,hero)=>{if(!rows.length)return;const cell=w*.89/rows.length;rows.forEach(([label,v],i)=>{const x=w*.055+i*cell,sw=cell-w*.016;beginResultSection(ctx,statSection(label),w,h,x,y,sw,h*.058);text(label,x,y+h*.014,w*.026,accent,sw);text(v,x,y+h*.047,w*(hero&&label==='CHIP TIME'?.065:.045),ink,sw);endResultSection(ctx);});};
-   statrow(stats,h*.766,true);statrow(ranks,h*.837,false);
-   beginResultSection(ctx,FIXED_FOOTER,w,h,w*.055,h*.907,w*.89,h*.075);ctx.strokeStyle=accent;ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.moveTo(w*.055,h*.911);ctx.lineTo(w*.945,h*.911);ctx.stroke();ctx.globalAlpha=1;text(raceName.toUpperCase(),w*.055,h*.938,w*.032,ink,w*.89);text(raceLocationDate,w*.055,h*.961,w*.019,ink,w*.64,400);text('PIXHERO APP',w*.945,h*.961,w*.018,ink,w*.25,700,'right');endResultSection(ctx);
-   if(raceSplits.length&&stripSplitsEnabled&&fields.showSplits.checked)drawSplits(ctx,w,h);
- }
- // Sports poster composed from up to three genuine uploaded runner cutouts.
- // All images use their own automatic alpha masks. No extra model run on resize.
+ function drawActionStrips(ctx,picture,watermark,crop,placement,lockRoute){
+   const w=ctx.canvas.width,h=ctx.canvas.height,blank=picture!==photoCache?.image,accent=fields.compactTextColor.value==='white'?'#85CED1':compactTextColorValue(),ink=fields.compactTextColor.value==='white'?'#fff':compactTextColorValue();
+   ctx.canvas._stripMotionGeometry=[];
+   // A dark full-canvas backdrop reuses the original middle photo, not its cutout.
+   ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
+   const backdrop=blank?null:(posterExtraAssets[0]?.stripSource||posterExtraAssets[0]?.background||picture);
+   if(backdrop){const iw=backdrop.naturalWidth||backdrop.width,ih=backdrop.naturalHeight||backdrop.height,sw=Math.min(iw,ih*w/h),sh=sw*h/w;ctx.save();ctx.globalAlpha=.10;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(backdrop,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);ctx.restore();}
+   const val=k=>fieldEnabled(k)&&!hiddenOfficialStats.has(k)?String(fields[fieldMap[k]]?.value||'').trim():'',name=templatePhotoName(),distance=val('distance'),chip=val('chipTime')||String(isFunRun?fields.funRunTime.value:'').trim(),pace=val('averagePace')||(isFunRun?fields.funRunPace.value:'');
+   const text=(v,x,y,size,color=ink,limit=w*.88,weight=800,align='left')=>{if(!v)return;ctx.font=weight+' '+size+'px "Inter",Arial,sans-serif';ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=color;photoInkText(ctx,String(v),x,y,limit);};
+   const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.055,h*.039,w*.72,h*.065);text(name,w*.055,h*.09,w*.061,ink,w*.69);endResultSection(ctx);};
+   if(pilotNameStyle==='standard-behind')headerName();if(['big-behind','big-two-behind'].includes(pilotNameStyle))drawPilotNameLayer(ctx,w,h);
+   // The exact number of uploaded photographs determines panel count, with no duplicated or invented photos.
+   const count=blank?3:Math.min(3,1+posterExtraFiles.length),available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;
+   // Compensate for the diagonal edges so the visible gap stays narrow, not gap + skew.
+   for(let i=0;i<count;i++){const b={x:.035,y:.18+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
+   if(pilotNameStyle==='standard-front')headerName();
+   if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
+   if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.055,y=h*.112,bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
+   if(fields.includeRoute.checked&&routeGeometry){
+     // Default route spans the right side between the middle and lower photos. Its own transform stays editable.
+     const g=routeGeometry,stroke=Math.max(1,Math.min(w,h)*.0044*Number(fields.routeThickness.value)/3),maxW=w*.30,maxH=h*.185,scale=Math.max(0,Math.min((maxW-stroke)/g.w,(maxH-stroke)/g.h)),bw=g.w*scale+stroke,bh=g.h*scale+stroke;
+     const defaultMap={bounds:{x:.93-bw/w,y:.578-bh/(2*h),w:bw/w,h:bh/h,aspect:w/h},clear:true};
+     drawRaceRoute(ctx,w,h,watermark,[],placement||defaultMap,lockRoute);
+   }
+   const stats=[['CHIP TIME',chip,'timer'],['GUN TIME',val('gunTime'),'clock'],['OVERALL PACE',pace,'gauge']].filter(a=>a[1]),ranks=[['OVERALL PLACE',val('overallRank'),'trophy'],['GENDER PLACE',val('genderPlace'),'user'],['AGE GROUP PLACE',val('ageGroupPlace'),'users',val('ageGroup')]].filter(a=>a[1]);
+   // Three evenly spaced columns; values, labels, and icons share the same center.
+   const statrow=(rows,y)=>{if(!rows.length)return;const cell=w*.90/rows.length;rows.forEach(([label,v,icon,sub],i)=>{const cx=w*.05+(i+.5)*cell,sw=Math.min(cell-w*.020,w*.30),id=statSection(label),size=w*.025;
+     beginResultSection(ctx,id,w,h,cx-sw/2,y,sw,h*(sub?.085:.072));compactIcon(ctx,icon,cx-size/2,y,size,accent);
+     const title=label.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+     text(title,cx,y+h*.034,w*.024,ink,sw,400,'center');
+     text(v,cx,y+h*.062,w*.045,ink,sw,800,'center');
+     if(sub)text(sub,cx,y+h*.079,w*.020,ink,sw,400,'center');endResultSection(ctx);
+   });};
+   statrow(stats,h*.746);statrow(ranks,h*.821);
+   beginResultSection(ctx,FIXED_FOOTER,w,h,w*.055,h*.907,w*.89,h*.078);
+   ctx.strokeStyle=accent;ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.moveTo(w*.055,h*.907);ctx.lineTo(w*.945,h*.907);ctx.stroke();ctx.globalAlpha=1;
+   text(raceName.toUpperCase(),w/2,h*.932,w*.031,ink,w*.89,800,'center');
+   const meta=[...(raceLocation?[['pin',raceLocation]]:[]),...(raceDate?[['calendar',raceDate]]:[])];
+   if(meta.length){const fs=w*.020,icon=w*.021,pad=w*.008,sep=w*.024,room=w*.89,overhead=meta.length*(icon+pad)+(meta.length-1)*sep;ctx.font='400 '+fs+'px "Inter",Arial,sans-serif';const widths=meta.map(([,v])=>ctx.measureText(v).width),sum=widths.reduce((a,b)=>a+b,0),factor=Math.min(1,Math.max(1,room-overhead)/Math.max(1,sum));let x=(w-overhead-sum*factor)/2;
+     meta.forEach(([key,value],i)=>{const tw=widths[i]*factor;compactIcon(ctx,key,x,h*.953-icon*.86,icon,accent);text(value,x+icon+pad,h*.953,fs,ink,tw,400,'left');x+=icon+pad+tw+sep;});}
+   text('POWERED BY: PIXHERO APP',w/2,h*.977,w*.017,ink,w*.89,700,'center');endResultSection(ctx);
+   if(raceSplits.length&&stripSplitsEnabled&&fields.showSplits.checked)drawSplits(ctx,w,h);
+ }
+ // Sports poster composed from up to three genuine uploaded runner cutouts.
+ // All images use their own automatic alpha masks. No extra model run on resize.
  function drawPosterCutout(ctx,picture,watermark,crop,placement,lockRoute){
    const w=ctx.canvas.width,h=ctx.canvas.height,u=Math.min(w,h)/1080,land=w>h;
    const blank=picture!==photoCache?.image,accent=fields.compactTextColor.value==='white'?'#85CED1':compactTextColorValue(),ink='#F8FCFD';
