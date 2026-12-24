@@ -1991,6 +1991,19 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar,html.pixhero-re
 #finisher-editor.pixhero-pilot-editor [data-pilot-panel]{display:none}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="layout"] [data-pilot-panel="layout"]:not([hidden]){display:grid}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="stats"] [data-pilot-panel="stats"]:not([hidden]){display:grid}
+#finisher-editor.pixhero-pilot-editor[data-pilot-tab="name"] [data-pilot-panel="name"]:not([hidden]){display:grid}
+#finisher-editor .pilot-name-options{gap:6px}
+#finisher-editor .pilot-name-options label[hidden]{display:none!important}
+#finisher-editor.pixhero-pilot-editor [data-official-stats]{border:0;background:transparent;border-radius:0;padding:0}
+#finisher-editor.pixhero-pilot-editor [data-official-stats] summary,#finisher-editor.pixhero-pilot-editor [data-official-stats-help]{display:none!important}
+#finisher-editor.pixhero-pilot-editor [data-official-stats-rows]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0}
+#finisher-editor.pixhero-pilot-editor [data-official-stats] .finisher-stat-toggle{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;row-gap:0;align-content:center;align-items:center;min-height:36px;padding:4px 6px;border:1px solid #41474c;border-radius:7px;background:#202327;font-size:10px;line-height:1.15}
+#finisher-editor.pixhero-pilot-editor .finisher-stat-toggle input[type=checkbox]{grid-row:1/3;grid-column:1;width:15px;height:15px;accent-color:#85ced1}
+#finisher-editor.pixhero-pilot-editor .finisher-stat-toggle span{grid-row:1;grid-column:2;font-size:10px;white-space:normal;color:#d5d6d7}
+#finisher-editor.pixhero-pilot-editor .finisher-stat-toggle b{grid-row:2;grid-column:2;text-align:left;max-width:none;font-size:10px;color:#f3f4f5;overflow-wrap:anywhere}
+#finisher-editor.pixhero-pilot-editor .finisher-stat-toggle.is-shown{border-color:#85ced155}
+#finisher-editor.pixhero-pilot-editor .pilot-name-options .pilot-show-name{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:32px}
+#finisher-editor.pixhero-pilot-editor .pilot-name-options .pilot-show-name input{appearance:auto;accent-color:#85ced1;width:18px;height:18px;min-height:0;flex:0 0 auto}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-pilot-panel="map"]:not([hidden]){display:grid}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="splits"] [data-pilot-panel="splits"]:not([hidden]){display:grid}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="colors"] [data-pilot-panel="colors"]:not([hidden]){display:grid}
@@ -6527,9 +6540,9 @@ window.pixheroRaceIdentity=(()=>{
    syncCompactUi();syncOfficialStatPicker();render(true);return true;
  }
  const ROUTE_SECTION=5;
- const MAX_RESULT_SECTIONS=20;
+ const MAX_RESULT_SECTIONS=21;
  const EXTRA_PHOTO_SECTIONS=[17,18];
- const PRIMARY_SUBJECT_SECTION=19;
+ const PRIMARY_SUBJECT_SECTION=19,NAME_SECTION=20;let pilotNameStyle='standard';
  const pilotLayerOrders=new Map();let pilotLayerPass=null;
  const SPLITS_SECTION=16;
  const FIXED_FOOTER=6;
@@ -7487,7 +7500,7 @@ window.pixheroRaceIdentity=(()=>{
    else if(!item._chooseInitialHintSection&&!movableIndices.includes(item._activeHandleSection))item._activeHandleSection=movableIndices[0];
    const rect=live.parentElement.getBoundingClientRect();
    item.querySelectorAll('[data-result-section]').forEach(el=>{
-     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===PRIMARY_SUBJECT_SECTION?'Main runner foreground':EXTRA_PHOTO_SECTIONS.includes(i)?'Photo '+(i-15)+' cutout':i===SPLITS_SECTION?'Race splits':i===ROUTE_SECTION?'Race map':isReceiptLayout()&&i===0?'Runner cutout':fields.resultsLayout.value==='poster-cutout'&&i>=2&&i<=4?(['Portrait cutout','Secondary cutout','Foreground cutout'][i-2]):(live._hintStats||[]).find(x=>x.i===i)?.stat||({0:'Runner name',1:'Category / finisher',4:'Dog name'}[i])||names[i]||('Element '+(i+1));
+     const i=Number(el.dataset.resultSection),b=bounds[i],name=i===NAME_SECTION?'Runner name':i===PRIMARY_SUBJECT_SECTION?'Main runner foreground':EXTRA_PHOTO_SECTIONS.includes(i)?'Photo '+(i-15)+' cutout':i===SPLITS_SECTION?'Race splits':i===ROUTE_SECTION?'Race map':isReceiptLayout()&&i===0?'Runner cutout':fields.resultsLayout.value==='poster-cutout'&&i>=2&&i<=4?(['Portrait cutout','Secondary cutout','Foreground cutout'][i-2]):(live._hintStats||[]).find(x=>x.i===i)?.stat||({0:'Runner name',1:'Category / finisher',4:'Dog name'}[i])||names[i]||('Element '+(i+1));
      const selected=adjusting&&item._multiMode&&item._selectedSections.has(i);el.classList.toggle('is-selected',selected);el.setAttribute('aria-label',name+(i===ROUTE_SECTION?': drag, pinch or twist to rotate':': drag or pinch')+(selected?' (selected)':''));
      const movable=movableIndices.includes(i),active=movable&&i===item._activeHandleSection;el.hidden=!movable||i===PRIMARY_SUBJECT_SECTION&&!active;el.classList.toggle('is-handle-active',active);
      const move=item._moveHandles?.[i],rotate=i===ROUTE_SECTION?item._mapRotateHandle:null;
@@ -7597,7 +7610,7 @@ window.pixheroRaceIdentity=(()=>{
    return parts.reduce((a,b)=>a+live._inkWatermark(b),0);
  }
  function overlayContacts(live,indices){
-   const moving=new Set(indices),ids=overlayIds(live).filter(id=>id!==PRIMARY_SUBJECT_SECTION&&!EXTRA_PHOTO_SECTIONS.includes(id)),identity={x:0,y:0,z:1,angle:0};
+   const moving=new Set(indices),ids=overlayIds(live).filter(id=>id!==PRIMARY_SUBJECT_SECTION&&id!==NAME_SECTION&&!EXTRA_PHOTO_SECTIONS.includes(id)),identity={x:0,y:0,z:1,angle:0};
    const shapes=ids.map(id=>overlayShape(live,id,typeof id==='number'&&id!==FIXED_FOOTER?sectionTransform(id):identity));
    const scores=new Map();
    for(let i=0;i<ids.length;i++){
@@ -7608,7 +7621,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  function guardOverlayMotion(live,indices,from){
    // Poster subjects are designed to overlap each other freely.
-   if(privatePilotOfficial&&indices.every(i=>EXTRA_PHOTO_SECTIONS.includes(i)||fields.resultsLayout.value==='poster-cutout'&&i>=2&&i<=4))return false;
+   if(privatePilotOfficial&&indices.every(i=>EXTRA_PHOTO_SECTIONS.includes(i)||i===NAME_SECTION||fields.resultsLayout.value==='poster-cutout'&&i>=2&&i<=4))return false;
    if(!live._overlayInk)return false;
    const to=overlayTransformSnapshot(indices),apply=ratio=>{
      for(const i of indices){
@@ -8358,7 +8371,7 @@ window.pixheroRaceIdentity=(()=>{
  const androidDevice=/Android/i.test(ua);
 
  // Private editor uses the existing canvas and gestures; only the panel presentation changes.
- const pilotTabs=[['layout','Layout','M3 4h18v16H3z M3 12h18 M12 4v16'],['stats','Stats','M4 20V10 M10 20V4 M16 20v-8 M22 20H2'],['map','Map','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15'],['splits','Splits','M4 19V8 M9 19V4 M14 19v-7 M19 19V6'],['colors','Colors','M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h2c7 0 5-12-5-12z M7 10h.01 M11 7h.01 M16 8h.01'],['logo','Logo','M4 4h16v16H4z M8 16l4-8 4 8 M9 13h6'],['background','Background','M3 4h18v16H3z M8 15c-2-4 1-8 4-8s6 4 4 8z'],['position','Position','M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3'],['photo','Photo','M3 4h18v16H3z M3 16l5-5 4 4 4-5 5 6 M8 8h.01']];
+ const pilotTabs=[['layout','Layout','M3 4h18v16H3z M3 12h18 M12 4v16'],['name','Name','M4 5h16 M12 5v14 M8 19h8'],['stats','Stats','M4 20V10 M10 20V4 M16 20v-8 M22 20H2'],['map','Map','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15'],['splits','Splits','M4 19V8 M9 19V4 M14 19v-7 M19 19V6'],['colors','Colors','M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h2c7 0 5-12-5-12z M7 10h.01 M11 7h.01 M16 8h.01'],['logo','Logo','M4 4h16v16H4z M8 16l4-8 4 8 M9 13h6'],['background','Background','M3 4h18v16H3z M8 15c-2-4 1-8 4-8s6 4 4 8z'],['position','Position','M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3'],['photo','Photo','M3 4h18v16H3z M3 16l5-5 4 4 4-5 5 6 M8 8h.01']];
  const pilotDock=document.createElement('nav');pilotDock.className='pilot-editor-dock';pilotDock.setAttribute('aria-label','Photo editing tools');pilotDock.hidden=true;
  const pilotButtons=new Map();
  for(const [key,label,path] of pilotTabs){const b=document.createElement('button');b.type='button';b.dataset.pilotTool=key;b.setAttribute('aria-pressed','false');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'</span>';b.onclick=()=>setPilotTab(key);pilotDock.append(b);pilotButtons.set(key,b);}
@@ -8382,7 +8395,7 @@ window.pixheroRaceIdentity=(()=>{
      if(!photoOverlayFontsReady){ensurePhotoOverlayFonts().then(()=>{if(session===editorSession)schedulePilotBlank()}).catch(()=>{});return;}
      // Load the configured portrait logo once; the actual upload will choose its own orientation.
      if(pilotBlankMarkSession!==session){pilotBlankMarkSession=session;getPhotoWatermark(false,revision).then(()=>{if(session===editorSession)schedulePilotBlank()}).catch(()=>{});}
-     const signature=[session,revision,routeGeometry,markCache?.image||null,JSON.stringify([fields.resultsLayout.value,fields.runner.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,fields.showSplits.checked,fields.splitsColor.value,fields.splitsText.value,fields.splitsOpacity.value,fields.compactTextColor.value,fields.compactGradientDirection.value,fields.compactGradientOpacity.value,[...hiddenOfficialStats],...Object.values(fieldMap).map(k=>fields[k].value)])];
+     const signature=[session,revision,routeGeometry,markCache?.image||null,JSON.stringify([fields.resultsLayout.value,pilotNameStyle,fields.runner.value,fields.includeWatermark.checked,fields.watermarkVersion.value,fields.includeRoute.checked,fields.routeColor.value,fields.routeThickness.value,fields.routeOpacity.value,fields.showSplits.checked,fields.splitsColor.value,fields.splitsText.value,fields.splitsOpacity.value,fields.compactTextColor.value,fields.compactGradientDirection.value,fields.compactGradientOpacity.value,[...hiddenOfficialStats],...Object.values(fieldMap).map(k=>fields[k].value)])];
      if(pilotBlankSignature&&signature.every((v,i)=>v===pilotBlankSignature[i]))return;
      pilotBlankSignature=signature;
      // A plain temporary photo surface feeds the real layout renderer. It never enters
@@ -8449,7 +8462,10 @@ function pilotMp4(samples,description,w,h){
  };
 
  const pilotAssign=(element,tab)=>{if(element)element.dataset.pilotPanel=tab};
- for(const input of [fields.runner,fields.countryCode,fields.dogName])pilotAssign(input.closest('label'),'stats');
+ pilotAssign(fields.runner.closest('label'),'name');for(const input of [fields.countryCode,fields.dogName])pilotAssign(input.closest('label'),'stats');
+ const pilotNameOptions=document.createElement('div');pilotNameOptions.className='pilot-name-options';pilotNameOptions.dataset.pilotOnly='';pilotAssign(pilotNameOptions,'name');const pilotNamePick=document.createElement('label');pilotNamePick.textContent='Name layout';const pilotNamePreset=document.createElement('select');pilotNamePreset.setAttribute('aria-label','Name layout');pilotNamePreset.replaceChildren(...[['standard','Standard'],['big-behind','Big Name Behind'],['side-stack','Side Stack'],['name-plate','Name Plate']].map(([key,label])=>new Option(label,key)));pilotNamePick.append(pilotNamePreset);const pilotNameHint=document.createElement('p');pilotNameHint.className='pilot-tool-help';const pilotShowNameLabel=document.createElement('label');pilotShowNameLabel.className='pilot-show-name';pilotShowNameLabel.textContent='Show name';const pilotShowName=document.createElement('input');pilotShowName.type='checkbox';pilotShowName.checked=true;pilotShowNameLabel.append(pilotShowName);pilotShowName.onchange=()=>{if(pilotShowName.checked)hiddenOfficialStats.delete('name');else hiddenOfficialStats.add('name');render(true);};pilotNameOptions.append(pilotShowNameLabel,pilotNamePick,pilotNameHint);fields.runner.closest('label').after(pilotNameOptions);
+ pilotNamePreset.onchange=()=>{pilotNameStyle=pilotNamePreset.value;Object.assign(sectionTransform(NAME_SECTION),{x:0,y:0,z:1,angle:0});pilotHiddenSections.delete(fields.resultsLayout.value+':'+NAME_SECTION);const existing=pilotLayerOrders.get(fields.resultsLayout.value);if(existing){const order=existing.filter(id=>id!==NAME_SECTION);if(pilotNameStyle!=='standard'){const at=order.indexOf(PRIMARY_SUBJECT_SECTION);order.splice(at>=0?at:Math.min(1,order.length),0,NAME_SECTION);}pilotLayerOrders.set(fields.resultsLayout.value,order);}syncPilotNameUi();render(true);};
+ function syncPilotNameUi(){if(!privatePilotOfficial)return;pilotShowNameLabel.hidden=!usesOfficialStatPicker();pilotShowName.checked=!hiddenOfficialStats.has('name');pilotNamePick.hidden=isReceiptLayout();pilotNamePreset.value=pilotNameStyle;pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({standard:'Use the layout’s original name styling.', 'big-behind':'Oversized condensed text behind the runner.', 'side-stack':'Stack the name on the left for an editorial look.', 'name-plate':'Compact name in a sport-style outlined plate.'}[pilotNameStyle]||'');}
  pilotAssign(form.querySelector('[data-official-stats]'),'stats');pilotAssign(form.querySelector('[data-stat-edit-grid]'),'stats');
  const pilotLayout=fields.resultsLayout.closest('label');pilotAssign(pilotLayout,'layout-native');
  pilotAssign(form.querySelector('[data-watermark-option]'),'logo');pilotAssign(form.querySelector('[data-route-toggle]'),'map');
@@ -8683,7 +8699,7 @@ function pilotMp4(samples,description,w,h){
  for(const el of [pilotCarousel,pilotBackground,pilotPosition,pilotPhotoHelp,pilotColorHelp,pilotColorLabel,restorePilot])el.dataset.pilotOnly='';
  function syncPilotUi(){pilotUploadPlaceholder();syncPosterPhotoUi();syncPilotMedia();syncPilotBackground();if(!privatePilotOfficial){pilotDock.hidden=true;return}pilotDock.hidden=false;const ready=dialog.classList.contains('pilot-photo-ready'),hasMap=!!routeFile(),hasSplits=!!raceSplits.length&&fields.resultsLayout.value!=='poster-cutout';const tab=dialog.dataset.pilotTab;pilotToolHeader.hidden=tab==='home';pilotToolTitle.textContent=(tab==='layers'?'Layer Position':pilotTabs.find(t=>t[0]===tab)?.[1]||'Edit').toUpperCase();pilotDone.disabled=!!activeCrop;
    for(const [key,b] of pilotButtons){b.hidden=key==='map'&&!hasMap||key==='splits'&&!hasSplits;b.disabled=!!activeCrop||(!ready&&['background','position','photo'].includes(key))||(key==='position'&&(posterExtrasPending||pilotMaskPending));b.setAttribute('aria-pressed',String(dialog.dataset.pilotTab===key))}
-   syncPilotLogo();if(ready||tab!=='home'){syncPilotLayerUi();syncPilotLayouts();pilotColorLabel.hidden=pilotColorSection==null;restorePilot.hidden=!pilotHiddenSections.size;pilotColorHelp.textContent=compactOptionsWrap.hidden?'Choose a compact layout to change the text color and gradient.':'';pilotColorHelp.hidden=pilotColorSection!=null||!compactOptionsWrap.hidden;}
+   syncPilotLogo();syncPilotNameUi();if(ready||tab!=='home'){syncPilotLayerUi();syncPilotLayouts();pilotColorLabel.hidden=pilotColorSection==null;restorePilot.hidden=!pilotHiddenSections.size;pilotColorHelp.textContent=compactOptionsWrap.hidden?'Choose a compact layout to change the text color and gradient.':'';pilotColorHelp.hidden=pilotColorSection!=null||!compactOptionsWrap.hidden;}
  }
  fields.includeRoute.addEventListener('change',()=>{if(privatePilotOfficial&&dialog.dataset.pilotTab==='map'&&fields.includeRoute.checked)setPilotTab('map')});
 
@@ -8831,6 +8847,7 @@ function pilotMp4(samples,description,w,h){
  const officialStatLabels=Object.freeze({distance:'Distance',chipTime:'Chip time',gunTime:'Gun time',averagePace:'Average pace',overallRank:'Overall place',genderPlace:'Gender place',ageGroupPlace:'Age group place'});
  const usesOfficialStatPicker=()=>!!(csvFile||privatePilotOfficial)&&!isFunRun;
  const photoOverlayName=()=>usesOfficialStatPicker()&&hiddenOfficialStats.has('name')?'':fields.runner.value.trim().toUpperCase();
+ const templatePhotoName=()=>privatePilotOfficial&&pilotNameStyle!=='standard'&&!isReceiptLayout()? '':photoOverlayName();
  function reflowOfficialPhotoStats(){
    const layout=fields.resultsLayout.value;
    // Drop stale stat offsets so visible rows repack; keep map, splits and unrelated edits.
@@ -8864,8 +8881,8 @@ function pilotMp4(samples,description,w,h){
  function syncOfficialStatPicker(){
    if(!usesOfficialStatPicker()){officialStatPicker.hidden=true;return;}
    const shown=officialStatKeysForLayout();
-   const keys=['name',...enabledFields.filter(k=>shown.includes(k)&&officialStatLabels[k]&&String(fields[fieldMap[k]].value||'').trim())];
-   officialStatPicker.hidden=!keys.length;
+   const keys=[...(!privatePilotOfficial?['name']:[]),...enabledFields.filter(k=>shown.includes(k)&&officialStatLabels[k]&&String(fields[fieldMap[k]].value||'').trim())];
+   officialStatPicker.hidden=!keys.length;if(privatePilotOfficial)officialStatPicker.open=true;
    const rows=document.createDocumentFragment();
    for(const key of keys){
      const label=document.createElement('label');label.className='finisher-stat-toggle';
@@ -9080,7 +9097,7 @@ function pilotMp4(samples,description,w,h){
    const pace=fieldEnabled('averagePace')?String(values.averagePace||'').trim():'';
    const rank=fieldEnabled('overallRank')?String(values.overallRank||'').trim():'';
    const cells=(card?[["DISTANCE",distance],["AVG PACE",pace],["OVERALL",rank]]:[["DISTANCE",distance],["OFFICIAL TIME",chip],["PACE",pace]]).filter(a=>a[1]);
-   const name=photoOverlayName(),showBarName=!card&&usesOfficialStatPicker()&&!!name;
+   const name=templatePhotoName(),showBarName=!card&&usesOfficialStatPicker()&&!!name;
    if(!card&&!cells.length&&usesOfficialStatPicker()&&!showBarName)return;
    const compactCard=card&&usesOfficialStatPicker()&&!chip,trim=compactCard?53:0;
    const nameTrim=card&&usesOfficialStatPicker()&&!name?29:0,barNameHeight=showBarName?24:0;
@@ -9105,7 +9122,7 @@ function pilotMp4(samples,description,w,h){
    endResultSection(ctx);
  }
  function drawCompactResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,values,shown,layout,drawManualRoute){
-   const name=photoOverlayName(), dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
+   const name=templatePhotoName(), dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
    const chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
    const iconNames={'CHIP TIME':'timer','GUN TIME':'clock','OVERALL PACE':'gauge','OVERALL PLACE':'trophy','GENDER PLACE':'user','AGE GROUP PLACE':'users'};
@@ -9252,7 +9269,7 @@ function pilotMp4(samples,description,w,h){
    ctx.restore();
  }
  function drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,layout,drawManualRoute){
-   const name=fields.runner.value.trim().toUpperCase(),category=fields.distance.value.trim().toUpperCase();
+   const name=privatePilotOfficial?templatePhotoName():fields.runner.value.trim().toUpperCase(),category=fields.distance.value.trim().toUpperCase();
    const dog=fields.dogName.disabled?'':fields.dogName.value.trim().toUpperCase();
    const petCategory=isDogCategory(category);
    const bold=layout==='fun-bold',minimal=layout==='fun-minimal',centered=!bold;
@@ -9507,7 +9524,26 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    if(fields.includeRoute.checked&&routeGeometry)drawRaceRoute(ctx,w,h,watermark,[],placement,lockRoute);
  }
  // Additional cutouts work independently in every private layout.
- function paintPilotForeground(ctx){const pending=ctx.canvas._pilotForegroundPending;if(!pending)return;ctx.canvas._pilotForegroundPending=null;ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=1;if(pilotHasMask()&&pilotSubjectFront)drawPilotPrimaryLayer(ctx,pending.picture,pending.source,pending.w,pending.h);drawPilotExtraPhotos(ctx,pending.picture);ctx.restore();}
+ function drawPilotNameLayer(ctx,w,h){
+   if(!privatePilotOfficial||isReceiptLayout()||pilotNameStyle==='standard')return;
+   const name=photoOverlayName();if(!name)return;
+   const u=Math.min(w,h),style=pilotNameStyle,ink=pilotElementColors.get(fields.resultsLayout.value+':'+NAME_SECTION)||'#ffffff';
+   if(style==='big-behind'){
+     const words=name.split(/\s+/);let lines=[name];
+     // With long names, use two balanced lines instead of squeezing the type.
+     if(words.length>1&&(name.length>12||w<h)){let split=1,best=Infinity;for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),v=Math.abs(a.length-b.length);if(v<best){best=v;split=i;}}lines=[words.slice(0,split).join(' '),words.slice(split).join(' ')];}
+     let size=Math.min(w*.29,h*.16);ctx.font=size+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';const width=Math.max(...lines.map(a=>ctx.measureText(a).width));size*=Math.min(1,w*.92/Math.max(1,width));const lineH=size*.86,bw=w*.92,bh=lines.length*lineH+size*.15,x=w*.04,y=h*.37-bh/2;
+     beginResultSection(ctx,NAME_SECTION,w,h,x,y,bw,bh);ctx.font=size+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=ink;for(const [i,t] of lines.entries())photoInkText(ctx,t,w/2,y+size*.8+i*lineH,bw);endResultSection(ctx);
+   }else if(style==='side-stack'){
+     const words=name.split(/\s+/),lines=words.length>3?[words.slice(0,words.length-2).join(' '),...words.slice(-2)]:words;
+     let size=u*.088;ctx.font='800 '+size+'px "Inter",Arial,sans-serif';const natural=Math.max(...lines.map(v=>ctx.measureText(v).width));size*=Math.min(1,w*.46/Math.max(1,natural));const x=w*.055,y=h*.18,lineH=size*1.04,bw=w*.46,bh=lineH*lines.length;
+     beginResultSection(ctx,NAME_SECTION,w,h,x,y,bw,bh);ctx.textAlign='left';ctx.fillStyle='#85CED1';photoInkRect(ctx,x,y-6*u/1080,4*u/1080,bh);ctx.fillRect(x,y,Math.max(2,u*.004),bh);ctx.font='800 '+size+'px "Inter",Arial,sans-serif';ctx.fillStyle=ink;for(const [i,t] of lines.entries())photoInkText(ctx,t,x+u*.018,y+size*.82+i*lineH,bw-u*.018);endResultSection(ctx);
+   }else{
+     const size=u*.052,pad=u*.018;ctx.font='800 '+size+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.80,ctx.measureText(name).width+2*pad),bh=size*1.6,x=w*.055,y=h*.21;
+     beginResultSection(ctx,NAME_SECTION,w,h,x,y,bw,bh);ctx.fillStyle='#071216b8';photoInkRect(ctx,x,y,bw,bh);ctx.fillRect(x,y,bw,bh);ctx.strokeStyle='#85CED1';ctx.lineWidth=Math.max(1,u*.002);ctx.strokeRect(x,y,bw,bh);ctx.font='800 '+size+'px "Inter",Arial,sans-serif';ctx.fillStyle=ink;ctx.textAlign='left';photoInkText(ctx,name,x+pad,y+size*1.13,bw-2*pad);endResultSection(ctx);
+   }
+ }
+ function paintPilotForeground(ctx){const pending=ctx.canvas._pilotForegroundPending;if(!pending)return;ctx.canvas._pilotForegroundPending=null;ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=1;drawPilotNameLayer(ctx,pending.w,pending.h);if(pilotHasMask()&&pilotSubjectFront)drawPilotPrimaryLayer(ctx,pending.picture,pending.source,pending.w,pending.h);drawPilotExtraPhotos(ctx,pending.picture);ctx.restore();}
  function drawPilotPrimaryLayer(ctx,picture,source,w,h){
    const b=pilotMaskBounds;if(!b)return;const iw=picture.naturalWidth,ih=picture.naturalHeight,l=Math.max(source.x,b.x*iw),t=Math.max(source.y,b.y*ih),r=Math.min(source.x+source.width,(b.x+b.w)*iw),bot=Math.min(source.y+source.height,(b.y+b.h)*ih);
    if(r<=l||bot<=t)return;
@@ -9591,7 +9627,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    // The race's configuration applies to the export as well as the editor.
    // Age group text is only rendered when an enabled age group place has a value.
    const shown=isAia2026?aiaStats(values,fields.aiaGender.value):visiblePhotoStats(values,enabledFields,customFields);
-   if(fields.resultsLayout.value==='splits-only'&&raceSplits.length){ctx.fillStyle=fields.splitsText.value;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=w*.003;ctx.font=`bold ${w*.035}px Arial`;photoInkText(ctx,raceName,w/2,h*.08,w*.9,'header');const name=photoOverlayName();if(name)photoInkText(ctx,name,w/2,h*.14,w*.9,'header');ctx.font=`${w*.024}px Arial`;if(values.distance)photoInkText(ctx,values.distance,w/2,h*(name ? .19 : .14),undefined,'header');photoInkText(ctx,'POWERED BY PIXHERO APP',w/2,h*.95,undefined,'credit');ctx.shadowBlur=0;paintPilotForeground(ctx);drawSplits(ctx,w,h,true);return;}
+   if(fields.resultsLayout.value==='splits-only'&&raceSplits.length){ctx.fillStyle=fields.splitsText.value;ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=w*.003;ctx.font=`bold ${w*.035}px Arial`;photoInkText(ctx,raceName,w/2,h*.08,w*.9,'header');const name=templatePhotoName();if(name)photoInkText(ctx,name,w/2,h*.14,w*.9,'header');ctx.font=`${w*.024}px Arial`;if(values.distance)photoInkText(ctx,values.distance,w/2,h*(name ? .19 : .14),undefined,'header');photoInkText(ctx,'POWERED BY PIXHERO APP',w/2,h*.95,undefined,'credit');ctx.shadowBlur=0;paintPilotForeground(ctx);drawSplits(ctx,w,h,true);return;}
    if(isFunRun){
      drawFunRunResults(ctx,w,h,landscape,baseU,u,left,width,bottom,watermark,fields.resultsLayout.value,manualRoute?drawRoute:null);
      if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
@@ -9602,7 +9638,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
      if(!manualRoute)drawRoute?.();drawSplits(ctx,w,h);
      return;
    }
-   const name=photoOverlayName(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
+   const name=templatePhotoName(), chip=fieldEnabled('chipTime')?rawRaceTime(values.chipTime):'';
    const badge=[rankBadge(fieldEnabled('overallRank')?values.overallRank:''),fieldEnabled('distance')?formatBadgeDistance(values.distance):''].filter(Boolean).join(' · ');
    const creditOptions=footerOptions[landscape?'landscape':'portrait'];
    const hasRaceName=footerOptions.showRaceName && !!raceName;
@@ -10094,7 +10130,7 @@ function placement(value){
    fields.photo.value='';selectedPhotos=[];cropPositions=[];cropFocusIndex=null;status.textContent='';clearPreview();
    privatePilotOfficial=appearance.privatePilotResult||null;
    dialog.classList.toggle('pixhero-pilot-editor',!!privatePilotOfficial);
-   dialog.dataset.pilotTab='home';dialog.classList.remove('pilot-photo-ready');pilotMediaMode='photo';
+   dialog.dataset.pilotTab='home';dialog.classList.remove('pilot-photo-ready');pilotMediaMode='photo';pilotNameStyle='standard';pilotNamePreset.value='standard';
    form.querySelector('header h2').textContent=privatePilotOfficial?String(name||'PERSONALIZE MY PHOTO').toUpperCase():'PERSONALIZE MY PHOTO';
    form.querySelector('[data-close]').setAttribute('aria-label',privatePilotOfficial?'Back to race list':'Close editor');
    isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
