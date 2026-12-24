@@ -1954,7 +1954,10 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar,html.pixhero-re
 #finisher-editor.pixhero-pilot-editor [data-event]{display:none!important}
 #finisher-editor.pixhero-pilot-editor [data-photo-editor]:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:4px;overflow:hidden}
 #finisher-editor.pixhero-pilot-editor .pilot-photo-upload{order:0;position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;min-height:53vh;min-height:53dvh;width:min(100%,460px);margin:auto;border:1px dashed #495a5e;border-radius:17px;background:linear-gradient(145deg,#1d3336,#12191c);color:transparent;cursor:pointer;box-sizing:border-box}
-#finisher-editor.pixhero-pilot-editor .pilot-photo-upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;z-index:2;cursor:pointer}
+#finisher-editor.pixhero-pilot-editor .pilot-photo-upload{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+/* The native iOS photo chooser anchors to the file input. Keep its anchor tiny
+   instead of stretching an invisible native control over the whole preview. */
+#finisher-editor.pixhero-pilot-editor .pilot-photo-upload input{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;opacity:0!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;outline:0!important;pointer-events:none!important;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;z-index:0}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;pointer-events:none}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-race{font:800 14px/1.25 Poppins,sans-serif;color:#85ced1;text-align:left}
 #finisher-editor.pixhero-pilot-editor .pilot-upload-art small{font:400 10px Poppins;color:#d5d9da}
@@ -8324,10 +8327,13 @@ window.pixheroRaceIdentity=(()=>{
  for(const [key,label,path] of pilotTabs){const b=document.createElement('button');b.type='button';b.dataset.pilotTool=key;b.setAttribute('aria-pressed','false');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'</span>';b.onclick=()=>setPilotTab(key);pilotDock.append(b);pilotButtons.set(key,b);}
  photoCustomization.before(pilotDock);
  const pilotUpload=fields.photo.closest('label');pilotUpload.classList.add('pilot-photo-upload');
+ // Synchronous user gesture opens the system chooser directly. The real file
+ // input remains available for accessibility, but cannot paint a giant tap highlight.
+ pilotUpload.addEventListener('click',e=>{if(!privatePilotOfficial||e.target===fields.photo||selectedPhotos.length)return;e.preventDefault();fields.photo.click();});
  
  const pilotUploadCanvas=document.createElement('canvas');pilotUploadCanvas.className='pilot-upload-layout';pilotUploadCanvas.width=pilotUploadCanvas.height=1;pilotUploadCanvas.hidden=true;pilotUploadCanvas.setAttribute('aria-hidden','true');pilotUpload.append(pilotUploadCanvas);
  const pilotUploadArt=document.createElement('div');pilotUploadArt.className='pilot-upload-art';pilotUploadArt.hidden=true;pilotUpload.append(pilotUploadArt);
- const pilotUploadCenter=document.createElement('div');pilotUploadCenter.className='pilot-upload-center';pilotUploadCenter.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12v14H3z M3 16l4-4 4 4 4-3 M18 3v8 M14 7h8"/></svg><strong>UPLOAD RACE PHOTO</strong><small>Tap the preview to choose a photo</small>';pilotUploadArt.append(pilotUploadCenter);
+ const pilotUploadCenter=document.createElement('div');pilotUploadCenter.className='pilot-upload-center';pilotUploadCenter.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h12v14H3z M3 16l4-4 4 4 4-3 M18 3v8 M14 7h8"/></svg><strong>UPLOAD RACE PHOTO</strong><small>Tap to choose a photo</small>';pilotUploadArt.append(pilotUploadCenter);
  let pilotBlankFrame=0,pilotBlankSignature=null,pilotBlankMarkSession=-1,pilotBlankBase=null,pilotBlankRevision=0;
  function pilotBlankSource(){if(!pilotBlankBase){const blank=document.createElement('canvas');blank.width=240;blank.height=360;Object.defineProperties(blank,{naturalWidth:{value:240},naturalHeight:{value:360}});const x=blank.getContext('2d'),g=x.createLinearGradient(0,0,240,360);g.addColorStop(0,'#243d40');g.addColorStop(1,'#11191b');x.fillStyle=g;x.fillRect(0,0,240,360);pilotBlankBase=blank;}return pilotBlankBase;}
  function clearPilotBlank(){if(pilotBlankFrame)cancelAnimationFrame(pilotBlankFrame);pilotBlankFrame=0;pilotBlankSignature=null;pilotBlankMarkSession=-1;if(pilotBlankBase)pilotBlankBase.width=pilotBlankBase.height=1;pilotBlankBase=null;pilotBlankRevision++;pilotUploadCanvas.width=pilotUploadCanvas.height=1;pilotUploadCanvas.hidden=true;}
