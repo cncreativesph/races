@@ -1903,6 +1903,13 @@ html.mobile-compact #pixhero-sticky-top > .header { margin-top:5.184px; padding-
 #pixheroResultsTabs { margin-top:.352rem; }
 #pixhero-sticky-top > .header .search-bar { margin-bottom:.32rem; }
 </style>
+<style id="pixhero-fixed-pagination-style">
+html.pixhero-pagination-fixed #paginationDragHandle { display:none!important; }
+html.pixhero-pagination-fixed #stickyFooterBar { position:fixed;cursor:default;opacity:1;visibility:visible;pointer-events:auto;transition:none;touch-action:auto; }
+html.pixhero-pagination-fixed #stickyFooterBar * { touch-action:auto; }
+html.pixhero-pagination-fixed #stickyFooterBarInner { touch-action:pan-x pan-y; }
+html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulation; }
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -4951,6 +4958,25 @@ window.addEventListener('pageshow', () => {
   const browserNav = !root.classList.contains('pixhero-app-mode');
   const minimumOffset = () => browserNav ? Math.ceil(10 * documentScale) : (root.dataset.pixheroDevice === 'android' ? 10 : (compact ? 25 : (mobile.matches ? 10 : 12)));
   const defaultOffset = minimumOffset;
+  // Set true to restore the previous draggable, auto-hiding pagination behavior.
+  window.PIXHERO_PAGINATION_BEHAVIOR = Object.freeze({ dragAndAutoHide: false });
+  if (!window.PIXHERO_PAGINATION_BEHAVIOR.dragAndAutoHide) {
+    root.classList.add('pixhero-pagination-fixed');
+    if (handle) { handle.hidden = true; handle.tabIndex = -1; handle.setAttribute('aria-hidden','true'); }
+    const measureFixed = () => {
+      const offset = Math.round(defaultOffset()) + 'px';
+      if (bar.style.getPropertyValue('--footer-local-clearance') !== offset) bar.style.setProperty('--footer-local-clearance', offset);
+      if (root.style.getPropertyValue('--native-nav-clearance') !== offset) root.style.setProperty('--native-nav-clearance', offset);
+      const height = Math.ceil(bar.getBoundingClientRect().height / documentScale) + 'px';
+      if (root.style.getPropertyValue('--pagination-height') !== height) root.style.setProperty('--pagination-height', height);
+      bar.classList.remove('is-dragging','is-scroll-hidden');
+    };
+    measureFixed();
+    if ('ResizeObserver' in window) { const observer = new ResizeObserver(measureFixed); observer.observe(bar); }
+    window.addEventListener('resize', measureFixed);
+    window.addEventListener('pageshow', measureFixed);
+    return;
+  }
   let preferred = defaultOffset();
   try {
     const saved = localStorage.getItem(storageKey);
