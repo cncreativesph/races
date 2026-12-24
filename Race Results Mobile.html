@@ -10590,7 +10590,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  function actionStripPath(ctx,b,w,h,spill=false){
    const x=b.x*w,y=b.y*h,r=(b.x+b.w)*w,bottom=(b.y+b.h)*h,skew=Math.min(.024*h,b.h*h*.14),slant=Math.min(.08*w,b.w*w*.09);
    // The background is clipped to the shape; the exact same crop is used by the foreground cutout.
-   if(b.letter){ctx.beginPath();ctx.rect(Math.max(0,x-w*.085),0,Math.min(w,r+w*.085)-Math.max(0,x-w*.085),bottom);return;}
+   if(b.letter){ctx.beginPath();/* Floating foreground is allowed across every neighbouring letter, limited only by the poster edges and the intended bottom baseline. */ctx.rect(0,0,w,bottom);return;}
    if(b.style==='torn-paper'){
      const n=108,edge=(j,k)=>{const phase=(b.index+1)*47.13+k*39.29,q=Math.sin((j+1)*91.73+phase)*43758.5453,noise=q-Math.floor(q);return .20+.19*Math.sin(j*.17+phase)+.12*Math.sin(j*.51-phase)+.49*noise;},amp=Math.min(b.h*h*.075,h*.012);
      const topPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*j/n,y+amp*edge(j,0)]),bottomPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*(n-j)/n,bottom-amp*edge(n-j,1)]);
@@ -10609,7 +10609,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
      ];
      const points=shapes[b.index].map(([px,py])=>[x+px*bw,y+py*bh]);
      ctx.beginPath();
-     if(spill){const low=points.filter(([,py])=>py>y+bh*.5).sort((a,c)=>c[0]-a[0]);const left=b.style==='comic-panels'?Math.max(0,x-.025*w):0,right=b.style==='comic-panels'?Math.min(w,r+.025*w):w;ctx.moveTo(left,0);ctx.lineTo(right,0);ctx.lineTo(right,low[0][1]);for(const p of low)ctx.lineTo(...p);ctx.lineTo(left,low[low.length-1][1]);}
+     if(spill){const low=points.filter(([,py])=>py>y+bh*.5).sort((a,c)=>c[0]-a[0]);const left=0,right=w;ctx.moveTo(left,0);ctx.lineTo(right,0);ctx.lineTo(right,low[0][1]);for(const p of low)ctx.lineTo(...p);ctx.lineTo(left,low[low.length-1][1]);}
      else points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
      ctx.closePath();return;
    }
@@ -10642,21 +10642,22 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    l.globalCompositeOperation='destination-in';l.drawImage(mask,0,0);l.globalCompositeOperation='source-over';glyph(l,true);
    ctx.drawImage(layer,x,y,b.w*w,b.h*h);layer.width=layer.height=mask.width=mask.height=1;
  }
- function drawActionStripPanel(ctx,picture,index,b,w,h,blank,accent){
+ function drawActionStripPanel(ctx,picture,index,b,w,h,blank,accent,pass='both'){
    const id=ACTION_STRIP_SECTIONS[index],extra=index?stripSlotAsset(index):null,sourceImage=index?stripSlotSource(index):blank?null:picture;b.emptyStrip=!sourceImage;
    const box=index?extra?.panelBox:pilotMaskBounds,validMask=!!sourceImage&&!!box&&pilotSubjectFront&&(index?!!extra?.canvas:pilotHasMask(true));
    b.imageAspect=sourceImage?(sourceImage.naturalWidth||sourceImage.width)/(sourceImage.naturalHeight||sourceImage.height):1.5;
    b.focusX=box?box.x+box.w*.5:.5;b.focusTop=box?box.y:.28;b.spill=b.letter?.12:.068;b.subjectBox=validMask?{...box}:null;
    const tr=sectionTransform(id),p=actionStripPlacement(b,tr),dx=p.x*w,dy=p.y*h,dw=p.w*w,dh=p.h*h;
-   beginActionStrip(ctx,id,b);photoInkRect(ctx,b.x*w,b.y*h,b.w*w,b.h*h);
+   beginActionStrip(ctx,id,b);
+   if(pass!=='foreground'){photoInkRect(ctx,b.x*w,b.y*h,b.w*w,b.h*h);
    if(b.letter)drawLetterPhoto(ctx,b,w,h,sourceImage,dx,dy,dw,dh,accent);
    else{ctx.save();actionStripPath(ctx,b,w,h);ctx.clip();
    if(sourceImage){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sourceImage,dx,dy,dw,dh);}
    else{ctx.fillStyle='#202b30';ctx.fillRect(b.x*w,b.y*h,b.w*w,b.h*h);ctx.fillStyle='#68878a';ctx.font='700 '+Math.max(8,w*.03)+'px Inter,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PHOTO '+(index+1),(b.x+b.w/2)*w,(b.y+b.h/2)*h);}
    ctx.restore();
-   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=accent;ctx.globalAlpha=b.style==='torn-paper'||b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}
+   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=accent;ctx.globalAlpha=b.style==='torn-paper'||b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}}
    // Upper-edge overflow has no background; both passes share precisely the same source transform.
-   if(validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
+   if(pass!=='background'&&validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
      const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
      if(right>left&&bottom>top){
        const iw=sourceImage.naturalWidth||sourceImage.width,ih=sourceImage.naturalHeight||sourceImage.height;
@@ -10690,7 +10691,9 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
      for(const [x,y,l] of [[.065,.155,.25],[.62,.142,.32],[.12,.327,.42],[.77,.314,.18],[.055,.519,.28],[.69,.5,.27],[.65,.708,.27]]){ctx.beginPath();ctx.moveTo(x*w,y*h);ctx.lineTo((x+l)*w,(y-.014)*h);ctx.lineTo((x+l-.08)*w,(y+.003)*h);ctx.closePath();ctx.fill();}
      ctx.restore();
    }
-   for(let i=0;i<count;i++)drawActionStripPanel(ctx,picture,i,actionStripFrameBounds(i,w,h),w,h,blank,accent);
+   // Draw every masked photo background before any isolated runner. This avoids a neighbouring image painting over an out-of-bounds arm. Custom layer order still replays the selected photo as one unit.
+   if(!pilotLayerPass){for(let i=0;i<count;i++)drawActionStripPanel(ctx,picture,i,actionStripFrameBounds(i,w,h),w,h,blank,accent,'background');for(let i=0;i<count;i++)drawActionStripPanel(ctx,picture,i,actionStripFrameBounds(i,w,h),w,h,blank,accent,'foreground');}
+   else for(let i=0;i<count;i++)drawActionStripPanel(ctx,picture,i,actionStripFrameBounds(i,w,h),w,h,blank,accent);
    headerName();
    if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;if(!privatePilotOfficial)ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
    if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.035,y=h*.079,bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
