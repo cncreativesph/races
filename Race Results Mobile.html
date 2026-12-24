@@ -1954,6 +1954,7 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar,html.pixhero-re
 #finisher-editor.pixhero-pilot-editor [data-event]{display:none!important}
 #finisher-editor.pixhero-pilot-editor [data-photo-editor]:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:4px;overflow:hidden}
 #finisher-editor.pixhero-pilot-editor .pilot-photo-upload{order:0;position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;min-height:53vh;min-height:53dvh;width:min(100%,460px);margin:auto;border:1px dashed #495a5e;border-radius:17px;background:linear-gradient(145deg,#1d3336,#12191c);color:transparent;cursor:pointer;box-sizing:border-box}
+ #finisher-editor .pilot-photo-upload[hidden],#finisher-editor.pixhero-pilot-editor .pilot-legacy-upload{display:none!important}
 #finisher-editor.pixhero-pilot-editor .pilot-photo-upload{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
 /* The native iOS photo chooser anchors to the file input. Keep its anchor tiny
    instead of stretching an invisible native control over the whole preview. */
@@ -8376,10 +8377,13 @@ window.pixheroRaceIdentity=(()=>{
  const pilotButtons=new Map();
  for(const [key,label,path] of pilotTabs){const b=document.createElement('button');b.type='button';b.dataset.pilotTool=key;b.setAttribute('aria-pressed','false');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'</span>';b.onclick=()=>setPilotTab(key);pilotDock.append(b);pilotButtons.set(key,b);}
  photoCustomization.before(pilotDock);
- const pilotUpload=fields.photo.closest('label');pilotUpload.classList.add('pilot-photo-upload');
- // Synchronous user gesture opens the system chooser directly. The real file
- // input remains available for accessibility, but cannot paint a giant tap highlight.
- pilotUpload.addEventListener('click',e=>{if(!privatePilotOfficial||e.target===fields.photo||selectedPhotos.length)return;e.preventDefault();fields.photo.click();});
+ const pilotLegacyUpload=fields.photo.closest('label');pilotLegacyUpload.classList.add('pilot-legacy-upload');
+ const pilotUpload=document.createElement('div');pilotUpload.className='pilot-photo-upload';pilotUpload.hidden=true;pilotUpload.setAttribute('role','button');pilotUpload.setAttribute('aria-label','Choose a race photo');pilotUpload.tabIndex=0;pilotLegacyUpload.after(pilotUpload);
+ // iOS snapshots an associated label for its native file picker. Use an
+ // unrelated visual canvas and a tiny standalone file input instead.
+ function openPilotPhotoPicker(){if(!privatePilotOfficial)return;fields.photo.click();}
+ pilotUpload.addEventListener('click',e=>{if(!privatePilotOfficial||e.target===fields.photo||selectedPhotos.length)return;e.preventDefault();e.stopPropagation();openPilotPhotoPicker();});
+ pilotUpload.addEventListener('keydown',e=>{if(e.target===pilotUpload&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPilotPhotoPicker();}});
  
  const pilotUploadCanvas=document.createElement('canvas');pilotUploadCanvas.className='pilot-upload-layout';pilotUploadCanvas.width=pilotUploadCanvas.height=1;pilotUploadCanvas.hidden=true;pilotUploadCanvas.setAttribute('aria-hidden','true');pilotUpload.append(pilotUploadCanvas);
  const pilotUploadArt=document.createElement('div');pilotUploadArt.className='pilot-upload-art';pilotUploadArt.hidden=true;pilotUpload.append(pilotUploadArt);
@@ -8421,8 +8425,8 @@ window.pixheroRaceIdentity=(()=>{
  const pilotPanel=document.createElement('div');pilotPanel.className='pilot-bottom-panel';
  const pilotToolHeader=document.createElement('div');pilotToolHeader.className='pilot-tool-header';pilotToolHeader.hidden=true;const pilotToolTitle=document.createElement('span'),pilotDone=document.createElement('button');pilotDone.type='button';pilotDone.textContent='✓  Done';pilotDone.onclick=()=>setPilotTab('home');pilotToolHeader.append(pilotToolTitle,pilotDone);pilotPanel.append(pilotToolHeader);
  let pilotAnchors=[];
- function unmountPilotPanel(){closePilotRefine();for(const [node,anchor] of pilotAnchors){anchor.replaceWith(node);}pilotAnchors=[];pilotStage.remove();pilotPanel.remove();}
- function mountPilotPanel(){if(pilotAnchors.length)return;const move=(node,target)=>{const anchor=document.createComment('pilot-original-position');node.before(anchor);pilotAnchors.push([node,anchor]);target.append(node);};photoEditor.append(pilotStage,pilotPanel);for(const node of [pilotUpload,preview,status])move(node,pilotStage);for(const node of [pilotMedia,pilotDock,photoCustomization])move(node,pilotPanel);pilotStage.append(pilotRefineStage);pilotPanel.append(pilotRefineTools);pilotStage.scrollTop=0;}
+ function unmountPilotPanel(){closePilotRefine();for(const [node,anchor] of pilotAnchors){anchor.replaceWith(node);}pilotAnchors=[];pilotUpload.hidden=true;pilotStage.remove();pilotPanel.remove();}
+ function mountPilotPanel(){if(pilotAnchors.length)return;const move=(node,target)=>{const anchor=document.createComment('pilot-original-position');node.before(anchor);pilotAnchors.push([node,anchor]);target.append(node);};photoEditor.append(pilotStage,pilotPanel);for(const node of [pilotUpload,preview,status])move(node,pilotStage);move(fields.photo,pilotUpload);pilotUpload.hidden=false;for(const node of [pilotMedia,pilotDock,photoCustomization])move(node,pilotPanel);pilotStage.append(pilotRefineStage);pilotPanel.append(pilotRefineTools);pilotStage.scrollTop=0;}
 
  function syncPilotMedia(){pilotMedia.hidden=!privatePilotOfficial;const ready=dialog.classList.contains('pilot-photo-ready')&&!activeCrop;photoMode.setAttribute('aria-pressed',String(pilotMediaMode==='photo'));videoMode.setAttribute('aria-pressed',String(pilotMediaMode==='video'));playMode.hidden=pilotMediaMode!=='video';const preparing=!!privatePilotOfficial&&(pilotMaskPending&&(pilotSubjectFront||pilotBlur)||posterExtrasPending);playMode.disabled=!ready||!!pilotAbort||preparing;exportMode.disabled=!ready||!!pilotAbort||preparing;exportMode.textContent=preparing?'PREPARING PHOTO…':pilotMediaMode==='photo'?'EXPORT PHOTO':'EXPORT VIDEO';}
  function clearPilotMedia(){if(pilotRaf)cancelAnimationFrame(pilotRaf);pilotRaf=0;pilotPlaybackRelease?.();pilotPlaybackRelease=null;pilotAbort?.abort();pilotAbort=null;if(pilotMediaNode){if(pilotMediaNode.tagName==='CANVAS'){pilotMediaNode.width=1;pilotMediaNode.height=1;}if(pilotMediaNode.tagName==='VIDEO'){pilotMediaNode.pause();pilotMediaNode.removeAttribute('src');pilotMediaNode.load();}pilotMediaNode.remove();pilotMediaNode=null;}if(pilotVideoUrl)URL.revokeObjectURL(pilotVideoUrl);pilotVideoUrl=null;pilotVideoBlob=null;}
@@ -8507,7 +8511,7 @@ function pilotMp4(samples,description,w,h){
 
  const pilotPosition=document.createElement('p');pilotPosition.className='pilot-tool-help';pilotAssign(pilotPosition,'position');pilotPosition.textContent='Tap an element to select it. Drag to move or pinch to resize.';photoCustomization.append(pilotPosition);
  const pilotPhotoHelp=document.createElement('p');pilotPhotoHelp.className='pilot-tool-help';pilotAssign(pilotPhotoHelp,'photo');pilotPhotoHelp.textContent='Choose a different photo or adjust the current crop.';photoCustomization.append(pilotPhotoHelp);
- const pilotPhotoActions=document.createElement('div');pilotPhotoActions.className='pilot-photo-tool-actions';pilotAssign(pilotPhotoActions,'photo');pilotPhotoActions.dataset.pilotOnly='';for(const [label,fn] of [['Change Photo',()=>fields.photo.click()],['Adjust Photo Position',()=>gallery.querySelector('.finisher-crop-open')?.click()]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;pilotPhotoActions.append(button)}photoCustomization.append(pilotPhotoActions);
+ const pilotPhotoActions=document.createElement('div');pilotPhotoActions.className='pilot-photo-tool-actions';pilotAssign(pilotPhotoActions,'photo');pilotPhotoActions.dataset.pilotOnly='';for(const [label,fn] of [['Change Photo',()=>openPilotPhotoPicker()],['Adjust Photo Position',()=>gallery.querySelector('.finisher-crop-open')?.click()]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;pilotPhotoActions.append(button)}photoCustomization.append(pilotPhotoActions);
  // Poster-only additional photos. Keep at most two pre-cut assets; decode
  // and analyze one at a time instead of caching three full-resolution images.
  let posterExtraFiles=[],posterExtraAssets=[],posterExtrasPending=false,posterExtrasRunning=false,posterExtraRevision=0,posterExtraWorker=null,posterExtraWorkerUrl=null,posterExtraCancel=null,posterExtraErrors=0;
@@ -9579,7 +9583,8 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
      const defaultPlacement=receiptAutoMapBounds(w,h,routeGeometry,safe,Number(fields.routeThickness.value));
      if(defaultPlacement)drawRaceRoute(ctx,w,h,watermark,[],defaultPlacement,lockRoute);
    }
-   if(privatePilotOfficial)drawReceiptSubject(ctx,picture);
+   // The optional left-side duplicate cutout is intentionally disabled for Race Receipt.
+   // drawReceiptSubject(ctx,picture); // Retained for future opt-in.
  }
  function pilotLayerPaintAllowed(ctx){return !pilotLayerPass||((ctx.canvas._inkSection??null)===pilotLayerPass.id);}
  function pilotLayerContext(raw){if(!pilotLayerPass)return raw;const paints=new Set(['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData','clearRect']);return new Proxy(raw,{get(t,k){const v=Reflect.get(t,k,t);if(typeof v!=='function')return v;if(paints.has(k))return (...args)=>{if(pilotLayerPaintAllowed(t))return v.apply(t,args);};return v.bind(t);},set(t,k,v){return Reflect.set(t,k,v,t);}});}
