@@ -8504,9 +8504,9 @@ function pilotMp4(samples,description,w,h){
  const pilotAssign=(element,tab)=>{if(element)element.dataset.pilotPanel=tab};
  pilotAssign(fields.runner.closest('label'),'name');for(const input of [fields.countryCode,fields.dogName])pilotAssign(input.closest('label'),'stats');
  const pilotNameOptions=document.createElement('div');pilotNameOptions.className='pilot-name-options';pilotNameOptions.dataset.pilotOnly='';pilotAssign(pilotNameOptions,'name');const pilotNamePick=document.createElement('div');pilotNamePick.className='pilot-name-layout-picker';const pilotNameCaption=document.createElement('span');pilotNameCaption.textContent='Name layout';const pilotNameCarousel=document.createElement('div');pilotNameCarousel.className='pilot-layout-carousel pilot-name-carousel';pilotNameCarousel.setAttribute('role','group');pilotNameCarousel.setAttribute('aria-label','Name layout');pilotNamePick.append(pilotNameCaption,pilotNameCarousel);const pilotNameHint=document.createElement('p');pilotNameHint.className='pilot-tool-help';const pilotShowNameLabel=document.createElement('label');pilotShowNameLabel.className='pilot-show-name';pilotShowNameLabel.textContent='Show name';const pilotShowName=document.createElement('input');pilotShowName.type='checkbox';pilotShowName.checked=true;pilotShowNameLabel.append(pilotShowName);pilotShowName.onchange=()=>{if(pilotShowName.checked)hiddenOfficialStats.delete('name');else hiddenOfficialStats.add('name');render(true);};pilotNameOptions.append(pilotShowNameLabel,pilotNamePick,pilotNameHint);fields.runner.closest('label').after(pilotNameOptions);
- const nameChoices=[['standard-behind','Standard - Behind'],['standard-front','Standard - Front'],['big-behind','Big Name - Behind']];
+ const nameChoices=[['standard-behind','Standard - Behind'],['standard-front','Standard - Front'],['big-behind','Big Name - Behind'],['big-two-behind','Big Name - Two Lines']];
  for(const [key,label] of nameChoices){const b=document.createElement('button');b.type='button';b.dataset.pilotNameLayout=key;const thumb=document.createElement('span');thumb.className='pilot-template-thumb';thumb.setAttribute('aria-hidden','true');const c=document.createElement('canvas');c.width=c.height=1;c.hidden=true;const wait=document.createElement('small');wait.textContent='Loading preview';thumb.append(c,wait);const title=document.createElement('span');title.textContent=label;b.append(thumb,title);b.onclick=()=>{if(pilotNameStyle===key)return;pilotNameStyle=key;Object.assign(sectionTransform(NAME_SECTION),{x:0,y:0,z:1,angle:0});pilotHiddenSections.delete(fields.resultsLayout.value+':'+NAME_SECTION);const existing=pilotLayerOrders.get(fields.resultsLayout.value);if(existing){const order=existing.filter(id=>id!==NAME_SECTION);const at=order.indexOf(PRIMARY_SUBJECT_SECTION);order.splice(at<0?Math.min(1,order.length):at+(key==='standard-front'?1:0),0,NAME_SECTION);pilotLayerOrders.set(fields.resultsLayout.value,order);}syncPilotNameUi();render(true);};pilotNameCarousel.append(b);}
- function syncPilotNameUi(){if(!privatePilotOfficial)return;pilotShowNameLabel.hidden=!usesOfficialStatPicker();pilotShowName.checked=!hiddenOfficialStats.has('name');pilotNamePick.hidden=isReceiptLayout();for(const b of pilotNameCarousel.children)b.setAttribute('aria-pressed',String(b.dataset.pilotNameLayout===pilotNameStyle));pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({'standard-behind':'Original name styling, behind the runner.','standard-front':'Original name styling, in front of the runner.','big-behind':'Tip: Customize your name above to use your surname, nickname, or any name you prefer.'}[pilotNameStyle]||'');schedulePilotThumbnails();}
+ function syncPilotNameUi(){if(!privatePilotOfficial)return;pilotShowNameLabel.hidden=!usesOfficialStatPicker();pilotShowName.checked=!hiddenOfficialStats.has('name');pilotNamePick.hidden=isReceiptLayout();for(const b of pilotNameCarousel.children)b.setAttribute('aria-pressed',String(b.dataset.pilotNameLayout===pilotNameStyle));pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({'standard-behind':'Original name styling, behind the runner.','standard-front':'Original name styling, in front of the runner.','big-behind':'Tip: Customize your name above to use your surname, nickname, or any name you prefer.','big-two-behind':'Tip: First name above surname. Customize your name above to use any name you prefer.'}[pilotNameStyle]||'');schedulePilotThumbnails();}
  pilotAssign(form.querySelector('[data-official-stats]'),'stats');pilotAssign(form.querySelector('[data-stat-edit-grid]'),'stats');
  const pilotLayout=fields.resultsLayout.closest('label');pilotAssign(pilotLayout,'layout-native');
  pilotAssign(form.querySelector('[data-watermark-option]'),'logo');pilotAssign(form.querySelector('[data-route-toggle]'),'map');
@@ -8908,7 +8908,7 @@ function pilotMp4(samples,description,w,h){
  const officialStatLabels=Object.freeze({distance:'Distance',chipTime:'Chip time',gunTime:'Gun time',averagePace:'Average pace',overallRank:'Overall place',genderPlace:'Gender place',ageGroupPlace:'Age group place'});
  const usesOfficialStatPicker=()=>!!(csvFile||privatePilotOfficial)&&!isFunRun;
  const photoOverlayName=()=>usesOfficialStatPicker()&&hiddenOfficialStats.has('name')?'':fields.runner.value.trim().toUpperCase();
- const templatePhotoName=()=>privatePilotOfficial&&pilotNameStyle==='big-behind'&&!isReceiptLayout()? '':photoOverlayName();
+ const templatePhotoName=()=>privatePilotOfficial&&['big-behind','big-two-behind'].includes(pilotNameStyle)&&!isReceiptLayout()? '':photoOverlayName();
  function reflowOfficialPhotoStats(){
    const layout=fields.resultsLayout.value;
    // Drop stale stat offsets so visible rows repack; keep map, splits and unrelated edits.
@@ -9594,13 +9594,21 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    else draw();
  }
  function drawPilotNameLayer(ctx,w,h){
-   if(!privatePilotOfficial||isReceiptLayout()||pilotNameStyle!=='big-behind')return;
+   if(!privatePilotOfficial||isReceiptLayout()||!['big-behind','big-two-behind'].includes(pilotNameStyle))return;
    const name=photoOverlayName();if(!name)return;
    const ink=pilotElementColors.get(fields.resultsLayout.value+':'+NAME_SECTION)||'#ffffff',bw=w*.94,x=w*.03;
    const font=size=>size+'px "Bebas Neue","Arial Narrow",Arial,sans-serif';
-   let size=Math.min(w*.48,h*.27);ctx.font=font(size);size*=Math.min(1,bw/Math.max(1,ctx.measureText(name).width));ctx.font=font(size);
-   const measured=ctx.measureText(name),natural=Math.max(1,measured.width),stretch=bw/natural,ascent=measured.actualBoundingBoxAscent||size*.8,descent=measured.actualBoundingBoxDescent||size*.10,bh=ascent+descent,y=h*.37-bh/2;
-   beginResultSection(ctx,NAME_SECTION,w,h,x,y,bw,bh);ctx.font=font(size);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=ink;photoInkRect(ctx,x,y,bw,bh);ctx.translate(w/2,0);ctx.scale(stretch,1);ctx.fillText(name,0,y+ascent);endResultSection(ctx);
+   const words=name.split(/\s+/).filter(Boolean),two=pilotNameStyle==='big-two-behind'&&words.length>1;
+   let lines=[name];if(two){let split=words.length-1;
+     // Keep common compound surname particles with the final word.
+     while(split>1&&/^(DE|DEL|DELA|LA|LAS|LOS|SAN|SANTA|VAN|VON|DA|DOS|DI|DU|LE|MC)$/.test(words[split-1]))split--;
+     lines=[words.slice(0,split).join(' '),words.slice(split).join(' ')];
+   }
+   let size=two?Math.min(w*.42,h*.18):Math.min(w*.48,h*.27);ctx.font=font(size);const maxNatural=Math.max(1,...lines.map(t=>ctx.measureText(t).width));size*=Math.min(1,bw/maxNatural);ctx.font=font(size);
+   const metrics=lines.map(t=>{const m=ctx.measureText(t);return {t,natural:Math.max(1,m.width),ascent:m.actualBoundingBoxAscent||size*.8,descent:m.actualBoundingBoxDescent||size*.1};}),ascent=Math.max(...metrics.map(m=>m.ascent)),descent=Math.max(...metrics.map(m=>m.descent)),gap=two?size*.13:0,bh=(ascent+descent)*lines.length+gap*(lines.length-1),y=h*.37-bh/2;
+   beginResultSection(ctx,NAME_SECTION,w,h,x,y,bw,bh);ctx.font=font(size);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=ink;
+   for(const [i,m] of metrics.entries()){const stretch=two&&m.t.length<3?Math.min(1.5,bw/m.natural):bw/m.natural,actual=m.natural*stretch,top=y+i*(ascent+descent+gap);photoInkRect(ctx,(w-actual)/2,top,actual,ascent+descent);ctx.save();ctx.translate(w/2,0);ctx.scale(stretch,1);ctx.fillText(m.t,0,top+ascent);ctx.restore();}
+   endResultSection(ctx);
  }
  function paintPilotForeground(ctx){const pending=ctx.canvas._pilotForegroundPending;if(!pending)return;ctx.canvas._pilotForegroundPending=null;ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=1;drawPilotNameLayer(ctx,pending.w,pending.h);if(pilotHasMask()&&pilotSubjectFront)drawPilotPrimaryLayer(ctx,pending.picture,pending.source,pending.w,pending.h);drawPilotExtraPhotos(ctx,pending.picture);const drawName=ctx.canvas._pilotStandardNamePending;ctx.canvas._pilotStandardNamePending=null;drawName?.();ctx.restore();}
  function drawPilotPrimaryLayer(ctx,picture,source,w,h){
