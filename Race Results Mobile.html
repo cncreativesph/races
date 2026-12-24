@@ -2306,6 +2306,7 @@ Only the selected font is decoded; no additional network requests are needed. --
 #finisher-editor .pilot-name-font-row select{min-height:40px;padding:7px 10px;max-width:100%;width:100%;border-radius:10px;border:1px solid #41474b;background:#202223;color:inherit;font-size:13px}
 #finisher-editor .pilot-name-font-sample{font-size:20px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4;padding:3px 4px;color:inherit}
 #finisher-editor .pilot-name-font-note:empty{display:none}
+#finisher-editor .pilot-name-font-sample[hidden],#finisher-editor .pilot-name-options .pilot-tool-help[hidden]{display:none!important}
 </style>
 <!-- Embedded Bebas Neue and Inter (SIL OFL; see Fonts/ for notices). -->
 <style id="pixhero-photo-overlay-fonts">
@@ -9264,7 +9265,7 @@ function pilotMp4(samples,description,w,h){
  pilotNameFontSelect.onchange=()=>choosePilotNameFont(pilotNameFontSelect.value);pilotNameOptions.append(pilotNameFontRow,pilotNameFontSample,pilotNameFontNote,pilotNamePick,pilotNameHint);fields.runner.closest('label').after(pilotNameOptions);
  const nameChoices=[['standard-behind','Standard - Behind'],['standard-front','Standard - Front'],['big-behind','Big Name - Behind'],['big-two-behind','Big Name - Two Lines']];
  for(const [key,label] of nameChoices){const b=document.createElement('button');b.type='button';b.dataset.pilotNameLayout=key;const thumb=document.createElement('span');thumb.className='pilot-template-thumb';thumb.setAttribute('aria-hidden','true');const c=document.createElement('canvas');c.width=c.height=1;c.hidden=true;const wait=document.createElement('small');wait.textContent='Loading preview';thumb.append(c,wait);const title=document.createElement('span');title.textContent=label;b.append(thumb,title);b.onclick=()=>{if(pilotNameStyle===key)return;pilotNameStyle=key;Object.assign(sectionTransform(NAME_SECTION),{x:0,y:0,z:1,angle:0});pilotHiddenSections.delete(fields.resultsLayout.value+':'+NAME_SECTION);const existing=pilotLayerOrders.get(fields.resultsLayout.value);if(existing){const order=existing.filter(id=>id!==NAME_SECTION);const at=order.indexOf(PRIMARY_SUBJECT_SECTION);order.splice(at<0?Math.min(1,order.length):at+(key==='standard-front'?1:0),0,NAME_SECTION);pilotLayerOrders.set(fields.resultsLayout.value,order);}syncPilotNameUi();render(true);};pilotNameCarousel.append(b);}
- function syncPilotNameUi(){if(!privatePilotOfficial)return;hiddenOfficialStats.delete('name');if(!pilotNameFontSelect.disabled)pilotNameFontSelect.value=pilotNameFontChoice;pilotNameFontSample.style.font=pilotNameFontString(20,'900 20px Poppins,Arial,sans-serif');pilotNameFontSample.textContent=pilotNameDisplay(pilotRequiredName()||'YOUR NAME');pilotNamePick.hidden=isReceiptLayout();for(const b of pilotNameCarousel.children)b.setAttribute('aria-pressed',String(b.dataset.pilotNameLayout===pilotNameStyle));pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({'standard-behind':'Original name styling, behind the runner.','standard-front':'Original name styling, in front of the runner.','big-behind':'Tip: Customize your name above to use your surname, nickname, or any name you prefer.','big-two-behind':'Tip: First name above surname. Customize your name above to use any name you prefer.'}[pilotNameStyle]||'');schedulePilotThumbnails();}
+ function syncPilotNameUi(){if(!privatePilotOfficial)return;hiddenOfficialStats.delete('name');if(!pilotNameFontSelect.disabled)pilotNameFontSelect.value=pilotNameFontChoice;pilotNameFontSample.style.font=pilotNameFontString(20,'900 20px Poppins,Arial,sans-serif');pilotNameFontSample.textContent=pilotNameDisplay(pilotRequiredName()||'YOUR NAME');const fixedName=isReceiptLayout()||isActionStripsLayout();pilotNamePick.hidden=fixedName;pilotNameHint.hidden=fixedName;pilotNameFontSample.hidden=fixedName;for(const b of pilotNameCarousel.children)b.setAttribute('aria-pressed',String(b.dataset.pilotNameLayout===pilotNameStyle));pilotNameHint.textContent=isReceiptLayout()?'Race Receipt keeps the printed runner name.':({'standard-behind':'Original name styling, behind the runner.','standard-front':'Original name styling, in front of the runner.','big-behind':'Tip: Customize your name above to use your surname, nickname, or any name you prefer.','big-two-behind':'Tip: First name above surname. Customize your name above to use any name you prefer.'}[pilotNameStyle]||'');schedulePilotThumbnails();}
  pilotAssign(form.querySelector('[data-official-stats]'),'stats');pilotAssign(form.querySelector('[data-stat-edit-grid]'),'stats');
  const pilotLayout=fields.resultsLayout.closest('label');pilotAssign(pilotLayout,'layout-native');
  pilotAssign(form.querySelector('[data-watermark-option]'),'logo');pilotAssign(form.querySelector('[data-route-toggle]'),'map');
@@ -9603,7 +9604,7 @@ function pilotMp4(samples,description,w,h){
      const ready=dialog.classList.contains('pilot-photo-ready');
      const image=ready?photoCache?.image:pilotBlankSource();
      if(!image||(!ready&&pilotUploadCanvas.hidden))return;
-     const namePanel=dialog.dataset.pilotTab==='name';if(namePanel&&isReceiptLayout())return;const stamp=(ready?previewRevision:'blank:'+pilotBlankRevision)+':'+fields.resultsLayout.value+':'+fields.runner.value+':'+pilotNameFontChoice;
+     const namePanel=dialog.dataset.pilotTab==='name';if(namePanel&&(isReceiptLayout()||isActionStripsLayout()))return;const stamp=(ready?previewRevision:'blank:'+pilotBlankRevision)+':'+fields.resultsLayout.value+':'+fields.runner.value+':'+pilotNameFontChoice;
      const b=[...(namePanel?pilotNameCarousel:pilotCarousel).children].find(b=>!b.disabled&&b._pilotThumbRevision!==stamp);
      if(!b)return;
      paintPilotThumbnail(b,image);b._pilotThumbRevision=stamp;
@@ -9769,7 +9770,7 @@ function pilotMp4(samples,description,w,h){
  const officialStatLabels=Object.freeze({distance:'Distance',chipTime:'Chip time',gunTime:'Gun time',averagePace:'Average pace',overallRank:'Overall place',genderPlace:'Gender place',ageGroupPlace:'Age group place'});
  const usesOfficialStatPicker=()=>!!(csvFile||privatePilotOfficial)&&!isFunRun;
  const photoOverlayName=()=>!privatePilotOfficial&&usesOfficialStatPicker()&&hiddenOfficialStats.has('name')?'':pilotRequiredName().toUpperCase();
- const templatePhotoName=()=>privatePilotOfficial&&['big-behind','big-two-behind'].includes(pilotNameStyle)&&!isReceiptLayout()? '':photoOverlayName();
+ const templatePhotoName=()=>privatePilotOfficial&&['big-behind','big-two-behind'].includes(pilotNameStyle)&&!isReceiptLayout()&&!isActionStripsLayout()? '':photoOverlayName();
  function reflowOfficialPhotoStats(){
    const layout=fields.resultsLayout.value;
    // Drop stale stat offsets so visible rows repack; keep map, splits and unrelated edits.
@@ -10444,14 +10445,14 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    const val=k=>fieldEnabled(k)&&!hiddenOfficialStats.has(k)?String(fields[fieldMap[k]]?.value||'').trim():'',name=templatePhotoName(),distance=val('distance'),chip=val('chipTime')||String(isFunRun?fields.funRunTime.value:'').trim(),pace=val('averagePace')||(isFunRun?fields.funRunPace.value:'');
    const text=(v,x,y,size,color=ink,limit=w*.88,weight=800,align='left')=>{if(!v)return;ctx.font=weight+' '+size+'px "Inter",Arial,sans-serif';ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=color;photoInkText(ctx,String(v),x,y,limit);};
    const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.035,h*.016,w*.72,h*.057);text(name,w*.035,h*.065,w*.04575,ink,w*.69);endResultSection(ctx);};
-   if(pilotNameStyle==='standard-behind')headerName();if(['big-behind','big-two-behind'].includes(pilotNameStyle))drawPilotNameLayer(ctx,w,h);
+   // Action Strips always uses its native independently movable header.
    // All three strips remain present; missing photos are drawn as empty upload slots.
    const count=3,available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;
    // Compensate for the diagonal edges so the visible gap stays narrow, not gap + skew.
    for(let i=0;i<count;i++){const b={x:.035,y:.16+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
-   if(pilotNameStyle==='standard-front')headerName();
+   headerName();
    if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;if(!privatePilotOfficial)ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
-   if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.035,y=h*(['big-behind','big-two-behind'].includes(pilotNameStyle)?.112:.079),bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
+   if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.035,y=h*.079,bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
    if(fields.includeRoute.checked&&routeGeometry){
      // Default route spans the right side between the middle and lower photos. Its own transform stays editable.
      const g=routeGeometry,stroke=Math.max(1,Math.min(w,h)*.0044*Number(fields.routeThickness.value)/3),maxW=w*.30,maxH=h*.185,scale=Math.max(0,Math.min((maxW-stroke)/g.w,(maxH-stroke)/g.h)),bw=g.w*scale+stroke,bh=g.h*scale+stroke;
