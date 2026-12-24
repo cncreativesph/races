@@ -10460,8 +10460,8 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    }
    const stats=[['CHIP TIME',chip,'timer'],['GUN TIME',val('gunTime'),'clock'],['OVERALL PACE',pace,'gauge']].filter(a=>a[1]),ranks=[['OVERALL PLACE',val('overallRank'),'trophy'],['GENDER PLACE',val('genderPlace'),'user'],['AGE GROUP PLACE',val('ageGroupPlace'),'users',val('ageGroup')]].filter(a=>a[1]);
    // Three evenly spaced columns; values, labels, and icons share the same center.
-   const statrow=(rows,y)=>{if(!rows.length)return;const cell=w*.90/rows.length;rows.forEach(([label,v,icon,sub],i)=>{const cx=w*.05+(i+.5)*cell,sw=Math.min(cell-w*.032,w*.26),id=statSection(label),size=w*.019;
-     beginResultSection(ctx,id,w,h,cx-sw/2,y,sw,h*(sub?.074:.060));compactIcon(ctx,icon,cx-size/2,y,size,accent);
+   const statrow=(rows,y)=>{if(!rows.length)return;const cell=w*.90/rows.length;rows.forEach(([label,v,icon,sub],i)=>{const cx=w*.05+(i+.5)*cell,sw=Math.min(cell-w*.032,w*.26),id=statSection(label),size=w*.0285,iconY=y-(size-w*.019);
+     beginResultSection(ctx,id,w,h,cx-sw/2,iconY,sw,h*(sub?.074:.060)+(y-iconY));compactIcon(ctx,icon,cx-size/2,iconY,size,accent);
      const title=label.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
      text(title,cx,y+h*.030,w*.018,ink,sw,400,'center');
      text(v,cx,y+h*.053,w*.034,ink,sw,800,'center');
