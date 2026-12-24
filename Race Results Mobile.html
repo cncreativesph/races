@@ -8441,27 +8441,25 @@ function pilotMp4(samples,description,w,h){
    if(pilotThumbFrame)cancelAnimationFrame(pilotThumbFrame);pilotThumbFrame=0;
    for(const b of pilotCarousel.children){const c=b.querySelector('canvas');if(c){c.width=c.height=1;c.hidden=true;}const label=b.querySelector('small');if(label){label.hidden=false;label.textContent='Loading preview';}b._pilotThumbRevision=null;}
  }
- function paintPilotThumbnail(b,image,live){
+ function paintPilotThumbnail(b,image){
    const c=b.querySelector('canvas'),label=b.querySelector('small'),key=b.dataset.pilotLayout,current=fields.resultsLayout.value;
    const priorTransforms=resultTransforms,priorColor=fields.routeColor.value,priorMark=markCache,priorVersion=selectedWatermarkVersion,priorSample=lastWatermarkSample;
    try{
      fields.resultsLayout.value=key;
      const g=cropGeometry(image.naturalWidth,image.naturalHeight);
      c.width=80*g.rw;c.height=80*g.rh;
-     if(key===current&&live.width>1&&live.height>1){
-       // The active card is an exact miniature of the already settled live canvas.
-       c.getContext('2d').drawImage(live,0,0,c.width,c.height);
-     }else{
-       // Match switching layouts without changing the runner's current selection,
-       // transforms or automatic map cache. Everything here is synchronous.
-       resultTransforms={[key]:(priorTransforms[key]||[]).map((t,i)=>i===ROUTE_SECTION?{...t}:{x:0,y:0,z:1,angle:0})};
-       fields.routeColor.value=defaultRouteColor();
-       let crop=cropPositions[0];
+     // Never copy pixels from the main preview: it can still contain the preceding
+     // layout while the route, logo or full-size preview is being rendered.
+     // Render the card's own layout, with isolated transforms and the appropriate crop.
+     resultTransforms={[key]:(priorTransforms[key]||[]).map((t,i)=>key===current||i===ROUTE_SECTION?{...t, ...(t.baseBounds?{baseBounds:{...t.baseBounds}}:{})}:{x:0,y:0,z:1,angle:0})};
+     if(key!==current)fields.routeColor.value=defaultRouteColor();
+     let crop=cropPositions[0];
+     if(key!==current){
        if(key==='race-receipt')crop=receiptSavedCrops?.[0]||{...crop,y:image.naturalHeight>image.naturalWidth ? .18 : .5};
        else if(current==='race-receipt')crop=receiptCropBackup?.[0]||crop;
-       drawPhoto(image,priorMark?.image||null,crop,c,null,false,false);
-       if(settleOverlayInk(c))drawPhoto(image,priorMark?.image||null,crop,c,c._routePlacement,false,false);
      }
+     drawPhoto(image,priorMark?.image||null,crop,c,null,false,false);
+     if(settleOverlayInk(c))drawPhoto(image,priorMark?.image||null,crop,c,c._routePlacement,false,false);
      c.hidden=false;label.hidden=true;
    }catch(error){
      c.width=c.height=1;c.hidden=true;label.hidden=false;label.textContent='Preview unavailable';
@@ -8481,12 +8479,12 @@ function pilotMp4(samples,description,w,h){
      pilotThumbFrame=0;
      if(!privatePilotOfficial||!dialog.open||dialog.dataset.pilotTab!=='layout'||activeCrop||routeLoading)return;
      const ready=dialog.classList.contains('pilot-photo-ready');
-     const image=ready?photoCache?.image:pilotBlankSource(),live=ready?gallery.querySelector('.finisher-live-preview'):pilotUploadCanvas;
-     if(!image||!live||live.hidden||live.width<2||live.height<2)return;
+     const image=ready?photoCache?.image:pilotBlankSource();
+     if(!image||(!ready&&pilotUploadCanvas.hidden))return;
      const stamp=ready?previewRevision:'blank:'+pilotBlankRevision;
      const b=[...pilotCarousel.children].find(b=>!b.disabled&&b._pilotThumbRevision!==stamp);
      if(!b)return;
-     paintPilotThumbnail(b,image,live);b._pilotThumbRevision=stamp;
+     paintPilotThumbnail(b,image);b._pilotThumbRevision=stamp;
      schedulePilotThumbnails();
    });
  }
