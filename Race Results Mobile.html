@@ -10443,19 +10443,19 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    if(backdrop){const iw=backdrop.naturalWidth||backdrop.width,ih=backdrop.naturalHeight||backdrop.height,sw=Math.min(iw,ih*w/h),sh=sw*h/w;ctx.save();ctx.globalAlpha=.10;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(backdrop,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);ctx.restore();}
    const val=k=>fieldEnabled(k)&&!hiddenOfficialStats.has(k)?String(fields[fieldMap[k]]?.value||'').trim():'',name=templatePhotoName(),distance=val('distance'),chip=val('chipTime')||String(isFunRun?fields.funRunTime.value:'').trim(),pace=val('averagePace')||(isFunRun?fields.funRunPace.value:'');
    const text=(v,x,y,size,color=ink,limit=w*.88,weight=800,align='left')=>{if(!v)return;ctx.font=weight+' '+size+'px "Inter",Arial,sans-serif';ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=color;photoInkText(ctx,String(v),x,y,limit);};
-   const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.035,h*.016,w*.72,h*.057);text(name,w*.035,h*.065,w*.061,ink,w*.69);endResultSection(ctx);};
+   const headerName=()=>{if(!name)return;beginResultSection(ctx,NAME_SECTION,w,h,w*.035,h*.016,w*.72,h*.057);text(name,w*.035,h*.065,w*.04575,ink,w*.69);endResultSection(ctx);};
    if(pilotNameStyle==='standard-behind')headerName();if(['big-behind','big-two-behind'].includes(pilotNameStyle))drawPilotNameLayer(ctx,w,h);
    // All three strips remain present; missing photos are drawn as empty upload slots.
    const count=3,available=.56,gap=.004,skew=.024,overlap=skew-gap,panelH=(available+overlap*(count-1))/count;
    // Compensate for the diagonal edges so the visible gap stays narrow, not gap + skew.
-   for(let i=0;i<count;i++){const b={x:.035,y:.18+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
+   for(let i=0;i<count;i++){const b={x:.035,y:.16+i*(panelH-overlap),w:.93,h:panelH,aspect:w/h,fixedStrip:true};drawActionStripPanel(ctx,picture,i,b,w,h,blank,accent);}
    if(pilotNameStyle==='standard-front')headerName();
    if(watermark&&fields.includeWatermark.checked){const f=Math.min(w/watermark.naturalWidth,h/watermark.naturalHeight),mw=watermark.naturalWidth*f,mh=watermark.naturalHeight*f;if(!privatePilotOfficial)ctx.drawImage(watermark,(w-mw)/2,(h-mh)/2,mw,mh);}
    if(distance){const badge=[rankBadge(val('overallRank')),formatBadgeDistance(distance)].filter(Boolean).join(' · ');ctx.font='800 '+w*.026+'px "Inter",Arial,sans-serif';const bw=Math.min(w*.73,ctx.measureText(badge).width+w*.036+h*.033*.57),x=w*.035,y=h*(['big-behind','big-two-behind'].includes(pilotNameStyle)?.112:.079),bh=h*.033;beginResultSection(ctx,0,w,h,x,y,bw,bh);ctx.fillStyle=categoryColor||DEFAULT_CATEGORY_COLOR;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,bh/2);else ctx.rect(x,y,bw,bh);ctx.fill();photoInkRect(ctx,x,y,bw,bh);compactIcon(ctx,'route',x+w*.013,y+bh*.24,bh*.52,categoryTextColor);text(badge,x+w*.017+bh*.57,y+bh*.69,w*.026,categoryTextColor,bw-w*.034-bh*.57);endResultSection(ctx);}
    if(fields.includeRoute.checked&&routeGeometry){
      // Default route spans the right side between the middle and lower photos. Its own transform stays editable.
      const g=routeGeometry,stroke=Math.max(1,Math.min(w,h)*.0044*Number(fields.routeThickness.value)/3),maxW=w*.30,maxH=h*.185,scale=Math.max(0,Math.min((maxW-stroke)/g.w,(maxH-stroke)/g.h)),bw=g.w*scale+stroke,bh=g.h*scale+stroke;
-     const defaultMap={bounds:{x:.93-bw/w,y:.578-bh/(2*h),w:bw/w,h:bh/h,aspect:w/h},clear:true};
+     const defaultMap={bounds:{x:.93-bw/w,y:.558-bh/(2*h),w:bw/w,h:bh/h,aspect:w/h},clear:true};
      drawRaceRoute(ctx,w,h,watermark,[],placement||defaultMap,lockRoute);
    }
    const stats=[['CHIP TIME',chip,'timer'],['GUN TIME',val('gunTime'),'clock'],['OVERALL PACE',pace,'gauge']].filter(a=>a[1]),ranks=[['OVERALL PLACE',val('overallRank'),'trophy'],['GENDER PLACE',val('genderPlace'),'user'],['AGE GROUP PLACE',val('ageGroupPlace'),'users',val('ageGroup')]].filter(a=>a[1]);
