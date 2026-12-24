@@ -5005,6 +5005,7 @@ window.pixheroRaceIdentity=(()=>{
    const stroke=Math.max(1,Math.min(w,h)*(isReceiptLayout()?.0044:.0022)*Number(fields.routeThickness.value)/3),pad=stroke/2;
    if(t.baseBounds)placement={bounds:t.baseBounds,clear:true};
    else if(isFunRun&&funPreset)placement={bounds:fitFunRunRouteBounds(w,h,stroke,funPreset,layout,ctx.canvas._resultBounds,ctx.canvas._creditBounds),clear:true};
+   else if(isReceiptLayout()&&placement){/* The live receipt stats determine the available map band. */}
    else if(lockedRoutePlacement())placement=lockedRoutePlacement();
    else if(!placement){
      const original=originalRouteBounds(w,h,stroke,preset);
@@ -5016,7 +5017,7 @@ window.pixheroRaceIdentity=(()=>{
      placement=placeRaceRoute(original,faces,sections,watermarkOverlap(mark,w,h));
    }
    // Cache only the hydrated initial preview, after face and watermark loading.
-   if(!isFunRun&&lockRoute&&!lockedRoutePlacement()&&!t.baseBounds)automaticRoutePlacements.set(automaticRouteKey(),placement);
+   if(lockRoute&&!t.baseBounds&&(isReceiptLayout()||(!isFunRun&&!lockedRoutePlacement())))automaticRoutePlacements.set(automaticRouteKey(),placement);
    ctx.canvas._routePlacement=placement;
    const b=placement.bounds,x=b.x*w+pad,y=b.y*h+pad;
    const scale=Math.max(0,Math.min((b.w*w-stroke)/g.w,(b.h*h-stroke)/g.h));
@@ -6666,6 +6667,7 @@ window.pixheroRaceIdentity=(()=>{
  function officialStatKeysForLayout(){
    const layout=fields.resultsLayout.value;
    if(layout==='splits-only')return ['distance'];
+   if(layout==='race-receipt')return ['distance','chipTime','averagePace','overallRank','genderPlace','ageGroupPlace'];
    if(layout==='performance-bar')return ['distance','chipTime','averagePace'];
    if(layout==='finisher-card')return ['distance','chipTime','averagePace','overallRank'];
    if(isAia2026)return ['distance','chipTime','gunTime','overallRank','genderPlace','ageGroupPlace'];
@@ -7224,21 +7226,32 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  rule(hy+19);
  // Code 39 barcode embeds the actual bib, preserving leading zeros. No fictitious barcode for unavailable bibs.
  const bib=String(opt.bib||'').trim(),codes={0:'nnnwwnwnn',1:'wnnwnnnnw',2:'nnwwnnnnw',3:'wnwwnnnnn',4:'nnnwwnnnw',5:'wnnwwnnnn',6:'nnwwwnnnn',7:'nnnwnnwnw',8:'wnnwnnwnn',9:'nnwwnnwnn',A:'wnnnnwnnw',B:'nnwnnwnnw',C:'wnwnnwnnn',D:'nnnnwwnnw',E:'wnnnwwnnn',F:'nnwnwwnnn',G:'nnnnnwwnw',H:'wnnnnwwnn',I:'nnwnnwwnn',J:'nnnnwwwnn',K:'wnnnnnnww',L:'nnwnnnnww',M:'wnwnnnnwn',N:'nnnnwnnww',O:'wnnnwnnwn',P:'nnwnwnnwn',Q:'nnnnnnwww',R:'wnnnnnwwn',S:'nnwnnnwwn',T:'nnnnwnwwn',U:'wwnnnnnnw',V:'nwwnnnnnw',W:'wwwnnnnnn',X:'nwnnwnnnw',Y:'wwnnwnnnn',Z:'nwwnwnnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'};
- const symbols=('*'+bib.toUpperCase()+'*').split('');if(bib&&symbols.every(c=>codes[c])&&bib.length<=32){const widths=[];for(const c of symbols){for(let j=0;j<9;j++)widths.push([codes[c][j]==='w'?3:1,j%2===0]);widths.push([1,false]);}let total=widths.reduce((v,a)=>v+a[0],0),bw=Math.min(500,iw*.8),scale=bw/(total+20),xx=540-bw/2+10*scale,by=hy+44;ctx.fillStyle='#161616';for(const [v,black] of widths){if(black)ctx.fillRect(xx,by,v*scale,54);xx+=v*scale;}tx('NO. '+bib,540,by+81,23,mono,'center');}
- else if(bib)tx('NO. '+bib,540,hy+97,27,mono,'center');
+ const symbols=('*'+bib.toUpperCase()+'*').split('');if(bib&&symbols.every(c=>codes[c])&&bib.length<=32){const widths=[];for(const c of symbols){for(let j=0;j<9;j++)widths.push([codes[c][j]==='w'?3:1,j%2===0]);widths.push([1,false]);}let total=widths.reduce((v,a)=>v+a[0],0),bw=Math.min(500,iw*.8),scale=bw/(total+20),xx=540-bw/2+10*scale,by=hy+44;ctx.fillStyle='#161616';for(const [v,black] of widths){if(black)ctx.fillRect(xx,by,v*scale,54);xx+=v*scale;}tx('BIB NO. '+bib,540,by+81,23,mono,'center');}
+ else if(bib)tx('BIB NO. '+bib,540,hy+97,27,mono,'center');
  tx('PIXHERO APP',1017,1303,24,sans,'right',380,'#ffffff',700);ctx.restore();
+ return {left:Math.max(640/1080,(540+Math.min(iw,(bib.length+8)*14)/2+16)/1080),right:1040/1080,top:(hy+30)/1350,bottom:1262/1350};
 }
+ function receiptAutoMapBounds(w,h,g,safe,thickness){
+   // Fit the longest dimension into the entire clear band, including the barcode area.
+   // The time, bib text, and PIXHERO APP credit have protected margins.
+   const stroke=Math.max(1,Math.min(w,h)*.0044*thickness/3);
+   const shadowPad=w*.008, left=safe.left*w+shadowPad,right=safe.right*w-shadowPad,
+     top=safe.top*h+shadowPad,bottom=safe.bottom*h-shadowPad;
+   const scale=Math.min((right-left-stroke)/g.w,(bottom-top-stroke)/g.h);
+   if(!(scale>0))return null;
+   const bw=g.w*scale+stroke,bh=g.h*scale+stroke;
+   return {bounds:{x:(right-bw)/w,y:(bottom-bh)/h,w:bw/w,h:bh/h,aspect:w/h},clear:true};
+ }
  function drawReceiptLayout(ctx,picture,watermark,crop,placement,lockRoute){
    const w=ctx.canvas.width,h=ctx.canvas.height,val=k=>fieldEnabled(k)&&!(usesOfficialStatPicker()&&hiddenOfficialStats.has(k))?String(fields[fieldMap[k]].value||'').trim():'';
-   const chip=val('chipTime'),gun=val('gunTime'),fun=isFunRun?String(fields.funRunTime.value||'').trim():'';
-   const time=chip||gun||fun, timeLabel=chip?'CHIP TIME':gun?'GUN TIME':'FINISH TIME';
+   const chip=val('chipTime'),fun=isFunRun?String(fields.funRunTime.value||'').trim():'';
+   const time=chip||fun, timeLabel=chip?'CHIP TIME':'FINISH TIME';
    const distance=(val('distance')|| (isFunRun?fields.distance.value:'')).replace(/(\d)\s*(KM|K|M)\b/gi,'$1 $2');
-   const rows=[['RUNNER',photoOverlayName()],['DISTANCE',distance],['GUN TIME',chip&&gun?gun:''],['OVERALL PACE',isFunRun?fields.funRunPace.value:val('averagePace')],['OVERALL PLACE',val('overallRank')],['GENDER PLACE',val('genderPlace')],['AGE GROUP PLACE',val('ageGroupPlace')]];
-   renderPixHeroRaceReceipt(ctx,picture,{race:raceName,location:receiptLocation,date:receiptDate,crop,rows,time,timeLabel,bib:receiptBib,watermark:fields.includeWatermark.checked?watermark:null});
+   const rows=[['RUNNER',photoOverlayName()],['DISTANCE',distance],['OVERALL PACE',isFunRun?fields.funRunPace.value:val('averagePace')],['OVERALL PLACE',val('overallRank')],['GENDER PLACE',val('genderPlace')],['AGE GROUP PLACE',val('ageGroupPlace')]];
+   const safe=renderPixHeroRaceReceipt(ctx,picture,{race:raceName,location:receiptLocation,date:receiptDate,crop,rows,time,timeLabel,bib:receiptBib,watermark:fields.includeWatermark.checked?watermark:null});
    if(fields.includeRoute.checked&&routeGeometry){
-     const g=routeGeometry,scale=Math.min(w*(178/1080)/g.w,h*(210/1350)/g.h),bw=g.w*scale,bh=g.h*scale;
-     const defaultPlacement={bounds:{x:942/1080-bw/(2*w),y:1115/1350-bh/(2*h),w:bw/w,h:bh/h,aspect:w/h},clear:true};
-     drawRaceRoute(ctx,w,h,watermark,[],placement||defaultPlacement,lockRoute);
+     const defaultPlacement=receiptAutoMapBounds(w,h,routeGeometry,safe,Number(fields.routeThickness.value));
+     if(defaultPlacement)drawRaceRoute(ctx,w,h,watermark,[],defaultPlacement,lockRoute);
    }
  }
  function drawPhoto(picture,watermark,crop,target=canvas,placement=null,lockRoute=false,enhance=false) {
