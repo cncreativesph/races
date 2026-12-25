@@ -10834,7 +10834,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    if(sourceImage){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sourceImage,dx,dy,dw,dh);}
    else{ctx.fillStyle='#202b30';ctx.fillRect(b.x*w,b.y*h,b.w*w,b.h*h);ctx.fillStyle='#68878a';ctx.font='700 '+Math.max(8,w*.03)+'px Inter,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PHOTO '+(index+1),(b.x+b.w/2)*w,(b.y+b.h/2)*h);}
    ctx.restore();
-   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=accent;ctx.globalAlpha=b.style==='torn-paper'||b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}}
+   ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=b.style==='torn-paper'?'#ffffff':accent;ctx.globalAlpha=b.style==='torn-paper'?1:b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}}
    // Upper-edge overflow has no background; both passes share precisely the same source transform.
    if(pass!=='background'&&validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
      const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
