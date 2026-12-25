@@ -2912,7 +2912,20 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 @media(max-width:340px){.runner-card-stats.side{padding-inline:5px}.runner-card-stats.side .stat-label{font-size:9px}.runner-card-stats.side .stat-val{font-size:12px}}
 
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card > .photo-results-section.stats-side > .photo-results-action{align-self:center;}
-.runner-card-stats select{background:#263338;color:#fff;border:1px solid #546368;border-radius:3px;font:inherit;max-width:100%;min-width:0;padding:0 2px;}
+.runner-card-stats.multi{display:block;overflow:hidden;padding:3px 5px;}
+.runner-card-stats.multi table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;color:#fff;font-family:Poppins,sans-serif;}
+.runner-card-stats.multi th{font-size:9px;color:#85CED1;font-weight:500;line-height:1.15;padding:3px 1px;white-space:nowrap;}
+.runner-card-stats.multi td{font-size:13px;line-height:1.2;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 1px;border-top:1px solid #546368;font-variant-numeric:tabular-nums;}
+.runner-card-stats.multi th:nth-child(3){width:39%;}
+.runner-card-stats.multi tbody tr{cursor:pointer;}
+.runner-card-stats.multi tbody tr[aria-selected="true"]{background:#35494e;}
+.runner-card-stats.multi tbody tr:focus-visible{outline:1px solid #85CED1;outline-offset:-1px;}
+.runner-card-stats.multi.side{overflow:auto;scrollbar-width:thin;align-content:center;padding:3px;}
+.runner-card-stats.multi.side th{font-size:8px;}
+.runner-card-stats.multi.side td{font-size:10px;padding:4px 1px;}
+.runner-card-stats.multi.side th:nth-child(3){width:44%;}
+@media(max-width:340px){.runner-card-stats.multi.side th{font-size:7px;}.runner-card-stats.multi.side td{font-size:9px;}}
+
 </style>
 </head>
 <body class="pb-20">
@@ -5188,16 +5201,25 @@ function journeyRaceConfig(r){
       const side=(actions?.childElementCount||0)>=1&&!hasPhotos;
       const stats=document.createElement('div');stats.className='runner-card-stats '+(side?'side':'under');
       stats.setAttribute('aria-label','Your race result');
-      for(const [label,value] of [['BIB NO.',bibOf(row)],['DISTANCE',row.km?row.km+'KM':row.dist],['CHIP TIME',row.chip]]){
+      if(rows.length>1){
+        stats.classList.add('multi');
+        const table=document.createElement('table');table.setAttribute('aria-label','Your race results');table.setAttribute('role','grid');
+        const head=document.createElement('thead'),header=document.createElement('tr');
+        for(const label of ['BIB NO.','DISTANCE','CHIP TIME']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th)}
+        head.append(header);table.append(head);
+        const body=document.createElement('tbody');
+        for(const result of rows){
+          const tr=document.createElement('tr');tr.tabIndex=0;tr.setAttribute('aria-selected',String(result.id===row.id));tr.setAttribute('aria-label','Use race result '+(bibOf(result)||'without bib'));
+          for(const value of [bibOf(result),result.km?result.km+'KM':result.dist,result.chip]){const td=document.createElement('td');td.textContent=value||'—';tr.append(td)}
+          const choose=()=>{selected.set(photo,result.id);for(const e of registered)if(e.photo===photo&&e.card.isConnected){for(const r of e.card.querySelectorAll('.runner-card-stats.multi tbody tr'))r.setAttribute('aria-selected',String(r.dataset.resultId===String(result.id)))}};
+          tr.dataset.resultId=String(result.id);tr.addEventListener('click',choose);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
+          body.append(tr);
+        }
+        table.append(body);stats.append(table);
+      }else for(const [label,value] of [['BIB NO.',bibOf(row)],['DISTANCE',row.km?row.km+'KM':row.dist],['CHIP TIME',row.chip]]){
         const item=document.createElement('div');item.className='stat-item';
         const caption=document.createElement('span');caption.className='stat-label';caption.textContent=label;
         const val=document.createElement('strong');val.className='stat-val';val.textContent=value||'—';
-        if(label==='BIB NO.'&&rows.length>1){
-          const select=document.createElement('select');select.setAttribute('aria-label','Choose your race result');
-          for(const r of rows){const op=document.createElement('option');op.value=r.id;op.textContent=(bibOf(r)||'No bib')+' · '+(r.dist||'')+' · '+(r.chip||'');op.selected=r.id===row.id;select.append(op);}
-          select.addEventListener('change',()=>{selected.set(photo,select.value);for(const e of registered)if(e.photo===photo&&e.card.isConnected)render(e)});
-          val.replaceChildren(select);
-        }
         item.append(caption,val);stats.append(item);
       }
       if(side){
