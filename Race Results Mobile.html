@@ -4907,9 +4907,11 @@ function journeyRaceConfig(r){
    function dedupe(input){const out=[];for(const row of input){if(!row||!row.id||!row.name||!row.race||!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||row.manualReason)continue;const i=out.findIndex(x=>sameResult(x,row));if(i<0){out.push({...row,splits:Array.isArray(row.splits)?row.splits:[]});continue}const old=out[i],preferred=row.individual&&!old.individual?row:old,other=preferred===old?row:old,merged={...preferred};for(const k of Object.keys(other))if(!merged[k]||(k==='splits'&&Array.isArray(other.splits)&&other.splits.length>(merged.splits||[]).length))merged[k]=other[k];out[i]=merged}return out.sort((a,b)=>b.day.localeCompare(a.day)||a.race.localeCompare(b.race))}
    function catalog(){const byDate=new Map();for(const p of state.photos||[]){const primary=date(p.dateP||'');if(!primary)continue;const extra=Array.isArray(p.resultDates)?p.resultDates.filter(d=>/^20\d{2}-\d{2}-\d{2}$/.test(d)&&Math.abs(Date.parse(d)-Date.parse(primary))<=86400000):[];for(const day of new Set([primary,...extra])){if(!byDate.has(day))byDate.set(day,[]);byDate.get(day).push(p)}}journeyPhotoCatalog=byDate}
    function formatDay(day){const d=new Date(day+'T12:00:00');return Number.isFinite(+d)?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):day}
-   function render(){pilotState.replaceChildren();pilotCards.replaceChildren();if(!rows.length){empty('NO RACES YET','No official race results are linked to your My Journey profile. Refresh your race history, then return here.',()=>location.href='https://cncreatives.com/journey','OPEN MY JOURNEY');return}pilotList.hidden=false;pilotSearchBar.hidden=false;const q=norm(pilotQuery);const visible=rows.filter(r=>!q||pilotSearchRow(r).includes(q));if(!visible.length){pilotCards.append(node('p','No matching races.','pilot-no-results'));return}for(const row of visible){const card=node('button',null,'pilot-race-card');card.type='button';card.setAttribute('aria-label','Personalize '+row.race+', '+formatDay(row.day));const top=node('div',null,'pilot-card-heading');top.append(node('h3',row.race.toUpperCase()),node('span','›','pilot-chevron'));const meta=node('p',[row.location,formatDay(row.day)].filter(Boolean).join(' · '),'pilot-card-meta');const stats=node('div',null,'pilot-card-stats');for(const [label,value] of [['BIB NO.',row.bib],['DISTANCE',row.dist],['CHIP TIME',row.chip]]){const cell=node('span');cell.append(node('small',label),node('strong',value||'—'));stats.append(cell)}card.append(top,meta,stats);card.onclick=()=>open(row);pilotCards.append(card)}}
+   function render(){pilotState.replaceChildren();pilotCards.replaceChildren();void showPilotDraftCard();if(!rows.length){empty('NO RACES YET','No official race results are linked to your My Journey profile. Refresh your race history, then return here.',()=>location.href='https://cncreatives.com/journey','OPEN MY JOURNEY');return}pilotList.hidden=false;pilotSearchBar.hidden=false;const q=norm(pilotQuery);const visible=rows.filter(r=>!q||pilotSearchRow(r).includes(q));if(!visible.length){pilotCards.append(node('p','No matching races.','pilot-no-results'));return}for(const row of visible){const card=node('button',null,'pilot-race-card');card.type='button';card.setAttribute('aria-label','Personalize '+row.race+', '+formatDay(row.day));const top=node('div',null,'pilot-card-heading');top.append(node('h3',row.race.toUpperCase()),node('span','›','pilot-chevron'));const meta=node('p',[row.location,formatDay(row.day)].filter(Boolean).join(' · '),'pilot-card-meta');const stats=node('div',null,'pilot-card-stats');for(const [label,value] of [['BIB NO.',row.bib],['DISTANCE',row.dist],['CHIP TIME',row.chip]]){const cell=node('span');cell.append(node('small',label),node('strong',value||'—'));stats.append(cell)}card.append(top,meta,stats);card.onclick=()=>open(row);pilotCards.append(card)}}
+   async function showPilotDraftCard(){const token=generation,id=profile?.profile_id;if(!id||!active())return;const d=await window.pixheroLocalPhotoDraft?.read(id);if(!d||token!==generation||!active()||profile?.profile_id!==id||pilotCards.querySelector('[data-pilot-draft-card]'))return;const row=rows.find(r=>String(r.id)===d.race);if(!row)return;const box=node('div',null,'pilot-race-card');box.dataset.pilotDraftCard='1';const title=node('h3','RESUME YOUR DRAFT');title.style.margin='0';const desc=node('p',row.race.toUpperCase(),'pilot-card-meta');const resume=node('button','RESUME EDITING','pilot-primary');resume.type='button';resume.onclick=()=>open(row);const discard=node('button','Discard draft','pilot-primary');discard.type='button';discard.style.marginTop='8px';discard.style.background='transparent';discard.style.color='inherit';discard.onclick=async()=>{if(!confirm('Discard the saved photo draft on this device?'))return;if(await window.pixheroLocalPhotoDraft.discard(id))box.remove();};box.append(title,desc,resume,discard);pilotCards.prepend(box);}
+   window.addEventListener('pixhero-photo-draft-closed',()=>{if(active()&&profile&&rows.length)render();});
    async function verify(){if(!profile)return false;try{const r=await request('/profile',{action:'get'});return r.ok&&r.data?.profile?.profile_id===profile.profile_id}catch{return false}}
-   async function open(row){if(opening||!profile||!active())return;opening=true;const token=generation;try{if(!await verify()){if(token===generation){clear();login()}return}if(token!==generation||!active())return;catalog();const config=journeyRaceConfig(row)||{};const allFields=['distance','chipTime','gunTime','averagePace','overallRank','genderPlace','ageGroupPlace','ageGroup'];window.openFinisherEditor(config.nameP||row.race,config.dateP?formatDate(config.dateP):formatDay(row.day),config.organizer||row.org,config.resultsCsv||'',{...config,location:row.location||config.locationP,finisherFields:Array.isArray(config.finisherFields)?config.finisherFields:allFields,personalizationMode:'',privatePilotResult:{...row,email:profile.email}})}finally{opening=false}}
+   async function open(row){if(opening||!profile||!active())return;opening=true;const token=generation;try{if(!await verify()){if(token===generation){clear();login()}return}if(token!==generation||!active())return;catalog();const config=journeyRaceConfig(row)||{};const draft=await window.pixheroLocalPhotoDraft?.read(profile.profile_id);if(token!==generation||!active())return;const allFields=['distance','chipTime','gunTime','averagePace','overallRank','genderPlace','ageGroupPlace','ageGroup'];window.openFinisherEditor(config.nameP||row.race,config.dateP?formatDate(config.dateP):formatDay(row.day),config.organizer||row.org,config.resultsCsv||'',{...config,location:row.location||config.locationP,finisherFields:Array.isArray(config.finisherFields)?config.finisherFields:allFields,personalizationMode:'',privatePilotProfileId:profile.profile_id,privatePilotDraft:draft?.race===String(row.id)?draft:null,privatePilotResult:{...row,email:profile.email}})}finally{opening=false}}
    // Mirror All Races: type for suggestions, select one or press Enter to search, X to reset.
    function pilotSearchRow(r){const d=new Date(r.day+'T12:00:00'),short=Number.isFinite(+d)?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';return norm([r.race,r.location,r.day,formatDay(r.day),short,r.dist,r.bib,r.org].join(' '));}
    function syncPilotSearchClear(){pilotClearSearch.classList.toggle('hidden',!pilotSearch.value.trim());}
@@ -8680,7 +8682,7 @@ window.pixheroRaceIdentity=(()=>{
  const EXPORT_DELAY=450;
  function clearPreview(){
    pilotInitialPhotoBusy=false;photoUploadRevision++;closePilotRefine();photoCustomization.hidden=true;receiptCropBackup=null;receiptSavedCrops=null;
-   if(receiptInsetPicture){receiptInsetPicture.width=receiptInsetPicture.height=1;receiptInsetPicture=null;}
+   receiptInsetFile=null;if(receiptInsetPicture){receiptInsetPicture.width=receiptInsetPicture.height=1;receiptInsetPicture=null;}
    if(receiptCutoutAsset?.canvas)receiptCutoutAsset.canvas.width=receiptCutoutAsset.canvas.height=1;receiptCutoutAsset=null;receiptCutoutBusy=false;
    closeCropEditor();
    clearTimeout(previewTimer);previewTimer=0;previewRevision++;
@@ -8810,7 +8812,7 @@ window.pixheroRaceIdentity=(()=>{
      const controls=document.createElement('div');controls.className='finisher-crop-controls';
      const reset=document.createElement('button');reset.type='button';reset.setAttribute('data-reset-crop','');reset.textContent='Reset Position';
      const apply=document.createElement('button');apply.type='button';apply.setAttribute('data-apply-crop','');apply.textContent='Apply Position';
-     apply.onclick=()=>{if(!current())return;if(session.pendingInset){if(receiptInsetPicture)receiptInsetPicture.width=receiptInsetPicture.height=1;receiptInsetPicture=session.pendingInset;session.pendingInset=null;}cropPositions[index]={...pos};cropFocusIndex=index;closeCropEditor();render(true);};
+     apply.onclick=()=>{if(!current())return;if(session.pendingInset){if(receiptInsetPicture)receiptInsetPicture.width=receiptInsetPicture.height=1;receiptInsetPicture=session.pendingInset;receiptInsetFile=session.pendingInsetFile||null;session.pendingInset=null;}cropPositions[index]={...pos};cropFocusIndex=index;closeCropEditor();render(true);};
      const stage=document.createElement('div');stage.className='finisher-crop-stage';
      const coach=document.createElement('div');coach.className='finisher-crop-coach';
      const cropHintState=photoHintState();
@@ -8852,7 +8854,7 @@ window.pixheroRaceIdentity=(()=>{
        replace.onclick=()=>picker.click();
        picker.onchange=async()=>{const file=picker.files?.[0];picker.value='';if(!file||!current())return;replace.disabled=apply.disabled=true;replace.textContent='Preparing…';let next=null;
          try{const im=await decodePhoto(file);if(!current())return;const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight));next=document.createElement('canvas');next.width=Math.max(1,Math.round(im.naturalWidth*k));next.height=Math.max(1,Math.round(im.naturalHeight*k));const c=next.getContext('2d',{alpha:false});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,0,0,next.width,next.height);
-           if(!current()){next.width=next.height=1;return;}if(session.pendingInset)session.pendingInset.width=session.pendingInset.height=1;session.pendingInset=cropPicture=next;next=null;Object.assign(pos,{x:.5,y:cropPicture.height>cropPicture.width?.18:.5,zoom:1});redraw();
+           if(!current()){next.width=next.height=1;return;}if(session.pendingInset)session.pendingInset.width=session.pendingInset.height=1;session.pendingInset=cropPicture=next;session.pendingInsetFile=file;next=null;Object.assign(pos,{x:.5,y:cropPicture.height>cropPicture.width?.18:.5,zoom:1});redraw();
          }catch(error){if(next)next.width=next.height=1;if(current())status.textContent='Could not open the replacement photo.';}
          finally{if(current()){replace.disabled=apply.disabled=false;replace.textContent='Replace Photo';}}
        };
@@ -9074,7 +9076,7 @@ window.pixheroRaceIdentity=(()=>{
    item.append(message);gallery.replaceChildren(item);preview.hidden=false;
  }
  function render(force=false){
-   if(privatePilotOfficial)clearPilotMedia();
+   if(privatePilotOfficial){schedulePilotDraft();if(document.hidden){pilotDraftNeedsResume=true;return;}clearPilotMedia();}
    syncRaceRoute();
    if(!selectedPhotos.length||photoEditor.hidden){if(privatePilotOfficial)schedulePilotBlank();return;}
    const valid=validEmail()&&!!pilotRequiredName()&&validFunRunCategory()&&validFunRunTime();
@@ -9096,7 +9098,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  async function renderPhotos(){
    previewTimer=0;
-   if(renderRunning||routeLoading||activeCrop||activeResultGesture||resultsEditing()||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!pilotRequiredName()||!validFunRunCategory()||!validFunRunTime())return;
+   if(privatePilotOfficial&&document.hidden||renderRunning||routeLoading||activeCrop||activeResultGesture||resultsEditing()||!selectedPhotos.length||photoEditor.hidden||!validEmail()||!pilotRequiredName()||!validFunRunCategory()||!validFunRunTime())return;
    renderRunning=true;
    const revision=previewRevision,file=selectedPhotos[0];
    const stillCurrent=()=>revision===previewRevision&&selectedPhotos[0]===file&&!activeCrop&&!activeResultGesture&&!resultsEditing();
@@ -9568,7 +9570,7 @@ function pilotMp4(samples,description,w,h){
      else{posterExtraSlots.push(slot);posterExtraFiles.push(file);posterExtraAssets.push(null);posterExtraRestoreCache.push(null);}
      if(isThreePhotoLayout())Object.assign(sectionTransform(ACTION_STRIP_SECTIONS[slot]),{x:0,y:0,z:1,angle:0});added++;if(requestedSlot!=null)break;
    }
-   if(!added)return;posterExtrasPending=true;syncPosterPhotoUi();syncPilotMedia();gallery.querySelectorAll('.finisher-photo-item').forEach(item=>syncStripPickers(item,item.querySelector('.finisher-live-preview')));void runPosterExtras();
+   if(!added)return;posterExtrasPending=true;void flushPilotDraft();syncPosterPhotoUi();syncPilotMedia();gallery.querySelectorAll('.finisher-photo-item').forEach(item=>syncStripPickers(item,item.querySelector('.finisher-live-preview')));void runPosterExtras();
  }
  // Rank a pose from the measured mask and face: a bigger face makes a better
  // portrait; a long visible body and room below the feet favor an action pose.
@@ -9763,12 +9765,12 @@ function pilotMp4(samples,description,w,h){
    }
  }
  function schedulePilotThumbnails(){
-   if(pilotThumbFrame||!privatePilotOfficial||!['layout','name','distance'].includes(dialog.dataset.pilotTab)||!photoOverlayFontsReady||activeCrop||routeLoading)return;
+   if(document.hidden||pilotThumbFrame||!privatePilotOfficial||!['layout','name','distance'].includes(dialog.dataset.pilotTab)||!photoOverlayFontsReady||activeCrop||routeLoading)return;
    const ready=dialog.classList.contains('pilot-photo-ready');
    if(ready?!photoCache?.image:pilotUploadCanvas.hidden)return;
    pilotThumbFrame=requestAnimationFrame(()=>{
      pilotThumbFrame=0;
-     if(!privatePilotOfficial||!dialog.open||!['layout','name','distance'].includes(dialog.dataset.pilotTab)||activeCrop||routeLoading)return;
+     if(document.hidden||!privatePilotOfficial||!dialog.open||!['layout','name','distance'].includes(dialog.dataset.pilotTab)||activeCrop||routeLoading)return;
      const ready=dialog.classList.contains('pilot-photo-ready');
      const image=ready?photoCache?.image:pilotBlankSource();
      if(!image||(!ready&&pilotUploadCanvas.hidden))return;
@@ -11494,6 +11496,90 @@ function placement(value){
     return !isAndroidPersonalizationRestricted() &&
       (root.classList.contains('pixhero-app-mode') || ALLOW_BROWSER_PERSONALIZATION_TEST);
  };
+
+ // Drafts are local to a verified My Journey profile and expire after 24 hours.
+ let pilotDraftProfile='',pilotDraftRace='',pilotDraftTimer=0,pilotDraftRestoring=false,pilotDraftDbPromise=null,pilotDraftWrite=Promise.resolve(),pilotDraftNeedsResume=false,receiptInsetFile=null;
+ const draftMaskCache=new WeakMap(),draftFieldNames=['runner','resultsLayout','includeWatermark','watermarkVersion','includeRoute','routeColor','routeThickness','routeOpacity','showSplits','splitsColor','splitsText','splitsOpacity','compactTextColor','pilotAccentColor','compactGradientDirection','compactGradientOpacity'];
+ function pilotDraftDb(){
+   if(!window.indexedDB)return Promise.reject(Error('Local drafts unavailable'));
+   if(!pilotDraftDbPromise)pilotDraftDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('pixhero-photo-drafts-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('drafts',{keyPath:'profile'});req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();pilotDraftDbPromise=null;};resolve(db);};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Draft storage blocked'));}).catch(e=>{pilotDraftDbPromise=null;throw e;});return pilotDraftDbPromise;
+ }
+ async function pilotDraftTransaction(mode,action){
+   const db=await pilotDraftDb();return new Promise((resolve,reject)=>{let tx,req;try{tx=db.transaction('drafts',mode);req=action(tx.objectStore('drafts'));}catch(e){reject(e);return;}tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>reject(tx.error||req.error||Error('Local draft transaction failed'));});
+ }
+ async function readPilotDraft(profile){
+   if(!profile)return null;try{await pilotDraftWrite;const d=await pilotDraftTransaction('readonly',store=>store.get(String(profile)));if(!d)return null;if(d.version!==1||Date.now()-d.updated>24*60*60*1000){await discardPilotDraft(profile);return null;}return d;}catch{return null;}
+ }
+ function discardPilotDraft(profile){
+   if(!profile)return Promise.resolve(false);pilotDraftWrite=pilotDraftWrite.catch(()=>{}).then(()=>pilotDraftTransaction('readwrite',store=>store.delete(String(profile)))).then(()=>true,()=>false);return pilotDraftWrite;
+ }
+ window.pixheroLocalPhotoDraft={read:readPilotDraft,discard:discardPilotDraft};
+ function draftPrimaryMask(){
+   if(!pilotHasMask(true)||!pilotMaskBounds)return null;if(draftMaskCache.has(pilotMask))return draftMaskCache.get(pilotMask);
+   const w=pilotMask.width,h=pilotMask.height,rgba=pilotMask.getContext('2d').getImageData(0,0,w,h).data,alpha=new Uint8ClampedArray(w*h);for(let i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3];const mask={w,h,alpha,box:{...pilotMaskBounds}};draftMaskCache.set(pilotMask,mask);return mask;
+ }
+ function draftPosterCache(files,assets,cached){return files.map((file,i)=>{const a=assets[i],old=cached[i];if(!a)return old?.file===file?{...old}:null;return {file,alpha:a.alpha||null,maskW:a.maskW,maskH:a.maskH,meta:a.meta,panelBox:a.panelBox?{...a.panelBox}:null,fallback:!!a.background&&!a.canvas,failed:!!a.failed};});}
+ function makePilotDraft(){
+   if(!privatePilotOfficial||!pilotDraftProfile||!pilotDraftRace||!dialog.open||pilotDraftRestoring||(!selectedPhotos.length&&!posterExtraFiles.length&&!posterLayoutStore.size))return null;
+   const layout=fields.resultsLayout.value,layouts={};for(const [key,record] of posterLayoutStore)layouts[key]={files:record.files,slots:record.slots,cache:record.cache};
+   layouts[layout]={files:posterExtraFiles.slice(),slots:posterExtraSlots.slice(),cache:draftPosterCache(posterExtraFiles,posterExtraAssets,posterExtraRestoreCache)};
+   const fieldValues={};for(const key of draftFieldNames){const input=fields[key];if(input)fieldValues[key]=input.type==='checkbox'?input.checked:input.value;}
+   return {version:1,profile:pilotDraftProfile,race:pilotDraftRace,updated:Date.now(),fieldValues,photos:selectedPhotos.slice(),layouts,cropPositions:JSON.parse(JSON.stringify(cropPositions)),transforms:JSON.parse(JSON.stringify(resultTransforms)),receiptCropBackup,receiptSavedCrops,receiptInsetFile,receiptCutout:receiptCutoutAsset?.file?{file:receiptCutoutAsset.file,alpha:receiptCutoutAsset.alpha,w:receiptCutoutAsset.maskW,h:receiptCutoutAsset.maskH}:null,nameStyle:pilotNameStyle,distanceStyle:pilotDistanceStyle,nameFont:pilotNameFontChoice,mask:draftPrimaryMask(),subjectFront:pilotSubjectFront,frontOverride:pilotFrontUserOverride,blur:pilotBlur,hiddenStats:[...hiddenOfficialStats],deletedStats:[...pilotDeletedOfficialStats],hiddenSections:[...pilotHiddenSections],colors:[...pilotElementColors],orders:[...pilotLayerOrders].map(([k,v])=>[k,v.slice()]),stripSplitsEnabled,stripOtherSplits};
+ }
+ function flushPilotDraft(){
+   clearTimeout(pilotDraftTimer);pilotDraftTimer=0;let draft;try{draft=makePilotDraft();}catch{return pilotDraftWrite;}if(!draft)return pilotDraftWrite;
+   pilotDraftWrite=pilotDraftWrite.catch(()=>{}).then(()=>pilotDraftTransaction('readwrite',store=>store.put(draft))).then(()=>true,()=>false);return pilotDraftWrite;
+ }
+ function schedulePilotDraft(){
+   if(!pilotDraftProfile||!pilotDraftRace||!privatePilotOfficial||!dialog.open||pilotDraftRestoring)return;clearTimeout(pilotDraftTimer);pilotDraftTimer=setTimeout(flushPilotDraft,350);
+ }
+ function draftRestoreMask(mask,image){
+   if(!mask||!mask.alpha||mask.alpha.length!==mask.w*mask.h)return false;
+   pilotMask=document.createElement('canvas');pilotMask.width=mask.w;pilotMask.height=mask.h;loadAlpha(pilotMask,mask.alpha);pilotMaskBounds=mask.box;pilotMaskFile=selectedPhotos[0];draftMaskCache.set(pilotMask,mask);pilotBlurSource=document.createElement('canvas');const f=82/Math.max(image.naturalWidth,image.naturalHeight);pilotBlurSource.width=Math.max(1,Math.round(image.naturalWidth*f));pilotBlurSource.height=Math.max(1,Math.round(image.naturalHeight*f));pilotBlurSource.getContext('2d').drawImage(image,0,0,pilotBlurSource.width,pilotBlurSource.height);pilotBgText.textContent='Runner isolation restored from your draft.';return true;
+ }
+ async function draftRestoreReceipt(d,current){
+   if(d.receiptInsetFile){const im=await decodePhoto(d.receiptInsetFile);if(!current())return;const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d',{alpha:false}).drawImage(im,0,0,c.width,c.height);receiptInsetPicture=c;receiptInsetFile=d.receiptInsetFile;}
+   const a=d.receiptCutout;if(!a?.file||!a.alpha||a.alpha.length!==a.w*a.h)return;
+   const im=await decodePhoto(a.file);if(!current())return;const k=Math.min(1,1500/Math.max(im.naturalWidth,im.naturalHeight)),iw=Math.max(1,Math.round(im.naturalWidth*k)),ih=Math.max(1,Math.round(im.naturalHeight*k)),box=alphaBox(a.alpha,a.w,a.h);if(!box)return;
+   const mask=document.createElement('canvas');mask.width=a.w;mask.height=a.h;loadAlpha(mask,a.alpha);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(box.w*iw));c.height=Math.max(1,Math.round(box.h*ih));const x=c.getContext('2d');x.drawImage(im,box.x*im.naturalWidth,box.y*im.naturalHeight,box.w*im.naturalWidth,box.h*im.naturalHeight,0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(mask,box.x*a.w,box.y*a.h,box.w*a.w,box.h*a.h,0,0,c.width,c.height);x.globalCompositeOperation='source-over';mask.width=mask.height=1;receiptCutoutAsset={canvas:c,alpha:a.alpha,maskW:a.w,maskH:a.h,file:a.file};
+ }
+ async function restorePilotDraft(d){
+   if(!d||d.profile!==pilotDraftProfile||d.race!==pilotDraftRace||!dialog.open)return;
+   const session=editorSession,current=()=>dialog.open&&session===editorSession&&!!privatePilotOfficial;
+   pilotDraftRestoring=true;pilotInitialPhotoBusy=true;syncBlankUploadPickers();syncPilotMedia();status.textContent='Restoring your local draft…';
+   try{
+     const layout=d.fieldValues?.resultsLayout;if(!Array.from(fields.resultsLayout.options).some(o=>o.value===layout))throw Error('Layout no longer available');
+     const photos=Array.isArray(d.photos)?d.photos.slice(0,1):[],image=photos[0]?await decodePhoto(photos[0]):null;if(!current())return;
+     for(const key of draftFieldNames){const input=fields[key],value=d.fieldValues[key];if(!input||value===undefined)continue;if(input.type==='checkbox')input.checked=!!value;else input.value=String(value);}
+     lastResultsLayout=layout;selectedPhotos=photos;cropPositions=d.cropPositions||[];resultTransforms=d.transforms||{};receiptCropBackup=d.receiptCropBackup||null;receiptSavedCrops=d.receiptSavedCrops||null;
+     if(image){photoCache={file:photos[0],image,promise:Promise.resolve(image)};photoCustomization.hidden=false;}
+     pilotNameStyle=d.nameStyle||'standard-front';pilotDistanceStyle=d.distanceStyle||'standard-front';
+     for(const k of d.hiddenStats||[])hiddenOfficialStats.add(k);for(const k of d.deletedStats||[])pilotDeletedOfficialStats.add(k);for(const k of d.hiddenSections||[])pilotHiddenSections.add(k);for(const [k,v] of d.colors||[])pilotElementColors.set(k,v);for(const [k,v] of d.orders||[])pilotLayerOrders.set(k,v);
+     stripSplitsEnabled=!!d.stripSplitsEnabled;stripOtherSplits=d.stripOtherSplits!==false;
+     for(const [key,record] of Object.entries(d.layouts||{})){if(!record.files?.length)continue;posterLayoutStore.set(key,{files:record.files,slots:record.slots,cache:record.files.map((file,i)=>record.cache?.[i]?{...record.cache[i],file}:null),thumbs:[]});}
+     const saved=posterLayoutStore.get(layout);if(saved){posterExtraFiles=saved.files.slice();posterExtraSlots=saved.slots.slice();posterExtraRestoreCache=saved.cache.slice();posterExtraAssets=posterExtraFiles.map(()=>null);posterExtrasPending=!!posterExtraFiles.length;}
+     pilotSubjectFront=!!d.subjectFront;pilotFrontUserOverride=!!d.frontOverride;pilotBlur=!!d.blur;
+     const hasMask=image&&draftRestoreMask(d.mask,image);
+     try{await draftRestoreReceipt(d,current);}catch{if(current())status.textContent='Some receipt photos could not be restored. You can replace them.';}if(!current())return;
+     syncCompactUi();syncOfficialStatPicker();syncSplitOpacity();syncSplitVisibility();syncPilotNameUi();syncPilotBackground();
+     if(d.nameFont&&d.nameFont!=='original')await choosePilotNameFont(d.nameFont);if(!current())return;
+     pilotInitialPhotoBusy=false;pilotDraftRestoring=false;syncBlankUploadPickers();syncPilotMedia();render(true);updateControls();
+     if(image&&!hasMask&&(pilotSubjectFront||pilotBlur))void autoSeparatePilotRunner();else if(posterExtrasPending)void runPosterExtras();status.textContent='Draft restored.';
+   }catch{if(current()){pilotInitialPhotoBusy=false;pilotDraftRestoring=false;syncBlankUploadPickers();syncPilotMedia();status.textContent='Could not restore this draft. Choose photos to start again.';schedulePilotBlank();}}
+   finally{if(current()){pilotDraftRestoring=false;pilotInitialPhotoBusy=false;syncPilotMedia();}}
+ }
+ // Never discard original photos, editable masks or active native save operations.
+ function suspendPilotPreview(){
+   if(!privatePilotOfficial||!dialog.open)return;void flushPilotDraft();clearTimeout(previewTimer);previewTimer=0;cancelPress();clearPilotThumbnails();pilotDraftNeedsResume=true;
+   if(renderRunning||pilotAbort||activeCrop||pilotRefineSession||pilotInitialPhotoBusy||photoReplaceBusy||posterExtrasPending||pilotMaskPending)return;
+   for(const item of gallery.querySelectorAll('[data-photo-index]')){const im=item.querySelector('[data-photo-image]'),live=item.querySelector('.finisher-live-preview');if(im){im.hidden=true;im.removeAttribute('src');}if(live&&live.width>1)live.hidden=false;}
+   for(const url of previewUrls)URL.revokeObjectURL(url);previewUrls=[];canvas.width=canvas.height=1;pilotPhotoRequested=false;setPreviewDirty(true);
+ }
+ function resumePilotPreview(){
+   if(!pilotDraftNeedsResume||!privatePilotOfficial||!dialog.open||document.hidden)return;pilotDraftNeedsResume=false;if(activeCrop||pilotRefineSession)return;renderKey=null;render(true);schedulePilotThumbnails();
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendPilotPreview();else resumePilotPreview();});
+ window.addEventListener('pagehide',suspendPilotPreview);window.addEventListener('pageshow',resumePilotPreview);
  window.openFinisherEditor = (name,date,organizer,resultsCsv,appearance={}) => {
     if (!window.canAccessFinisherPersonalization()) {
       window.openFinisherAppPrompt();
@@ -11502,6 +11588,7 @@ function placement(value){
    stopLookup();loadedRows=null;autoRacePace=true;unmountPilotPanel();
    fields.photo.value='';selectedPhotos=[];cropPositions=[];cropFocusIndex=null;status.textContent='';clearPreview();
    privatePilotOfficial=appearance.privatePilotResult||null;
+   clearTimeout(pilotDraftTimer);pilotDraftTimer=0;pilotDraftRestoring=false;pilotDraftNeedsResume=false;pilotDraftProfile=privatePilotOfficial?String(appearance.privatePilotProfileId||''):'';pilotDraftRace=privatePilotOfficial?String(privatePilotOfficial.id||''):'';
    dialog.classList.toggle('pixhero-pilot-editor',!!privatePilotOfficial);
    dialog.dataset.pilotTab='home';dialog.classList.remove('pilot-photo-ready');pilotMediaMode='photo';pilotMotionMode='neon';stripSplitsEnabled=false;stripOtherSplits=true;pilotSatelliteEnabled=false;pilotSatelliteChosen=false;resetPilotSatellite();pilotDistanceStyle='standard-front';pilotNameStyle='standard-front';pilotNameFontChoice='original';pilotNameFontRequest++;pilotNameFontSelect.disabled=false;pilotNameFontSelect.value='original';pilotNameFontNote.textContent='';
    form.querySelector('header h2').textContent=privatePilotOfficial?String(name||'PERSONALIZE MY PHOTO').toUpperCase():'PERSONALIZE MY PHOTO';
@@ -11589,17 +11676,19 @@ function placement(value){
      if(validEmail()&&identity.validName(journey.name))void searchResults(null,journey);
      else{identity.fields(lookup,false);feedback.textContent='Return to My Journey and refresh.';}
    }else if(csvFile){const saved=!identity.needsConfirmation(raceLabel,'results')&&identity.get(raceLabel,'official');if(saved){fields.lookupQuery.value=saved.name;fields.email.value=saved.email;if(validEmail()&&identity.validName(saved.name))void searchResults(saved);}}
-   dialog.showModal(); dialog.scrollTop=0;if(privatePilotOfficial){mountPilotPanel();schedulePilotBlank();}
+   dialog.showModal(); dialog.scrollTop=0;if(privatePilotOfficial){mountPilotPanel();if(appearance.privatePilotDraft)void restorePilotDraft(appearance.privatePilotDraft);else schedulePilotBlank();}
  };
- form.querySelector('[data-close]').onclick=()=>dialog.close();
+ form.querySelector('[data-close]').onclick=()=>{void flushPilotDraft();dialog.close();};
+ dialog.addEventListener('cancel',()=>{void flushPilotDraft();});
  dialog.addEventListener('close',()=>{
    if(dialog.open)return;
+   clearTimeout(pilotDraftTimer);pilotDraftTimer=0;pilotDraftRestoring=false;pilotDraftNeedsResume=false;pilotDraftProfile=pilotDraftRace='';
    stopLookup();editorSession++; submitting=false; collectedRaceEntries=new Map(); selectedPhotos=[]; cropPositions=[]; cropFocusIndex=null; selectionNote='';
    cancelRouteLoad();routeFiles={};routeColors={};routeColorOverride='';
    isFunRun=false;privatePilotOfficial=null;unmountPilotPanel();dialog.classList.remove('pixhero-pilot-editor','pilot-photo-ready');delete dialog.dataset.pilotTab;form.querySelector('header h2').textContent='PERSONALIZE MY PHOTO';form.querySelector('[data-close]').setAttribute('aria-label','Close editor');form.reset();lastResultsLayout=fields.resultsLayout.value;photoEditor.hidden=true;syncCompactUi();hideRecentSuggestions();
    selectedVirtualResult=false; selectedDogCategory=selectedDistance=''; syncDogField();
    resetWatermarkCache();
-   status.textContent='';clearPreview();canvas.width=1;canvas.height=1;
+   status.textContent='';clearPreview();canvas.width=1;canvas.height=1;window.dispatchEvent(new Event('pixhero-photo-draft-closed'));
  });
  fields.photo.onchange=async()=>{
    const files=Array.from(fields.photo.files||[]),posterMode=!!privatePilotOfficial&&fields.resultsLayout.value==='poster-cutout';
@@ -11626,7 +11715,7 @@ function placement(value){
    cropPositions=selectedPhotos.map(()=>({x:.5,y:isReceiptLayout()&&photoCache?.image?.naturalHeight>photoCache?.image?.naturalWidth?0.18:0.5,zoom:1}));
    selectionNote=posterMode?(files.length>3?'Only the first three photos were selected.':''):files.length>MAX_PHOTOS?'Only the first photo was selected.':'';
    photoCustomization.hidden=false;
-   if(privatePilotOfficial){pilotSubjectFront=true;void autoSeparatePilotRunner();}
+   if(privatePilotOfficial){pilotSubjectFront=true;void autoSeparatePilotRunner();void flushPilotDraft();}
    render();updateControls();
  };
  form.addEventListener('input',e=>{
