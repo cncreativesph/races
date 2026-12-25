@@ -2720,6 +2720,7 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar:not(#personaliz
 #finisher-editor .pilot-element-actions svg{width:17px;height:17px}
 #finisher-editor .pilot-element-actions button[hidden]{display:none!important}
 #finisher-editor.pixhero-pilot-editor .pilot-element-actions:not([hidden]){flex-wrap:wrap}
+#finisher-editor.pixhero-pilot-editor .pilot-element-actions [data-pilot-layer-toggle] span{white-space:normal;width:38px;text-align:center}
 #finisher-editor.pixhero-pilot-editor .pilot-element-actions [data-pilot-layer-toggle][data-layer-side="front"]{background:var(--pilot-event-accent,#85ced1);color:var(--pilot-event-ink,#0c1516);border-color:var(--pilot-event-accent,#85ced1);box-shadow:0 0 7px color-mix(in srgb,var(--pilot-event-accent,#85ced1) 55%,transparent)}
 #finisher-editor.pixhero-pilot-editor .pilot-element-actions [data-pilot-layer-toggle][data-layer-side="back"]{background:#101416ee;color:#fff;border-color:var(--pilot-event-accent,#85ced1)}
 #finisher-editor.pixhero-pilot-editor .pilot-tool-help input[hidden],#finisher-editor.pixhero-pilot-editor [data-pilot-panel="colors"] input[hidden]{display:none!important}
@@ -9022,7 +9023,7 @@ window.pixheroRaceIdentity=(()=>{
    const receiptReplaceButton=control('Replace Photo','M3 5h18v14H3z M3 16l6-6 5 5 3-3 4 4 M16 8h.1',i=>{if(photoReplaceBusy||posterExtrasPending||pilotMaskPending)return;photoReplaceRequest={section:i,layout:fields.resultsLayout.value,session:editorSession};receiptReplaceInput.click();});receiptReplaceButton.dataset.pilotReceiptReplace='';receiptReplaceButton.hidden=true;
    receiptReplaceInput.onchange=()=>{const file=receiptReplaceInput.files?.[0],req=photoReplaceRequest;receiptReplaceInput.value='';photoReplaceRequest=null;if(!file||!req||req.session!==editorSession||req.layout!==fields.resultsLayout.value)return;const i=req.section;if(isReceiptLayout()&&i===0)void replaceReceiptCutout(file,receiptReplaceButton);else if(i===PRIMARY_SUBJECT_SECTION||i===ACTION_STRIP_SECTIONS[0])void replacePrimaryPhoto(file);else{const slot=ACTION_STRIP_SECTIONS.indexOf(i),idx=slot>0?posterExtraSlots.indexOf(slot):EXTRA_PHOTO_SECTIONS.indexOf(i);if(idx>=0)void replaceExtraPhoto(file,idx,i);}};
    const pilotColorControl=control('Customize Color','M4 6h16 M4 12h16 M4 18h16 M8 3v6 M15 9v6 M10 15v6',i=>{if(dialog.dataset.pilotTab==='name'&&!pilotCanLeaveName())return;delete dialog.dataset.pilotDirectName;if(i===ROUTE_SECTION){dialog.dataset.pilotTab='map';}else if(i===SPLITS_SECTION){dialog.dataset.pilotTab='splits';}else{pilotColorSection=i;setPilotColorChoice(pilotElementColors.get(fields.resultsLayout.value+':'+i)||'#ffffff');dialog.dataset.pilotTab='colors';}syncPilotUi();});pilotColorControl.dataset.pilotActionColor='';
-   const pilotLayerControl=control('Front','M4 12l8-5 8 5-8 5z M4 16l8 5 8-5 M12 2v5 M9 5l3-3 3 3',i=>togglePilotLayer(item,live,i));pilotLayerControl.dataset.pilotStripHide='';pilotLayerControl.dataset.pilotLayerToggle='';
+   const pilotLayerControl=control('Move to Front','M4 12l8-5 8 5-8 5z M4 16l8 5 8-5 M12 2v5 M9 5l3-3 3 3',i=>togglePilotLayer(item,live,i));pilotLayerControl.dataset.pilotStripHide='';pilotLayerControl.dataset.pilotLayerToggle='';
    control('Reset','M3 11a9 9 0 1 1 2 7 M3 11V4 M3 11h7',i=>{if(i===ROUTE_SECTION){resetMap();}else if(i===PRIMARY_SUBJECT_SECTION){pilotSubjectFront=true;pilotLayerOrders.delete(fields.resultsLayout.value);}else{Object.assign(sectionTransform(i),{x:0,y:0,z:1,angle:0});pilotElementColors.delete(fields.resultsLayout.value+':'+i);pilotHiddenSections.delete(fields.resultsLayout.value+':'+i);}syncCompactUi();render(true);});
 
    const hints=document.createElement('div');hints.className='finisher-photo-hints';
@@ -9815,7 +9816,7 @@ function pilotMp4(samples,description,w,h){
  function syncPilotColorsUi(){const restrict=!!privatePilotOfficial&&isThreePhotoLayout(),noGradient=!!privatePilotOfficial&&pilotFixedNameOnly();const text=fields.compactTextColor,element=pilotElementColor;for(const [select,value,label] of [[text,'black','Black'],[element,'#000000','BLACK']]){const existing=[...select.options].find(o=>o.value===value);if(restrict){if(select.value===value)select.value=select===text?'white':'#ffffff';existing?.remove();}else if(!existing)select.add(new Option(label,value),select.options[1]||null);}if(restrict){const prefix=fields.resultsLayout.value+':';for(const [key,value] of pilotElementColors)if(key.startsWith(prefix)&&String(value).toLowerCase()==='#000000')pilotElementColors.delete(key);}fields.pilotAccentColor.closest('label').hidden=!restrict;compactOptionsWrap.querySelector('[data-compact-color-label]').textContent=restrict?'Text Color':'Compact text color';fields.compactGradientDirection.closest('label').hidden=noGradient;fields.compactGradientOpacity.closest('label').hidden=noGradient;}
  pilotElementColor.onchange=applyPilotElementColor;pilotCustomColor.oninput=applyPilotElementColor;
  function orderedPilotLayers(natural,key=fields.resultsLayout.value){const custom=pilotLayerOrders.get(key);if(!custom){const order=natural.slice(),name=order.indexOf(NAME_SECTION),person=order.indexOf(PRIMARY_SUBJECT_SECTION);if(pilotNameStyle==='standard-behind'&&name>person&&person>=0){order.splice(name,1);order.splice(person,0,NAME_SECTION);}return order;}return custom.filter(id=>natural.includes(id)).concat(natural.filter(id=>!custom.includes(id)));}
- // The single control reports the rendered layer, not a remembered button label.
+ // The single control offers the opposite of the actual rendered layer.
  // Other elements are in front only if above every visible subject/photo layer.
  function pilotRenderedLayerSide(live,id){
    const order=live?._pilotLayerOrder||orderedPilotLayers(live?._pilotNaturalOrder||[]),at=order.indexOf(id);
@@ -9831,9 +9832,9 @@ function pilotMp4(samples,description,w,h){
    const b=item?._pilotActions?.querySelector('[data-pilot-layer-toggle]');if(!b||b.hidden)return;
    const state=pilotRenderedLayerSide(live,item._activeHandleSection),order=live?._pilotLayerOrder||live?._pilotNaturalOrder||[];
    b.hidden=!state||order.length<2;if(b.hidden)return;
-   const front=state==='front',label=front?'Front':'Back';
-   b.dataset.layerSide=state;b.setAttribute('aria-pressed',String(front));b.setAttribute('aria-label',label);b.title=front?'Currently in front. Tap to send to back.':'Currently behind. Tap to bring to front.';
-   b.querySelector('span').textContent=label;b.querySelector('path').setAttribute('d',front?'M4 12l8-5 8 5-8 5z M4 16l8 5 8-5 M12 2v5 M9 5l3-3 3 3':'M4 8l8-5 8 5-8 5z M4 12l8 5 8-5 M12 17v5 M9 19l3 3 3-3');
+   const front=state==='front',label=front?'Move to Back':'Move to Front';
+   b.dataset.layerSide=state;b.removeAttribute('aria-pressed');b.setAttribute('aria-label',label);b.title=front?'Currently in front. Tap to send to back.':'Currently behind. Tap to bring to front.';
+   b.querySelector('span').textContent=label;b.querySelector('path').setAttribute('d',front?'M4 8l8-5 8 5-8 5z M4 12l8 5 8-5 M12 17v5 M9 19l3 3 3-3':'M4 12l8-5 8 5-8 5z M4 16l8 5 8-5 M12 2v5 M9 5l3-3 3 3');
  }
  function syncPilotLayerUi(){if(!privatePilotOfficial)return;for(const item of gallery.querySelectorAll('.finisher-photo-item'))syncPilotLayerToggle(item,item.querySelector('.finisher-live-preview'));}
  function togglePilotLayer(item,live,id){
