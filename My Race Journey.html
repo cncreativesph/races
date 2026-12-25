@@ -1037,15 +1037,16 @@ function makeNameDistance(target){
 }
 const journeyResultCacheKey='pixhero-journey-result-cache-v1';
 const journeyRefreshManifest='journey-refresh.json';
-let journeyRefreshVersion=0,journeyCSVRef='',journeyRefreshKnown=false,journeyResumePending=false,journeyScanProof=null,journeyD1Saving=null,journeyD1Pending=null;
+let journeyRefreshVersion=0,journeyCSVRef='',journeyRefreshKnown=false,journeyResumePending=false,journeyScanProof=null,journeyD1Saving=null,journeyD1Pending=null,journeyManifestRetryTimer=0,journeyManifestRetryNeeded=false,journeyManifestRetryDelay=30000;
 async function readJourneyRefreshVersion(){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
  try{
   const res=await fetch(BASE+journeyRefreshManifest,{cache:'no-store',signal:controller.signal});
-  if(!res.ok) return;
+  if(!res.ok) return false;
   const {version,csv_ref}=await res.json();
-  if(Number.isSafeInteger(version)&&version>=journeyRefreshVersion&&version>0){journeyRefreshVersion=version;journeyRefreshKnown=true;journeyCSVRef=/^[a-f0-9]{40}$/.test(csv_ref||'')?csv_ref:'';}
+  if(Number.isSafeInteger(version)&&version>=journeyRefreshVersion&&version>0){journeyRefreshVersion=version;journeyRefreshKnown=true;journeyCSVRef=/^[a-f0-9]{40}$/.test(csv_ref||'')?csv_ref:'';clearTimeout(journeyManifestRetryTimer);journeyManifestRetryTimer=0;journeyManifestRetryNeeded=false;journeyManifestRetryDelay=30000;return true;}
  }catch{}finally{clearTimeout(timer);}
+ return false;
 }
 function forgetJourneyResults(){try{localStorage.removeItem(journeyResultCacheKey);}catch{}}
 function journeyHasOfficialHistory(){
@@ -1131,7 +1132,7 @@ function restoreFreshJourneyResults(allowStale=false){
  if(snapshot.pendingD1&&!allowStale)void journeySaveD1Snapshot(snapshot);
  return journeyApplySnapshot(snapshot);
 }
-let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false){if(journeySearching)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{await readJourneyRefreshVersion();if(auto&&await restoreD1JourneyResults())return;if(auto&&priorCacheIsVerified()&&restoreFreshJourneyResults())return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map();
+let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false){if(journeySearching)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{const manifestReady=await readJourneyRefreshVersion();if(!manifestReady&&auto)journeyScheduleManifestRetry();if(auto&&await restoreD1JourneyResults())return;if(auto&&priorCacheIsVerified()&&restoreFreshJourneyResults())return;if(auto&&!journeyRefreshKnown&&priorCacheIsVerified()&&restoreFreshJourneyResults(true))return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map();
 const matchRank=value=>{
  if(matchCache.has(value))return matchCache.get(value);
  const name=cleanRunnerName(value);
@@ -3976,16 +3977,36 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)markJourney
 window.addEventListener('pagehide',markJourneyEditorBackground);
 window.addEventListener('pageshow',()=>{if(!document.hidden)checkJourneyEditorIdle(true);});
 window.addEventListener('focus',()=>{if(!document.hidden)checkJourneyEditorIdle(true);});
-let journeyLastReturnCheck=0;
-async function journeyCheckDatasetOnReturn(){
- if(document.hidden||!profile.profile_id||journeySearching||journeyResumePending||journeyHasOpenEditor()||Date.now()-journeyLastReturnCheck<45000)return;
- journeyLastReturnCheck=Date.now();
- const owner=profile.profile_id;await readJourneyRefreshVersion();
- const snapshot=read(journeyResultCacheKey,null);
- if(owner===profile.profile_id&&journeyRefreshKnown&&snapshot?.identity===profileKey()&&snapshot.refreshVersion<journeyRefreshVersion&&!journeySearching&&!journeyHasOpenEditor())void search(true,true);
+let journeyLastReturnCheck=0,journeyManifestRechecking=false;
+function journeyScheduleManifestRetry(){
+ // Retry the tiny version manifest silently; never re-download an unchanged archive.
+ if(!profile.profile_id)return;journeyManifestRetryNeeded=true;
+ if(journeyManifestRetryTimer||document.hidden)return;
+ const owner=profile.profile_id,delay=journeyManifestRetryDelay;
+ journeyManifestRetryDelay=Math.min(300000,delay*2);
+ journeyManifestRetryTimer=setTimeout(()=>{
+  journeyManifestRetryTimer=0;
+  if(owner!==profile.profile_id||document.hidden||!journeyManifestRetryNeeded)return;
+  if(journeySearching||journeyResumePending||journeyHasOpenEditor()||journeyManifestRechecking){journeyScheduleManifestRetry();return;}
+  void journeyCheckDatasetOnReturn(true);
+ },delay);
+}
+async function journeyCheckDatasetOnReturn(force=false){
+ if(document.hidden||!profile.profile_id||journeySearching||journeyResumePending||journeyHasOpenEditor()||journeyManifestRechecking||(!force&&!journeyManifestRetryNeeded&&Date.now()-journeyLastReturnCheck<45000))return;
+ journeyManifestRechecking=true;journeyLastReturnCheck=Date.now();
+ const owner=profile.profile_id;
+ try{
+  const ready=await readJourneyRefreshVersion();
+  if(owner!==profile.profile_id)return;
+  if(!ready){journeyScheduleManifestRetry();return;}
+  const snapshot=read(journeyResultCacheKey,null),names=journeyCacheNames();
+  if(journeySnapshotValid(snapshot,names,true)&&snapshot.refreshVersion<journeyRefreshVersion&&!journeySearching&&!journeyHasOpenEditor())void search(true,true);
+  else if(snapshot?.pendingD1&&journeySnapshotValid(snapshot,names))void journeySaveD1Snapshot(snapshot);
+ }finally{journeyManifestRechecking=false;}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void journeyCheckDatasetOnReturn()});
 window.addEventListener('focus',()=>void journeyCheckDatasetOnReturn());
+window.addEventListener('online',()=>{if(journeyManifestRetryNeeded)void journeyCheckDatasetOnReturn(true)});
 resumeJourney();window.addEventListener('pageshow',e=>{if(e.persisted){journeyRefreshCatalog();void collect([]);}if(e.persisted&&read('journey-confirmed-profile',null)&&!journeySearching){tab='races';resumeJourney()}});
 }</script><dialog id="finisher-app-prompt" aria-labelledby="finisher-app-heading" aria-describedby="finisher-app-message">
 <div class="finisher-prompt-inner">
