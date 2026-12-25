@@ -1535,6 +1535,9 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   #stickyCollapsedFilters:empty { display: none; }
   #stickyCollapsedFilters { display: flex; justify-content: center; padding: 6px 0 4px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
+  /* The toggle moves to the sticky header; do not retain empty padded rows. */
+  html.pixhero-app-mode.pixhero-results-filters-collapsed #filtersContainer,
+  html.pixhero-app-mode.pixhero-results-filters-collapsed #pixheroResultsRefreshRow:not(:has(#refreshButton)) { display:none!important; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
 <!-- Yellow photo advisory styles retained for reuse.
@@ -4041,6 +4044,7 @@ window.pixheroHasCertificateAsset = function(value) {
   // Update filter visibility based on expanded state
         function updateFilterVisibility() {
             if (!APP_FEATURES_ENABLED) return;
+            document.documentElement.classList.toggle('pixhero-results-filters-collapsed', !state.filtersVisible);
             // Keep the user's visibility choices when new filter chips are loaded.
             Object.keys(state.expandedFilters).forEach(filter => {
                 const content = document.getElementById(`${filter}Filters`);
