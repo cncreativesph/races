@@ -2517,6 +2517,17 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar:not(#personaliz
 #pixheroPersonalizePanel .pilot-draft-actions .pilot-primary{width:auto;flex:1 1 0;min-width:0;min-height:38px;padding:8px 5px;border-radius:9px;font:800 11px/1.25 Poppins,sans-serif;white-space:normal;text-align:center}
 #pixheroPersonalizePanel .pilot-draft-actions .pilot-draft-discard{background:transparent;border:1px solid #85ced1;color:var(--text-primary,#eee)}
 #pixheroPersonalizePanel .pilot-draft-actions button:focus-visible{outline:2px solid #85ced1;outline-offset:2px}
+.pilot-existing-draft-dialog{position:fixed;inset:0;margin:auto;width:min(calc(100% - 36px),390px);max-width:390px;height:fit-content;max-height:calc(100dvh - 36px);overflow:auto;box-sizing:border-box;background:#191b1e;color:#f3f3f3;border:1px solid #41474c;border-radius:16px;padding:18px;font:400 14px/1.5 Poppins,sans-serif;text-align:center;box-shadow:0 12px 50px #0009}
+.pilot-existing-draft-dialog::backdrop{background:#000b}
+.pilot-existing-draft-dialog h2{font:800 16px/1.25 Poppins,sans-serif;margin:0 0 10px}
+.pilot-existing-draft-dialog p{margin:0 0 10px;color:#ddd;overflow-wrap:anywhere}
+.pilot-existing-draft-dialog .pilot-draft-warning{font-size:12px;color:#aaa;margin-bottom:14px}
+.pilot-existing-draft-dialog .pilot-draft-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pilot-existing-draft-dialog button{min-height:40px;border:1px solid #85ced1;border-radius:9px;padding:7px 8px;font:700 11px/1.25 Poppins,sans-serif;background:#202428;color:#eee;cursor:pointer}
+.pilot-existing-draft-dialog button[data-draft-action="resume"]{background:#85ced1;color:#0c1516}
+.pilot-existing-draft-dialog button[data-draft-action="cancel"]{grid-column:1/-1;background:transparent;border:0;color:#bfc5c8;min-height:32px}
+.pilot-existing-draft-dialog button[data-draft-action="fresh"]:only-of-type{grid-column:1/-1}
+.pilot-existing-draft-dialog button:focus-visible{outline:2px solid #85ced1;outline-offset:2px}
 #pixheroPersonalizePanel .pilot-chevron{color:#85ced1;font:500 27px/1 Poppins,sans-serif}
 #pixheroPersonalizePanel .pilot-card-meta{margin:5px 0 12px;font:400 11px/1.5 Poppins,sans-serif;color:var(--text-secondary,#aaa)}
 #pixheroPersonalizePanel .pilot-card-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--card-border,#333);padding-top:10px}
@@ -4907,11 +4918,11 @@ function journeyRaceConfig(r){
  });
  return similar.length===1?similar[0]:null;
 }
-   let profile=null,rows=[],generation=0,opening=false,pilotQuery='';
+   let profile=null,rows=[],generation=0,opening=false,pilotQuery='',draftChoiceDialog=null;
    const active=()=>document.documentElement.classList.contains('pixhero-results-personalize')&&document.documentElement.classList.contains('pixhero-app-mode');
    const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
    async function request(path,body){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch('https://cncreatives.com/api/pixhero-favorites'+path,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});let data=null;try{data=await r.json()}catch{}return{ok:r.ok&&data?.ok!==false,status:r.status,data};}finally{clearTimeout(timer)}}
-   function clear(){generation++;profile=null;rows=[];opening=false;pilotSearch.value='';pilotQuery='';pilotSearch.blur();pilotSearchBar.hidden=true;pilotClearSearch.classList.add('hidden');pilotSuggestions.classList.add('hidden');pilotSuggestions.replaceChildren();pilotCards.replaceChildren();pilotList.hidden=true;pilotState.replaceChildren()}
+   function clear(){if(draftChoiceDialog?.open)draftChoiceDialog.close('cancel');generation++;profile=null;rows=[];opening=false;pilotSearch.value='';pilotQuery='';pilotSearch.blur();pilotSearchBar.hidden=true;pilotClearSearch.classList.add('hidden');pilotSuggestions.classList.add('hidden');pilotSuggestions.replaceChildren();pilotCards.replaceChildren();pilotList.hidden=true;pilotState.replaceChildren()}
    function empty(title,copy,action,label){pilotState.replaceChildren();pilotList.hidden=true;pilotSearchBar.hidden=true;const box=node('div',null,'pilot-empty');box.append(node('span','◇','pilot-empty-icon'),node('h2',title),node('p',copy));if(action){const b=node('button',label,'pilot-primary');b.type='button';b.onclick=action;box.append(b)}pilotState.append(box)}
    function login(){empty('SIGN IN TO MY JOURNEY','Your linked race results will appear here after you sign in.',()=>{location.href='https://cncreatives.com/journey'},'OPEN MY JOURNEY')}
    function prompt(){pilotState.replaceChildren();pilotList.hidden=true;pilotSearchBar.hidden=true;const box=node('div',null,'pilot-empty');box.append(node('span','🔒','pilot-empty-icon'),node('h2','UNDER DEVELOPMENT'),node('p','Admin access only. Stay tuned!'));const form=node('form',null,'pilot-pin-form');const input=node('input');input.type='password';input.inputMode='numeric';input.autocomplete='off';input.maxLength=6;input.pattern='[0-9]{6}';input.required=true;input.placeholder='••••••';input.setAttribute('aria-label','Private preview PIN');const button=node('button','UNLOCK','pilot-primary');button.type='submit';const feedback=node('p','','pilot-feedback');feedback.setAttribute('role','alert');form.append(input,button,feedback);box.append(form);pilotState.append(box);
@@ -4938,7 +4949,36 @@ function journeyRaceConfig(r){
    async function showPilotDraftCard(){const token=generation,id=profile?.profile_id;if(!id||!active())return;const d=await window.pixheroLocalPhotoDraft?.read(id);if(!d||token!==generation||!active()||profile?.profile_id!==id||pilotCards.querySelector('[data-pilot-draft-card]'))return;const row=rows.find(r=>String(r.id)===d.race);if(!row)return;const box=node('div',null,'pilot-race-card');box.dataset.pilotDraftCard='1';const title=node('h3','RESUME YOUR DRAFT','pilot-draft-heading');const desc=node('p',row.race.toUpperCase(),'pilot-card-meta');const resume=node('button','RESUME EDITING','pilot-primary');resume.type='button';resume.onclick=()=>open(row,true);const discard=node('button','DISCARD DRAFT','pilot-primary pilot-draft-discard');discard.type='button';discard.onclick=async()=>{if(!confirm('Discard the saved photo draft on this device?'))return;if(await window.pixheroLocalPhotoDraft.discard(id))box.remove();};const actions=node('div',null,'pilot-draft-actions');actions.append(resume,discard);box.append(title,desc,actions);pilotCards.prepend(box);}
    window.addEventListener('pixhero-photo-draft-closed',()=>{if(active()&&profile&&rows.length)render();});
    async function verify(){if(!profile)return false;try{const r=await request('/profile',{action:'get'});return r.ok&&r.data?.profile?.profile_id===profile.profile_id}catch{return false}}
-   async function open(row,resumeDraft=false){if(opening||!profile||!active())return;opening=true;const token=generation;try{if(!await verify()){if(token===generation){clear();login()}return}if(token!==generation||!active())return;catalog();const config=journeyRaceConfig(row)||{};const draft=resumeDraft?await window.pixheroLocalPhotoDraft?.read(profile.profile_id):null;if(token!==generation||!active())return;const allFields=['distance','chipTime','gunTime','averagePace','overallRank','genderPlace','ageGroupPlace','ageGroup'];window.openFinisherEditor(config.nameP||row.race,config.dateP?formatDate(config.dateP):formatDay(row.day),config.organizer||row.org,config.resultsCsv||'',{...config,location:row.location||config.locationP,finisherFields:Array.isArray(config.finisherFields)?config.finisherFields:allFields,personalizationMode:'',privatePilotProfileId:profile.profile_id,privatePilotDraft:draft?.race===String(row.id)?draft:null,privatePilotResult:{...row,email:profile.email}})}finally{opening=false}}
+   function chooseExistingDraft(row,existing){
+     const modal=node('dialog',null,'pilot-existing-draft-dialog');draftChoiceDialog=modal;modal.setAttribute('aria-label','Existing photo draft');
+     modal.append(node('h2','EXISTING DRAFT'),node('p',existing?.id===row.id?'You already have a saved layout for this race.':existing?'You have a saved layout for '+existing.race+'.':'You have a saved layout for another race.'),node('p','Only one draft can be saved at a time. Starting fresh will discard the saved draft.','pilot-draft-warning'));
+     const actions=node('div',null,'pilot-draft-choice');
+     const add=(value,label)=>{const button=node('button',label);button.type='button';button.dataset.draftAction=value;button.onclick=()=>modal.close(value);actions.append(button);return button;};
+     if(existing)add('resume','RESUME EDITING');const fresh=add('fresh','START FRESH');if(!existing)fresh.style.gridColumn='1/-1';const cancel=add('cancel','CANCEL');modal.append(actions);document.body.append(modal);
+     return new Promise(resolve=>{modal.addEventListener('close',()=>{if(draftChoiceDialog===modal)draftChoiceDialog=null;const choice=modal.returnValue||'cancel';modal.remove();resolve(choice);},{once:true});modal.showModal();cancel.focus({preventScroll:true});});
+   }
+   async function open(row,resumeDraft=false){
+     if(opening||!profile||!active())return;opening=true;const token=generation,id=profile.profile_id,current=()=>token===generation&&active()&&profile?.profile_id===id;
+     try{
+       if(!await verify()){if(token===generation){clear();login()}return}if(!current())return;
+       let draft=await window.pixheroLocalPhotoDraft?.read(id);if(!current())return;
+       if(resumeDraft){if(draft?.race!==String(row.id)){render();return;}}
+       else if(draft){
+         while(draft&&current()){
+           const existing=rows.find(r=>String(r.id)===draft.race),choice=await chooseExistingDraft(row,existing);if(!current()||choice==='cancel')return;
+           const latest=await window.pixheroLocalPhotoDraft.read(id);if(!current())return;
+           if(!latest){if(choice==='resume'){render();return;}draft=null;break;}
+           if(latest.race!==draft.race||latest.updated!==draft.updated){draft=latest;continue;}
+           if(choice==='resume'&&existing){row=existing;draft=latest;break;}
+           if(choice!=='fresh')return;
+           if(!await window.pixheroLocalPhotoDraft.discard(id)){if(current())alert('Could not discard the saved draft. Please try again.');return;}
+           if(!current())return;pilotCards.querySelector('[data-pilot-draft-card]')?.remove();draft=null;break;
+         }
+       }
+       if(!current())return;catalog();const config=journeyRaceConfig(row)||{},allFields=['distance','chipTime','gunTime','averagePace','overallRank','genderPlace','ageGroupPlace','ageGroup'];
+       window.openFinisherEditor(config.nameP||row.race,config.dateP?formatDate(config.dateP):formatDay(row.day),config.organizer||row.org,config.resultsCsv||'',{...config,location:row.location||config.locationP,finisherFields:Array.isArray(config.finisherFields)?config.finisherFields:allFields,personalizationMode:'',privatePilotProfileId:id,privatePilotDraft:draft?.race===String(row.id)?draft:null,privatePilotResult:{...row,email:profile.email}});
+     }finally{if(token===generation)opening=false;}
+   }
    // Mirror All Races: type for suggestions, select one or press Enter to search, X to reset.
    function pilotSearchRow(r){const d=new Date(r.day+'T12:00:00'),short=Number.isFinite(+d)?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';return norm([r.race,r.location,r.day,formatDay(r.day),short,r.dist,r.bib,r.org].join(' '));}
    function syncPilotSearchClear(){pilotClearSearch.classList.toggle('hidden',!pilotSearch.value.trim());}
@@ -7371,7 +7411,7 @@ window.pixheroRaceIdentity=(()=>{
    'fun-minimal':{portrait:{x:49.25,y:77.38,size:45.86},landscape:{x:49.25,y:77.38,size:45.86}},
    'fun-celebrate':{portrait:{x:51.13,y:66.3,size:37.6},landscape:{x:51.13,y:66.3,size:37.6}}
  };
- const defaultRouteColor=()=>isActionStripsLayout()?'event':isReceiptLayout()||isThreePhotoLayout()||fields.resultsLayout.value==='poster-cutout'?'receipt-aqua':'orange';
+ const defaultRouteColor=()=>'orange'; // Shared #FC4C02 route default across all layouts.
  function mapEditing(){return !!gallery.querySelector('[data-adjust-results="1"][data-adjust-mode="map"]');}
  function resetMap(){const t=sectionTransform(ROUTE_SECTION);delete t.baseBounds;Object.assign(t,{x:0,y:0,z:1,angle:0});fields.includeRoute.checked=true;fields.routeColor.value=defaultRouteColor();fields.routeThickness.value='3';fields.routeOpacity.value='100';}
  function routeDistanceKey(value){
