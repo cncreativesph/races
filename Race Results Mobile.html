@@ -2642,10 +2642,13 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar:not(#personaliz
 #finisher-editor.pixhero-pilot-editor .pilot-name-options .pilot-show-name{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:32px}
 #finisher-editor.pixhero-pilot-editor .pilot-name-options .pilot-show-name input{appearance:auto;accent-color:#85ced1;width:18px;height:18px;min-height:0;flex:0 0 auto}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-pilot-panel="map"]:not([hidden]){display:grid}
-#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-toggle]:not([hidden]){display:flex;align-items:center;justify-content:space-between;min-height:30px;padding:3px 8px;gap:8px;background:transparent;border:0}
-#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-toggle] input{appearance:auto;accent-color:#85CED1;width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0}
+#finisher-editor.pixhero-pilot-editor [data-route-toggle]{display:none!important}
+#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] .pilot-map-switch-row:not([hidden]){display:grid;grid-template-columns:minmax(86px,31%) minmax(0,1fr);align-items:center;gap:7px;min-height:32px;margin:0;padding:0;background:transparent;border:0}
+#finisher-editor.pixhero-pilot-editor .pilot-map-switch-row[hidden]{display:none!important}
+#finisher-editor.pixhero-pilot-editor .pilot-map-switch-row .pilot-map-switch{justify-self:start}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-options],#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-settings]{gap:5px;min-width:0}
-#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-settings] label{display:grid;grid-template-columns:minmax(86px,31%) minmax(0,1fr);align-items:center;gap:7px;min-height:32px;margin:0;padding:0;font-size:11px}
+#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-settings] label{display:grid;grid-template-columns:minmax(86px,31%) minmax(0,1fr);align-items:center;gap:7px;min-height:32px;margin:0;padding:0}
+#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-settings] label,#finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] .pilot-map-switch-row>span{font-family:inherit;font-size:11px;font-weight:400;line-height:inherit;color:var(--text-primary,#F3F3F3)}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] [data-route-settings] select{min-width:0;width:100%;height:38px;min-height:38px;font-size:12px;padding:6px 9px;border:1px solid #454b50;border-radius:8px;background:#222426;color:#eee;box-sizing:border-box}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] .finisher-opacity-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:5px}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="map"] .finisher-opacity-row input{min-width:0;width:100%;height:25px;min-height:0;accent-color:#85CED1;margin:0}
@@ -2662,9 +2665,9 @@ html.pixhero-results-personalize #pixhero-sticky-top .search-bar:not(#personaliz
 #finisher-editor.pixhero-pilot-editor [data-watermark-option]{display:none!important}
 #finisher-editor.pixhero-pilot-editor[data-pilot-tab="logo"] .pilot-watermark-row:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;min-height:30px;background:transparent;border:0}
 #finisher-editor .pilot-watermark-row>span{font:400 12px/1.4 Poppins,sans-serif;color:inherit}
-#finisher-editor button.pilot-watermark-switch{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:0 0 auto;min-width:96px;min-height:34px;padding:2px;border-radius:999px;border:1px solid #41474c;background:#202428;color:#ddd;font:600 11px/1.2 Poppins,sans-serif;cursor:pointer}
-#finisher-editor .pilot-watermark-switch span{display:flex;align-items:center;justify-content:center;min-width:42px;padding:5px 7px;border-radius:999px}
-#finisher-editor .pilot-watermark-switch[aria-checked="true"] [data-watermark-choice="yes"],#finisher-editor .pilot-watermark-switch[aria-checked="false"] [data-watermark-choice="no"]{background:var(--pilot-event-accent,#85ced1);color:var(--pilot-event-ink,#0c1516)}
+#finisher-editor button:is(.pilot-watermark-switch,.pilot-map-switch){display:grid;grid-template-columns:1fr 1fr;gap:0;flex:0 0 auto;min-width:96px;min-height:34px;padding:2px;border-radius:999px;border:1px solid #41474c;background:#202428;color:#ddd;font:600 11px/1.2 Poppins,sans-serif;cursor:pointer}
+#finisher-editor :is(.pilot-watermark-switch,.pilot-map-switch) span{display:flex;align-items:center;justify-content:center;min-width:42px;padding:5px 7px;border-radius:999px}
+#finisher-editor :is(.pilot-watermark-switch,.pilot-map-switch)[aria-checked="true"] [data-watermark-choice="yes"],#finisher-editor :is(.pilot-watermark-switch,.pilot-map-switch)[aria-checked="false"] [data-watermark-choice="no"]{background:var(--pilot-event-accent,#85ced1);color:var(--pilot-event-ink,#0c1516)}
 #finisher-editor .pilot-watermark-row[hidden]{display:none!important}
 #finisher-editor .pilot-logo-modes:not([hidden]){display:flex;gap:6px}
 #finisher-editor .pilot-poster-photos[hidden],#finisher-editor .pilot-poster-photos input[hidden]{display:none!important}
@@ -7432,7 +7435,7 @@ window.pixheroRaceIdentity=(()=>{
    form.querySelector('[data-route-thickness]').textContent=fields.routeThickness.value;
    form.querySelector('[data-route-opacity]').textContent=fields.routeOpacity.value+'%';
    routeStatus.textContent=!file||!included?'':routeLoading?'Loading race route…':routeError?'Race route unavailable.':needsPlacement?'Map placed in the least obstructed space. You can customize its position.':'';
-   if(privatePilotOfficial)syncPilotSatellite();
+   if(privatePilotOfficial){pilotMapSwitchRow.hidden=!file;pilotMapSwitch.setAttribute('aria-checked',String(included));syncPilotSatellite();}else pilotMapSwitchRow.hidden=true;
  }
  function syncRaceRoute(){
    const file=routeFile();const key=file||'';
@@ -9512,8 +9515,14 @@ function pilotMp4(samples,description,w,h){
  pilotAssign(form.querySelector('[data-watermark-option]'),'logo');pilotAssign(form.querySelector('[data-route-toggle]'),'map');
  const pilotWatermarkRow=document.createElement('div');pilotWatermarkRow.className='pilot-watermark-row';pilotWatermarkRow.dataset.pilotOnly='';pilotWatermarkRow.hidden=true;pilotAssign(pilotWatermarkRow,'logo');
  const pilotWatermarkLabel=document.createElement('span');pilotWatermarkLabel.textContent='Include race watermark';
- const pilotWatermarkSwitch=document.createElement('button');pilotWatermarkSwitch.type='button';pilotWatermarkSwitch.className='pilot-watermark-switch';pilotWatermarkSwitch.setAttribute('role','switch');pilotWatermarkSwitch.setAttribute('aria-label','Include race watermark');pilotWatermarkSwitch.setAttribute('aria-checked',String(fields.includeWatermark.checked));
- for(const label of ['Yes','No']){const side=document.createElement('span');side.dataset.watermarkChoice=label.toLowerCase();side.textContent=label;side.setAttribute('aria-hidden','true');pilotWatermarkSwitch.append(side);}pilotWatermarkSwitch.onclick=()=>{fields.includeWatermark.checked=!fields.includeWatermark.checked;pilotWatermarkSwitch.setAttribute('aria-checked',String(fields.includeWatermark.checked));fields.includeWatermark.dispatchEvent(new Event('change',{bubbles:true}));};
+ function createPilotYesNoSwitch(field,label,className){
+   const button=document.createElement('button');button.type='button';button.className=className;button.setAttribute('role','switch');button.setAttribute('aria-label',label);button.setAttribute('aria-checked',String(field.checked));
+   for(const text of ['Yes','No']){const side=document.createElement('span');side.dataset.watermarkChoice=text.toLowerCase();side.textContent=text;side.setAttribute('aria-hidden','true');button.append(side);}
+   button.onclick=()=>{field.checked=!field.checked;button.setAttribute('aria-checked',String(field.checked));field.dispatchEvent(new Event('change',{bubbles:true}));};return button;
+ }
+ const pilotWatermarkSwitch=createPilotYesNoSwitch(fields.includeWatermark,'Include race watermark','pilot-watermark-switch');
+ const pilotMapSwitchRow=document.createElement('div');pilotMapSwitchRow.className='pilot-map-switch-row';pilotMapSwitchRow.dataset.pilotOnly='';pilotMapSwitchRow.hidden=true;pilotAssign(pilotMapSwitchRow,'map');
+ const pilotMapLabel=document.createElement('span');pilotMapLabel.textContent='Include race map';const pilotMapSwitch=createPilotYesNoSwitch(fields.includeRoute,'Include race map','pilot-map-switch');pilotMapSwitchRow.append(pilotMapLabel,pilotMapSwitch);form.querySelector('[data-route-toggle]').after(pilotMapSwitchRow);
  pilotWatermarkRow.append(pilotWatermarkLabel,pilotWatermarkSwitch);form.querySelector('[data-watermark-option]').after(pilotWatermarkRow);
  pilotAssign(routeOptions,'map');
  const pilotSatelliteRow=document.createElement('label');pilotSatelliteRow.className='pilot-satellite-toggle';pilotSatelliteRow.dataset.pilotOnly='';const satLabel=document.createElement('span');satLabel.textContent='Satellite background (30%)';pilotSatelliteToggle=document.createElement('input');pilotSatelliteToggle.type='checkbox';pilotSatelliteToggle.onchange=()=>configurePilotSatellite(pilotSatelliteToggle.checked,true);pilotSatelliteRow.append(satLabel,pilotSatelliteToggle);pilotSatelliteNote=document.createElement('p');pilotSatelliteNote.className='pilot-tool-help';pilotSatelliteNote.dataset.pilotOnly='';if(PILOT_SATELLITE_ENABLED)routeSettings.append(pilotSatelliteRow,pilotSatelliteNote);
