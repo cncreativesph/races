@@ -2,6 +2,10 @@ name: Refresh My Journey for everyone
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Results/Philippine Race Results.csv.gz'
 
 permissions:
   contents: write
@@ -12,7 +16,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: ${{ github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -30,7 +34,9 @@ jobs:
             old=$(jq -er '.content | @base64d | fromjson | .version | numbers' <<< "$current")
             version=$(date -u +%s%3N)
             if (( version <= old )); then version=$((old + 1)); fi
-            content=$(jq -cn --argjson version "$version" '{version:$version}' | base64 -w 0)
+            csv_ref=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+            csv_sha=$(gh api "repos/$REPO/contents/Results/Philippine%20Race%20Results.csv.gz?ref=$csv_ref" --jq '.sha')
+            content=$(jq -cn --argjson version "$version" --arg csv_ref "$csv_ref" --arg csv_sha "$csv_sha" '{version:$version,csv_ref:$csv_ref,csv_sha:$csv_sha}' | base64 -w 0)
             if gh api --method PUT "$endpoint" -f message="Refresh My Journey for everyone" -f branch=main -f sha="$sha" -f content="$content" --jq '.commit.sha'; then
               echo 'The next My Journey open will pick up the new refresh version.'
               exit 0
