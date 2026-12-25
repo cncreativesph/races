@@ -2800,6 +2800,79 @@ html.pixhero-pagination-fixed #stickyFooterBar * { touch-action:auto; }
 html.pixhero-pagination-fixed #stickyFooterBarInner { touch-action:pan-x pan-y; }
 html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulation; }
 </style>
+<style id="pixhero-results-chat-card-design">
+/* Results race cards only. Original card design remains on the backup branch. */
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card {
+  --chat-aqua:#85CED1; --chat-ink:#142D2E;
+  position:relative; background-color:#1d2125; border:1.5px solid #586267;
+  border-radius:14px; padding:13px; margin-bottom:12px; box-shadow:2px 3px 0 #080909;
+  background-image:radial-gradient(circle at 8px 8px,#697478 1.2px,transparent 1.7px),
+    radial-gradient(circle at calc(100% - 8px) 8px,#697478 1.2px,transparent 1.7px),
+    radial-gradient(circle at 8px calc(100% - 8px),#697478 1.2px,transparent 1.7px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#697478 1.2px,transparent 1.7px);
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card:is(:hover,:active) {box-shadow:2px 3px 0 #080909;transform:none;}
+.pixhero-results-chat-card > .action-section {
+  position:relative; display:flex; flex-wrap:wrap; align-items:center;
+  gap:4px 10px; padding:1px 0 10px 30px; border-bottom:1px solid #40494b;
+}
+.pixhero-results-chat-card > .action-section::before {
+  content:"//"; position:absolute; top:0; left:0; color:var(--chat-aqua);
+  font:900 18px/1.35 'Poppins',sans-serif; letter-spacing:2px;
+}
+.pixhero-results-chat-card .race-name {
+  display:block; flex:0 0 100%; min-width:0; max-width:100%;
+  font-size:17px; line-height:1.35; overflow-wrap:anywhere; white-space:normal;
+  color:#F3F3F3;
+}
+.pixhero-results-chat-card .race-detail {margin:0; min-width:0; max-width:100%; color:#adb4b5; font-size:11px;line-height:1.45;overflow-wrap:anywhere;}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card > .photo-results-section {
+  background:transparent; padding:0; margin-top:10px; border-radius:0;
+  display:flex; flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:11px;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-photographers:not(:empty) {
+  flex:none; width:fit-content; min-width:0; max-width:100%;
+  align-self:flex-start; background:#292e33; border:1.5px solid #525e64;
+  border-radius:11px; padding:9px; box-shadow:2px 3px 0 #090b0c;
+}
+.pixhero-results-chat-card .photo-photographers .photographers-title {
+  font-size:12.5px; line-height:1.4; color:#b9bec0;
+}
+.pixhero-results-chat-card .photo-photographers .flex-wrap {max-width:100%;}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action {
+  display:flex; flex-direction:column; align-items:stretch; align-self:flex-end; gap:5px;
+  width:min(100%,max(72%,265px)); min-width:0; max-width:100%; padding:0; margin:0; border:0;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {
+  display:flex; justify-content:flex-start; align-items:center; text-align:left; gap:9px;
+  width:100%; min-width:0; min-height:48px; padding:8px 12px; margin:0!important;
+  white-space:normal; overflow-wrap:anywhere; font:900 14.5px/1.35 'Poppins',sans-serif;
+  border-radius:10px; box-sizing:border-box; border:1.5px solid #10171b;
+  box-shadow:2px 3px 0 #090b0c;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled) {
+  background:var(--chat-aqua); color:var(--chat-ink); cursor:pointer;
+  transition:filter .12s ease,transform .12s ease;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled)::after {
+  content:""; display:block; flex:none; width:9px; height:9px; margin-left:auto; margin-right:2px;
+  border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg);
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled):active {
+  filter:brightness(.91); transform:translate(1px,1px); box-shadow:1px 2px 0 #090b0c;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:focus-visible {outline:2px solid #f3f3f3;outline-offset:2px;}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button > svg {
+  display:block; flex:0 0 19px; width:19px; height:19px;
+}
+.pixhero-results-chat-card .photo-results-action > .register-button > .chat-action-label {flex:1 1 0%;min-width:0;text-align:left;overflow-wrap:anywhere;}
+@media(max-width:340px){.pixhero-results-chat-card .race-name{font-size:16px;}
+  :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {font-size:13px;padding:8px 9px;gap:7px;}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {transition:none;}
+}
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -4826,7 +4899,7 @@ function renderRaces() {
     }
     const fragment=document.createDocumentFragment();
     for(const {photo,links} of entries){
-      const card=document.createElement('article');card.className='race-card';
+      const card=document.createElement('article');card.className='race-card pixhero-results-chat-card';
       pixheroAppendRaceCardDetails(card,photo);
       const section=document.createElement('div');section.className='categories-section photo-results-section';
       const wrapper=document.createElement('div');wrapper.className='photo-photographers flex flex-col min-w-0';
@@ -5198,7 +5271,7 @@ function journeyRaceConfig(r){
 				// ✅ render only current page
 				pageItems.forEach(photo => {
   const card = document.createElement('div');
-  card.className = 'race-card';
+  card.className = 'race-card pixhero-results-chat-card';
   
   pixheroAppendRaceCardDetails(card, photo);
 				
@@ -5525,7 +5598,18 @@ if (photographersNote) {
     certificateButton.onclick = () => window.openCertificateEditor(photo, takeJourneyRunner(photo,'certificate'));
     resultsAction.appendChild(certificateButton);
   }
-  if (resultsAction.childElementCount) bottomSection.appendChild(resultsAction);
+  if (resultsAction.childElementCount) {
+    // Wrap labels in place, preserving every original button and click handler.
+    for (const button of resultsAction.children) {
+      const label = document.createElement('span');
+      label.className = 'chat-action-label';
+      for (const node of Array.from(button.childNodes)) {
+        if (node.nodeType === Node.TEXT_NODE) label.appendChild(node);
+      }
+      button.appendChild(label);
+    }
+    bottomSection.appendChild(resultsAction);
+  }
   if (photo === actionPhoto) {
     const trigger = resultsAction.querySelector(action.kind === 'certificate' ? '.certificate-trigger' : '.finisher-trigger');
     if (trigger) {
