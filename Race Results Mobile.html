@@ -5196,7 +5196,8 @@ function journeyRaceConfig(r){
     function statsAlbum(photo,result){
       if(String(photo.photoStatus||'').trim().toLowerCase()==='in-progress'||!validBib(result))return '';
       const labels=Array.isArray(photo.listOfPhotogs)?photo.listOfPhotogs:[],links=Array.isArray(photo.photogsURL)?photo.photogsURL:[];
-      for(const preferred of ['OFFICIAL PHOTOGRAPHERS','HUMBLE RUNNER','CN CREATIVES']){
+      const humblePreferred=(String(photo.nameP||'').trim().toUpperCase()==='REXONA 10 MILER SERIES'&&String(photo.dateP||'').trim()==='August 16, 2026')||(String(photo.nameP||'').trim().toUpperCase()==='BPI BEST LIFE RUN'&&String(photo.dateP||'').trim()==='June 7, 2026');
+      for(const preferred of humblePreferred?['HUMBLE RUNNER','OFFICIAL PHOTOGRAPHERS','CN CREATIVES']:['OFFICIAL PHOTOGRAPHERS','HUMBLE RUNNER','CN CREATIVES']){
         for(let i=0;i<labels.length;i++){
           if(String(labels[i]||'').trim().replace(/\s+/g,' ').toUpperCase()!==preferred)continue;
           const url=filteredAlbum(photo,links[i],result);if(url)return url;
