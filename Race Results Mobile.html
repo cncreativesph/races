@@ -2920,6 +2920,9 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 .runner-card-stats.multi tbody tr{cursor:pointer;}
 .runner-card-stats.multi tbody tr[aria-selected="true"]{background:#35494e;}
 .runner-card-stats.multi tbody tr:focus-visible{outline:1px solid #85CED1;outline-offset:-1px;}
+.runner-card-stats.runner-album-row,.runner-card-stats .runner-album-row{cursor:pointer;-webkit-tap-highlight-color:rgba(133,206,209,.2);}
+.runner-card-stats.runner-album-row:focus-visible{outline:2px solid #85CED1;outline-offset:2px;}
+.runner-card-stats.runner-album-row:active,.runner-card-stats .runner-album-row:active{filter:brightness(1.12);}
 .runner-card-stats.multi.side{overflow:auto;scrollbar-width:thin;align-content:center;padding:3px;}
 .runner-card-stats.multi.side th{font-size:8px;}
 .runner-card-stats.multi.side td{font-size:10px;padding:4px 1px;}
@@ -5173,8 +5176,8 @@ function journeyRaceConfig(r){
     function runner(photo){
       const row=selectedRow(photo);return enabled()&&snapshot&&validBib(row)?{name:row.name,email:snapshot.email,bib:bibOf(row),distance:row.dist,chip:row.chip,gun:row.gun}:null;
     }
-    function filteredAlbum(photo,raw){
-      const row=selectedRow(photo);if(!enabled()||!validBib(row))return '';
+    function filteredAlbum(photo,raw,row=selectedRow(photo)){
+      if(!enabled()||!validBib(row))return '';
       try{
         const original=new URL(String(raw||'').trim());
         if(original.protocol!=='https:'||!['findmyshots.com','www.findmyshots.com'].includes(original.hostname)||original.username||original.password||original.port)return '';
@@ -5189,6 +5192,24 @@ function journeyRaceConfig(r){
         u.searchParams.set('raceBib',bib);u.searchParams.set('searchQueryType',['EXACT','CONTAINS','STARTS_WITH','ENDS_WITH'].includes(mode)?mode:'EXACT');
         return u.href;
       }catch{return '';}
+    }
+    function statsAlbum(photo,result){
+      if(String(photo.photoStatus||'').trim().toLowerCase()==='in-progress'||!validBib(result))return '';
+      const labels=Array.isArray(photo.listOfPhotogs)?photo.listOfPhotogs:[],links=Array.isArray(photo.photogsURL)?photo.photogsURL:[];
+      for(const preferred of ['OFFICIAL PHOTOGRAPHERS','HUMBLE RUNNER','CN CREATIVES']){
+        for(let i=0;i<labels.length;i++){
+          if(String(labels[i]||'').trim().replace(/\s+/g,' ').toUpperCase()!==preferred)continue;
+          const url=filteredAlbum(photo,links[i],result);if(url)return url;
+        }
+      }
+      return '';
+    }
+    function activateStatsRow(photo,result){
+      // Use the clicked result, not the other bibs or the last selected result.
+      if(!enabled()||!snapshot?.byPhoto.get(photoKey(photo))?.some(r=>r.id===result.id))return;
+      selected.set(photo,result.id);
+      for(const e of registered)if(e.photo===photo&&e.card.isConnected)for(const r of e.card.querySelectorAll('.runner-card-stats.multi tbody tr'))r.setAttribute('aria-selected',String(r.dataset.resultId===String(result.id)));
+      const url=statsAlbum(photo,result);if(url)window.open(url,'_blank','noopener,noreferrer');
     }
     function render(entry){
       const {card,photo}=entry;
@@ -5209,9 +5230,12 @@ function journeyRaceConfig(r){
         head.append(header);table.append(head);
         const body=document.createElement('tbody');
         for(const result of rows){
-          const tr=document.createElement('tr');tr.tabIndex=0;tr.setAttribute('aria-selected',String(result.id===row.id));tr.setAttribute('aria-label','Use race result '+(bibOf(result)||'without bib'));
+          const tr=document.createElement('tr');tr.tabIndex=0;tr.setAttribute('aria-selected',String(result.id===row.id));
+          const album=statsAlbum(photo,result);
+          if(album){tr.classList.add('runner-album-row');tr.setAttribute('aria-label','View photos for bib '+bibOf(result));}
+          else tr.setAttribute('aria-label','Use race result '+(bibOf(result)||'without bib'));
           for(const value of [bibOf(result),result.km?result.km+'KM':result.dist,result.chip]){const td=document.createElement('td');td.textContent=value||'—';tr.append(td)}
-          const choose=()=>{selected.set(photo,result.id);for(const e of registered)if(e.photo===photo&&e.card.isConnected){for(const r of e.card.querySelectorAll('.runner-card-stats.multi tbody tr'))r.setAttribute('aria-selected',String(r.dataset.resultId===String(result.id)))}};
+          const choose=()=>activateStatsRow(photo,result);
           tr.dataset.resultId=String(result.id);tr.addEventListener('click',choose);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
           body.append(tr);
         }
@@ -5221,6 +5245,11 @@ function journeyRaceConfig(r){
         const caption=document.createElement('span');caption.className='stat-label';caption.textContent=label;
         const val=document.createElement('strong');val.className='stat-val';val.textContent=value||'—';
         item.append(caption,val);stats.append(item);
+      }
+      if(rows.length===1&&statsAlbum(photo,row)){
+        stats.classList.add('runner-album-row');stats.tabIndex=0;stats.setAttribute('role','link');stats.setAttribute('aria-label','View photos for bib '+bibOf(row));
+        stats.addEventListener('click',()=>activateStatsRow(photo,row));
+        stats.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activateStatsRow(photo,row)}});
       }
       if(side){
         section.classList.add('stats-side');section.append(stats);
