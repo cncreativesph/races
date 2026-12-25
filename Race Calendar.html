@@ -2458,11 +2458,11 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
                 } else {
                     try {
                         const data = await fetchData('https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json');
-                        state.races = data;
+                        state.races = data.filter(race => race.hiddenFromCalendar !== true);
                         syncCalendarFavorites();
-                        primeDistanceColors(data, 'distance');
+                        primeDistanceColors(state.races, 'distance');
                         renderRaces();
-                        setupFilters(data, false);
+                        setupFilters(state.races, false);
                     } catch (error) {
                         showError();
                     }
