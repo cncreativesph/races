@@ -11852,7 +11852,7 @@ function placement(value){
      if(validEmail()&&identity.validName(journey.name))void searchResults(null,journey);
      else{identity.fields(lookup,false);feedback.textContent='Return to My Journey and refresh.';}
    }else if(csvFile){const saved=!identity.needsConfirmation(raceLabel,'results')&&identity.get(raceLabel,'official');if(saved){fields.lookupQuery.value=saved.name;fields.email.value=saved.email;if(validEmail()&&identity.validName(saved.name))void searchResults(saved);}}
-   dialog.showModal(); dialog.scrollTop=0;syncRouteColorChoices();if(privatePilotOfficial){mountPilotPanel();if(appearance.privatePilotDraft)void restorePilotDraft(appearance.privatePilotDraft);else schedulePilotBlank();}
+   dialog.showModal(); dialog.scrollTop=0;syncRouteColorChoices();if(privatePilotOfficial){mountPilotPanel();setPilotTab('layout');pilotCarousel.scrollLeft=0;const openedSession=editorSession;if(appearance.privatePilotDraft)void restorePilotDraft(appearance.privatePilotDraft).then(()=>{if(!dialog.open||editorSession!==openedSession||dialog.dataset.pilotTab!=='layout')return;const selected=pilotCarousel.querySelector('[aria-pressed="true"]');if(!selected)return;const box=pilotCarousel.getBoundingClientRect(),card=selected.getBoundingClientRect();if(card.left<box.left)pilotCarousel.scrollLeft+=card.left-box.left;else if(card.right>box.right)pilotCarousel.scrollLeft+=card.right-box.right;});else schedulePilotBlank();}
  };
  form.querySelector('[data-close]').onclick=()=>{void flushPilotDraft();dialog.close();};
  dialog.addEventListener('cancel',()=>{void flushPilotDraft();});
