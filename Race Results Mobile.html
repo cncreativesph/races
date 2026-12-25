@@ -11870,7 +11870,7 @@ function placement(value){
      ? [['Distance Focus','fun-bold'],['Minimalist','fun-minimal'],['Finisher Focus','fun-celebrate']]
      : [['Classic','classic'],['Vertical Stack','compact-stack'],['Two Columns','compact-grid'],...(!isAia2026 && resolveFinisherFields(appearance.finisherFields,isRunrio).filter(key=>key!=='distance' && key!=='ageGroup').length>=5?[['Three Columns','compact-horizontal']]:[]),...(!isAia2026?[['Finisher Card','finisher-card'],['Performance Bar','performance-bar']]:[])];
    // Poster Cutout is retained in the renderer but no longer exposed in the layout list.
-   if(privatePilotOfficial)layoutChoices.splice(1,0,['Race Receipt','race-receipt'],['Action Strips','action-strips'],['Torn Paper','torn-paper'],['Comic Panels','comic-panels'],['Speed Shards','speed-shards'],['RUN Letters','letter-run'],['Distance Letters','letter-distance']);else layoutChoices.push(['Race Receipt','race-receipt']);
+   if(privatePilotOfficial)layoutChoices.splice(1,0,['Race Receipt','race-receipt'],['Action Strips','action-strips'],['Distance Letters','letter-distance'],['RUN Letters','letter-run'],['Speed Shards','speed-shards'],['Torn Panels','torn-paper'],['Comic Panels','comic-panels']);else layoutChoices.push(['Race Receipt','race-receipt']);
    fields.resultsLayout.replaceChildren(...layoutChoices.map(([label,value])=>new Option(label,value)));setRaceSplits([]);
 
    isHelloKitty2026=isHelloKittyRace2026(name,date);
