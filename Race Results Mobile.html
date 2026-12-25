@@ -7431,20 +7431,39 @@ window.pixheroRaceIdentity=(()=>{
  function raceRouteColor(){return explicitRaceRouteColor()||pilotEventAccent();}
  function routeColorHex(value){const h=String(value||'').trim().toLowerCase();return h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;}
  function routeColorValue(key){return key==='event'?pilotEventAccent():key==='race'?raceRouteColor():routePalette[key]||raceRouteColor();}
- function canonicalRouteChoice(value){
-   if(value!=='race')return value;
-   const color=routeColorHex(raceRouteColor()),def=defaultRouteColor();
-   if(color===routeColorHex(routeColorValue(def)))return def;
-   if(!explicitRaceRouteColor()||color===routeColorHex(pilotEventAccent()))return 'event';
-   return 'race';
+ function routeEventColorName(hex){
+   const exact=routeColorChoices.find(([key])=>key!=='race'&&key!=='event'&&routeColorHex(routePalette[key])===hex);
+   if(exact)return exact[1].replace(/\s*\([^)]*\)\s*$/,'');
+   if(!/^#[0-9a-f]{6}$/.test(hex))return '';
+   const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+   if(max<.13)return 'Black';if(min>.88)return 'White';if(d<.09)return 'Gray';
+   const hue=60*((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)+6)%360;
+   return hue<15||hue>=345?'Red':hue<45?'Orange':hue<72?'Yellow':hue<165?'Green':hue<195?'Cyan':hue<255?'Blue':hue<295?'Purple':'Pink';
+ }
+ function distinctRouteColorChoices(){
+   const def=defaultRouteColor(),choices=[],seen=new Set(),hex=key=>routeColorHex(routeColorValue(key));
+   const add=(key,label)=>{const color=hex(key);if(!color||seen.has(color))return;seen.add(color);choices.push([key,label]);};
+   const fixed=routeColorChoices.filter(([key])=>key!=='race'&&key!=='event');
+   const defLabel=fixed.find(([key])=>key===def)?.[1]||'Orange';add(def,defLabel+' (Default)');
+   const eventName=routeEventColorName(hex('event'));add('event',eventName?eventName+' (Event Color)':'Event Color');
+   const original=explicitRaceRouteColor();
+   if(original&&!fixed.some(([key])=>hex(key)===hex('race')))add('race','Original Map Color');
+   for(const [key,label] of fixed)add(key,label);
+   return choices;
+ }
+ function canonicalRouteChoice(value,choices=distinctRouteColorChoices()){
+   if(choices.some(([key])=>key===value))return value;
+   if(value==='race'&&!explicitRaceRouteColor())value='event';
+   if(value==='race'||value==='event'||Object.prototype.hasOwnProperty.call(routePalette,value)){
+     const color=routeColorHex(routeColorValue(value)),match=choices.find(([key])=>routeColorHex(routeColorValue(key))===color);if(match)return match[0];
+   }
+   return defaultRouteColor();
  }
  function syncRouteColorChoices(){
    if(!dialog.open&&!privatePilotOfficial)return;
-   const def=defaultRouteColor(),select=fields.routeColor,original=canonicalRouteChoice('race')==='race';
-   const choices=routeColorChoices.filter(([key])=>key!=='race'||original);
-   choices.sort(([a],[b])=>a===def?-1:b===def?1:0);
-   const signature=def+':'+String(original),prior=canonicalRouteChoice(select.value||def);
-   if(select.dataset.colorOptions!==signature){select.replaceChildren(...choices.map(([key,label])=>new Option(label+(key===def?' (Default)':''),key)));select.dataset.colorOptions=signature;}
+   const def=defaultRouteColor(),select=fields.routeColor,choices=distinctRouteColorChoices();
+   const signature=JSON.stringify(choices),prior=canonicalRouteChoice(select.value||def,choices);
+   if(select.dataset.colorOptions!==signature){select.replaceChildren(...choices.map(([key,label])=>new Option(label,key)));select.dataset.colorOptions=signature;}
    if(select.value!==prior)select.value=prior;if(!select.value)select.value=def;
  }
  function pilotEventAccent(){return validRouteColor(categoryColor)||DEFAULT_CATEGORY_COLOR;}
