@@ -1621,8 +1621,11 @@ html.mobile-compact #paginationDragHandle .drag-label { font-size: 8.8px; }
   html.pixhero-app-mode #pixhero-sticky-top { display: flow-root; position: sticky; top: 0; z-index: 1000; background: var(--background); }
   html.pixhero-app-mode #pixhero-sticky-top > .header { position: relative; top: auto; }
   #stickyCollapsedFilters:empty { display: none; }
-  #stickyCollapsedFilters { display: flex; justify-content: center; padding: 6px 0 4px; }
+  #stickyCollapsedFilters { display: flex; justify-content: center; padding: 6px 0 12px; }
   #stickyCollapsedFilters > #filterToggleRow { margin: 0; }
+  /* Match Results: the collapsed toggle lives in the header, leaving no empty padded rows. */
+  html.pixhero-app-mode.pixhero-calendar-filters-collapsed #filtersContainer,
+  html.pixhero-app-mode.pixhero-calendar-filters-collapsed #pixheroCalendarRefreshRow:not(:has(#refreshButton)) { display:none!important; }
   html:not(.pixhero-app-mode) #stickyCollapsedFilters { display: none !important; }
 </style>
 <style id="pixhero-larger-refresh-button">
@@ -2017,7 +2020,7 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
         </div>
 
 
-    <div class="flex justify-between items-center px-4 py-2">
+    <div id="pixheroCalendarRefreshRow" class="flex justify-between items-center px-4 py-2">
         <button id="refreshButton" class="toggle-button refresh flex items-center" aria-label="Refresh races" title="Refresh races">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -3073,6 +3076,7 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
         // Update filter visibility based on expanded state
         function updateFilterVisibility() {
             if (!APP_FEATURES_ENABLED) return;
+            document.documentElement.classList.toggle('pixhero-calendar-filters-collapsed', !state.filtersVisible);
             // Keep the user's visibility choices when new filter chips are loaded.
             Object.keys(state.expandedFilters).forEach(filter => {
                 const content = document.getElementById(`${filter}Filters`);
