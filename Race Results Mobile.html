@@ -2803,55 +2803,70 @@ html.pixhero-pagination-fixed #stickyFooterBar * { touch-action:auto; }
 html.pixhero-pagination-fixed #stickyFooterBarInner { touch-action:pan-x pan-y; }
 html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulation; }
 </style>
-<style id="pixhero-results-chat-card-design">
-/* Results race cards only. Original card design remains on the backup branch. */
+<style id="pixhero-results-race-magazine-design">
+/* Approved Race Magazine styling: Results and Sale cards only. */
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card {
-  --chat-aqua:#85CED1; --chat-ink:#142D2E;
-  position:relative; background-color:#1d2125; border:1.5px solid #586267;
-  border-radius:14px; padding:13px; margin-bottom:12px; box-shadow:2px 3px 0 #080909;
-  background-image:radial-gradient(circle at 8px 8px,#697478 1.2px,transparent 1.7px),
-    radial-gradient(circle at calc(100% - 8px) 8px,#697478 1.2px,transparent 1.7px),
-    radial-gradient(circle at 8px calc(100% - 8px),#697478 1.2px,transparent 1.7px),
-    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#697478 1.2px,transparent 1.7px);
+  --chat-aqua:#85CED1; --chat-ink:#142D2E; --magazine-paper:#EEEADD;
+  position:relative; background:var(--magazine-paper); color:var(--chat-ink); border:1.5px solid #182428;
+  border-radius:9px; padding:12px; margin-bottom:12px; box-shadow:2px 3px 0 #080909;
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card:is(:hover,:active) {box-shadow:2px 3px 0 #080909;transform:none;}
 .pixhero-results-chat-card > .action-section {
-  position:relative; display:flex; flex-wrap:wrap; align-items:center;
-  gap:4px 10px; padding:1px 0 10px 30px; border-bottom:1px solid #40494b;
-}
-.pixhero-results-chat-card > .action-section::before {
-  content:"//"; position:absolute; top:0; left:0; color:var(--chat-aqua);
-  font:900 18px/1.35 'Poppins',sans-serif; letter-spacing:2px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px 8px;
+  padding:0 0 9px; border-bottom:2px solid var(--chat-ink);
 }
 .pixhero-results-chat-card .race-name {
-  display:block; flex:0 0 100%; min-width:0; max-width:100%;
-  font-size:17px; line-height:1.35; overflow-wrap:anywhere; white-space:normal;
-  color:#F3F3F3;
+  display:block; order:1; flex:0 0 100%; min-width:0; max-width:100%; color:var(--chat-ink);
+  font-size:18px; line-height:1.3; overflow-wrap:anywhere; white-space:normal;
 }
-.pixhero-results-chat-card .race-detail {margin:0; min-width:0; max-width:100%; color:#adb4b5; font-size:11px;line-height:1.45;overflow-wrap:anywhere;}
+.pixhero-results-chat-card .race-detail {
+  order:0;margin:0; min-width:0; max-width:100%; color:var(--chat-ink);
+  font-family:monospace;font-weight:700;font-size:10.5px;line-height:1.4;
+  white-space:normal;overflow-wrap:anywhere;text-transform:uppercase;
+}
+.pixhero-results-chat-card .race-detail svg {display:none;}
+.pixhero-results-chat-card .race-detail + .race-detail::before {content:"/";margin-right:7px;}
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card > .photo-results-section {
   background:transparent; padding:0; margin-top:10px; border-radius:0;
-  display:flex; flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:11px;
+  display:flex; flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:9px;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card > .photo-results-section.magazine-two-columns {
+  display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:center;
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-photographers:not(:empty) {
-  flex:none; width:fit-content; min-width:0; max-width:100%;
-  align-self:flex-start; background:#292e33; border:1.5px solid #525e64;
-  border-radius:11px; padding:9px; box-shadow:2px 3px 0 #090b0c;
+  flex:none; width:fit-content; min-width:0; max-width:100%; align-self:center;
+  background:#263338; color:#e5eeeb; border:1.5px solid #142d2e; border-radius:7px;
+  padding:9px; box-shadow:none;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .magazine-two-columns > .photo-photographers:not(:empty) {
+  width:100%;
 }
 .pixhero-results-chat-card .photo-photographers .photographers-title {
-  font-size:12.5px; line-height:1.4; color:#b9bec0;
+  color:#e5eeeb;font-family:Poppins,sans-serif;font-size:12px;line-height:1.4;text-align:center;text-transform:none;
 }
-.pixhero-results-chat-card .photo-photographers .flex-wrap {max-width:100%;}
+.pixhero-results-chat-card .photo-photographers .flex-wrap {max-width:100%;justify-content:center;}
+.pixhero-results-chat-card .magazine-two-columns .photo-photographers .flex-wrap {flex-direction:column;align-items:center;gap:4px;}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-photographers .photographer-button {
+  text-align:center;max-width:min(190px,100%);padding-left:8px;padding-right:8px;overflow-wrap:anywhere;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .magazine-two-columns .photo-photographers .photographer-button {
+  width:100%;margin:0;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-photographers .photographer-official-status {
+  font-size:12.5px;padding-left:6px;padding-right:6px;
+}
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action {
-  display:flex; flex-direction:column; align-items:stretch; align-self:flex-end; gap:4px;
-  width:min(100%,calc(50% + 14.5px)); min-width:0; max-width:100%; padding:0; margin:0; border:0;
+  display:flex; flex-direction:column; align-items:stretch; align-self:flex-end; gap:5px;
+  width:min(100%,calc(50% + 13.5px)); min-width:0; max-width:100%; padding:0; margin:0; border:0;
+}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .magazine-two-columns > .photo-results-action {
+  width:100%;align-self:center;
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {
-  display:flex; justify-content:flex-start; align-items:center; text-align:left; gap:7.2px;
-  width:100%; min-width:0; min-height:38.4px; padding:6.4px 9.6px; margin:0!important;
+  display:flex; justify-content:flex-start; align-items:center; text-align:left; gap:7px;
+  width:100%; min-width:0; min-height:40px!important;height:auto!important;padding:7px 8px; margin:0!important;
   white-space:normal; overflow-wrap:anywhere; font:900 11.6px/1.35 'Poppins',sans-serif;
-  border-radius:8px; box-sizing:border-box; border:1.2px solid #10171b;
-  box-shadow:2px 3px 0 #090b0c;
+  border-radius:7px; box-sizing:border-box; border:1.2px solid #10171b;box-shadow:2px 3px 0 #090b0c;
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled) {
   background:var(--chat-aqua); color:var(--chat-ink); cursor:pointer;
@@ -2859,18 +2874,18 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled)::after {
   content:""; display:block; flex:none; width:7.2px; height:7.2px; margin-left:auto; margin-right:1.6px;
-  border-top:1.6px solid currentColor; border-right:1.6px solid currentColor; transform:rotate(45deg);
+  border-top:1.6px solid currentColor; border-right:1.6px solid currentColor;transform:rotate(45deg);
 }
 :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:not(:disabled):active {
   filter:brightness(.91); transform:translate(1px,1px); box-shadow:1px 2px 0 #090b0c;
 }
-:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:focus-visible {outline:2px solid #f3f3f3;outline-offset:2px;}
-:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button > svg {
-  display:block; flex:0 0 15.2px; width:15.2px; height:15.2px;
-}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button:focus-visible {outline:2px solid #142d2e;outline-offset:2px;}
+:is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button > svg {display:block;flex:0 0 15.2px;width:15.2px;height:15.2px;}
 .pixhero-results-chat-card .photo-results-action > .register-button > .chat-action-label {flex:1 1 0%;min-width:0;text-align:left;overflow-wrap:anywhere;}
-@media(max-width:340px){.pixhero-results-chat-card .race-name{font-size:16px;}
-  :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {font-size:10.4px;padding:6.4px 7.2px;gap:5.6px;}
+@media(max-width:340px){
+  .pixhero-results-chat-card .race-name{font-size:16px;}
+  :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {font-size:10.4px;padding:6.4px 5px;gap:5px;}
+  :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-photographers .photographer-button {font-size:12px;padding-inline:5px;}
 }
 @media(prefers-reduced-motion:reduce){
   :is(#raceList,#pixheroSaleRaceList) > .pixhero-results-chat-card .photo-results-action > .register-button {transition:none;}
@@ -4907,7 +4922,7 @@ function renderRaces() {
       pixheroAppendRaceCardDetails(card,photo);
       const section=document.createElement('div');section.className='categories-section photo-results-section';
       const wrapper=document.createElement('div');wrapper.className='photo-photographers flex flex-col min-w-0';
-      const title=document.createElement('div');title.className='photographers-title poppins-black';title.textContent='LIST OF PHOTOGRAPHERS';
+      const title=document.createElement('div');title.className='photographers-title poppins-black';title.textContent='View Your Photos Here:';
       const buttons=document.createElement('div');buttons.className='flex flex-wrap gap-1 mt-1';
       for(const link of links){
         const a=document.createElement('a');a.className='photographer-button '+getPhotographerClass(link.name)+' mr-1 mb-1.5';
@@ -5297,7 +5312,7 @@ function journeyRaceConfig(r){
 			if (photo.listOfPhotogs && Array.isArray(photo.listOfPhotogs) && photo.listOfPhotogs.length > 0) {
 			  const photographersLabel = document.createElement('div');
 			  photographersLabel.className = 'photographers-title poppins-black';
-			  photographersLabel.textContent = 'LIST OF PHOTOGRAPHERS     ';
+			  photographersLabel.textContent = 'View Your Photos Here:';
 
 // Optional notesP from JSON
 const notesP = typeof photo.notesP === 'string'
@@ -5452,7 +5467,7 @@ if (photographersNote) {
               if (!newPhotogsContainer) {
                 const label = document.createElement('div');
                 label.className = 'photographers-title poppins-black';
-                label.textContent = 'LIST OF PHOTOGRAPHERS';
+                label.textContent = 'View Your Photos Here:';
                 leftWrap.appendChild(label);
                 newPhotogsContainer = document.createElement('div');
                 newPhotogsContainer.className = 'flex flex-wrap gap-1 mt-1';
@@ -5612,6 +5627,7 @@ if (photographersNote) {
       }
       button.appendChild(label);
     }
+    if (leftWrap.childElementCount) bottomSection.classList.add('magazine-two-columns');
     bottomSection.appendChild(resultsAction);
   }
   if (photo === actionPhoto) {
