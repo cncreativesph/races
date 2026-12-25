@@ -6945,7 +6945,7 @@ window.pixheroRaceIdentity=(()=>{
 </div>
 <section data-route-options hidden>
 <div class="finisher-fields" data-route-settings hidden>
-<label>Route color<select name="routeColor"><option value="race">Race Color</option><option value="event">Event Color</option><option value="white">White</option><option value="black">Black</option><option value="orange" selected>Orange</option><option value="receipt-aqua">Aqua Splash (Pantone 2027)</option><option value="yellow">Neon Yellow</option><option value="cyan">Cyan</option><option value="pink">Pink</option><option value="gold">Gold</option><option value="mint">Mint Green</option><option value="lavender">Lavender</option><option value="red">Crimson Red</option><option value="blue">Royal Blue</option></select></label>
+<label>Route color<select name="routeColor"><option value="race">Original Map Color</option><option value="event">Event Color</option><option value="white">White</option><option value="black">Black</option><option value="orange" selected>Orange</option><option value="receipt-aqua">Aqua Splash (Pantone 2027)</option><option value="yellow">Neon Yellow</option><option value="cyan">Cyan</option><option value="pink">Pink</option><option value="gold">Gold</option><option value="mint">Mint Green</option><option value="lavender">Lavender</option><option value="red">Crimson Red</option><option value="blue">Royal Blue</option></select></label>
 <label>Line thickness<span class="finisher-opacity-row"><input name="routeThickness" type="range" min="1" max="8" step="1" value="3"><small data-route-thickness>3</small></span></label>
 <label>Route opacity<span class="finisher-opacity-row"><input name="routeOpacity" type="range" min="10" max="100" step="1" value="100"><small data-route-opacity>100%</small></span></label>
 </div><p data-route-status role="status"></p>
@@ -7266,6 +7266,7 @@ window.pixheroRaceIdentity=(()=>{
  const ROUTE_BASE='https://raw.githubusercontent.com/cncreativesph/races/main/Routes/';
  const routeOptions=form.querySelector('[data-route-options]'),routeSettings=form.querySelector('[data-route-settings]'),routeStatus=form.querySelector('[data-route-status]');
  const routePalette={'receipt-aqua':'#85CED1',white:'#FFFFFF',black:'#000000',orange:'#FC4C02',yellow:'#FFFF00',cyan:'#00D5FF',pink:'#FF0066',gold:'#FFD700',mint:'#98FF98',lavender:'#B794F4',red:'#DC143C',blue:'#4169E1'};
+ const routeColorChoices=Array.from(fields.routeColor.options,o=>[o.value,o.textContent]);
  let selectedVirtualResult=false,routeFiles={},routeColors={},routeColorOverride='',routeKey='',routeGeometry=null,routeLoading=false,routeError=false,routeGeneration=0,routeController=null;
  const routeCache=new Map();
  let pilotSatelliteEnabled=false,pilotSatelliteChosen=false,pilotSatelliteLoading=false,pilotSatelliteKey='',pilotSatelliteImage=null,pilotSatelliteDay='',pilotSatelliteError=false,pilotSatelliteAbort=null,pilotSatelliteToggle=null,pilotSatelliteNote=null;
@@ -7342,7 +7343,26 @@ window.pixheroRaceIdentity=(()=>{
  function routeMap(value){return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).map(([k,v])=>[routeDistanceKey(k),v])):{};}
  function routeFile(){if(selectedVirtualResult)return '';const v=routeFiles[routeDistanceKey(fields.distance.value)];return typeof v==='string'&&/^[^/\\]+\.gpx$/i.test(v.trim())?v.trim():'';}
  function validRouteColor(value){return typeof value==='string'&&/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim())?value.trim():'';}
- function raceRouteColor(){return validRouteColor(routeColors[routeDistanceKey(fields.distance.value)])||validRouteColor(routeColorOverride)||validRouteColor(categoryColor)||DEFAULT_CATEGORY_COLOR;}
+ function explicitRaceRouteColor(){return validRouteColor(routeColors[routeDistanceKey(fields.distance.value)])||validRouteColor(routeColorOverride);}
+ function raceRouteColor(){return explicitRaceRouteColor()||pilotEventAccent();}
+ function routeColorHex(value){const h=String(value||'').trim().toLowerCase();return h.length===4?'#'+[...h.slice(1)].map(c=>c+c).join(''):h;}
+ function routeColorValue(key){return key==='event'?pilotEventAccent():key==='race'?raceRouteColor():routePalette[key]||raceRouteColor();}
+ function canonicalRouteChoice(value){
+   if(value!=='race')return value;
+   const color=routeColorHex(raceRouteColor()),def=defaultRouteColor();
+   if(color===routeColorHex(routeColorValue(def)))return def;
+   if(!explicitRaceRouteColor()||color===routeColorHex(pilotEventAccent()))return 'event';
+   return 'race';
+ }
+ function syncRouteColorChoices(){
+   if(!dialog.open&&!privatePilotOfficial)return;
+   const def=defaultRouteColor(),select=fields.routeColor,original=canonicalRouteChoice('race')==='race';
+   const choices=routeColorChoices.filter(([key])=>key!=='race'||original);
+   choices.sort(([a],[b])=>a===def?-1:b===def?1:0);
+   const signature=def+':'+String(original),prior=canonicalRouteChoice(select.value||def);
+   if(select.dataset.colorOptions!==signature){select.replaceChildren(...choices.map(([key,label])=>new Option(label+(key===def?' (Default)':''),key)));select.dataset.colorOptions=signature;}
+   if(select.value!==prior)select.value=prior;if(!select.value)select.value=def;
+ }
  function pilotEventAccent(){return validRouteColor(categoryColor)||DEFAULT_CATEGORY_COLOR;}
  function pilotEventButtonInk(color){const hex=color.slice(1),full=hex.length===3?[...hex].map(ch=>ch+ch).join(''):hex;const linear=i=>{const v=parseInt(full.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};return .2126*linear(0)+.7152*linear(2)+.0722*linear(4)>.179?'#0b1114':'#fff';}
  function syncPilotEventAccent(){const active=!!privatePilotOfficial;dialog.classList.toggle('pilot-event-accent-layout',active);if(!active)return;const color=pilotEventAccent(),hex=color.slice(1),full=hex.length===3?[...hex].map(c=>c+c).join(''):hex,rgb=[0,2,4].map(i=>parseInt(full.slice(i,i+2),16)),tint=rgb.map(v=>Math.round(v*.20+23*.80)),bright=rgb.map(v=>Math.round(v*.70+255*.30));dialog.style.setProperty('--pilot-event-accent',color);dialog.style.setProperty('--pilot-event-ink',pilotEventButtonInk(color));dialog.style.setProperty('--pilot-event-tint','rgb('+tint.join(',')+')');dialog.style.setProperty('--pilot-event-soft','rgba('+rgb.join(',')+',.40)');dialog.style.setProperty('--pilot-event-highlight','rgb('+bright.join(',')+')');}
@@ -7369,6 +7389,7 @@ window.pixheroRaceIdentity=(()=>{
    return {w:gw,h:gh,geo,segments:segments.map(g=>g.map(p=>({x:p.x-minX,y:p.y-minY})))};
  }
  function syncRouteControls(){
+   syncRouteColorChoices();
    const file=routeFile(),included=fields.includeRoute.checked,editing=mapEditing()&&!activeCrop;
    const needsPlacement=gallery.querySelector('.finisher-live-preview')?._routePlacement?.clear===false;
    routeOptions.hidden=!file||!included||(!editing&&!routeLoading&&!routeError&&!needsPlacement);form.querySelector('[data-route-toggle]').hidden=!file;routeSettings.hidden=!file||!editing||!included;
@@ -11595,7 +11616,7 @@ function placement(value){
    try{
      const layout=d.fieldValues?.resultsLayout;if(!Array.from(fields.resultsLayout.options).some(o=>o.value===layout))throw Error('Layout no longer available');
      const photos=Array.isArray(d.photos)?d.photos.slice(0,1):[],image=photos[0]?await decodePhoto(photos[0]):null;if(!current())return;
-     for(const key of draftFieldNames){const input=fields[key],value=d.fieldValues[key];if(!input||value===undefined)continue;if(input.type==='checkbox')input.checked=!!value;else input.value=String(value);}
+     fields.resultsLayout.value=layout;syncRouteColorChoices();for(const key of draftFieldNames){const input=fields[key],value=d.fieldValues[key];if(!input||value===undefined)continue;if(input.type==='checkbox')input.checked=!!value;else input.value=key==='routeColor'?canonicalRouteChoice(String(value)):String(value);}
      if(!pilotNameInputValid())fields.runner.value=pilotRequiredName();syncPilotNameRequired();lastResultsLayout=layout;selectedPhotos=photos;cropPositions=d.cropPositions||[];resultTransforms=d.transforms||{};receiptCropBackup=d.receiptCropBackup||null;receiptSavedCrops=d.receiptSavedCrops||null;
      if(image){photoCache={file:photos[0],image,promise:Promise.resolve(image)};photoCustomization.hidden=false;}
      pilotNameStyle=d.nameStyle||'standard-front';pilotDistanceStyle=d.distanceStyle||'standard-front';pilotBgTextSelection=d.bgTextSelection==='distance'?'distance':'name';
@@ -11696,7 +11717,7 @@ function placement(value){
    fields.funRunPace.closest('label').hidden=!isFunRun;
    syncFunRunTiming();
    selectedVirtualResult=false; selectedDogCategory=selectedDistance=''; fields.dogName.value=''; syncDogField();
-   fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
+   fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;fields.routeColor.value=defaultRouteColor();syncRouteColorChoices();resultTransforms={};syncCompactUi();
    void ensurePhotoOverlayFonts().catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
    raceName=String(name||'Race').trim();receiptLocation=String(appearance.location||'').trim();receiptDate=String(date||'').trim();
@@ -11721,7 +11742,7 @@ function placement(value){
      if(validEmail()&&identity.validName(journey.name))void searchResults(null,journey);
      else{identity.fields(lookup,false);feedback.textContent='Return to My Journey and refresh.';}
    }else if(csvFile){const saved=!identity.needsConfirmation(raceLabel,'results')&&identity.get(raceLabel,'official');if(saved){fields.lookupQuery.value=saved.name;fields.email.value=saved.email;if(validEmail()&&identity.validName(saved.name))void searchResults(saved);}}
-   dialog.showModal(); dialog.scrollTop=0;if(privatePilotOfficial){mountPilotPanel();if(appearance.privatePilotDraft)void restorePilotDraft(appearance.privatePilotDraft);else schedulePilotBlank();}
+   dialog.showModal(); dialog.scrollTop=0;syncRouteColorChoices();if(privatePilotOfficial){mountPilotPanel();if(appearance.privatePilotDraft)void restorePilotDraft(appearance.privatePilotDraft);else schedulePilotBlank();}
  };
  form.querySelector('[data-close]').onclick=()=>{void flushPilotDraft();dialog.close();};
  dialog.addEventListener('cancel',()=>{void flushPilotDraft();});
