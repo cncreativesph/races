@@ -8808,7 +8808,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  function pilotBrandShape(live,id,t){
    const b=live._resultBounds?.[id];if(!b||b.emptyStrip)return null;
-   if(b.fixedStrip){if(!b.subjectBox)return null;const p=actionStripPlacement(b,t),box=b.subjectBox,x=Math.max(0,p.x+box.x*p.w),y=Math.max(0,p.y+box.y*p.h),right=Math.min(1,p.x+(box.x+box.w)*p.w),bottom=Math.min(b.y+b.h,p.y+(box.y+box.h)*p.h);if(right<=x||bottom<=y)return null;const r={x,y,w:right-x,h:bottom-y};return {parts:[r],box:r};}
+   if(b.fixedStrip){if(!b.subjectBox)return null;const p=actionStripPlacement(b,t),box=b.subjectBox,x=Math.max(0,p.x+box.x*p.w),y=Math.max(0,p.y+box.y*p.h),right=Math.min(1,p.x+(box.x+box.w)*p.w),bottom=Math.min(b.letter?1:b.y+b.h,p.y+(box.y+box.h)*p.h);if(right<=x||bottom<=y)return null;const r={x,y,w:right-x,h:bottom-y};return {parts:[r],box:r};}
    if(id===ROUTE_SECTION||!t.angle)return overlayShape(live,id,t);
    const W=live.width,H=live.height,z=t.z,c=Math.cos(t.angle*Math.PI/180),sn=Math.sin(t.angle*Math.PI/180),cx=(b.x+t.x+b.w*z/2)*W,cy=(b.y+t.y+b.h*z/2)*H;
    const parts=(live._overlayInk[id]?.length?live._overlayInk[id]:[b]).map(r=>{const pts=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].map(([x,y])=>{const lx=(x-b.x-b.w/2)*W*z,ly=(y-b.y-b.h/2)*H*z;return {x:(cx+lx*c-ly*sn)/W,y:(cy+lx*sn+ly*c)/H};}),l=Math.min(...pts.map(p=>p.x)),top=Math.min(...pts.map(p=>p.y));return {x:l,y:top,w:Math.max(...pts.map(p=>p.x))-l,h:Math.max(...pts.map(p=>p.y))-top};});
@@ -9775,7 +9775,7 @@ window.pixheroRaceIdentity=(()=>{
  }
  function pilotMotionBatchBounds(still,ids){
    const w=still.width,h=still.height,pad=Math.ceil(Math.min(w,h)*.035);let l=w,r=0,t=h,b=0;
-   for(const id of ids){if(id===null)return [0,0,w,h];const base=still._resultBounds?.[id];if(!base)return [0,0,w,h];const tr=id===FIXED_FOOTER?{x:0,y:0,z:1,angle:0}:sectionTransform(id),q=transformedBounds(base,tr);l=Math.min(l,base.fixedStrip?0:q.x*w);r=Math.max(r,base.fixedStrip?w:(q.x+q.w)*w);const strip=base.fixedStrip?still._stripMotionGeometry?.find(g=>g?.section===id):null;t=Math.min(t,q.y*h,strip?strip.bounds.y*h:h);b=Math.max(b,(q.y+q.h)*h);}
+   for(const id of ids){if(id===null)return [0,0,w,h];const base=still._resultBounds?.[id];if(!base)return [0,0,w,h];const tr=id===FIXED_FOOTER?{x:0,y:0,z:1,angle:0}:sectionTransform(id),q=transformedBounds(base,tr);l=Math.min(l,base.fixedStrip?0:q.x*w);r=Math.max(r,base.fixedStrip?w:(q.x+q.w)*w);const strip=base.fixedStrip?still._stripMotionGeometry?.find(g=>g?.section===id):null;t=Math.min(t,q.y*h,strip?strip.bounds.y*h:h);b=Math.max(b,(q.y+q.h)*h,strip?(strip.bounds.y+strip.bounds.h)*h:0);}
    l=Math.max(0,Math.floor(l-pad));r=Math.min(w,Math.ceil(r+pad));t=Math.max(0,Math.floor(t-pad));b=Math.min(h,Math.ceil(b+pad));return [l,t,Math.max(0,r-l),Math.max(0,b-t)];
  }
  function pilotMotionStaticBatches(still,capture,image,mark,crop,placement){
@@ -11167,7 +11167,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
  function actionStripPath(ctx,b,w,h,spill=false){
    const x=b.x*w,y=b.y*h,r=(b.x+b.w)*w,bottom=(b.y+b.h)*h,skew=Math.min(.024*h,b.h*h*.14),slant=Math.min(.08*w,b.w*w*.09);
    // The background is clipped to the shape; the exact same crop is used by the foreground cutout.
-   if(b.letter){ctx.beginPath();/* Floating foreground is allowed across every neighbouring letter, limited only by the poster edges and the intended bottom baseline. */ctx.rect(0,0,w,bottom);return;}
+   if(b.letter){ctx.beginPath();/* Letter backgrounds stay glyph-masked; the floating runner may extend to any poster edge. */ctx.rect(0,0,w,h);return;}
    if(b.style==='torn-paper'){
      const n=108,edge=(j,k)=>{const phase=(b.index+1)*47.13+k*39.29,q=Math.sin((j+1)*91.73+phase)*43758.5453,noise=q-Math.floor(q);return .20+.19*Math.sin(j*.17+phase)+.12*Math.sin(j*.51-phase)+.49*noise;},amp=Math.min(b.h*h*.075,h*.012);
      const topPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*j/n,y+amp*edge(j,0)]),bottomPoints=Array.from({length:n+1},(_,j)=>[x+(r-x)*(n-j)/n,bottom-amp*edge(n-j,1)]);
@@ -11235,7 +11235,7 @@ function renderPixHeroRaceReceipt(ctx,picture,opt={}){
    ctx.save();actionStripPath(ctx,b,w,h);ctx.strokeStyle=b.style==='torn-paper'?'#ffffff':accent;ctx.globalAlpha=b.style==='torn-paper'?1:b.style==='comic-panels'?.96:b.style==='speed-shards'?.72:.62;ctx.lineWidth=Math.max(1,w*(b.style==='torn-paper'?.008:b.style==='comic-panels'?.006:b.style==='speed-shards'?.0025:.0016));if(b.style)ctx.lineJoin='round';ctx.stroke();ctx.restore();}}
    // Upper-edge overflow has no background; both passes share precisely the same source transform.
    if(pass!=='background'&&validMask){ctx.save();actionStripPath(ctx,b,w,h,true);ctx.clip();
-     const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,(b.y+b.h)*h,dy+(box.y+box.h)*dh);
+     const left=Math.max(0,dx+box.x*dw),top=Math.max(0,dy+box.y*dh),right=Math.min(w,dx+(box.x+box.w)*dw),bottom=Math.min(h,b.letter?h:(b.y+b.h)*h,dy+(box.y+box.h)*dh);
      if(right>left&&bottom>top){
        const iw=sourceImage.naturalWidth||sourceImage.width,ih=sourceImage.naturalHeight||sourceImage.height;
        if(index){ctx.drawImage(extra.canvas,dx+box.x*dw,dy+box.y*dh,box.w*dw,box.h*dh);}
