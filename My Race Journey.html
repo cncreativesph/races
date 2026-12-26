@@ -2269,13 +2269,15 @@ function journeyManualShowDeletedOfficial(choice){
  const session=journeyManualSession,key=profileKey();
  const rows=journeyDeletedOfficialRows().filter(row=>journeyDeletedOfficialKey(row)===choice.deletedOfficialKey);
  if(!rows.length)return journeyManualError('This result is no longer available to add.');
- window.pixheroRaceIdentity.renderResultPicker(journeyManualPicker,rows.map(row=>({...row,runner:row.name,distance:row.dist,chip:row.chip||row.gun})),picked=>{
+ window.pixheroRaceIdentity.renderResultPicker(journeyManualPicker,rows.map(row=>({...row,runner:row.name,distance:row.dist,chip:row.chip||row.gun})),async picked=>{
   if(session!==journeyManualSession||!journeyManualDialog.open||choice!==journeyManualSelection||journeyManualReason.value!=='deleted-official'||key!==profileKey())return;
   const p=prefs(),row=journeyDeletedOfficialRows(p).find(r=>r.id===picked.id&&journeyDeletedOfficialKey(r)===choice.deletedOfficialKey);
   if(!row){journeyManualResetResult();return journeyManualError('This result is no longer available to add.');}
-  const aliases=new Set(row.aliases);
-  try{localStorage.setItem(key,JSON.stringify({...p,purgedRaces:p.purgedRaces.filter(id=>!aliases.has(id))}));}
-  catch{return journeyManualError('Couldn’t add this result. Please try again.');}
+  if(pinRestoring===profile.profile_id)return;
+  journeyManualFeedback('Restoring race…');
+  const restored=await pinRestoreDeletedOfficial(row,key);
+  if(session!==journeyManualSession||!journeyManualDialog.open||key!==profileKey())return;
+  if(!restored)return journeyManualError('Couldn’t restore this race. Please try again.');
   const year=$('year').value;journeyManualDialog.close('saved');journeyRaceQuery='';tab='races';openConfirmedJourney();
   if(year!=='all'&&$('year').value!==row.day.slice(0,4)){$('year').value=row.day.slice(0,4);render();}
   requestAnimationFrame(()=>{
@@ -2745,7 +2747,7 @@ function openJourneyOfficialRecovery(choice,rows,trigger){
  back.onclick=()=>{picked=null;showConfirm(false);opener?.focus();};
  dialog.oncancel=e=>{if(!confirm.hidden){e.preventDefault();back.click();}};
  dialog.returnValue='cancel';
- dialog.onclose=()=>{
+ dialog.onclose=async()=>{
   if(identity!==profileKey())return;
   const answer=dialog.returnValue;
   if(answer==='new'){openJourneyUntimedPromptForm(choice,trigger);return;}
@@ -2754,9 +2756,10 @@ function openJourneyOfficialRecovery(choice,rows,trigger){
   if(activation?.revision!==choice.revision||journeyPromptRaceState(choice).active){renderJourneyNoChipPrompt();return;}
   const row=journeyPromptDeletedOfficial(choice,activation,p).find(r=>r.id===picked.id);
   if(!row){renderJourneyNoChipPrompt();return;}
-  const aliases=new Set(row.aliases);
-  try{localStorage.setItem(identity,JSON.stringify({...p,purgedRaces:p.purgedRaces.filter(id=>!aliases.has(id))}));}
-  catch{dialog.returnValue='cancel';dialog.showModal();confirm.querySelector('p').textContent='Couldn’t add this result. Please try again.';return;}
+  if(pinRestoring===profile.profile_id)return;
+  const restored=await pinRestoreDeletedOfficial(row,identity);
+  if(identity!==profileKey())return;
+  if(!restored){dialog.returnValue='cancel';dialog.showModal();confirm.querySelector('p').textContent='Couldn’t restore this race. Please try again.';return;}
   const year=$('year').value;journeyRaceQuery='';tab='races';openConfirmedJourney();
   if(year!=='all'&&$('year').value!==row.day.slice(0,4)){$('year').value=row.day.slice(0,4);render();}
   focusJourneyRace(row.id);
@@ -3769,7 +3772,7 @@ const pinAPI=window.PixHeroFavoriteSync;
 const pinProfileKey=id=>'pixhero-journey-profile:'+id;
 const pinLegacyClaims='pixhero-journey-legacy-claimed-v1';
 const pinDraftMeta=id=>pinProfileKey(id)+':server-meta';
-let pinIdentityReady=false,pinSyncing=false,pinSyncAgain=false,pinSyncTimer=null,pinHydrating=false;
+let pinIdentityReady=false,pinSyncing=false,pinSyncAgain=false,pinSyncTimer=null,pinHydrating=false,pinRestoring=null;
 const pinCanonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
 const pinItemKey=x=>JSON.stringify([x.record_type,x.record_id]);
 function pinMeta(){return read(pinDraftMeta(profile.profile_id),{})}
@@ -3801,11 +3804,11 @@ function pinRemoteMerge(remote){
   const k=pinItemKey(row),previous=oldMeta[k],l=local.get(k),target=row.record_type==='manual'?manual:official;
   const localDirty=!!(l&&(!previous||previous.signature!==pinSignature(l)));
   const unchangedRemote=!!(previous&&previous.revision===row.revision);
-  // Permanent deletions are terminal. A newly imported removal wins over an active remote copy;
-  // for two removals, preserve the original earliest deadline. A clean, previously synced local
-  // removal may still be restored explicitly on another authenticated device.
-  if(row.state==='purged'||l?.state==='purged'){
-   target.delete(row.record_id);purged.add(row.record_id);removed.delete(row.record_id);delete removedAt[row.record_id];
+  // An acknowledged old tombstone must not overwrite a newer explicit server restore.
+  // Unsynced deletions still win; ordinary sync cannot resurrect a purged item.
+  const restoredRemote=l?.state==='purged'&&previous?.state==='purged'&&Number(row.revision)>Number(previous.revision)&&row.state!=='purged';
+  if(row.state==='purged'||(l?.state==='purged'&&!restoredRemote)){
+   if(row.record_type==='manual')target.delete(row.record_id);purged.add(row.record_id);removed.delete(row.record_id);delete removedAt[row.record_id];
   }else if(l?.state==='removed'&&localDirty){
    if(!target.has(row.record_id)&&row.value&&typeof row.value==='object')target.set(row.record_id,row.value);
    const localAt=(l.removed_at??Math.floor(Date.now()/1000))*1000,remoteAt=row.state==='removed'?(row.removed_at??Math.floor(Date.now()/1000))*1000:localAt;
@@ -3832,17 +3835,17 @@ function pinRemoteMerge(remote){
  records=[...official.values()];groups=new Map();for(const row of records){if(!groups.has(row.name))groups.set(row.name,[]);groups.get(row.name).push(row)}
 }
 async function pinHydrate(){
- if(!profile.profile_id)return false;
+ if(!profile.profile_id||pinRestoring===profile.profile_id)return false;
  const id=profile.profile_id;pinHydrating=true;
  try{const r=await pinAPI.request('/profile-journey',{action:'get',profile_id:id});if(!r.ok||!Array.isArray(r.items)||profile.profile_id!==id)return false;pinRemoteMerge(r.items);pinIdentityReady=true;return true}
  catch{return false}finally{pinHydrating=false}
 }
 function pinSchedule(){
- if(!pinIdentityReady||pinHydrating||!profile.profile_id)return;
+ if(!pinIdentityReady||pinHydrating||!profile.profile_id||pinRestoring===profile.profile_id)return;
  clearTimeout(pinSyncTimer);pinSyncTimer=setTimeout(()=>void pinFlush(),900)
 }
 async function pinFlush(){
- if(!pinIdentityReady||!profile.profile_id||pinHydrating||!prefs().names.length)return;
+ if(!pinIdentityReady||!profile.profile_id||pinHydrating||pinRestoring===profile.profile_id||!prefs().names.length)return;
  if(pinSyncing){pinSyncAgain=true;return;}
  pinSyncing=true;
  const id=profile.profile_id;
@@ -3868,6 +3871,41 @@ async function pinFlush(){
    if(conflict){await pinHydrate();if(!$('dashboard').hidden)render();pinSyncAgain=true;return;}
   }
  }catch{}finally{pinSyncing=false;if(pinSyncAgain){pinSyncAgain=false;pinSchedule()}}
+}
+// Explicitly restore an official result found again in the immutable result cache.
+// Wait for D1 acknowledgement before clearing the local deletion or claiming success.
+async function pinRestoreDeletedOfficial(row,key){
+ const owner=profile.profile_id;
+ if(!owner||key!==profileKey()||pinRestoring===owner)return false;
+ const aliases=new Set(row.aliases||[]),names=new Set(prefs().names.map(cleanRunnerName));
+ const values=[...new Map(records.filter(r=>aliases.has(r.id)&&names.has(r.name)&&!r.manualReason).map(r=>[r.id,r])).values()];
+ if(!aliases.size||values.length!==aliases.size||values.length>20)return false;
+ pinRestoring=owner;clearTimeout(pinSyncTimer);
+ try{
+  const until=Date.now()+25000;
+  while(pinSyncing||pinHydrating){if(Date.now()>until||owner!==profile.profile_id)return false;await new Promise(resolve=>setTimeout(resolve,80));}
+  if(owner!==profile.profile_id||key!==profileKey())return false;
+  const localNames=prefs().names||[];
+  if(JSON.stringify([...(profile.variants||[])].sort())!==JSON.stringify([...localNames].sort())&&!await pinUpdateVariants(localNames))return false;
+  if(owner!==profile.profile_id)return false;
+  const remote=await pinAPI.request('/profile-journey',{action:'get',profile_id:owner});
+  if(!remote.ok||!Array.isArray(remote.items)||owner!==profile.profile_id||key!==profileKey())return false;
+  const revisions=new Map(remote.items.filter(x=>x.record_type==='official').map(x=>[x.record_id,x.revision]));
+  const items=values.map(v=>({record_type:'official',record_id:v.id,state:'active',value:v,revision:revisions.get(v.id)||0,source_revision:String(journeyRefreshVersion||0),removed_at:null}));
+  const result=await pinAPI.request('/profile-journey',{action:'restore-official',profile_id:owner,items});
+  if(!result.ok||!Array.isArray(result.items)||owner!==profile.profile_id||key!==profileKey())return false;
+  const acknowledged=new Map(result.items.filter(x=>x.record_type==='official'&&!x.conflict&&x.state==='active'&&Number.isInteger(x.revision)).map(x=>[x.record_id,x]));
+  if(items.some(x=>!acknowledged.has(x.record_id)))return false;
+  const p=prefs(),removedAt={...p.removedAt};
+  for(const id of aliases)delete removedAt[id];
+  localStorage.setItem(key,JSON.stringify({...p,removed:p.removed.filter(id=>!aliases.has(id)),purgedRaces:p.purgedRaces.filter(id=>!aliases.has(id)),removedAt}));
+  const meta=pinMeta();
+  for(const x of items){const item=acknowledged.get(x.record_id);meta[pinItemKey(x)]={record_type:'official',record_id:x.record_id,state:'active',revision:item.revision,signature:pinSignature(x)};}
+  write(pinDraftMeta(owner),meta);
+  // Keep the selected result available immediately even if hydration ran before the restore.
+  const known=new Map(records.map(r=>[r.id,r]));for(const v of values)known.set(v.id,v);records=[...known.values()];groups=new Map();for(const r of records){if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r);}
+  pinIdentityReady=true;return true;
+ }catch{return false}finally{if(pinRestoring===owner){pinRestoring=null;pinSchedule();}}
 }
 async function pinUpdateVariants(names){
  const id=profile.profile_id;if(!id)return false;
