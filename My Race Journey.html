@@ -1131,7 +1131,7 @@ function restoreFreshJourneyResults(allowStale=false){
  if(snapshot.pendingD1&&!allowStale)void journeySaveD1Snapshot(snapshot);
  return journeyApplySnapshot(snapshot);
 }
-let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false){if(journeySearching)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{await readJourneyRefreshVersion();if(auto&&await restoreD1JourneyResults())return;if(auto&&priorCacheIsVerified()&&restoreFreshJourneyResults())return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map();
+let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false,forceD1=false){if(journeySearching)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{await readJourneyRefreshVersion();const local=read(journeyResultCacheKey,null),datasetChanged=journeyRefreshKnown&&local?.identity===profileKey()&&local.refreshVersion<journeyRefreshVersion;if(auto&&datasetChanged&&!forceD1&&Date.now()-pinLastHydrateAt>2500)await pinHydrate();if(auto&&!forceD1&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(auto&&await restoreD1JourneyResults())return;if(auto&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map();
 const matchRank=value=>{
  if(matchCache.has(value))return matchCache.get(value);
  const name=cleanRunnerName(value);
@@ -3483,7 +3483,7 @@ function bindJourneyRaceRemoval(){
   };
   d.showModal();
  });
-}$('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;render()}};$('year').onchange=()=>{journeyRaceQuery='';render()};$('refresh').onclick=()=>{journeyRefreshCatalog();void collect([]);return search(true);};function restorePanel(){
+}$('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;render()}};$('year').onchange=()=>{journeyRaceQuery='';render()};$('refresh').onclick=async()=>{journeyRefreshCatalog();void collect([]);await pinFlush();await pinHydrate();return search(true,false,true);};function restorePanel(){
  const p=prefs(),removedIds=new Set(p.removed),removed=journeyAllRaceRows(true).filter(r=>r.aliases.some(id=>removedIds.has(id))).sort((a,b)=>journeyRaceDeadline(a,p)-journeyRaceDeadline(b,p));
  $('view').innerHTML=`<div class="journey-removed" role="region" aria-labelledby="removedRacesTitle"><h2 id="removedRacesTitle">Manage Removed Races</h2><p class="journey-removed-note">Removed races are automatically deleted from My Journey after 7 days.</p><p id="journeyDeleteError" role="alert" hidden></p>${removed.map(r=>renderRaceCard(r,true,journeyRaceDeadline(r,p))).join('')||'<p class="card journey-removed-empty">No removed races.</p>'}</div>`;
  $('switch').hidden=false;$('switch').onclick=render;
@@ -3772,7 +3772,12 @@ const pinAPI=window.PixHeroFavoriteSync;
 const pinProfileKey=id=>'pixhero-journey-profile:'+id;
 const pinLegacyClaims='pixhero-journey-legacy-claimed-v1';
 const pinDraftMeta=id=>pinProfileKey(id)+':server-meta';
-let pinIdentityReady=false,pinSyncing=false,pinSyncAgain=false,pinSyncTimer=null,pinHydrating=false,pinRestoring=null;
+let pinIdentityReady=false,pinSyncing=false,pinSyncAgain=false,pinSyncTimer=null,pinHydrating=false,pinRestoring=null,pinLastHydrateAt=0;
+const pinLocalReadyKey=id=>pinProfileKey(id)+':d1-local-ready-v1';
+function pinHasLocalJourney(id,names){
+ const marker=read(pinLocalReadyKey(id),null),owner=pinProfileKey(id);
+ return marker?.owner===id&&JSON.stringify(marker.names)===JSON.stringify([...names].map(cleanRunnerName).sort())&&!!read(owner,null)&&Array.isArray(read(owner+journeyManualSuffix,null))&&!!read(pinDraftMeta(id),null);
+}
 const pinCanonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
 const pinItemKey=x=>JSON.stringify([x.record_type,x.record_id]);
 function pinMeta(){return read(pinDraftMeta(profile.profile_id),{})}
@@ -3835,14 +3840,14 @@ function pinRemoteMerge(remote){
  records=[...official.values()];groups=new Map();for(const row of records){if(!groups.has(row.name))groups.set(row.name,[]);groups.get(row.name).push(row)}
 }
 async function pinHydrate(){
- if(!profile.profile_id||pinRestoring===profile.profile_id)return false;
+ if(!profile.profile_id||pinHydrating||pinRestoring===profile.profile_id)return false;
  const id=profile.profile_id;pinHydrating=true;
- try{const r=await pinAPI.request('/profile-journey',{action:'get',profile_id:id});if(!r.ok||!Array.isArray(r.items)||profile.profile_id!==id)return false;pinRemoteMerge(r.items);pinIdentityReady=true;return true}
+ try{const r=await pinAPI.request('/profile-journey',{action:'get',profile_id:id});if(!r.ok||!Array.isArray(r.items)||profile.profile_id!==id)return false;pinRemoteMerge(r.items);pinIdentityReady=true;pinLastHydrateAt=Date.now();write(pinLocalReadyKey(id),{owner:id,names:journeyCacheNames(),at:Date.now()});return true}
  catch{return false}finally{pinHydrating=false}
 }
 function pinSchedule(){
  if(!pinIdentityReady||pinHydrating||!profile.profile_id||pinRestoring===profile.profile_id)return;
- clearTimeout(pinSyncTimer);pinSyncTimer=setTimeout(()=>void pinFlush(),900)
+ clearTimeout(pinSyncTimer);pinSyncTimer=setTimeout(()=>void pinFlush(),250)
 }
 async function pinFlush(){
  if(!pinIdentityReady||!profile.profile_id||pinHydrating||pinRestoring===profile.profile_id||!prefs().names.length)return;
@@ -3868,7 +3873,7 @@ async function pinFlush(){
     meta[k]={record_type:x.record_type,record_id:x.record_id,state:item.state,revision:item.revision,signature:pinSignature(item.state==='purged'?{...x,state:'purged',value:null}:x)}
    }
    write(pinDraftMeta(id),meta);
-   if(conflict){await pinHydrate();if(!$('dashboard').hidden)render();pinSyncAgain=true;return;}
+   if(conflict){await pinHydrate();pinSyncAgain=true;return;} // Reconcile only on a rejected revision; never reload the dashboard after a write.
   }
  }catch{}finally{pinSyncing=false;if(pinSyncAgain){pinSyncAgain=false;pinSchedule()}}
 }
@@ -3929,7 +3934,8 @@ function pinShowCreate(first=false,pin=''){
  $('pinCreateDialog').showModal();
  if(first)$('confirmRunnerPIN').focus();
 }
-async function pinStartProfile(p,created=false){
+async function pinStartProfile(p,created=false,forceHydrate=false){
+ const sameRunner=read('journey-confirmed-profile',null)?.profile_id===p.profile_id;
  const legacy=[read('journey-confirmed-profile',null),read('journey-profile',null)].some(prior=>prior&&!prior.profile_id&&normalizedLegacy(prior.name)===normalizedLegacy(p.name)&&String(prior.email||'').trim().toLowerCase()===String(p.email).trim().toLowerCase());
  // Keep unverified legacy data on the original device only; never relink a prior PIN profile.
  bindJourneyProfile({...p,allowLegacy:legacy});
@@ -3941,7 +3947,8 @@ async function pinStartProfile(p,created=false){
  $('name').value=p.name;$('email').value=p.email;
  const current=prefs();const serverNames=Array.isArray(p.variants)?p.variants:[],localNames=current.names||[];const names=legacy?[...new Set([...serverNames,...localNames])]:serverNames.length?serverNames:localNames;
  if(names.length)write(profileKey(),{...current,names});
- const hydrated=await pinHydrate();
+ const localReady=!created&&!legacy&&!forceHydrate&&sameRunner&&names.length&&pinHasLocalJourney(p.profile_id,names)&&(savedCache?.verified===true&&journeySnapshotValid(savedCache,journeyCacheNames(),true)||current.manualRefreshOnly===true);
+ const hydrated=localReady?(pinIdentityReady=true):await pinHydrate();
  const restoredNames=prefs().names||[];
  // Existing empty profiles also open immediately, including after reinstall when D1 is reachable.
  if(hydrated&&serverNames.length===1&&norm(serverNames[0])===norm(profile.name)&&!journeyHasOfficialHistory())rememberJourneyManualRefresh(true);
@@ -3950,7 +3957,7 @@ async function pinStartProfile(p,created=false){
   // Legacy local enrollment may have variants; register them before new writes.
   if(JSON.stringify([...serverNames].sort())!==JSON.stringify([...restoredNames].sort()))await pinUpdateVariants(restoredNames);
   openConfirmedJourney();
-  void search(true,true);
+  void search(true,true,forceHydrate||created||!sameRunner);
  }else{
   saveSuggestions();write('journey-profile',profile);void collect([profile.name]);void search();
  }
@@ -3964,7 +3971,7 @@ async function pinSubmit(name,email,pin){
   if(r.status===429){pinFeedback(pinRateMessage(r));return;}
   if(!r.ok){pinFeedback(r.error||'Could not find the profile. Please try again.');return;}
   if(!r.matched){pinCandidate={name,email};$('runnerPIN').value='';if(!pinHasPriorProfile(name,email)){pinShowCreate(true,pin);return;}$('pinNoMatchDialog').showModal();return;}
-  await pinStartProfile(r.profile,false);
+  await pinStartProfile(r.profile,false,true);
  }catch{pinFeedback('Could not connect. Please try again.')}
  finally{pinLoginBusy=false;$('form').querySelector('.gold').disabled=false}
 }
@@ -3983,8 +3990,9 @@ $('pinCreateForm').onsubmit=async e=>{
  finally{pinLoginBusy=false;$('pinCreateSubmit').disabled=false}
 };
 for(const b of document.querySelectorAll('[data-pin-visibility]'))b.onclick=()=>{const f=$(b.dataset.pinVisibility);f.type=f.type==='password'?'text':'password';b.setAttribute('aria-label',f.type==='password'?'Show PIN':'Hide PIN')};
-async function pinRetry(){if(!profile.profile_id||pinHydrating)return;void journeySaveD1Snapshot();if(!pinIdentityReady&&await pinHydrate()&&!$('dashboard').hidden)render();pinSchedule();}
-window.addEventListener('online',pinRetry);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void pinRetry()});setInterval(()=>{if(!document.hidden)void pinRetry()},30000);
+async function pinRetry(){if(!profile.profile_id||pinHydrating)return;void journeySaveD1Snapshot();void pinFlush();}
+// Retry only pending writes. Clean snapshots cause no D1 requests.
+window.addEventListener('online',pinRetry);document.addEventListener('visibilitychange',()=>{void pinRetry()});window.addEventListener('pagehide',()=>{void pinRetry()});setInterval(()=>{if(!document.hidden)void pinRetry()},5000);
 
 async function resumeJourney(){
  if(journeyResumePending||journeySearching)return;
