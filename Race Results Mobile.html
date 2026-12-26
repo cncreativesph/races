@@ -911,9 +911,13 @@ box-shadow: 0 6px 16px #0005;
 .favorite-star svg { stroke: var(--text-secondary); }
 
 .filter-header { color: var(--text-primary); }
-.filter-chip { background: transparent; color: var(--text-secondary); }
-.filter-chip:hover { background: var(--surface-hover); color: var(--text-primary); }
-.filter-chip.active, .filter-chip.active:hover { background: var(--accent-color); color: var(--on-accent);  }
+.filter-chip { background: transparent; color: var(--text-secondary); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  html:not(.pixhero-app-mode) .filter-chip:not(.active):hover { background: var(--surface-hover); color: var(--text-primary); }
+}
+.filter-chip.active { background: var(--accent-color); color: var(--on-accent); }
+html.pixhero-app-mode .filter-chip { transition: none; }
+@media (hover: none), (pointer: coarse) { .filter-chip { transition: none; } }
 #toggleFiltersButton, .toggle-button.refresh, .toggle-button.calendar, .toggle-button.photos {
 background: var(--secondary-color);
 border: 1px solid var(--control-border);
