@@ -2933,6 +2933,15 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 @media(max-width:340px){.runner-card-stats.multi.side th{font-size:7px;}.runner-card-stats.multi.side td{font-size:9px;}}
 
 </style>
+<style id="pixhero-results-only-filter">
+.results-only-control{display:flex;align-items:center;justify-content:flex-start;gap:7px;margin-top:8px;flex-wrap:wrap}
+.results-only-control-text{color:var(--text-primary);font-size:12px;font-weight:700;white-space:nowrap}
+.results-only-segment{display:inline-flex;flex-shrink:0;gap:2px;padding:3px;margin-left:2px;background:var(--secondary-color);border:1px solid var(--card-border);border-radius:9px}
+.results-only-option{min-width:42px;padding:6px 10px;background:transparent;border:none;border-radius:7px;color:var(--text-secondary);font-size:12px;font-weight:700;cursor:pointer}
+.results-only-option.active{background:var(--accent-color);color:var(--on-accent);box-shadow:none}
+html.mobile-compact .results-only-control{zoom:.8}
+html.pixhero-results-sale .results-only-control,html.pixhero-results-personalize .results-only-control{display:none!important}
+</style>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -3060,6 +3069,13 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
             <input type="text" id="searchInput" placeholder="Search race name, location, date, month…" class="w-full bg-transparent outline-none text-base text-black">
 			 <button id="clearSearchBtn" type="button" class="clear-search-btn hidden">×</button>
             <div id="searchSuggestions" class="search-suggestions hidden"></div>
+        </div>
+<div class="results-only-control">
+            <span class="results-only-control-text">Show My Results Only</span>
+            <div class="results-only-segment" role="group" aria-label="Show My Results Only">
+                <button type="button" class="results-only-option" data-my-results="yes" aria-pressed="false">Yes</button>
+                <button type="button" class="results-only-option active" data-my-results="no" aria-pressed="true">No</button>
+            </div>
         </div>
 <div id="personalizePilotSearchBar" hidden class="search-bar flex items-center p-2 mb-2 relative">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 ml-1 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -4210,7 +4226,7 @@ window.pixheroHasCertificateAsset = function(value) {
   }
   
   const suggestions = new Set();
-  const data = state.view === 'photos' ? state.photos : state.races;
+  const data = state.view === 'photos' ? pixheroRaceCardProfiles.filterPhotos(state.photos) : state.races;
   
   if (!Array.isArray(data)) {
   console.error('Invalid data format for suggestions');
@@ -5244,6 +5260,26 @@ function journeyRaceConfig(r){
     let snapshot=null,epoch=0,job=null,checked=false,forceNext=false,registered=new Set(),selected=new WeakMap(),queued=false,queueTimer=0,lastActivation=0,activationStamp='',observedStamp='',manualRefreshing=false;
     const photoKey=p=>JSON.stringify([p.nameP,p.dateP,p.locationP,p.resultsURL]);
     const enabled=()=>APP_FEATURES_ENABLED&&!journeyEmbedded&&document.documentElement.classList.contains('pixhero-app-mode');
+    let myResultsOnly=false;
+    const myResultsOptions=[...document.querySelectorAll('.results-only-option')];
+    const only=()=>enabled()&&myResultsOnly;
+    const hasResult=photo=>enabled()&&!!snapshot?.byPhoto.get(photoKey(photo))?.length;
+    const filterPhotos=photos=>only()?photos.filter(hasResult):photos;
+    function renderFilteredList(){
+      if(only()&&state.view==='photos'&&pixheroSalePanel.hidden&&pixheroPersonalizePanel.hidden)renderPhotos(true);
+    }
+    myResultsOptions.forEach(button=>button.addEventListener('click',()=>{
+      const next=button.dataset.myResults==='yes';
+      if(!enabled()){if(next)window.openFinisherAppPrompt('SHOW MY RESULTS ONLY');return;}
+      if(next===myResultsOnly)return;
+      myResultsOnly=next;
+      for(const option of myResultsOptions){
+        const active=option.dataset.myResults===(next?'yes':'no');
+        option.classList.toggle('active',active);option.setAttribute('aria-pressed',String(active));
+      }
+      state.pagination.page=1;searchSuggestions.classList.add('hidden');renderPhotos();
+    }));
+    const emptyMessage=()=>!checked&&!snapshot?'Loading your race results…':!snapshot?'Sign in to My Journey or refresh your race history to see your results.':'No races match your filters.';
     const bibOf=row=>String(row?.bib??'').trim();
     const validBib=row=>!!bibOf(row)&&bibOf(row).length<=50&&/^[\p{L}\p{N}][\p{L}\p{N}\s_\-/.]*$/u.test(bibOf(row));
     function selectedRow(photo){const rows=snapshot?.byPhoto.get(photoKey(photo))||[];return rows.find(r=>r.id===selected.get(photo))||rows[0]||null;}
@@ -5343,13 +5379,13 @@ function journeyRaceConfig(r){
         return JSON.stringify([id,localStorage.getItem(key+':race-change-v1'),localStorage.getItem(key),localStorage.getItem(key+':d1-local-ready-v1')]);
       }catch{return '';}
     }
-    function invalidate(){epoch++;snapshot=null;job=null;queued=false;checked=false;selected=new WeakMap();renderAll();}
+    function invalidate(){epoch++;snapshot=null;job=null;queued=false;checked=false;selected=new WeakMap();renderAll();renderFilteredList();}
     function refresh(){
       if(!enabled()||document.hidden||job||checked||manualRefreshing||!Array.isArray(state.photos)||!state.photos.length)return;
       const token=++epoch,force=forceNext;forceNext=false;
-      const apply=data=>{if(token!==epoch||document.hidden)return;const changed=!snapshot||!data||snapshot.id!==data.id||JSON.stringify([...snapshot.byPhoto])!==JSON.stringify([...data.byPhoto]);if(snapshot?.id!==data?.id)selected=new WeakMap();snapshot=data;if(changed)renderAll();};
+      const apply=data=>{if(token!==epoch||document.hidden)return;const changed=!snapshot||!data||snapshot.id!==data.id||JSON.stringify([...snapshot.byPhoto])!==JSON.stringify([...data.byPhoto]);if(snapshot?.id!==data?.id)selected=new WeakMap();snapshot=data;if(changed){renderAll();renderFilteredList();}};
       observedStamp=stamp();
-      job=privatePilot.getVerifiedRaceCardRows(force,apply,true).then(data=>{if(token===epoch&&!document.hidden){apply(data);checked=true;}}).catch(()=>{}).finally(()=>{if(token===epoch){job=null;if(queued){queued=false;checked=false;queueRefresh();}}});
+      job=privatePilot.getVerifiedRaceCardRows(force,apply,true).then(data=>{if(token===epoch&&!document.hidden){checked=true;apply(data);if(only()&&!data)renderFilteredList();}}).catch(()=>{if(token===epoch){checked=true;renderFilteredList();}}).finally(()=>{if(token===epoch){job=null;if(queued){queued=false;checked=false;queueRefresh();}}});
     }
     function queueRefresh(force=false){
       if(force)forceNext=true;
@@ -5379,7 +5415,7 @@ function journeyRaceConfig(r){
     window.addEventListener('pixhero-relay-profile-changed',()=>{invalidate();queueRefresh(true)});
     document.addEventListener('pixhero:refresh-start',()=>{manualRefreshing=true;forceNext=true;checked=false;});
     document.addEventListener('pixhero:refresh-end',()=>{manualRefreshing=false;queueRefresh(true)});
-    return {register,refresh,runner,filteredAlbum};
+    return {register,refresh,runner,filteredAlbum,only,filterPhotos,emptyMessage};
   })();
   function pixheroSelectResultsTab(mode, focus=false) {
     const app=document.documentElement.classList.contains('pixhero-app-mode'),personalize=mode==='personalize'&&app,sale=mode===true&&pixheroPromoActive();
@@ -5445,8 +5481,8 @@ function journeyRaceConfig(r){
     },3000);
   });
 
-  function renderPhotos() {
-  pixheroRaceCardProfiles.refresh();
+  function renderPhotos(skipProfileRefresh=false) {
+  if(skipProfileRefresh!==true)pixheroRaceCardProfiles.refresh();
   if (!pixheroSalePanel.hidden) pixheroRenderSale();
   if (!Array.isArray(state.photos) || state.photos.length === 0) {
   reportJourneyEditor('pixhero-journey-editor-unavailable');
@@ -5489,6 +5525,7 @@ function journeyRaceConfig(r){
               else reportJourneyEditor('pixhero-journey-editor-unavailable');
               try {history.replaceState(history.state,'',location.pathname+location.search);} catch {}
             }
+            if(!actionPhoto)photosToDisplay=pixheroRaceCardProfiles.filterPhotos(photosToDisplay);
             let routedJourneyRunner=action?.runner||null;
             function takeJourneyRunner(photo,kind){
               if(photo!==actionPhoto||action?.kind!==kind)return null;
@@ -5531,12 +5568,13 @@ function journeyRaceConfig(r){
 			});
 			
 			if (photosToDisplay.length === 0) {
+              if(pixheroRaceCardProfiles.only())renderPhotosPagination(0);
 			  raceList.innerHTML = `
 				<div class="p-4 text-center text-gray-500">
   <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
-  <p>No races match your filters</p>
+  <p>${pixheroRaceCardProfiles.only()?pixheroRaceCardProfiles.emptyMessage():'No races match your filters'}</p>
   </div>
 			  `;
 			  return;
