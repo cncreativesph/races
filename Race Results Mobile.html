@@ -3107,8 +3107,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  <button id="goToMyJourney" type="button">GO TO MY JOURNEY</button>
 </dialog>
 <div class="results-only-control">
-            <span class="results-only-control-text">Show My Results Only</span>
-            <div class="results-only-segment" role="group" aria-label="Show My Results Only">
+            <span class="results-only-control-text">View My Race Results Only</span>
+            <div class="results-only-segment" role="group" aria-label="View My Race Results Only">
                 <button type="button" class="results-only-option" data-my-results="yes" aria-pressed="false">Yes</button>
                 <button type="button" class="results-only-option active" data-my-results="no" aria-pressed="true">No</button>
             </div>
@@ -5311,7 +5311,7 @@ function journeyRaceConfig(r){
     }
     myResultsOptions.forEach(button=>button.addEventListener('click',async()=>{
       const next=button.dataset.myResults==='yes';
-      if(!enabled()){if(next)window.openFinisherAppPrompt('SHOW MY RESULTS ONLY');return;}
+      if(!enabled()){if(next)window.openFinisherAppPrompt('VIEW MY RACE RESULTS ONLY');return;}
       if(!next){
         myResultsIntent++;myResultsChecking=false;
         if(next===myResultsOnly)return;
