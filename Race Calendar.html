@@ -3025,7 +3025,20 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             }
             
             // Set initial filter states
+            if (!isPhotos) updateAvailableDistanceFilters();
             updateFilterVisibility();
+        }
+
+        // A distance facet follows the other active filters, not its own selection or pagination.
+        function updateAvailableDistanceFilters() {
+            if (!APP_FEATURES_ENABLED || state.view !== 'calendar') return;
+            const available = new Set(filterData(state.races, false, false, true).flatMap(race => String(race.distance || '').split(',').map(d => normalizeDistance(d.trim())).filter(Boolean)));
+            state.filters.distance = state.filters.distance.filter(d => available.has(d));
+            document.querySelectorAll('#distanceFilters .filter-chip').forEach(chip => {
+                const isAll = chip.textContent === 'All';
+                chip.classList.toggle('hidden', !isAll && !available.has(chip.textContent));
+                chip.classList.toggle('active', isAll ? state.filters.distance.length === 0 : state.filters.distance.includes(chip.textContent));
+            });
         }
 
         // Update filter UI
@@ -4084,6 +4097,7 @@ function renderRaces() {
             normalizeOpeningSoonFavorites(state.races);
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
             if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
+            updateAvailableDistanceFilters();
             const filteredRaces = filterData(state.races, false);
 			
             sortRacesByDateAndName(filteredRaces);
@@ -4507,7 +4521,7 @@ detailsSection.appendChild(raceTitleRow);
         }
 
         // Filter data based on current filters - only used for races view
-        function filterData(data, isPhotos, ignoreMyRaceFilters = false) {
+        function filterData(data, isPhotos, ignoreMyRaceFilters = false, ignoreDistanceFilter = false) {
             if (!Array.isArray(data)) {
                 console.error('Invalid data format: expected an array, got', typeof data);
                 return [];
@@ -4612,8 +4626,8 @@ return data.filter(item => {
 				locations.add(locGroup);
 
                 // Distance filter
-                if (state.filters.distance.length > 0 && distance) {
-				  const itemDistances = distance
+                if (!ignoreDistanceFilter && state.filters.distance.length > 0) {
+				  const itemDistances = String(distance || '')
 					.split(',')
 					.map(d => normalizeDistance(d.trim())); // ✅ normalize JSON distances
 
