@@ -2942,6 +2942,30 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 html.mobile-compact .results-only-control{zoom:.8}
 html.pixhero-results-sale .results-only-control,html.pixhero-results-personalize .results-only-control{display:none!important}
 </style>
+<script id="pixhero-offline-cache">(() => {
+'use strict';
+const allowed=new Set(['photogs.json','racesphil.json']);
+const memory=new Map(),pending=new Map();
+const key=file=>'pixhero-public-feed-v1:'+file;
+function fileFor(url){try{const u=new URL(url);if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/cncreativesph/races/main/')){const f=u.pathname.split('/').pop();return allowed.has(f)?f:null;}}catch{}return null;}
+function read(file){if(memory.has(file))return memory.get(file);try{const v=JSON.parse(localStorage.getItem(key(file))||'null');if(Array.isArray(v?.data))return v.data;}catch{}return null;}
+function save(file,data){memory.set(file,data);try{localStorage.setItem(key(file),JSON.stringify({at:Date.now(),data}));}catch{}return data;}
+async function get(url){const f=fileFor(url);if(!f)throw Error('Unsupported public feed');if(pending.has(f))return pending.get(f);
+const task=(async()=>{const local=read(f);if(navigator.onLine===false&&local)return local;
+ const attempts=local?1:3;
+ for(let i=0;i<attempts;i++){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),local?3500:5000);
+ try{const r=await fetch(url,{cache:'no-cache',signal:controller.signal});if(!r.ok)throw Error('Feed unavailable');const data=await r.json();if(!Array.isArray(data))throw Error('Invalid feed');return save(f,data);}
+ catch(e){if(local)return local;if(navigator.onLine===false)throw e;}
+ finally{clearTimeout(timer);}
+ if(i+1<attempts)await new Promise(r=>setTimeout(r,400*(i+1)));
+ }throw Error('Unable to load data');})().finally(()=>pending.delete(f));pending.set(f,task);return task;}
+window.PixHeroPublicFeed={get};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&document.documentElement.classList.contains('pixhero-app-mode')){
+ const register=()=>navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
+ // A private/ineligible WebView may not support service workers; local feeds still work.
+ if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
+}
+})();</script>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -3386,30 +3410,7 @@ function showNavLoader(){
 		  refreshButton.classList.add('sticky-refresh-btn');
 		}
 
-  // Retry read-only data requests, with a bounded timeout and shared in-flight requests.
-  const pixheroPendingData = new Map();
-  function fetchData(url) {
-    if (pixheroPendingData.has(url)) return pixheroPendingData.get(url);
-    const pending = (async () => {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        try {
-          const response = await fetch(url, {signal: controller.signal, cache: 'no-cache'});
-          if (!response.ok) throw new Error('Data unavailable');
-          const data = await response.json();
-          if (!Array.isArray(data)) throw new Error('Invalid data');
-          return data;
-        } catch (error) {
-          console.warn('PixHero data request failed, attempt', attempt + 1);
-        } finally { clearTimeout(timer); }
-        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
-      }
-      throw new Error('Unable to load data');
-    })().finally(() => pixheroPendingData.delete(url));
-    pixheroPendingData.set(url, pending);
-    return pending;
-  }
+  function fetchData(url){return window.PixHeroPublicFeed.get(url);}
   let pixheroLoadVersion = 0;
 
   // Load data based on current view
@@ -5146,8 +5147,15 @@ function journeyRaceConfig(r){
    const cardCleanName=v=>String(v??'').normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'').replace(/\s+/gu,' ').trim().toUpperCase();
    async function getVerifiedRaceCardRows(force=false,onLocal=null,background=false){
      if(!APP_FEATURES_ENABLED||journeyEmbedded||!document.documentElement.classList.contains('pixhero-app-mode'))return null;
-     const first=await request('/profile',{action:'get'}),p=first.data?.profile;
-     if(!first.ok||!p?.profile_id||!p.email)return null;
+     let first=null,offline=navigator.onLine===false;
+     if(!offline){try{first=await request('/profile',{action:'get'});}catch{offline=true;}}
+     let p=first?.data?.profile;
+     if(offline){try{p=JSON.parse(localStorage.getItem('pixhero-pin-profile-v1')||'null');}catch{return null;}}
+     // Offline fallback is only allowed for the last locally confirmed profile and owner-scoped verified data.
+     if((!offline&&!first?.ok)||!p?.profile_id||!p.email){
+       if(!offline&&(first?.status===401||first?.status===403||first?.ok&&!p)){try{localStorage.removeItem('pixhero-pin-profile-v1')}catch{}}
+       return null;
+     }
      const names=[...new Set((Array.isArray(p.variants)?p.variants:[]).map(cardCleanName).filter(Boolean))].sort();
      if(!names.length)return null;
      const allowed=new Set(names),validRow=r=>r?.id&&allowed.has(cardCleanName(r.name))&&!r.manualReason&&!r.virtual;
@@ -5221,6 +5229,7 @@ function journeyRaceConfig(r){
      let local=getLocal(),immediate=build(local);
      // Render owner-verified local records before contacting the result database.
      if(immediate&&onLocal)onLocal(immediate);
+     if(offline)return immediate;
      let version=0;
      try{const m=await fetch('https://raw.githubusercontent.com/cncreativesph/races/main/journey-refresh.json',{cache:'no-store',signal:AbortSignal.timeout(2500)});const data=m.ok?await m.json():null;if(Number.isSafeInteger(data?.version)&&data.version>0)version=data.version;}catch{}
      local=getLocal();
@@ -5401,6 +5410,7 @@ function journeyRaceConfig(r){
       if(job&&current===observedStamp)return;
       queueRefresh();
     }
+    window.addEventListener('online',()=>queueRefresh());
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)activate()});
     window.addEventListener('pageshow',activate);
     window.addEventListener('focus',activate);
@@ -5413,8 +5423,8 @@ function journeyRaceConfig(r){
     // Poll only a tiny local change marker, never the network on a timer.
     setInterval(()=>{if(!document.hidden&&enabled()){const latest=stamp();if(latest!==observedStamp){observedStamp=latest;queueRefresh();}}},750);
     window.addEventListener('pixhero-relay-profile-changed',()=>{invalidate();queueRefresh(true)});
-    document.addEventListener('pixhero:refresh-start',()=>{manualRefreshing=true;forceNext=true;checked=false;});
-    document.addEventListener('pixhero:refresh-end',()=>{manualRefreshing=false;queueRefresh(true)});
+    document.addEventListener('pixhero:refresh-start',()=>{manualRefreshing=true;forceNext=navigator.onLine!==false;checked=false;});
+    document.addEventListener('pixhero:refresh-end',()=>{manualRefreshing=false;queueRefresh(navigator.onLine!==false)});
     return {register,refresh,runner,filteredAlbum,only,filterPhotos,emptyMessage};
   })();
   function pixheroSelectResultsTab(mode, focus=false) {
