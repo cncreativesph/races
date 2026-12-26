@@ -2720,8 +2720,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 state.hiddenFilters.add('distance');
             }
             
-            // Hide Day filter if only Sunday races or no races
-            const showDayFilter = days.size > 0;
+            // Hide Day filter when fewer than two distinct selectable days exist.
+            const showDayFilter = days.size > 1;
             dayFilterContainer.classList.toggle('hidden', !showDayFilter);
             state.hiddenFilters.delete('day');
             if (!showDayFilter) {
