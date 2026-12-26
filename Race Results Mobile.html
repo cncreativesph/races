@@ -5277,15 +5277,18 @@ function journeyRaceConfig(r){
     function renderFilteredList(){
       if(only()&&state.view==='photos'&&pixheroSalePanel.hidden&&pixheroPersonalizePanel.hidden)renderPhotos(true);
     }
+    function setMyResultsOnly(next){
+      myResultsOnly=!!next;
+      for(const option of myResultsOptions){
+        const active=option.dataset.myResults===(myResultsOnly?'yes':'no');
+        option.classList.toggle('active',active);option.setAttribute('aria-pressed',String(active));
+      }
+    }
     myResultsOptions.forEach(button=>button.addEventListener('click',()=>{
       const next=button.dataset.myResults==='yes';
       if(!enabled()){if(next)window.openFinisherAppPrompt('SHOW MY RESULTS ONLY');return;}
       if(next===myResultsOnly)return;
-      myResultsOnly=next;
-      for(const option of myResultsOptions){
-        const active=option.dataset.myResults===(next?'yes':'no');
-        option.classList.toggle('active',active);option.setAttribute('aria-pressed',String(active));
-      }
+      setMyResultsOnly(next);
       state.pagination.page=1;searchSuggestions.classList.add('hidden');renderPhotos();
     }));
     const emptyMessage=()=>!checked&&!snapshot?'Loading your race results…':!snapshot?'Sign in to My Journey or refresh your race history to see your results.':'No races match your filters.';
@@ -5423,7 +5426,7 @@ function journeyRaceConfig(r){
     // Poll only a tiny local change marker, never the network on a timer.
     setInterval(()=>{if(!document.hidden&&enabled()){const latest=stamp();if(latest!==observedStamp){observedStamp=latest;queueRefresh();}}},750);
     window.addEventListener('pixhero-relay-profile-changed',()=>{invalidate();queueRefresh(true)});
-    document.addEventListener('pixhero:refresh-start',()=>{manualRefreshing=true;forceNext=navigator.onLine!==false;checked=false;});
+    document.addEventListener('pixhero:refresh-start',()=>{setMyResultsOnly(false);manualRefreshing=true;forceNext=navigator.onLine!==false;checked=false;});
     document.addEventListener('pixhero:refresh-end',()=>{manualRefreshing=false;queueRefresh(navigator.onLine!==false)});
     return {register,refresh,runner,filteredAlbum,only,filterPhotos,emptyMessage};
   })();
