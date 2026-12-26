@@ -4706,11 +4706,11 @@ return data.filter(item => {
             }
         }
 		
-		function resetFiltersOnly() {
+		function resetFiltersOnly(defaultToRunrio = false) {
 			state.filters = {
 				location: [],
 				distance: [],
-				organizer: [],
+				organizer: defaultToRunrio ? ['RUNRIO'] : [],
 				month: [],
 				year: [],
 				day: []
@@ -4804,7 +4804,7 @@ function selectCalendarSection(button) {
     state.searchTerm = '';
     searchSuggestions.classList.add('hidden');
     clearSearchError();
-    resetFiltersOnly();
+    resetFiltersOnly(!favoritesOnly);
     resetPaginationForSearch();
     updateFavoritesControl();
     renderRaces();
