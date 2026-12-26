@@ -986,11 +986,14 @@ window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,co
     flex: 1;
     min-width: 0;
 }
+.race-title-row:has(.favorite-star) { align-items: flex-start; }
+.race-title-row:has(.favorite-star) .race-name { line-height: 1.5; padding-block: 5.25px; }
 
 .favorite-star {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: flex-end;
+    align-self: flex-start;
     flex-shrink: 0;
     width: 20px;
     height: 36px;
@@ -4204,8 +4207,8 @@ favoriteButton.addEventListener('click', (event) => {
     }
 });
 
-if (!favoritesOnly) raceTitleRow.appendChild(favoriteButton);
 raceTitleRow.appendChild(raceName);
+if (!favoritesOnly) raceTitleRow.appendChild(favoriteButton);
 
 detailsSection.appendChild(raceTitleRow);
                 
