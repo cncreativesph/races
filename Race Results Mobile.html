@@ -3102,13 +3102,13 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             <div id="searchSuggestions" class="search-suggestions hidden"></div>
         </div>
 <dialog id="journeyAccessDialog" aria-labelledby="journeyAccessTitle">
- <h2 id="journeyAccessTitle">View My Results</h2>
+ <h2 id="journeyAccessTitle">Show My Results</h2>
  <p>Log in to My Journey to access your Race Results</p>
  <button id="goToMyJourney" type="button">GO TO MY JOURNEY</button>
 </dialog>
 <div class="results-only-control">
-            <span class="results-only-control-text">View My Race Results Only</span>
-            <div class="results-only-segment" role="group" aria-label="View My Race Results Only">
+            <span class="results-only-control-text">Show My Race Results Only</span>
+            <div class="results-only-segment" role="group" aria-label="Show My Race Results Only">
                 <button type="button" class="results-only-option" data-my-results="yes" aria-pressed="false">Yes</button>
                 <button type="button" class="results-only-option active" data-my-results="no" aria-pressed="true">No</button>
             </div>
@@ -5311,7 +5311,7 @@ function journeyRaceConfig(r){
     }
     myResultsOptions.forEach(button=>button.addEventListener('click',async()=>{
       const next=button.dataset.myResults==='yes';
-      if(!enabled()){if(next)window.openFinisherAppPrompt('VIEW MY RACE RESULTS ONLY');return;}
+      if(!enabled()){if(next)window.openFinisherAppPrompt('SHOW MY RACE RESULTS ONLY');return;}
       if(!next){
         myResultsIntent++;myResultsChecking=false;
         if(next===myResultsOnly)return;
