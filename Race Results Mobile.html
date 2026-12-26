@@ -2969,7 +2969,10 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <style id="pixhero-results-journey-access">
 #journeyAccessDialog{width:calc(100% - 28px);max-width:420px;max-height:calc(100% - 20px);margin:auto;box-sizing:border-box;padding:19px 17px;border:1px solid #3c3e44;border-radius:16px;background:#202126;color:#f4f4f4;font-family:Poppins,sans-serif}
 #journeyAccessDialog::backdrop{background:#000c}
-#journeyAccessDialog h2{font-size:18px;font-weight:700;color:#ffce19;line-height:1.3;margin:0 0 12px}
+#journeyAccessDialog h2{font-size:18px;font-weight:700;color:#ffce19;line-height:1.3;margin:0 0 12px;padding-right:40px}
+#journeyAccessClose{position:absolute;top:7px;right:7px;width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;border-radius:10px;color:#c9c9cb;cursor:pointer}
+#journeyAccessClose svg{width:20px;height:20px;display:block}
+#journeyAccessClose:focus-visible{outline:2px solid #ffce19;outline-offset:-3px}
 #journeyAccessDialog p{font-size:14px;line-height:1.5;color:#c9c9cb;margin:0 0 18px}
 #goToMyJourney{width:100%;padding:12px 10px;background:#ffce19;color:#181818;border:0;border-radius:10px;min-height:46px;font:700 14px Poppins,sans-serif;cursor:pointer}
 </style>
@@ -3103,8 +3106,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
         </div>
 <dialog id="journeyAccessDialog" aria-labelledby="journeyAccessTitle">
  <h2 id="journeyAccessTitle">Show My Race Results</h2>
+ <button id="journeyAccessClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
  <p>Log in to My Journey to use this feature</p>
- <button id="goToMyJourney" type="button">GO TO MY JOURNEY</button>
+ <button id="goToMyJourney" type="button" autofocus>GO TO MY JOURNEY</button>
 </dialog>
 <div class="results-only-control">
             <span class="results-only-control-text">Show My Race Results Only</span>
@@ -5293,6 +5297,7 @@ function journeyRaceConfig(r){
     const enabled=()=>APP_FEATURES_ENABLED&&!journeyEmbedded&&document.documentElement.classList.contains('pixhero-app-mode');
     let myResultsOnly=false,myResultsIntent=0,myResultsChecking=false,myResultsSessionId=null;
     const journeyAccessDialog=document.getElementById('journeyAccessDialog');
+    document.getElementById('journeyAccessClose').addEventListener('click',()=>journeyAccessDialog.close());
     document.getElementById('goToMyJourney').addEventListener('click',()=>window.location.assign('https://cncreatives.com/journey'));
     journeyAccessDialog.addEventListener('click',e=>{if(e.target===journeyAccessDialog){const b=journeyAccessDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)journeyAccessDialog.close();}});
     const myResultsOptions=[...document.querySelectorAll('.results-only-option')];
