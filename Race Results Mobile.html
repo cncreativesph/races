@@ -12925,7 +12925,7 @@ html.mobile-compact #certificate-editor .cert-inner {gap:13px;}
 'use strict';
 const d=document.getElementById('certificate-editor'), q=s=>d.querySelector(s), lookup=q('[data-lookup]'), editor=q('[data-editor]'), canvas=q('[data-canvas]'), out=q('[data-export]'), status=q('[data-general]');
 // Re-enable the style picker here when Personalized E-Certificates return.
-const ENABLE_PERSONALIZED_CERTIFICATE=false;
+const ENABLE_PERSONALIZED_CERTIFICATE=true;
 const certificateMode=q('[data-mode]');
 certificateMode.closest('label').hidden=!ENABLE_PERSONALIZED_CERTIFICATE;
 certificateMode.querySelector('option[value="personalized"]').disabled=!ENABLE_PERSONALIZED_CERTIFICATE;
