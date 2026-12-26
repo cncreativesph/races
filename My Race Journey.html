@@ -986,7 +986,7 @@ function csv(s){let rows=[],r=[],v='',q=false;s=s.replace(/^\uFEFF/,'');for(let 
             if (key.includes('TV8MEDIA')) return 'TV8 MEDIA';
             return original;
         }
-function organizerName(r,m){const event=norm(get(r,'Race Name','Event Name','Race','Event')||m.nameP||m.name),eventDay=date(get(r,'Race Date')||m.dateP||m.date||'');if(eventDay.startsWith('2027-01-')&&/^(?:2027 )?CEBU MARATHON(?: 2027)?$/.test(event))return 'DJT Events';let v=get(r,'Organizer','Organiser','Race Organizer','Race Organiser','Event Organizer','Event Organiser','Organizer Name','Organiser Name','Race Organizer Name','Event Organizer Name','Organized By','Organised By','Race Director','OrganizerP','Race Organizer(s)','Organizers','Organisers','Organizer/Organiser')||m.organizer||m.organizerP||m.organiser||'';if(!v||/^(others?|unknown|n\/?a|-)$/i.test(String(v).trim())){v=m.organizer||m.organizerP||m.organiser||v;for(const [k,x] of Object.entries(r)){if(/ORGANIZ|ORGANIS/.test(k)&&x&&!/^(others?|unknown|n\/?a|-)$/i.test(x.trim())){v=x;break}}}v=String(v).trim();if((!v||/^(others?|unknown|n\/?a|-)$/i.test(v))&&/^STAR WARS NIGHT RUN(?: 2026)?$/.test(norm(get(r,'Race Name','Event Name','Race','Event')||m.nameP||'')))v='RUNRIO';return !v||/^(others?|unknown|n\/?a|-)$/i.test(v)?'OTHERS':normalizeOrganizerName(v)}function organizerFallback(records,catalog){const normalizeEvent=n=>norm(n).replace(/\bPF\b/g,'PINOY FITNESS').replace(/\bSUB\s*1\b/g,'SUB1').replace(/\b10\s*KM?\b/g,'10K').replace(/\b20\d{2}\b/g,'').replace(/\b\d+(?:ST|ND|RD|TH)\b/g,'').replace(/\b(MANILA|SUNSET|TRILOGY|RUN)\b/g,'').replace(/\s+/g,' ').trim();function score(r,c){let a=normalizeEvent(r.race),b=normalizeEvent(c.nameP||c.name||'');if(!a||!b||r.day!==date(c.dateP||c.date||''))return 0;if(a===b)return 100;let aa=a.split(' '),bb=b.split(' '),common=aa.filter(x=>bb.includes(x)).length;if(common>=2&&common/Math.max(aa.length,bb.length)>=.65)return 60+common;return 0}for(let r of records){if(r.org!=='OTHERS')continue;let matches=catalog.map(c=>({c,score:score(r,c),org:organizerName({},c)})).filter(x=>x.score&&x.org!=='OTHERS').sort((a,b)=>b.score-a.score);if(matches.length&&new Set(matches.filter(x=>x.score===matches[0].score).map(x=>x.org)).size===1){r.org=matches[0].org;continue}let n=normalizeEvent(r.race);if(/\bYAKULT\b/.test(n)&&/\b10 MILER\b/.test(n))r.org='HYVESPORTS';else if(/\bPINOY FITNESS SUB1 10K\b/.test(n))r.org='PINOY FITNESS'}}function cleanRunnerName(v){return String(v??'').normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u00AD]/g,'').replace(/\s+/gu,' ').trim().toUpperCase()}function convert(r,m={}){let name=cleanRunnerName(get(r,'Full Name','Name','Runner Name','Participant')),race=(get(r,'Race Name','Event Name','Race','Event')||m.nameP||'').toUpperCase(),day=date(get(r,'Race Date')||m.dateP||''),dist=get(r,'Distance','Category'),km=Number((dist.match(/(\d+(?:\.\d+)?)\s*K(?:M|ILOMETERS?|ILOMETRES?)?\b/i)||[])[1]||(/^\d+(\.\d+)?$/.test(dist)?dist:0)),bib=get(r,'Bib Number','Bib'),chip=get(r,'Chip Time','Net Time'),gun=get(r,'Gun Time'),status=get(r,'Status');const petCategory=get(r,'Category','Race Category','Event Category','Division');if(km===1&&day.startsWith('2026-')&&/\bRUN ORTIGAS\b/.test(norm(race))&&!/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(dist)))dist='1KM DOG';else if(km>0&&/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(petCategory))&&!/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(dist)))dist=km+'KM '+petCategory.toUpperCase();if(!name||!race||!day||(day<'2026-01-01'&&!(day==='2025-11-30'&&/^MINIONS RUN PHILIPPINES$/i.test(race)&&/^https:\/\/results\.raceroster\.com\/v3\/events\/kqxmdg6647v94bn4(?:\/?(?:[?#].*)?)$/i.test(get(r,'Source URL')||m.resultsURL||'')))||/\b(DNS|DNF|DSQ|DQ)\b|disqualified/i.test(status)||(!chip&&!gun))return null;let splits=[];for(const i of [...new Set(Object.keys(r).map(k=>Number((k.match(/^SPLIT(\d+)(?:DISTANCE|PACE|TIME)$/)||[])[1])).filter(i=>i>=1&&i<=200))].sort((a,b)=>a-b)){let d=get(r,`Split ${i} Distance`),p=get(r,`Split ${i} Pace`),t=get(r,`Split ${i} Time`);if(d||p||t)splits.push([d,p,t,i])}const virtual=/\s\(Virtual\)$/i.test(dist);const pmmRunrio=!virtual&&/^RUN ?RIO(?: INC)?$/.test(norm(get(r,'Organizer','Organiser','Race Organizer','Race Organiser','Organizer Name','Event Organizer','Event Organiser','Organized By','Organised By','OrganizerP')));return {name,race,day,dist,virtual,pmmRunrio,category:get(r,'Category','Race Category','Event Category','Division'),categoryPlace:get(r,'Category Place','Category Rank','Race Category Place','Race Category Rank','Division Place','Division Rank'),km,bib,chip,gun,org:organizerName(r,m),location:get(r,'Location')||m.locationP||'',overall:get(r,'Overall Place','Overall Rank'),gender:get(r,'Gender Place','Gender Rank'),age:get(r,'Age Group','Age Category','Age Group Category'),agePlace:get(r,'Age Group Place','Age Group Rank','Age Category Place','Age Category Rank'),pace:get(r,'Overall Pace','Average Pace')||pace((seconds(chip)??seconds(gun))/km),splits,source:get(r,'Source URL')||m.resultsURL||'',id:JSON.stringify([norm(race),day,km||norm(dist),bib||norm(name),...(virtual?['virtual']:[])])}}async function fetchText(path){let url=/^https:\/\//.test(path)?path:BASE+path.split('/').map(encodeURIComponent).join('/');let res=await fetch(url,{cache:'no-cache'});if(!res.ok)throw Error(res.status);return res.text()}async function scanGzip(path,add,progress=()=>{},acceptName=null,lookup=null){const sourceBase=path===UNIFIED&&journeyCSVRef?BASE.replace('/main/','/'+journeyCSVRef+'/'):BASE;const url=sourceBase+path.split('/').map(encodeURIComponent).join('/');const response=await fetch(url,{cache:'no-store',signal:lookup?.signal});if(!response.ok||!response.body)throw Error('Results unavailable');if(typeof DecompressionStream==='undefined')throw Error('GZIP not supported');let loaded=0,total=Number(response.headers.get('Content-Length'))||0;const counter=new TransformStream({transform(chunk,controller){loaded+=chunk.byteLength;progress(total?Math.min(1,loaded/total):null,loaded);controller.enqueue(chunk)}});const reader=response.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();let lastPaint=performance.now();let headers=null,nameColumns=[],bibColumn=-1,row=[],field='',quoted=false,pendingQuote=false,skipLF=false,batch=[];function finish(){row.push(field);field='';if(!headers){headers=row.map(x=>key(x.replace(/^﻿/,'')));nameColumns=['FULLNAME','NAME','RUNNERNAME','PARTICIPANT'].map(k=>headers.indexOf(k)).filter(i=>i>=0);if(lookup?.acceptBib){bibColumn=['BIBNUMBER','BIB','BIBNO','RACEBIB'].map(k=>headers.indexOf(k)).find(i=>i>=0)??-1;if(bibColumn<0)throw Error('Results do not contain bibs');}}else if((!lookup?.acceptBib||lookup.acceptBib(row[bibColumn]||''))&&(!acceptName||!nameColumns.length||acceptName(nameColumns.map(i=>row[i]||'').find(v=>v.trim())||''))&&row.some(Boolean)){batch.push(Object.fromEntries(headers.map((x,i)=>[x,(row[i]||'').trim()])));if(batch.length>=16){add(batch,{});batch=[]}}row=[]}while(true){const {done,value}=await reader.read();if(done)break;if(performance.now()-lastPaint>=40){await new Promise(resolve=>setTimeout(resolve,0));lastPaint=performance.now()}for(const c of value){if(skipLF){skipLF=false;if(c==='\n')continue}if(pendingQuote){pendingQuote=false;if(c==='"'){field+='"';continue}quoted=false}if(quoted){if(c==='"')pendingQuote=true;else field+=c;continue}if(c==='"'&&!field){quoted=true;continue}if(c===','){row.push(field);field='';continue}if(c==='\r'||c==='\n'){finish();skipLF=c==='\r';continue}field+=c}}progress(1);if(field||row.length)finish();if(batch.length)add(batch,{});}
+function organizerName(r,m){const event=norm(get(r,'Race Name','Event Name','Race','Event')||m.nameP||m.name),eventDay=date(get(r,'Race Date')||m.dateP||m.date||'');if(eventDay.startsWith('2027-01-')&&/^(?:2027 )?CEBU MARATHON(?: 2027)?$/.test(event))return 'DJT Events';let v=get(r,'Organizer','Organiser','Race Organizer','Race Organiser','Event Organizer','Event Organiser','Organizer Name','Organiser Name','Race Organizer Name','Event Organizer Name','Organized By','Organised By','Race Director','OrganizerP','Race Organizer(s)','Organizers','Organisers','Organizer/Organiser')||m.organizer||m.organizerP||m.organiser||'';if(!v||/^(others?|unknown|n\/?a|-)$/i.test(String(v).trim())){v=m.organizer||m.organizerP||m.organiser||v;for(const [k,x] of Object.entries(r)){if(/ORGANIZ|ORGANIS/.test(k)&&x&&!/^(others?|unknown|n\/?a|-)$/i.test(x.trim())){v=x;break}}}v=String(v).trim();if((!v||/^(others?|unknown|n\/?a|-)$/i.test(v))&&/^STAR WARS NIGHT RUN(?: 2026)?$/.test(norm(get(r,'Race Name','Event Name','Race','Event')||m.nameP||'')))v='RUNRIO';return !v||/^(others?|unknown|n\/?a|-)$/i.test(v)?'OTHERS':normalizeOrganizerName(v)}function organizerFallback(records,catalog){const normalizeEvent=n=>norm(n).replace(/\bPF\b/g,'PINOY FITNESS').replace(/\bSUB\s*1\b/g,'SUB1').replace(/\b10\s*KM?\b/g,'10K').replace(/\b20\d{2}\b/g,'').replace(/\b\d+(?:ST|ND|RD|TH)\b/g,'').replace(/\b(MANILA|SUNSET|TRILOGY|RUN)\b/g,'').replace(/\s+/g,' ').trim();function score(r,c){let a=normalizeEvent(r.race),b=normalizeEvent(c.nameP||c.name||'');if(!a||!b||r.day!==date(c.dateP||c.date||''))return 0;if(a===b)return 100;let aa=a.split(' '),bb=b.split(' '),common=aa.filter(x=>bb.includes(x)).length;if(common>=2&&common/Math.max(aa.length,bb.length)>=.65)return 60+common;return 0}for(let r of records){if(r.org!=='OTHERS')continue;let matches=catalog.map(c=>({c,score:score(r,c),org:organizerName({},c)})).filter(x=>x.score&&x.org!=='OTHERS').sort((a,b)=>b.score-a.score);if(matches.length&&new Set(matches.filter(x=>x.score===matches[0].score).map(x=>x.org)).size===1){r.org=matches[0].org;continue}let n=normalizeEvent(r.race);if(/\bYAKULT\b/.test(n)&&/\b10 MILER\b/.test(n))r.org='HYVESPORTS';else if(/\bPINOY FITNESS SUB1 10K\b/.test(n))r.org='PINOY FITNESS'}}function cleanRunnerName(v){return String(v??'').normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u00AD]/g,'').replace(/\s+/gu,' ').trim().toUpperCase()}function convert(r,m={}){let name=cleanRunnerName(get(r,'Full Name','Name','Runner Name','Participant')),race=(get(r,'Race Name','Event Name','Race','Event')||m.nameP||'').toUpperCase(),day=date(get(r,'Race Date')||m.dateP||''),dist=get(r,'Distance','Category'),km=Number((dist.match(/(\d+(?:\.\d+)?)\s*K(?:M|ILOMETERS?|ILOMETRES?)?\b/i)||[])[1]||(/^\d+(\.\d+)?$/.test(dist)?dist:0)),bib=get(r,'Bib Number','Bib'),chip=get(r,'Chip Time','Net Time'),gun=get(r,'Gun Time'),status=get(r,'Status');const petCategory=get(r,'Category','Race Category','Event Category','Division');if(km===1&&day.startsWith('2026-')&&/\bRUN ORTIGAS\b/.test(norm(race))&&!/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(dist)))dist='1KM DOG';else if(km>0&&/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(petCategory))&&!/\b(DOGS?|PETS?|FUR|FURRY|FURBAB(?:Y|IES)|CANINE|PAWS)\b/.test(norm(dist)))dist=km+'KM '+petCategory.toUpperCase();if(!name||!race||!day||(day<'2026-01-01'&&!(day==='2025-11-30'&&/^MINIONS RUN PHILIPPINES$/i.test(race)&&/^https:\/\/results\.raceroster\.com\/v3\/events\/kqxmdg6647v94bn4(?:\/?(?:[?#].*)?)$/i.test(get(r,'Source URL')||m.resultsURL||'')))||/\b(DNS|DNF|DSQ|DQ)\b|disqualified/i.test(status)||(!chip&&!gun))return null;let splits=[];for(const i of [...new Set(Object.keys(r).map(k=>Number((k.match(/^SPLIT(\d+)(?:DISTANCE|PACE|TIME)$/)||[])[1])).filter(i=>i>=1&&i<=200))].sort((a,b)=>a-b)){let d=get(r,`Split ${i} Distance`),p=get(r,`Split ${i} Pace`),t=get(r,`Split ${i} Time`);if(d||p||t)splits.push([d,p,t,i])}const virtual=/\s\(Virtual\)$/i.test(dist);const pmmRunrio=!virtual&&/^RUN ?RIO(?: INC)?$/.test(norm(get(r,'Organizer','Organiser','Race Organizer','Race Organiser','Organizer Name','Event Organizer','Event Organiser','Organized By','Organised By','OrganizerP')));return {name,race,day,dist,virtual,pmmRunrio,category:get(r,'Category','Race Category','Event Category','Division'),categoryPlace:get(r,'Category Place','Category Rank','Race Category Place','Race Category Rank','Division Place','Division Rank'),km,bib,chip,gun,org:organizerName(r,m),location:get(r,'Location')||m.locationP||'',overall:get(r,'Overall Place','Overall Rank'),gender:get(r,'Gender Place','Gender Rank'),age:get(r,'Age Group','Age Category','Age Group Category'),agePlace:get(r,'Age Group Place','Age Group Rank','Age Category Place','Age Category Rank'),pace:get(r,'Overall Pace','Average Pace')||pace((seconds(chip)??seconds(gun))/km),splits,source:get(r,'Source URL')||m.resultsURL||'',id:JSON.stringify([norm(race),day,km||norm(dist),bib||norm(name),...(virtual?['virtual']:[])])}}async function fetchText(path){let url=/^https:\/\//.test(path)?path:BASE+path.split('/').map(encodeURIComponent).join('/');let res=await fetch(url,{cache:'no-cache'});if(!res.ok)throw Error(res.status);return res.text()}async function scanGzip(path,add,progress=()=>{},acceptName=null,lookup=null){const sourceBase=path===UNIFIED&&journeyCSVRef?BASE.replace('/main/','/'+journeyCSVRef+'/'):BASE;const url=sourceBase+path.split('/').map(encodeURIComponent).join('/');const response=await fetch(url,{cache:'no-store',signal:lookup?.signal});if(!response.ok||!response.body)throw Error('Results unavailable');if(typeof DecompressionStream==='undefined')throw Error('GZIP not supported');let loaded=0,total=Number(response.headers.get('Content-Length'))||0;const counter=new TransformStream({transform(chunk,controller){loaded+=chunk.byteLength;progress(total?Math.min(1,loaded/total):null,loaded);controller.enqueue(chunk)}});const reader=response.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();let lastPaint=performance.now();let headers=null,nameColumns=[],bibColumn=-1,row=[],field='',quoted=false,pendingQuote=false,skipLF=false,batch=[];function finish(){row.push(field);field='';if(!headers){headers=row.map(x=>key(x.replace(/^﻿/,'')));nameColumns=['FULLNAME','NAME','RUNNERNAME','PARTICIPANT'].map(k=>headers.indexOf(k)).filter(i=>i>=0);if(lookup?.acceptBib){bibColumn=['BIBNUMBER','BIB','BIBNO','RACEBIB'].map(k=>headers.indexOf(k)).find(i=>i>=0)??-1;if(bibColumn<0)throw Error('Results do not contain bibs');}}else if((!lookup?.acceptBib||lookup.acceptBib(row[bibColumn]||''))&&(!acceptName||!nameColumns.length||acceptName(nameColumns.map(i=>row[i]||'').find(v=>v.trim())||''))&&row.some(Boolean)){batch.push(Object.fromEntries(headers.map((x,i)=>[x,(row[i]||'').trim()])));if(batch.length>=16){add(batch,{});batch=[]}}row=[]}try{while(true){const {done,value}=await reader.read();if(done)break;if(performance.now()-lastPaint>=40){await new Promise(resolve=>setTimeout(resolve,0));lastPaint=performance.now()}for(const c of value){if(skipLF){skipLF=false;if(c==='\n')continue}if(pendingQuote){pendingQuote=false;if(c==='"'){field+='"';continue}quoted=false}if(quoted){if(c==='"')pendingQuote=true;else field+=c;continue}if(c==='"'&&!field){quoted=true;continue}if(c===','){row.push(field);field='';continue}if(c==='\r'||c==='\n'){finish();skipLF=c==='\r';continue}field+=c}}progress(1);if(field||row.length)finish();if(batch.length)add(batch,{});}finally{try{await reader.cancel()}catch{}reader.releaseLock();}}
 const journeyEmailFormatMessage='Enter a complete email address, like name@example.com.';
 function validJourneyEmail(value){
  if(typeof value!=='string')return false;
@@ -1837,7 +1837,7 @@ function journeyManualChoices(){
  const active=journeyAllRaceRows(),removedIds=new Set(prefs().removed);
  const removed=journeyAllRaceRows(true).filter(r=>r.aliases.some(id=>removedIds.has(id)));
  return [...journeyManualCatalog].flatMap(([day,ps])=>ps.filter(p=>p.nameP&&day<=$('journeyManualDate').max
-  &&(journeyManualReason.value!=='bib'||journeyManualCsvPath(p)&&!/^in.progress$/i.test(String(p.resultsStatus||'')))
+  &&(journeyManualReason.value!=='bib'||(journeyManualCsvPath(p)||String(p.resultsURL??'').trim())&&!/^in.progress$/i.test(String(p.resultsStatus||'')))
   &&(journeyManualReason.value!=='untimed'||(!String(p.resultsURL??'').trim()&&!/\b(?:RACE PACK COLLECTION|RACE KIT CLAIMING|KIT CLAIMING)\b/.test(norm(p.nameP))))
   &&!active.some(r=>journeyManualMatch(r,p,day))).map(p=>({p,day,removed:removed.filter(r=>journeyManualMatch(r,p,day))}))).sort((a,b)=>b.day.localeCompare(a.day));
 }
@@ -2363,46 +2363,69 @@ journeyManualForm.addEventListener('submit',async e=>{
  if(mode!=='personal'&&!bib)return journeyManualError('Enter your bib number.',$('journeyManualBib'));
  if(mode==='bib'){
   const {p,day}=choice,partial=choice.partialBib===true,path=(partial?journeyManualCsvPath({resultsCsv:p.bibLookupCsv}):'')||journeyManualCsvPath(p);
-  if(!path&&!partial)return journeyManualError('This race doesn’t have searchable results yet.');
-  journeyManualResetResult();const session=journeyManualSession,controller=new AbortController();
+  journeyManualResetResult();const session=journeyManualSession,controller=new AbortController(),owner=profile.profile_id;
   journeyManualAbort=controller;$('journeyManualSubmit').disabled=true;journeyManualFeedback('Searching results…');
-  const timer=setTimeout(()=>controller.abort('timeout'),partial?45000:12000);
+  const timer=setTimeout(()=>controller.abort('timeout'),120000);
+  const current=()=>!controller.signal.aborted&&session===journeyManualSession&&journeyManualDialog.open&&journeyManualSelection===choice&&journeyManualBibKey($('journeyManualBib').value)===bib&&profile.profile_id===owner;
   try{
-   let parsed=null,fromUnified=false;
-   if(path){
-    try{
-     const response=await fetch(BASE+path.split('/').map(encodeURIComponent).join('/'),{cache:'no-cache',signal:controller.signal});
-     if(!response.ok)throw Error('Could not load results');
-     parsed=csv(await response.text());
-     if(!parsed.length||!parsed.some(r=>['BIBNUMBER','BIB','BIBNO','RACEBIB'].some(k=>Object.hasOwn(r,k))))parsed=null;
-    }catch(error){if(!partial||controller.signal.aborted)throw error;}
-   }
-   if(!parsed){
-    if(!partial)return journeyManualError('This race’s results don’t contain searchable bibs.');
-    parsed=[];fromUnified=true;
-    await scanGzip(UNIFIED,batch=>parsed.push(...batch),()=>{},null,{signal:controller.signal,acceptBib:value=>journeyManualBibKey(value)===bib});
-   }
-   if(controller.signal.aborted||session!==journeyManualSession||!journeyManualDialog.open)return;
-   if(partial&&(journeyManualBibKey($('journeyManualBib').value)!==bib||journeyManualSelection!==choice))return;
    const rows=[],seen=new Set();
-   for(const source of parsed){
-    if(journeyManualBibKey(get(source,'Bib Number','Bib','Bib No','Race Bib'))!==bib)continue;
-    const local={...source,RACEDATE:day+'T00:00:00',BIBNUMBER:get(source,'Bib Number','Bib','Bib No','Race Bib'),FULLNAME:get(source,'Full Name','Name','Runner Name','Participant')||[get(source,'First Name'),get(source,'Last Name')].filter(Boolean).join(' ')};
-    const result=fromUnified?convert(source):convert(local,{...p,dateP:day});
-    if(!result||result.day!==day||!((seconds(result.chip)??0)>0||(seconds(result.gun)??0)>0))continue;
-    if(fromUnified&&!journeyManualMatch(result,p,day))continue;
-    if(partial&&(result.virtual||choice.options?.some(o=>o.km===result.km)))continue;
+   function addResult(result,source,checkRace){
+    if(!result||result.day!==day||journeyManualBibKey(result.bib)!==bib||!((seconds(result.chip)??0)>0||(seconds(result.gun)??0)>0))return;
+    if(checkRace&&!journeyManualMatch(result,p,day))return;
+    if(partial&&(result.virtual||choice.options?.some(o=>o.km===result.km)))return;
     const k=JSON.stringify([result.name,result.dist,result.chip,result.gun]);
-    if(seen.has(k))continue;seen.add(k);
+    if(seen.has(k))return;seen.add(k);
     const gender=get(source,'Gender','Sex').trim().toLowerCase();
     rows.push({...result,runner:result.name,distance:result.dist,chip:result.chip||result.gun,
       overall:result.overall||get(source,'Overall Position','Place Overall','Rank Overall','Overall','Rank'),
       gender:result.gender||get(source,'Gender Position','Place by Gender','Sex Rank','Sex Place'),
       agePlace:result.agePlace||get(source,'Age Category Place','Age Category Rank','Rank Division','Division Place'),
-      bibGender:/^(m|male)$/.test(gender)?'Male':/^(f|female)$/.test(gender)?'Female':''
+      bibGender:result.bibGender||(/^(m|male)$/.test(gender)?'Male':/^(f|female)$/.test(gender)?'Female':'')
     });
    }
-   if(controller.signal.aborted||session!==journeyManualSession||!journeyManualDialog.open)return;
+   // Use the already-authenticated D1 snapshot if available, without a new PIN
+   // prompt. Look up by exact race/date/bib, not by the signed-in runner's name.
+   await readJourneyRefreshVersion();if(!current())return;
+   const names=journeyCacheNames(),version=journeyRefreshVersion;
+   if(owner&&names.length&&journeyRefreshKnown){
+    const cacheController=new AbortController(),abortCache=()=>cacheController.abort(),cacheTimer=setTimeout(abortCache,4500);
+    controller.signal.addEventListener('abort',abortCache,{once:true});
+    try{
+     const response=await fetch('https://cncreatives.com/api/pixhero-favorites/profile-results-cache',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get',profile_id:owner,version,names}),cache:'no-store',signal:cacheController.signal});
+     const data=response.ok?await response.json():null;
+     if(current()&&data?.ok&&data.hit&&data.version===version&&journeySnapshotValid({identity:profileKey(),names,refreshVersion:version,rows:data.rows,verified:true},names))
+      for(const result of data.rows)if(!result.manualReason)addResult(result,{},true);
+    }catch{}finally{clearTimeout(cacheTimer);controller.signal.removeEventListener('abort',abortCache);}
+   }
+   if(!current())return;
+   // The D1 snapshot is private and partial. On a miss, stream the public
+   // unified CSV by bib regardless of runner name. No gzip is stored on-device.
+   let unifiedSearched=false,specificSearched=false;
+   if(!rows.length){
+    try{
+     await scanGzip(UNIFIED,batch=>{if(current())for(const source of batch)addResult(convert(source),source,true);},()=>{},null,{signal:controller.signal,acceptBib:value=>journeyManualBibKey(value)===bib});
+     unifiedSearched=true;
+    }catch(error){if(controller.signal.aborted)throw error;rows.length=0;seen.clear();}
+   }
+   if(!current())return;
+   // Preserve coverage for individual result feeds not yet in the unified CSV.
+   if(!rows.length&&path){
+    try{
+     const response=await fetch(BASE+path.split('/').map(encodeURIComponent).join('/'),{cache:'no-store',signal:controller.signal});
+     if(!response.ok)throw Error('Could not load results');
+     const parsed=csv(await response.text());
+     if(parsed.length&&parsed.some(r=>['BIBNUMBER','BIB','BIBNO','RACEBIB'].some(k=>Object.hasOwn(r,k)))){
+      specificSearched=true;
+      for(const source of parsed){
+       if(journeyManualBibKey(get(source,'Bib Number','Bib','Bib No','Race Bib'))!==bib)continue;
+       const local={...source,RACEDATE:day+'T00:00:00',BIBNUMBER:get(source,'Bib Number','Bib','Bib No','Race Bib'),FULLNAME:get(source,'Full Name','Name','Runner Name','Participant')||[get(source,'First Name'),get(source,'Last Name')].filter(Boolean).join(' ')};
+       addResult(convert(local,{...p,dateP:day}),source,false);
+      }
+     }
+    }catch(error){if(controller.signal.aborted)throw error;}
+   }
+   if(!current())return;
+   if(!rows.length&&!unifiedSearched&&!specificSearched)return journeyManualError('Couldn’t load searchable results. Please try again.');
    if(!rows.length){
     if(!partial)return journeyManualError('No result found for that exact bib. Check the bib number and try again.');
     const trigger=journeyManualOpenedBy;
@@ -2642,7 +2665,7 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   const state=journeyPromptRaceState(choice,rows,removedIds,promptedIds);
   if(state.active||journeyNoChipDecided(choice,state.legacyAccepted))return [];
   if(activation.requireOfficialRoster&&!journeyPromptRoster(choice)?.length)return [];
-  if(choice.type==='borrowed-bib')return journeyManualCsvPath(p)&&!/^in.progress$/i.test(String(p.resultsStatus||''))?[choice]:[];
+  if(choice.type==='borrowed-bib')return (journeyManualCsvPath(p)||String(p.resultsURL??'').trim())&&!/^in.progress$/i.test(String(p.resultsStatus||''))?[choice]:[];
   if(state.removed.length)return [choice];
   // Manual activation applies to the runners without this race, even when
   // another distance has official results. Explicit untimed choices take precedence.
