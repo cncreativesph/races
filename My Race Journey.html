@@ -8089,8 +8089,8 @@ function placement(value){
    fields.resultsLayout.value=isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;resultTransforms={};syncCompactUi();
    void ensurePhotoOverlayFonts().catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
-   raceName=String(appearance.displayNameP||name||'Race').trim();receiptLocation=String(appearance.location||'').trim();receiptDate=String(date||'').trim();
-   raceLocation=footerOptions.showLocation?String(appearance.location||'').trim():'';
+   raceName=String(appearance.displayNameP||name||'Race').trim();receiptLocation=String(appearance.displayLocationP||appearance.location||'').trim();receiptDate=String(date||'').trim();
+   raceLocation=footerOptions.showLocation?String(appearance.displayLocationP||appearance.location||'').trim():'';
    raceDate=footerOptions.showDate?String(date||'').trim():'';
    raceLocationDate=[raceLocation,raceDate].filter(Boolean).join(' - ');
    const displayRaceLabel=[appearance.displayNameP||name,date].filter(Boolean).join('  ·  ');
