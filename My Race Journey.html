@@ -335,6 +335,9 @@ main:has(#login[hidden]) #choices{max-height:clamp(100px,calc(100dvh - 270px),34
 #journeyManual .result-pick-copy{display:grid;gap:2px;min-width:0;line-height:1.35}
 #journeyManual .result-pick-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
 #journeyManual .result-pick-detail{font-size:11px;font-weight:500;color:#d6e7fa;overflow-wrap:anywhere}
+#journeyManual .journey-deleted-card{width:100%;border-radius:10px;cursor:pointer}
+#journeyManual .journey-deleted-card .result-pick-detail{display:block}
+#journeyManual .journey-deleted-card:disabled{opacity:.62;cursor:wait}
 #journeyManual .result-pick-chevron{flex:none;width:7px;height:7px;border:solid #c4f1e6;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:2px}
 #journeyManualFeedback{margin:0;font-size:12px;color:#b9b9b9}
 #journeyManualFeedback[data-error=true]{color:#ff9a9a}
@@ -1805,7 +1808,7 @@ function journeyManualFeedback(message='',error=false){
  const el=$('journeyManualFeedback');el.textContent=message;el.hidden=!message;el.dataset.error=String(error);
 }
 function journeyManualResetResult(){
- journeyManualAbort?.abort();journeyManualAbort=null;journeyManualPicker.hidden=true;journeyManualPicker.querySelector('[data-matches]').replaceChildren();
+ journeyManualAbort?.abort();journeyManualAbort=null;journeyManualPicker.hidden=true;journeyManualPicker.querySelector('[data-matches]').replaceChildren();journeyManualPicker.querySelector('h3').textContent='Select your result';journeyManualPicker.querySelector('p').textContent='Tap a result to add it to My Races.';
  $('journeyManualSubmit').disabled=false;journeyManualFeedback();
 }
 function journeyManualMatch(r,p,day){
@@ -1842,6 +1845,7 @@ function journeyManualChoices(){
   &&!active.some(r=>journeyManualMatch(r,p,day))).map(p=>({p,day,removed:removed.filter(r=>journeyManualMatch(r,p,day))}))).sort((a,b)=>b.day.localeCompare(a.day));
 }
 function journeyManualSuggest(){
+ if(journeyManualReason.value==='deleted-official')return;
  journeyManualRaceList.replaceChildren();journeyManualRaceList.hidden=true;
  const query=journeySearchKey(journeyManualRace.value);
  const deleted=journeyManualReason.value==='deleted-official';
@@ -2226,7 +2230,7 @@ function journeyManualMode(){
  const mode=journeyManualReason.value,deleted=mode==='deleted-official',search=mode==='bib'||deleted,chosen=search||mode==='untimed'||mode==='personal';
  $('journeyManualFields').hidden=!chosen;
  journeyManualSyncDetails();
- $('journeyManualRaceGroup').hidden=mode==='personal';
+ $('journeyManualRaceGroup').hidden=mode==='personal'||deleted;
  $('journeyManualBibGroup').hidden=mode==='personal'||deleted;
  $('journeyManualRaceDistanceGroup').hidden=mode!=='untimed';
  const shot=$('journeyManualShot');
@@ -2234,13 +2238,14 @@ function journeyManualMode(){
  if(mode==='untimed')$('journeyManualRaceDistanceGroup').after(shot);
  else if(mode==='personal')$('journeyManualName').closest('label').before(shot);
  $('journeyManualRaceDistance').required=mode==='untimed';
- for(const [field,required] of Object.entries({Race:chosen&&mode!=='personal',Bib:mode==='bib'||mode==='untimed',Time:mode==='untimed'||mode==='personal',Name:mode==='personal',Date:mode==='personal',Distance:mode==='personal'}))$('journeyManual'+field).required=required;
+ for(const [field,required] of Object.entries({Race:chosen&&mode!=='personal'&&!deleted,Bib:mode==='bib'||mode==='untimed',Time:mode==='untimed'||mode==='personal',Name:mode==='personal',Date:mode==='personal',Distance:mode==='personal'}))$('journeyManual'+field).required=required;
  for(const el of journeyManualForm.querySelectorAll('[data-manual-personal]'))el.hidden=mode!=='personal';
  for(const el of journeyManualForm.querySelectorAll('[data-manual-timing]'))el.hidden=search;
  for(const id of ['Race','Bib','Name','Date','Location','Distance']) $('journeyManual'+id).value='';
  window.pixheroFinishTime.set($('journeyManualTime'),'');validateJourneyManualFinish();
- $('journeyManualSubmit').textContent=search?'Search result':'Add to My Races';
+ $('journeyManualSubmit').textContent=search?'Search result':'Add to My Races';$('journeyManualSubmit').hidden=deleted;
  journeyManualDistances();
+ if(deleted){$('journeyManualDetails').hidden=true;journeyManualShowDeletedOfficial();}
  if(chosen&&!deleted&&mode!=='personal'&&!journeyManualCatalog)loadJourneyManualCatalog(journeyManualSession);
 }
 async function loadJourneyManualCatalog(session){
@@ -2248,7 +2253,7 @@ async function loadJourneyManualCatalog(session){
  const data=await getJourneyPhotoCatalog();
  if(session!==journeyManualSession||!journeyManualDialog.open)return;
  journeyManualCatalog=data;
- if(!journeyManualReason.value||journeyManualReason.value==='personal')return;
+ if(!journeyManualReason.value||['personal','deleted-official'].includes(journeyManualReason.value))return;
  if(data){journeyManualFeedback();journeyManualSuggest();}
  else journeyManualFeedback('Couldn’t load the race list. Try searching again.',true);
 }
@@ -2263,28 +2268,37 @@ function openJourneyManual(){
  journeyManualReason.focus({preventScroll:true});
 }
 function journeyManualError(message,input=null){journeyManualFeedback(message,true);input?.focus();}
-function journeyManualShowDeletedOfficial(choice){
+function journeyManualShowDeletedOfficial(){
  journeyManualResetResult();
- journeyManualPicker.querySelector('p').textContent='Tap a result to add it to My Races.';
+ const picker=journeyManualPicker,container=picker.querySelector('[data-matches]');
+ picker.querySelector('h3').textContent='Permanently Deleted Races';
  const session=journeyManualSession,key=profileKey();
- const rows=journeyDeletedOfficialRows().filter(row=>journeyDeletedOfficialKey(row)===choice.deletedOfficialKey);
- if(!rows.length)return journeyManualError('This result is no longer available to add.');
- window.pixheroRaceIdentity.renderResultPicker(journeyManualPicker,rows.map(row=>({...row,runner:row.name,distance:row.dist,chip:row.chip||row.gun})),async picked=>{
-  if(session!==journeyManualSession||!journeyManualDialog.open||choice!==journeyManualSelection||journeyManualReason.value!=='deleted-official'||key!==profileKey())return;
-  const p=prefs(),row=journeyDeletedOfficialRows(p).find(r=>r.id===picked.id&&journeyDeletedOfficialKey(r)===choice.deletedOfficialKey);
-  if(!row){journeyManualResetResult();return journeyManualError('This result is no longer available to add.');}
-  if(pinRestoring===profile.profile_id)return;
-  journeyManualFeedback('Restoring race…');
-  const restored=await pinRestoreDeletedOfficial(row,key);
-  if(session!==journeyManualSession||!journeyManualDialog.open||key!==profileKey())return;
-  if(!restored)return journeyManualError('Couldn’t restore this race. Please try again.');
-  const year=$('year').value;journeyManualDialog.close('saved');journeyRaceQuery='';tab='races';openConfirmedJourney();
-  if(year!=='all'&&$('year').value!==row.day.slice(0,4)){$('year').value=row.day.slice(0,4);render();}
-  requestAnimationFrame(()=>{
-   const button=[...$('view').querySelectorAll('[data-remove]')].find(el=>el.dataset.remove===row.id);
-   button?.closest('article')?.scrollIntoView({block:'nearest'});
-  });
- });
+ const rows=journeyDeletedOfficialRows().sort((a,b)=>b.day.localeCompare(a.day)||a.race.localeCompare(b.race)||String(a.bib).localeCompare(String(b.bib)));
+ picker.querySelector('p').textContent=rows.length?'Tap a race to restore it to My Journey.':'No permanently deleted official races to restore.';
+ picker.hidden=false;
+ for(const result of rows){
+  const btn=document.createElement('button');btn.type='button';btn.className='journey-deleted-card';
+  const copy=document.createElement('span');copy.className='result-pick-copy';
+  const title=document.createElement('strong');title.className='result-pick-name';title.textContent=result.race;
+  const edition=document.createElement('span');edition.className='result-pick-detail';edition.textContent=[journeySearchDate(result.day)?.formatted||result.day,result.location].filter(Boolean).join(' · ');
+  const stats=document.createElement('span');stats.className='result-pick-detail';stats.textContent=[result.bib?'BIB# '+result.bib:'',result.dist,result.chip||result.gun].filter(Boolean).join(' · ');
+  copy.append(title,edition,stats);
+  const ch=document.createElement('span');ch.className='result-pick-chevron';ch.setAttribute('aria-hidden','true');btn.append(copy,ch);
+  btn.onclick=()=>openJourneyBibAddConfirmation(result,async()=>{
+   if(session!==journeyManualSession||!journeyManualDialog.open||journeyManualReason.value!=='deleted-official'||key!==profileKey()||pinRestoring===profile.profile_id)return;
+   const row=journeyDeletedOfficialRows().find(r=>r.id===result.id&&journeyDeletedOfficialKey(r)===journeyDeletedOfficialKey(result));
+   if(!row){journeyManualShowDeletedOfficial();return journeyManualError('This result is no longer available to add.');}
+   for(const b of container.querySelectorAll('button'))b.disabled=true;
+   journeyManualFeedback('Restoring race…');
+   const restored=await pinRestoreDeletedOfficial(row,key);
+   if(session!==journeyManualSession||!journeyManualDialog.open||key!==profileKey()||journeyManualReason.value!=='deleted-official')return;
+   if(!restored){for(const b of container.querySelectorAll('button'))b.disabled=false;return journeyManualError('Couldn’t restore this race. Please try again.');}
+   const year=$('year').value;journeyManualDialog.close('saved');journeyRaceQuery='';tab='races';openConfirmedJourney();
+   if(year!=='all'&&$('year').value!==row.day.slice(0,4)){$('year').value=row.day.slice(0,4);render();}
+   requestAnimationFrame(()=>{const button=[...$('view').querySelectorAll('[data-remove]')].find(el=>el.dataset.remove===row.id);button?.closest('article')?.scrollIntoView({block:'nearest'});});
+  },true);
+  container.append(btn);
+ }
 }
 function journeyManualSave(row,mode,choice=null){
  const all=journeyAllRaceRows(true),entries=journeyManualRows();
@@ -2357,11 +2371,8 @@ journeyManualForm.addEventListener('submit',async e=>{
  if(journeyManualAbort||$('journeyManualSubmit').disabled)return;
  const mode=journeyManualReason.value,choice=journeyManualSelection, bib=journeyManualBibKey($('journeyManualBib').value);
  if(!['bib','deleted-official','untimed','personal'].includes(mode)){journeyManualReason.reportValidity();return;}
+ if(mode==='deleted-official'){journeyManualShowDeletedOfficial();return;}
  if(mode!=='personal'&&!choice)return journeyManualError('Choose a race from the suggestions.',journeyManualRace);
- if(mode==='deleted-official'){
-  journeyManualShowDeletedOfficial(choice);
-  return;
- }
  if(mode!=='personal'&&!bib)return journeyManualError('Enter your bib number.',$('journeyManualBib'));
  if(mode==='bib'){
   const {p,day}=choice,partial=choice.partialBib===true,path=(partial?journeyManualCsvPath({resultsCsv:p.bibLookupCsv}):'')||journeyManualCsvPath(p);
@@ -2767,9 +2778,12 @@ function openJourneyOfficialRecovery(choice,rows,trigger){
  confirm.querySelector('p').textContent='Are you sure you want to continue?';
  dialog.showModal();
 }
-function openJourneyBibAddConfirmation(result,onConfirm){
+function openJourneyBibAddConfirmation(result,onConfirm,restore=false){
  const dialog=$('journeyBibAddConfirmDialog');
  if(dialog.open)return;
+ $('journeyBibAddConfirmTitle').textContent=restore?'RESTORE RACE':'ADD RACE MANUALLY';
+ $('journeyBibAddConfirmQuestion').textContent=restore?'Restore this race to My Journey?':'Are you sure you want to continue?';
+ dialog.querySelector('button[value="add"]').textContent=restore?'Restore':'Add to My Races';
  journeyFillRestorePreview($('journeyBibAddConfirmPreview'),result);
  dialog.returnValue='cancel';
  dialog.onclose=()=>{
@@ -3458,7 +3472,7 @@ for(const ev of ['pointercancel','pointerleave'])vrLayer.addEventListener(ev,vrC
 vrLayer.addEventListener('contextmenu',e=>{e.preventDefault();if(vrStart&&Date.now()-vrStart.t>=500){vrHeld=true;vrVideo.pause();if(!vrNativeStarted&&vrIOSBridge()?.postMessage){vrNativeStarted=true;void vrSave()}}});
 vrLayer.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(vrVideo.paused)void vrVideo.play().catch(()=>{});else vrVideo.pause();}});
 
-function render(){pinSchedule();$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=false;$('openRecap').textContent=showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES';$('openVideoRecap').hidden=!showRecap;$('openVideoRecap').onclick=()=>openVideoRecap();expenseInstall();
+function render(){pinSignalRaceChange();pinSchedule();$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=false;$('openRecap').textContent=showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES';$('openVideoRecap').hidden=!showRecap;$('openVideoRecap').onclick=()=>openVideoRecap();expenseInstall();
 const achievementView=showRecap?journeyAchievementSnapshot($('year').value):null;
 document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});
 if(showRecap)$('view').innerHTML=renderJourneyAchievements(achievementView);else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyGpsPrompt" hidden></div><div id="journeyNoChipPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyGpsPrompts(visible);renderJourneyNoChipPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt(showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES');return}if(!showRecap){void expenseOpen();return;}recapData=achievementView||journeyAchievementSnapshot($('year').value);$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
@@ -3774,6 +3788,11 @@ const pinLegacyClaims='pixhero-journey-legacy-claimed-v1';
 const pinDraftMeta=id=>pinProfileKey(id)+':server-meta';
 let pinIdentityReady=false,pinSyncing=false,pinSyncAgain=false,pinSyncTimer=null,pinHydrating=false,pinRestoring=null,pinLastHydrateAt=0;
 const pinLocalReadyKey=id=>pinProfileKey(id)+':d1-local-ready-v1';
+function pinSignalRaceChange(){
+ const id=profile.profile_id;if(!id)return;
+ try{const key=pinProfileKey(id),parts=[localStorage.getItem(key),localStorage.getItem(key+journeyManualSuffix),localStorage.getItem(pinDraftMeta(id)),String(journeyRefreshVersion)];let hash=2166136261;for(const part of parts){for(let i=0;i<(part||'').length;i++)hash=Math.imul(hash^part.charCodeAt(i),16777619);hash=Math.imul(hash^255,16777619);}
+ const marker=read(key+':race-change-v1',null);if(marker?.hash!==hash)write(key+':race-change-v1',{hash,at:Date.now()});}catch{}
+}
 function pinHasLocalJourney(id,names){
  const marker=read(pinLocalReadyKey(id),null),owner=pinProfileKey(id);
  return marker?.owner===id&&JSON.stringify(marker.names)===JSON.stringify([...names].map(cleanRunnerName).sort())&&!!read(owner,null)&&Array.isArray(read(owner+journeyManualSuffix,null))&&!!read(pinDraftMeta(id),null);
@@ -3842,7 +3861,7 @@ function pinRemoteMerge(remote){
 async function pinHydrate(){
  if(!profile.profile_id||pinHydrating||pinRestoring===profile.profile_id)return false;
  const id=profile.profile_id;pinHydrating=true;
- try{const r=await pinAPI.request('/profile-journey',{action:'get',profile_id:id});if(!r.ok||!Array.isArray(r.items)||profile.profile_id!==id)return false;pinRemoteMerge(r.items);pinIdentityReady=true;pinLastHydrateAt=Date.now();write(pinLocalReadyKey(id),{owner:id,names:journeyCacheNames(),at:Date.now()});return true}
+ try{const r=await pinAPI.request('/profile-journey',{action:'get',profile_id:id});if(!r.ok||!Array.isArray(r.items)||profile.profile_id!==id)return false;pinRemoteMerge(r.items);pinIdentityReady=true;pinLastHydrateAt=Date.now();write(pinLocalReadyKey(id),{owner:id,names:journeyCacheNames(),at:Date.now()});pinSignalRaceChange();return true}
  catch{return false}finally{pinHydrating=false}
 }
 function pinSchedule(){
@@ -3872,7 +3891,7 @@ async function pinFlush(){
     if(!x)continue;
     meta[k]={record_type:x.record_type,record_id:x.record_id,state:item.state,revision:item.revision,signature:pinSignature(item.state==='purged'?{...x,state:'purged',value:null}:x)}
    }
-   write(pinDraftMeta(id),meta);
+   write(pinDraftMeta(id),meta);pinSignalRaceChange();
    if(conflict){await pinHydrate();pinSyncAgain=true;return;} // Reconcile only on a rejected revision; never reload the dashboard after a write.
   }
  }catch{}finally{pinSyncing=false;if(pinSyncAgain){pinSyncAgain=false;pinSchedule()}}
@@ -3909,7 +3928,7 @@ async function pinRestoreDeletedOfficial(row,key){
   write(pinDraftMeta(owner),meta);
   // Keep the selected result available immediately even if hydration ran before the restore.
   const known=new Map(records.map(r=>[r.id,r]));for(const v of values)known.set(v.id,v);records=[...known.values()];groups=new Map();for(const r of records){if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r);}
-  pinIdentityReady=true;return true;
+  pinIdentityReady=true;pinSignalRaceChange();return true;
  }catch{return false}finally{if(pinRestoring===owner){pinRestoring=null;pinSchedule();}}
 }
 async function pinUpdateVariants(names){
