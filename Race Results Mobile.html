@@ -5116,7 +5116,7 @@ function journeyRaceConfig(r){
    async function enter(){clear();const token=generation;empty('MY RACE PHOTOS','Checking your My Journey session…');try{const r=await request('/profile',{action:'get'});if(token!==generation||!active())return;const p=r.data?.profile;if(!r.ok||!p?.profile_id){login();return}profile=p;prompt()}catch{if(token===generation&&active())empty('UNABLE TO CONNECT','Check your connection and try again.',enter,'TRY AGAIN')}}
    const seconds=v=>/^\d{1,3}:\d{2}(?::\d{2})?(?:\.\d+)?$/.test(String(v||'').trim())?Math.floor(String(v).split(':').reduce((a,b)=>a*60+Number(b),0)):null;
    function sameResult(a,b){if(!!a.virtual!==!!b.virtual)return false;if(a.id===b.id)return true;if(a.individual===b.individual||norm(a.name)!==norm(b.name)||!a.km||a.km!==b.km)return false;let delta=Math.abs(Date.parse(a.day)-Date.parse(b.day))/86400000;if(delta>1)return false;let x=seconds(a.chip),y=seconds(b.chip);if(x==null||x!==y)return false;if(a.bib&&b.bib&&norm(a.bib)!==norm(b.bib))return false;let tokens=n=>norm(n).split(' ').filter(t=>t.length>2&&!/^(RUN|RACE|MARATHON|MANILA|PHILIPPINES|20[0-9]{2})$/.test(t));let aa=tokens(a.race),bb=tokens(b.race),shared=aa.filter(t=>bb.includes(t));return shared.length>=2||shared.length>=1&&(norm(a.location)===norm(b.location)&&!!a.location||a.bib&&b.bib&&norm(a.bib)===norm(b.bib))}
-   function dedupe(input,includeClaims=false){const out=[];for(const row of input){if(!row||!row.id||!row.name||!row.race||!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||(row.manualReason&&!(includeClaims&&row.manualReason==='bib')))continue;const i=out.findIndex(x=>sameResult(x,row));if(i<0){out.push({...row,splits:Array.isArray(row.splits)?row.splits:[]});continue}const old=out[i],preferred=row.individual&&!old.individual?row:old,other=preferred===old?row:old,merged={...preferred};for(const k of Object.keys(other))if(!merged[k]||(k==='splits'&&Array.isArray(other.splits)&&other.splits.length>(merged.splits||[]).length))merged[k]=other[k];out[i]=merged}return out.sort((a,b)=>b.day.localeCompare(a.day)||a.race.localeCompare(b.race))}
+   function dedupe(input,includeClaims=false){const out=[];for(const row of input){if(!row||!row.id||!row.name||!row.race||!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||(row.manualReason&&!(includeClaims&&['bib','untimed'].includes(row.manualReason))))continue;const i=out.findIndex(x=>sameResult(x,row));if(i<0){out.push({...row,splits:Array.isArray(row.splits)?row.splits:[]});continue}const old=out[i],preferred=row.individual&&!old.individual?row:old,other=preferred===old?row:old,merged={...preferred};for(const k of Object.keys(other))if(!merged[k]||(k==='splits'&&Array.isArray(other.splits)&&other.splits.length>(merged.splits||[]).length))merged[k]=other[k];out[i]=merged}return out.sort((a,b)=>b.day.localeCompare(a.day)||a.race.localeCompare(b.race))}
    function catalog(){const byDate=new Map();for(const p of state.photos||[]){const primary=date(p.dateP||'');if(!primary)continue;const extra=Array.isArray(p.resultDates)?p.resultDates.filter(d=>/^20\d{2}-\d{2}-\d{2}$/.test(d)&&Math.abs(Date.parse(d)-Date.parse(primary))<=86400000):[];for(const day of new Set([primary,...extra])){if(!byDate.has(day))byDate.set(day,[]);byDate.get(day).push(p)}}journeyPhotoCatalog=byDate}
    function formatDay(day){const d=new Date(day+'T12:00:00');return Number.isFinite(+d)?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):day}
    function render(){pilotState.replaceChildren();pilotCards.replaceChildren();void showPilotDraftCard();if(!rows.length){empty('NO RACES YET','No official race results are linked to your My Journey profile. Refresh your race history, then return here.',()=>location.href='https://cncreatives.com/journey','OPEN MY JOURNEY');return}pilotList.hidden=false;pilotSearchBar.hidden=false;const q=norm(pilotQuery);const visible=rows.filter(r=>!q||pilotSearchRow(r).includes(q));if(!visible.length){pilotCards.append(node('p','No matching races.','pilot-no-results'));return}for(const row of visible){const card=node('button',null,'pilot-race-card');card.type='button';card.setAttribute('aria-label','Personalize '+row.race+', '+formatDay(row.day));const top=node('div',null,'pilot-card-heading');top.append(node('h3',row.race.toUpperCase()),node('span','›','pilot-chevron'));const meta=node('p',[row.location,formatDay(row.day)].filter(Boolean).join(' · '),'pilot-card-meta');const stats=node('div',null,'pilot-card-stats');for(const [label,value] of [['BIB NO.',row.bib],['DISTANCE',row.dist],['CHIP TIME',row.chip]]){const cell=node('span');cell.append(node('small',label),node('strong',value||'—'));stats.append(cell)}card.append(top,meta,stats);card.onclick=()=>open(row);pilotCards.append(card)}}
@@ -5236,14 +5236,19 @@ function journeyRaceConfig(r){
          if(type==='manual'&&row.state==='active'&&row.value&&!manualById.has(id)&&!excluded.has(id)&&(!knownLocal||!l.localReady))manualById.set(id,{...row.value,id});
        }
        const claimName=String(p.name||p.variants?.[0]||'').trim();
-       const claims=[...manualById.values()].filter(x=>typeof x.id==='string'&&x.id.startsWith('manual:')&&x.manualReason==='bib'&&!x.virtual&&String(x.bib??'').trim()&&((seconds(x.chip)??0)>0||(seconds(x.gun)??0)>0)).map(x=>({...x,name:claimName}));
+       const claims=[...manualById.values()].filter(x=>typeof x.id==='string'&&x.id.startsWith('manual:')&&['bib','untimed'].includes(x.manualReason)&&!x.virtual&&(x.manualReason==='bib'?String(x.bib??'').trim()&&((seconds(x.chip)??0)>0||(seconds(x.gun)??0)>0):Number(x.km)>0&&String(x.dist??'').trim())).map(x=>({...x,name:claimName}));
        catalog();
        const byPhoto=new Map(),keyOf=p=>JSON.stringify([p.nameP,p.dateP,p.locationP,p.resultsURL]);
        for(const row of [...dedupe(candidates.filter(r=>validRow(r)&&!excluded.has(r.id))),...dedupe(claims.filter(r=>!excluded.has(r.id)),true)]){
          const photo=journeyRaceConfig(row);if(!photo)continue;
+         // A manually timed no-chip entry must refer to this exact catalog edition.
+         if(row.manualReason==='untimed'){
+           const exactKey=JSON.stringify([row.day,journeyRaceKey(photo.nameP),journeyVenueMatchKey(photo.locationP)]);
+           if(date(photo.dateP)!==row.day||!(row.catalogKey===exactKey||(journeyRaceKey(row.race)===journeyRaceKey(photo.nameP)&&journeyVenueMatchKey(row.location)===journeyVenueMatchKey(photo.locationP))))continue;
+         }
          const key=keyOf(photo);if(!byPhoto.has(key))byPhoto.set(key,[]);
          const group=byPhoto.get(key);
-         if(row.manualReason==='bib'&&group.some(r=>String(r.bib??'').trim().toUpperCase()===String(row.bib??'').trim().toUpperCase()&&Number(r.km)===Number(row.km)))continue;
+         if(['bib','untimed'].includes(row.manualReason)&&String(row.bib??'').trim()&&group.some(r=>String(r.bib??'').trim().toUpperCase()===String(row.bib??'').trim().toUpperCase()&&Number(r.km)===Number(row.km)))continue;
          group.push(row);
        }
        return {id:p.profile_id,email:p.email,byPhoto,pending:l.pending};
@@ -5348,12 +5353,12 @@ function journeyRaceConfig(r){
     }));
     const emptyMessage=()=>!checked&&!snapshot?'Loading your race results…':!snapshot&&myResultsSessionId?'No saved race results yet. Refresh your race history in My Journey.':'No races match your filters.';
     const bibOf=row=>String(row?.bib??'').trim();
-    const validBib=row=>!!bibOf(row)&&bibOf(row).length<=50&&/^[\p{L}\p{N}][\p{L}\p{N}\s_\-/.]*$/u.test(bibOf(row));
+    const validBib=row=>!!bibOf(row)&&!/^(?:not recorded|n\/?a|none|tba|unknown)$/i.test(bibOf(row))&&bibOf(row).length<=50&&/^[\p{L}\p{N}][\p{L}\p{N}\s_\-/.]*$/u.test(bibOf(row));
     function selectedRow(photo){const rows=snapshot?.byPhoto.get(photoKey(photo))||[];return rows.find(r=>r.id===selected.get(photo))||rows[0]||null;}
     function runner(photo){
       const row=selectedRow(photo);if(!enabled()||!snapshot||!validBib(row))return null;
       const runner={name:row.name,email:snapshot.email,bib:bibOf(row),distance:row.dist,chip:row.chip,gun:row.gun};
-      if(row.manualReason==='bib')runner.manualResult={runner:runner.name,bib:runner.bib,distance:row.dist,chip:row.chip,gun:row.gun,pace:row.pace,rank:row.overall,genderPlace:row.gender,agePlace:row.agePlace,ageGroup:row.age,gender:row.bibGender,splitRows:row.splits,manualCopy:'bib',layoutDistance:row.km?row.km+'KM':row.dist,resultCategory:row.dist};
+      if(['bib','untimed'].includes(row.manualReason))runner.manualResult={runner:runner.name,bib:runner.bib,distance:row.dist,chip:row.chip,gun:row.gun,pace:row.pace,rank:row.overall,genderPlace:row.gender,agePlace:row.agePlace,ageGroup:row.age,gender:row.bibGender,splitRows:row.splits,manualCopy:row.manualReason,layoutDistance:row.km?row.km+'KM':row.dist,resultCategory:row.dist};
       return runner;
     }
     function filteredAlbum(photo,raw,row=selectedRow(photo)){
@@ -5403,11 +5408,13 @@ function journeyRaceConfig(r){
       const side=(actions?.childElementCount||0)>=1&&!hasPhotos;
       const stats=document.createElement('div');stats.className='runner-card-stats '+(side?'side':'under');
       stats.setAttribute('aria-label','Your race result');
+      const timeLabel=rows.some(r=>r.manualReason==='untimed')?'FINISH TIME':'CHIP TIME';
+      const displayedTime=r=>r.manualReason==='untimed'&&!(String(r.chip||'').split(':').reduce((n,v)=>n*60+Number(v),0)>0)?r.gun:r.chip;
       if(rows.length>1){
         stats.classList.add('multi');
         const table=document.createElement('table');table.setAttribute('aria-label','Your race results');table.setAttribute('role','grid');
         const head=document.createElement('thead'),header=document.createElement('tr');
-        for(const label of ['BIB NO.','DISTANCE','CHIP TIME']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th)}
+        for(const label of ['BIB NO.','DISTANCE',timeLabel]){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th)}
         head.append(header);table.append(head);
         const body=document.createElement('tbody');
         for(const result of rows){
@@ -5415,13 +5422,13 @@ function journeyRaceConfig(r){
           const album=statsAlbum(photo,result);
           if(album){tr.classList.add('runner-album-row');tr.setAttribute('aria-label','View photos for bib '+bibOf(result));}
           else tr.setAttribute('aria-label','Use race result '+(bibOf(result)||'without bib'));
-          for(const value of [bibOf(result),result.km?result.km+'KM':result.dist,result.chip]){const td=document.createElement('td');td.textContent=value||'—';tr.append(td)}
+          for(const value of [bibOf(result),result.km?result.km+'KM':result.dist,displayedTime(result)]){const td=document.createElement('td');td.textContent=value||'—';tr.append(td)}
           const choose=()=>activateStatsRow(photo,result);
           tr.dataset.resultId=String(result.id);tr.addEventListener('click',choose);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
           body.append(tr);
         }
         table.append(body);stats.append(table);
-      }else for(const [label,value] of [['BIB NO.',bibOf(row)],['DISTANCE',row.km?row.km+'KM':row.dist],['CHIP TIME',row.chip]]){
+      }else for(const [label,value] of [['BIB NO.',bibOf(row)],['DISTANCE',row.km?row.km+'KM':row.dist],[timeLabel,displayedTime(row)]]){
         const item=document.createElement('div');item.className='stat-item';
         const caption=document.createElement('span');caption.className='stat-label';caption.textContent=label;
         const val=document.createElement('strong');val.className='stat-val';val.textContent=value||'—';
@@ -12376,7 +12383,7 @@ function placement(value){
    dialog.dataset.pilotTab='home';dialog.classList.remove('pilot-photo-ready');pilotMediaMode='photo';pilotMotionMode='neon';stripSplitsEnabled=false;stripOtherSplits=true;pilotSatelliteEnabled=false;pilotSatelliteChosen=false;resetPilotSatellite();pilotDistanceStyle='standard-front';pilotNameStyle='standard-front';pilotBgTextSelection='name';pilotNameFontChoice=pilotDistanceFontChoice='original';pilotNameFontRequest++;pilotDistanceFontRequest++;for(const el of photoCustomization.querySelectorAll('[data-pilot-typography-font]')){el.disabled=false;el.value='original';}for(const el of photoCustomization.querySelectorAll('[data-pilot-typography-status]'))el.textContent='';
    form.querySelector('header h2').textContent=privatePilotOfficial?String(name||'PERSONALIZE MY PHOTO').toUpperCase():'PERSONALIZE MY PHOTO';
    form.querySelector('[data-close]').setAttribute('aria-label',privatePilotOfficial?'Back to race list':'Close editor');
-   isFunRun=String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
+   isFunRun=appearance.journeyRunner?.manualResult?.manualCopy==='untimed'||String(appearance.personalizationMode||'').trim().toLowerCase()==='fun-run';
    csvFile=!isFunRun&&typeof resultsCsv==='string'?resultsCsv.trim():'';
    requireInitialName=true;
    editorSession++; submitting=false; collectedRaceEntries=new Map();
@@ -12454,6 +12461,14 @@ function placement(value){
        matchedCollection={data:{full_name:r.name,email:r.email,race_name:raceLabel,category:r.dist||''},promise:Promise.resolve(false)};
        identity.fields(lookup,false);lookup.hidden=true;photoEditor.hidden=false;fillResult(row);if(isActionStripsLayout()){fields.showSplits.checked=stripSplitsEnabled;syncSplitVisibility();}syncCompactUi();
      }
+   }else if(journey?.manualResult?.manualCopy==='untimed'){
+     fields.lookupQuery.value=journey.name;fields.email.value=journey.email;
+     if(validEmail()&&identity.validName(journey.name)){
+       const direct=journey.manualResult,category=String(direct.distance||direct.layoutDistance||'').trim();
+       if(category&&![...funCategory.options].some(o=>o.value===category))funCategory.add(new Option(category,category));
+       funCategory.value=category;window.pixheroFinishTime.set(fields.funRunTime,direct.chip||direct.gun||'');
+       identity.fields(lookup,false);lookup.hidden=true;photoEditor.hidden=false;fillResult({...direct,splits:[]});syncFunRunTiming();runnerIdentity.show(journey.name);syncCompactUi();
+     }else{identity.fields(lookup,false);feedback.textContent='Return to My Journey and refresh.';}
    }else if(csvFile&&journey?.manualResult?.manualCopy==='bib'){
      fields.lookupQuery.value=journey.name;fields.email.value=journey.email;
      if(validEmail()&&identity.validName(journey.name)){
