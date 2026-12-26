@@ -5128,39 +5128,72 @@ function journeyRaceConfig(r){
    document.addEventListener('click',e=>{if(!pilotSearchBar.contains(e.target))hidePilotSuggestions();});
    document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&active()&&profile){const token=generation;if(!await verify()&&token===generation){clear();login()}}});
    const cardCleanName=v=>String(v??'').normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'').replace(/\s+/gu,' ').trim().toUpperCase();
-   async function getVerifiedRaceCardRows(){
+   async function getVerifiedRaceCardRows(force=false){
      if(!APP_FEATURES_ENABLED||journeyEmbedded||!document.documentElement.classList.contains('pixhero-app-mode'))return null;
      const first=await request('/profile',{action:'get'}),p=first.data?.profile;
      if(!first.ok||!p?.profile_id||!p.email)return null;
      const names=[...new Set((Array.isArray(p.variants)?p.variants:[]).map(cardCleanName).filter(Boolean))].sort();
      if(!names.length)return null;
      const allowed=new Set(names),validRow=r=>r?.id&&allowed.has(cardCleanName(r.name))&&!r.manualReason&&!r.virtual;
-     const result=await request('/profile-journey',{action:'get',profile_id:p.profile_id});
-     if(!result.ok||!Array.isArray(result.data?.items))return null;
-     const entries=result.data.items,excluded=new Set(entries.filter(x=>['official','manual'].includes(x?.record_type)&&x.state!=='active').map(x=>x.record_id));
-     // My Journey saves borrowed-bib claims as manual records without the previous holder's name.
-     // Only active claims returned by the authenticated profile endpoint are eligible.
-     const claimName=String(p.name||p.variants?.[0]||'').trim();
-     const claims=entries.filter(x=>x?.record_type==='manual'&&x.state==='active'&&typeof x.record_id==='string'&&x.record_id.startsWith('manual:')&&x.value?.manualReason==='bib'&&!x.value.virtual&&String(x.value.bib??'').trim()&&((seconds(x.value.chip)??0)>0||(seconds(x.value.gun)??0)>0)).map(x=>({...x.value,id:x.record_id,name:claimName}));
-     let candidates=entries.filter(x=>x?.record_type==='official'&&x.state==='active'&&x.value).map(x=>({...x.value,id:x.record_id})),verifiedLocal=false;
-     try{
-       const owner='pixhero-journey-profile:'+p.profile_id,cache=JSON.parse(localStorage.getItem('pixhero-journey-result-cache-v1')||'null'),prefs=JSON.parse(localStorage.getItem(owner)||'null');
-       for(const id of [...(Array.isArray(prefs?.removed)?prefs.removed:[]),...(Array.isArray(prefs?.purgedRaces)?prefs.purgedRaces:[])])excluded.add(id);
-       if(cache?.verified===true&&cache.identity===owner&&Array.isArray(cache.rows)&&JSON.stringify(cache.names)===JSON.stringify(names)){verifiedLocal=true;candidates.push(...cache.rows);}
-     }catch{}
-     // A returning runner on another device can use their D1 snapshot without fetching the CSV.
-     if(!verifiedLocal){
+     const owner='pixhero-journey-profile:'+p.profile_id,remoteKey=owner+':race-card-local-v1';
+     const readLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+     let cache=readLocal('pixhero-journey-result-cache-v1',null),prefs=readLocal(owner,null),ready=readLocal(owner+':d1-local-ready-v1',null),manual=readLocal(owner+':manual-races',null),meta=readLocal(owner+':server-meta',{}),remote=readLocal(remoteKey,null);
+     const matchNames=v=>JSON.stringify(v)===JSON.stringify(names);
+     let verifiedLocal=cache?.verified===true&&cache.identity===owner&&Array.isArray(cache.rows)&&matchNames(cache.names);
+     const localReady=ready?.owner===p.profile_id&&matchNames(ready.names)&&!!prefs&&Array.isArray(manual)&&(verifiedLocal||prefs.manualRefreshOnly===true);
+     if(remote?.owner!==p.profile_id||!matchNames(remote?.names)||!Array.isArray(remote?.entries)||!Array.isArray(remote?.rows))remote=null;
+     let version=0;
+     try{const m=await fetch('https://raw.githubusercontent.com/cncreativesph/races/main/journey-refresh.json',{cache:'no-store',signal:AbortSignal.timeout(2500)});const data=m.ok?await m.json():null;if(Number.isSafeInteger(data?.version)&&data.version>0)version=data.version;}catch{}
+     const localCurrent=localReady&&(!version||(verifiedLocal&&cache.refreshVersion===version)||(!verifiedLocal&&prefs.manualRefreshOnly===true));
+     const remoteCurrent=!!remote&&(!version||remote.version===version);
+     let freshRemote=null,freshResults=null;
+     // Fetch race data only when explicitly refreshing, the dataset changes, or neither
+     // owner-verified local cache exists. An ordinary tab return reads local storage.
+     if(force||(!localCurrent&&!remoteCurrent)){
        try{
-         const m=await fetch('https://raw.githubusercontent.com/cncreativesph/races/main/journey-refresh.json',{cache:'no-store',signal:AbortSignal.timeout(2500)});
-         const {version}=m.ok?await m.json():{};
-         if(Number.isSafeInteger(version)&&version>0){
-           const d=await request('/profile-results-cache',{action:'get',profile_id:p.profile_id,version,names});
-           if(d.ok&&d.data?.hit&&d.data.version===version&&Array.isArray(d.data.rows))candidates.push(...d.data.rows);
+         const result=await request('/profile-journey',{action:'get',profile_id:p.profile_id});
+         if(!result.ok||!Array.isArray(result.data?.items)){if(!localReady&&!remote)return null;}
+         else{
+           const entries=result.data.items;let rows=(remote?.version===version?remote.rows:[])||[];
+           if(version&&(force||!verifiedLocal||cache.refreshVersion!==version)){
+             try{const d=await request('/profile-results-cache',{action:'get',profile_id:p.profile_id,version,names});
+              if(d.ok&&d.data?.hit&&d.data.version===version&&Array.isArray(d.data.rows)){
+               rows=d.data.rows;freshResults={identity:owner,names,refreshVersion:version,rows,verified:true,pendingD1:false};
+              }
+             }catch{}
+           }
+           freshRemote=remote={owner:p.profile_id,names,version,entries,rows,at:Date.now()};
          }
-       }catch{}
+       }catch{if(!localReady&&!remote)return null;}
      }
+     if(!localReady&&!remote)return null;
+     const preferRemote=!!remote&&(!localReady||Number(remote.at)>Number(ready.at||0)||!localCurrent);
+     const entries=preferRemote?remote.entries:[],excluded=new Set(),manualById=new Map();
+     if(localReady)for(const row of manual)if(row?.id)manualById.set(row.id,row);
+     const localRemoved=new Set(Array.isArray(prefs?.removed)?prefs.removed:[]),localPurged=new Set(Array.isArray(prefs?.purgedRaces)?prefs.purgedRaces:[]);
+     for(const id of [...localRemoved,...localPurged])excluded.add(id);
+     const candidates=[];
+     if(preferRemote&&Array.isArray(remote.rows))candidates.push(...remote.rows);
+     if(verifiedLocal)candidates.push(...cache.rows);
+     for(const e of entries){
+       if(!e||!['official','manual'].includes(e.record_type)||typeof e.record_id!=='string')continue;
+       const id=e.record_id,m=meta[JSON.stringify([e.record_type,id])],ls=localPurged.has(id)?'purged':localRemoved.has(id)?'removed':'active';
+       // Local unsent edits and acknowledged newer revisions win. A newer remote
+       // result can supersede a clean local tombstone on an explicit fetch.
+       const remoteNewer=!localReady||(m?Number(e.revision)>Number(m.revision)&&ls===m.state:!excluded.has(id)&&!manualById.has(id));
+       if(remoteNewer){
+         if(e.state==='active'){if(localReady)excluded.delete(id);if(e.value&&e.record_type==='manual')manualById.set(id,{...e.value,id});}
+         else{excluded.add(id);manualById.delete(id);}
+       }
+       if(e.record_type==='official'&&e.state==='active'&&e.value&&!excluded.has(id))candidates.push({...e.value,id});
+       if(!localReady&&e.record_type==='manual'&&e.state==='active'&&e.value)manualById.set(id,{...e.value,id});
+     }
+     const claimName=String(p.name||p.variants?.[0]||'').trim();
+     const claims=[...manualById.values()].filter(x=>typeof x.id==='string'&&x.id.startsWith('manual:')&&x.manualReason==='bib'&&!x.virtual&&String(x.bib??'').trim()&&((seconds(x.chip)??0)>0||(seconds(x.gun)??0)>0)).map(x=>({...x,name:claimName}));
      const check=await request('/profile',{action:'get'});
      if(!check.ok||check.data?.profile?.profile_id!==p.profile_id||JSON.stringify([...new Set((check.data.profile.variants||[]).map(cardCleanName).filter(Boolean))].sort())!==JSON.stringify(names))return null;
+     // Never replace a pending local Journey snapshot with a remote read.
+     try{if(freshRemote){const payload=JSON.stringify(freshRemote);if(payload.length<=1800000)localStorage.setItem(remoteKey,payload);}if(freshResults&&!cache?.pendingD1&&!verifiedLocal){const payload=JSON.stringify(freshResults);if(payload.length<=1500000)localStorage.setItem('pixhero-journey-result-cache-v1',payload);}}catch{}
      catalog();
      const byPhoto=new Map(),keyOf=p=>JSON.stringify([p.nameP,p.dateP,p.locationP,p.resultsURL]);
      for(const row of [...dedupe(candidates.filter(r=>validRow(r)&&!excluded.has(r.id))),...dedupe(claims.filter(r=>!excluded.has(r.id)),true)]){
@@ -5176,7 +5209,7 @@ function journeyRaceConfig(r){
   })();
   const pixheroRaceCardProfiles=(()=>{
     const shortUrls={"https://findmyshots.com/s/2026-garmin-run-marathon-series-philippines-genuin":"https://findmyshots.com/events/2026-garmin-run-marathon-series-philippines?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/rev-tri-city-half-marathon-quezon-city-genuinesole":"https://findmyshots.com/events/rev-tri-city-half-marathon-quezon-city?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/mcdonalds-stripes-run-2026-manila-genuinesole":"https://findmyshots.com/events/mcdonalds-stripes-run-2026-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/xiaomi-pop-run-genuinesole":"https://findmyshots.com/events/xiaomi-pop-run?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/hello-kitty-run-2026-genuinesole":"https://findmyshots.com/events/hello-kitty-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/palawanpay-trilogy-manila-2026-genuinesole":"https://findmyshots.com/events/palawanpay-trilogy-manila-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/qiLRtPM7":"https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-national-finals?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/hoka-midnight-run-asia-2026-clark-genuinesole":"https://findmyshots.com/events/hoka-midnight-run-asia-2026-clark?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/hi-precision-diagnostics-run-for-your-life-2026-ge":"https://findmyshots.com/events/hi-precision-diagnostics-run-for-your-life-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/lactacyd-womens-run-ph-makati-genuinesole":"https://findmyshots.com/events/lactacyd-womens-run-ph-makati?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/pcso-charity-run-2026-genuinesole":"https://findmyshots.com/events/pcso-charity-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/34th-yakult-10-miler-trilogy-manila-genuinesole":"https://findmyshots.com/events/34th-yakult-10-miler-trilogy-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/puma-philippine-half-marathon-series-2026-manila-g":"https://findmyshots.com/events/puma-philippine-half-marathon-series-2026-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/jco-run-2026-genuinesole":"https://findmyshots.com/events/jco-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/sunnies-run-2026-genuinesole":"https://findmyshots.com/events/sunnies-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/pokemon-run-30-genuinesole":"https://findmyshots.com/events/pokemon-run-30?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/pokemon-run-30-humblerunner":"https://findmyshots.com/events/pokemon-run-30?photographerId=3201b560-f10a-4aaf-8366-b76545267581","https://findmyshots.com/s/disney-run-philippines-2026-genuinesole":"https://findmyshots.com/events/disney-run-philippines-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/one-piece-run-2026-genuinesole":"https://findmyshots.com/events/one-piece-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/singlife-one-clark-international-marathon-2026-gen":"https://findmyshots.com/events/singlife-one-clark-international-marathon-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/rexona-10-miler-series-2026-makati-city-genuinesol":"https://findmyshots.com/events/rexona-10-miler-series-2026-makati-city?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/sante-barley-trilogy-run-asia-2026-manila-leg-3-ge":"https://findmyshots.com/events/sante-barley-trilogy-run-asia-2026-manila-leg-3?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/spider-man-web-warriors-run-2026-genuinesole":"https://findmyshots.com/events/spider-man-web-warriors-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/decathlon-run-2026-genuinesole":"https://findmyshots.com/events/decathlon-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/mercury-drug-suki-dash-2026-genuinesole":"https://findmyshots.com/events/mercury-drug-suki-dash-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/the-great-up-run-2026-genuinesole":"https://findmyshots.com/events/the-great-up-run-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/rexona-10-miler-series-2026-quezon-city-genuinesol":"https://findmyshots.com/events/rexona-10-miler-series-2026-quezon-city?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/eastwest-dream-run-2026-manila-genuinesole":"https://findmyshots.com/events/eastwest-dream-run-2026-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/hoka-midnight-run-asia-manila-genuinesole":"https://findmyshots.com/events/hoka-midnight-run-asia-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/hoka-midnight-run-asia-manila-cncreatives":"https://findmyshots.com/events/hoka-midnight-run-asia-manila?photographerId=68641e39-366a-4d1e-ab59-5bbd7247ab91","https://findmyshots.com/s/rev-tri-city-half-marathon-makati-2026-genuinesole":"https://findmyshots.com/events/rev-tri-city-half-marathon-makati-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/rexona10miler-genuinesole":"https://findmyshots.com/events/rexona-10-miler-series-2026-manila-city?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/priderun2026-genuinesole":"https://findmyshots.com/events/pride-run-2026-manila?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/galaxymanilamarathon-cncreatives":"https://findmyshots.com/events/galaxy-manila-marathon-2026?photographerId=68641e39-366a-4d1e-ab59-5bbd7247ab91","https://findmyshots.com/s/galaxymanilamarathon-genuinesole":"https://findmyshots.com/events/galaxy-manila-marathon-2026?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/thesantbarley-genuinesole":"https://findmyshots.com/events/the-sante-barley-trilogy-run-asia-manila-leg-2?photographerId=9183a343-72fb-488f-a931-3c9676d1ab14","https://findmyshots.com/s/cebumarathon2026-paksitphotos":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?registered=true&photographerId=8ab74bf2-d994-4a07-bcb3-92e8db295e21","https://findmyshots.com/s/cebumarathon2026-pitikidolscebu":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=42bbb107-dd33-4ed4-9fb3-b30ba0c9065b","https://findmyshots.com/s/cebumarathon2026-stefnersphotography":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=bfdbb521-db23-465c-827f-68e36f74c4e6","https://findmyshots.com/s/cebumarathon2026-ciebmedia":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=be91de17-ddd7-457d-9732-71edbdc56141","https://findmyshots.com/s/cebumarathon2026-nomadphotography":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=2c328a99-ae7d-406f-8538-26c80f57b66f","https://findmyshots.com/s/cebumarathon2026-jmshutter":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=cf367f5d-621f-43a1-8510-936dab57c091","https://findmyshots.com/s/cebumarathon2026-fotopedia":"https://findmyshots.com/events/65b536a2-63bd-4700-bfac-a458feed65d3?photographerId=2bb43d92-ee2c-4e51-b670-b73a532e6a00"};
-    let snapshot=null,epoch=0,job=null,checked=false,registered=new Set(),selected=new WeakMap();
+    let snapshot=null,epoch=0,job=null,checked=false,forceNext=false,registered=new Set(),selected=new WeakMap();
     const photoKey=p=>JSON.stringify([p.nameP,p.dateP,p.locationP,p.resultsURL]);
     const enabled=()=>APP_FEATURES_ENABLED&&!journeyEmbedded&&document.documentElement.classList.contains('pixhero-app-mode');
     const bibOf=row=>String(row?.bib??'').trim();
@@ -5274,14 +5307,16 @@ function journeyRaceConfig(r){
     function invalidate(){epoch++;snapshot=null;job=null;checked=false;selected=new WeakMap();renderAll();}
     function refresh(){
       if(!enabled()||document.hidden||job||checked||!Array.isArray(state.photos)||!state.photos.length)return;
-      const token=++epoch;
-      job=privatePilot.getVerifiedRaceCardRows().then(data=>{if(token===epoch&&!document.hidden){snapshot=data;checked=true;renderAll()}}).catch(()=>{}).finally(()=>{if(token===epoch)job=null});
+      const token=++epoch,force=forceNext;forceNext=false;
+      job=privatePilot.getVerifiedRaceCardRows(force).then(data=>{if(token===epoch&&!document.hidden){snapshot=data;checked=true;renderAll()}}).catch(()=>{}).finally(()=>{if(token===epoch)job=null});
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidate();else refresh()});
     window.addEventListener('pageshow',()=>{if(!snapshot)refresh()});
     window.addEventListener('focus',()=>{if(!snapshot)refresh()});
     window.addEventListener('storage',e=>{if(e.key==='pixhero-pin-profile-v1'||e.key==='pixhero-journey-result-cache-v1'||String(e.key||'').startsWith('pixhero-journey-profile:')){invalidate();refresh()}});
-    window.addEventListener('pixhero-relay-profile-changed',()=>{invalidate();refresh()});
+    window.addEventListener('pixhero-relay-profile-changed',()=>{forceNext=true;invalidate();refresh()});
+    document.addEventListener('pixhero:refresh-start',()=>{forceNext=true;invalidate()});
+    document.addEventListener('pixhero:refresh-end',()=>refresh());
     return {register,refresh,runner,filteredAlbum};
   })();
   function pixheroSelectResultsTab(mode, focus=false) {
