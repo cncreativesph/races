@@ -4272,7 +4272,7 @@ window.pixheroHasCertificateAsset = function(value) {
   data.forEach(item => {
   const todayPH = getTodayPHStart();
 
-				const name = state.view === 'photos' ? item.nameP : item.name;
+				const name = state.view === 'photos' ? (item.displayNameP||item.nameP) : item.name;
 				const location = state.view === 'photos' ? item.locationP : item.location;
 				const distance = state.view === 'photos' ? item.distanceP : item.distance;
 				const organizer = state.view === 'photos' ? '' : item.organizer;
@@ -4916,7 +4916,7 @@ function renderRaces() {
   
   const raceName = document.createElement('h3');
   raceName.className = 'race-name poppins-black';
-  raceName.textContent = photo.nameP ? photo.nameP.toUpperCase() : 'UNNAMED RACE';
+  raceName.textContent = String(photo.displayNameP||photo.nameP||'UNNAMED RACE').toUpperCase();
   detailsSection.appendChild(raceName);
   
   if (photo.dateP) {
@@ -5603,6 +5603,7 @@ function journeyRaceConfig(r){
 			  photosToDisplay = photosToDisplay.filter(photo => {
 				return (
 				  (photo.nameP && photo.nameP.toLowerCase().includes(searchLower)) ||
+				  (photo.displayNameP && photo.displayNameP.toLowerCase().includes(searchLower)) ||
 				  (photo.locationP && normalizeLocation(photo.locationP).toLowerCase().includes(searchLower)) ||
 				  (photo.dateP && formatDate(photo.dateP).toLowerCase().includes(searchLower)) ||
 				  (photo.distanceP && photo.distanceP.toLowerCase().includes(searchLower)) ||
@@ -6008,7 +6009,7 @@ if (photographersNote) {
       if (pendingPersonalization && !ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) {
         window.openRaceNotification(photo, 'results', 'in-progress'); return;
       }
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, journeyRunner: takeJourneyRunner(photo,'personalize')||pixheroRaceCardProfiles.runner(photo), routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape, footerTextAlignLandscape: photo.footerTextAlignLandscape, poweredByAlignRaceNameTopPortrait: photo.poweredByAlignRaceNameTopPortrait, elementsOffsetYPortrait: photo.elementsOffsetYPortrait, elementsOffsetYLandscape: photo.elementsOffsetYLandscape });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { displayNameP: photo.displayNameP, requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, journeyRunner: takeJourneyRunner(photo,'personalize')||pixheroRaceCardProfiles.runner(photo), routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape, footerTextAlignLandscape: photo.footerTextAlignLandscape, poweredByAlignRaceNameTopPortrait: photo.poweredByAlignRaceNameTopPortrait, elementsOffsetYPortrait: photo.elementsOffsetYPortrait, elementsOffsetYLandscape: photo.elementsOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -6117,6 +6118,7 @@ if (photographersNote) {
 					const matchesSearch =
 					  // ✅ IMPORTANT: if search looks like a distance, do NOT match race name (prevents 1KM matching 21KM in name)
 					  (!looksLikeDistance && name && name.toLowerCase().includes(searchLower)) ||
+					  (isPhotos && !looksLikeDistance && item.displayNameP && item.displayNameP.toLowerCase().includes(searchLower)) ||
 
 					  (location && location.toLowerCase().includes(searchLower)) ||
 					  (organizer && organizer.toLowerCase().includes(searchLower)) ||
@@ -12431,11 +12433,11 @@ function placement(value){
    fields.resultsLayout.value=privatePilotOfficial?'action-strips':isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;fields.routeColor.value=defaultRouteColor();syncRouteColorChoices();resultTransforms={};syncCompactUi();
    void ensurePhotoOverlayFonts().catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
-   raceName=String(name||'Race').trim();receiptLocation=String(appearance.location||'').trim();receiptDate=String(date||'').trim();
+   raceName=String(appearance.displayNameP||name||'Race').trim();receiptLocation=String(appearance.location||'').trim();receiptDate=String(date||'').trim();
    raceLocation=footerOptions.showLocation?String(appearance.location||'').trim():'';
    raceDate=footerOptions.showDate?String(date||'').trim():'';
    raceLocationDate=[raceLocation,raceDate].filter(Boolean).join(' - ');
-   form.querySelector('[data-event]').textContent=raceLabel;
+   form.querySelector('[data-event]').textContent=[appearance.displayNameP||name,date].filter(Boolean).join('  ·  ');
    const journey=appearance.journeyRunner;
    dialog.toggleAttribute('data-journey-selected',!!journey);
    if(privatePilotOfficial){
@@ -12715,7 +12717,7 @@ function placement(value){
     const label=[raceName,displayDate].filter(Boolean).join('  ·  ');
     current={raceName:label,raceId:String(photo.raceId||[raceName,raceDate].join('|')).trim().toLowerCase(),kind,status,csv:typeof photo.resultsCsv==='string'?photo.resultsCsv.trim():'',url:kind==='photos'?(selectedPhotoUrl === undefined ? photoDestination(photo) : safeUrl(selectedPhotoUrl)):''};
     dialog.querySelector('h2').textContent=kind==='photos'?'RACE PHOTOS':'PERSONALIZE MY PHOTO';
-    form.querySelector('[data-event]').textContent=label;
+    form.querySelector('[data-event]').textContent=[photo.displayNameP||raceName,displayDate].filter(Boolean).join('  ·  ');
     find.textContent=kind==='photos'?'Find my race photos':'Find my result';
     const saved=status!=='available'&&identity.get(label,'pending-'+kind);if(saved){name.value=saved.name;email.value=saved.email;showPending();}update();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   };
@@ -13616,7 +13618,8 @@ function certificateLookupLoading(message=''){
 }
 const identity=window.pixheroRaceIdentity;
 const certificateRaceLabel=()=>[photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  ');
-const runnerIdentity=identity.mount(lookup,()=>{session++;aborter?.abort();reset();q('[data-event]').textContent=certificateRaceLabel();lookup.elements.name.focus();});
+const certificateDisplayLabel=()=>[photo.displayNameP||photo.nameP,photo.dateP?formatDate(photo.dateP):''].filter(Boolean).join('  ·  ');
+const runnerIdentity=identity.mount(lookup,()=>{session++;aborter?.abort();reset();q('[data-event]').textContent=certificateDisplayLabel();lookup.elements.name.focus();});
 
 function updateCertificateLookup(){const email=lookup.elements.email;const value=email.value.trim();q('[data-find]').setAttribute('aria-busy',String(lookupBusy));q('[data-find]').disabled=lookupBusy||!identity.validName(lookup.elements.name.value)||value.length>254||!email.validity.valid||!/^\S+@[^\s@]+\.[^\s@]+$/.test(value);}
 const certificateResultPicker=q('[data-result-picker]');
@@ -13629,7 +13632,7 @@ lookup.addEventListener('input',e=>{
   if(!['name','email'].includes(e.target.name))return;
   session++;aborter?.abort();certificateLookupLoading();lookup.hidden=!editor.hidden;lookupBusy=false;updateCertificateLookup();resultFeedback();clearCertificateResultPicker();
 });
-window.openCertificateEditor=(p,journey=null)=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;identity.fields(lookup,true);d.toggleAttribute('data-journey-selected',!!journey);q('[data-event]').textContent=[p.nameP,p.dateP?formatDate(p.dateP):''].filter(Boolean).join('  ·  ');d.showModal();d.scrollTop=0;
+window.openCertificateEditor=(p,journey=null)=>{if(!window.canAccessFinisherPersonalization()){window.openFinisherAppPrompt();return;}aborter?.abort();session++;reset();photo=p;identity.fields(lookup,true);d.toggleAttribute('data-journey-selected',!!journey);q('[data-event]').textContent=certificateDisplayLabel();d.showModal();d.scrollTop=0;
   if(journey){lookup.elements.name.value=journey.name;lookup.elements.email.value=journey.email;identity.fields(lookup,false);updateCertificateLookup();if(!q('[data-find]').disabled)void submitCertificate(null,journey);else resultFeedback('Return to My Journey and refresh.');return;}
   const saved=!identity.needsConfirmation(certificateRaceLabel(),'results')&&identity.get(certificateRaceLabel(),'official');if(saved){restoringCertificate=saved;lookup.elements.name.value=saved.name;lookup.elements.email.value=saved.email;lookup.requestSubmit();}
 };
