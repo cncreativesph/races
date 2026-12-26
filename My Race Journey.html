@@ -5061,8 +5061,8 @@ window.pixheroRaceIdentity=(()=>{
    entry.promise=loadFaceDetector().then(detector=>{
      if(!detector)return;
      const surface=document.createElement('canvas');
-     const scale=Math.min(1,960/Math.max(image.naturalWidth,image.naturalHeight));
-     const iw=image.naturalWidth,ih=image.naturalHeight;
+     const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
+     const scale=Math.min(1,960/Math.max(iw,ih));
      const detect=(x,y,w,h)=>{
        const dw=surface.width=Math.max(1,Math.round(w*scale));
        const dh=surface.height=Math.max(1,Math.round(h*scale));
@@ -5088,6 +5088,8 @@ window.pixheroRaceIdentity=(()=>{
    photoFaces.set(image,entry);
    return entry.promise;
  }
+ // The certificate and Personalize use the same local MediaPipe face hints.
+ window.pixheroRunnerFaceHints=async image=>{await findPhotoFaces(image);return (photoFaces.get(image)?.faces||[]).filter(b=>b.w>0&&b.h>0);};
  function routeFaceBounds(image,source){
    const faces=photoFaces.get(image)?.faces;
    // Leave typical headroom when no face can be localized.
@@ -10156,16 +10158,15 @@ async function cutout(image,strict,job,releaseImage){
   const {width:w,height:h}=sourceSize(image),scale=Math.min(1,512/Math.max(w,h));
   analysis=document.createElement('canvas');analysis.width=Math.max(1,Math.round(w*scale));analysis.height=Math.max(1,Math.round(h*scale));
   analysis.getContext('2d').drawImage(image,0,0,analysis.width,analysis.height);
-  // Face hints are optional. Person detection and segmentation verify the subject,
-  // so backs, caps, and photos without a visible face do not fail a face gate.
+  // Match Personalize's runner targeting: the same on-device BlazeFace model,
+  // confidence threshold, full photo and overlapping tiles. Safari often has
+  // no native FaceDetector; a center seed alone can include nearby background.
+  // Faces remain optional; the person-specific worker accepts backs and caps.
   let faces=[];
-  if(typeof window.FaceDetector==='function'){
-   try{
-    const detector=new window.FaceDetector({fastMode:true,maxDetectedFaces:10});
-    const detected=await boundedAsync(()=>detector.detect(analysis),650,'Face hint unavailable',job);
-    faces=distinctFaces(detected||[],analysis.width,analysis.height).map(b=>normalizedFace(b,analysis.width,analysis.height));
-   }catch(e){if(job.cancelled)throw e;}
+  if(typeof window.pixheroRunnerFaceHints==='function'){
+   try{faces=await boundedAsync(()=>window.pixheroRunnerFaceHints(image),11000,'Face hint unavailable',job);}catch(e){if(job.cancelled)throw e;}
   }
+  faces=(Array.isArray(faces)?faces:[]).filter(b=>b.w>0&&b.h>0);
   if(job.cancelled)throw Error('Cancelled');
   const score=b=>b.w*b.h/(1+1.8*Math.abs(b.x+b.w/2-.5)),clampSeed=v=>clamp(v,.04,.96);
   faces.sort((a,b)=>score(b)-score(a));const hint=faces[0];
