@@ -15,6 +15,7 @@ const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toUpperCase(
 const empty=()=>({favorites:[],distances:{},registered:{}});
 const nonce=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function request(path,body,options={}){
+ if(navigator.onLine===false)throw Error('Offline');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
  try{const r=await fetch(BASE+path,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(options.token?{'Authorization':'Bearer '+options.token}:{})},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});let result;try{result=await r.json()}catch{result={error:'Profile unavailable'}}return {...result,status:r.status,ok:r.ok&&result.ok!==false};}finally{clearTimeout(timer)}
 }
@@ -23,8 +24,9 @@ function setProfile(p){const clean=valid(p)?{profile_id:p.profile_id,name:p.name
 let refreshPromise,checkedProfile=false;
 async function refreshProfile(){
  if(!enabled())return null;
+ if(navigator.onLine===false)return profile();
  if(refreshPromise)return refreshPromise;
- refreshPromise=(async()=>{try{const r=await request('/profile',{action:'get'});if(r.ok&&Object.prototype.hasOwnProperty.call(r,'profile')){checkedProfile=true;setProfile(r.profile);}return profile()}catch{return profile()}})().finally(()=>{refreshPromise=null});return refreshPromise
+ refreshPromise=(async()=>{try{const r=await request('/profile',{action:'get'});if(r.ok&&Object.prototype.hasOwnProperty.call(r,'profile')){checkedProfile=true;setProfile(r.profile);}else if(r.status===401||r.status===403){checkedProfile=true;setProfile(null);}return profile()}catch{return profile()}})().finally(()=>{refreshPromise=null});return refreshPromise
 }
 function snapshot(){return {favorites:read(F,[]),distances:read(D,{}),registered:read(R,{})}}
 function save(v){write(F,v.favorites);write(D,v.distances);write(R,v.registered)}
@@ -1875,6 +1877,30 @@ html.pixhero-pagination-fixed #stickyFooterBar * { touch-action:auto; }
 html.pixhero-pagination-fixed #stickyFooterBarInner { touch-action:pan-x pan-y; }
 html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulation; }
 </style>
+<script id="pixhero-offline-cache">(() => {
+'use strict';
+const allowed=new Set(['photogs.json','racesphil.json']);
+const memory=new Map(),pending=new Map();
+const key=file=>'pixhero-public-feed-v1:'+file;
+function fileFor(url){try{const u=new URL(url);if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/cncreativesph/races/main/')){const f=u.pathname.split('/').pop();return allowed.has(f)?f:null;}}catch{}return null;}
+function read(file){if(memory.has(file))return memory.get(file);try{const v=JSON.parse(localStorage.getItem(key(file))||'null');if(Array.isArray(v?.data))return v.data;}catch{}return null;}
+function save(file,data){memory.set(file,data);try{localStorage.setItem(key(file),JSON.stringify({at:Date.now(),data}));}catch{}return data;}
+async function get(url){const f=fileFor(url);if(!f)throw Error('Unsupported public feed');if(pending.has(f))return pending.get(f);
+const task=(async()=>{const local=read(f);if(navigator.onLine===false&&local)return local;
+ const attempts=local?1:3;
+ for(let i=0;i<attempts;i++){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),local?3500:5000);
+ try{const r=await fetch(url,{cache:'no-cache',signal:controller.signal});if(!r.ok)throw Error('Feed unavailable');const data=await r.json();if(!Array.isArray(data))throw Error('Invalid feed');return save(f,data);}
+ catch(e){if(local)return local;if(navigator.onLine===false)throw e;}
+ finally{clearTimeout(timer);}
+ if(i+1<attempts)await new Promise(r=>setTimeout(r,400*(i+1)));
+ }throw Error('Unable to load data');})().finally(()=>pending.delete(f));pending.set(f,task);return task;}
+window.PixHeroPublicFeed={get};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&document.documentElement.classList.contains('pixhero-app-mode')){
+ const register=()=>navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
+ // A private/ineligible WebView may not support service workers; local feeds still work.
+ if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
+}
+})();</script>
 </head>
 <body class="pb-20">
   <div id="pixhero-sticky-top">
@@ -2399,32 +2425,7 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 		  refreshButton.classList.add('sticky-refresh-btn');
 		}
 
-        async function fetchData(url) {
-            try {
-                const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-                
-                const text = await response.text();
-                try {
-                    const data = JSON.parse(text);
-                    // Check if data is an array
-                    if (!Array.isArray(data)) {
-                        console.error('Data is not an array:', data);
-                        throw new Error('Invalid data format: expected an array');
-                    }
-                    return data;
-                } catch (parseError) {
-                    console.error('JSON Parse Error:', parseError);
-                    console.error('Raw response:', text.substring(0, 200) + '...'); // Log first 200 chars
-                    throw new Error(`Invalid JSON format: ${parseError.message}`);
-                }
-            } catch (error) {
-                console.error('Fetch Error:', error);
-                throw error;
-            }
-        }
+        function fetchData(url){return window.PixHeroPublicFeed.get(url);}
 
         // Load data based on current view
         async function loadData() {
