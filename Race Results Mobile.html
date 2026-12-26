@@ -4238,6 +4238,8 @@ window.pixheroHasCertificateAsset = function(value) {
 
 
 		
+  // Accent-insensitive matching for public race title searches only.
+  const raceTitleSearchKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   // Generate search suggestions
   function generateSearchSuggestions() {
   const searchTerm = searchInput.value.toLowerCase().trim();
@@ -4273,7 +4275,7 @@ window.pixheroHasCertificateAsset = function(value) {
   const todayPH = getTodayPHStart();
 
 				const name = state.view === 'photos' ? (item.displayNameP||item.nameP) : item.name;
-				const location = state.view === 'photos' ? item.locationP : item.location;
+				const location = state.view === 'photos' ? (item.displayLocationP||item.locationP) : item.location;
 				const distance = state.view === 'photos' ? item.distanceP : item.distance;
 				const organizer = state.view === 'photos' ? '' : item.organizer;
 				const date = state.view === 'photos' ? item.dateP : item.date;
@@ -4288,7 +4290,7 @@ window.pixheroHasCertificateAsset = function(value) {
   
   // Add race name suggestions
   const nameNorm = name ? name.toUpperCase() : '';
-				if (nameNorm && nameNorm.toLowerCase().includes(searchTerm)) {
+				if (nameNorm && (raceTitleSearchKey(nameNorm).includes(raceTitleSearchKey(searchTerm)) || (state.view === 'photos' && raceTitleSearchKey(item.nameP).includes(raceTitleSearchKey(searchTerm))))) {
 					suggestions.add(nameNorm);
 				}
   
@@ -4942,7 +4944,7 @@ function renderRaces() {
   </svg>
   
   `;
-  location.append(normalizeLocation(photo.locationP));
+  location.append(photo.displayLocationP||normalizeLocation(photo.locationP));
   detailsSection.appendChild(location);
   }
   
@@ -5602,9 +5604,10 @@ function journeyRaceConfig(r){
 			  const searchLower = String(state.searchTerm).toLowerCase();
 			  photosToDisplay = photosToDisplay.filter(photo => {
 				return (
-				  (photo.nameP && photo.nameP.toLowerCase().includes(searchLower)) ||
-				  (photo.displayNameP && photo.displayNameP.toLowerCase().includes(searchLower)) ||
+				  (photo.nameP && raceTitleSearchKey(photo.nameP).includes(raceTitleSearchKey(searchLower))) ||
+				  (photo.displayNameP && raceTitleSearchKey(photo.displayNameP).includes(raceTitleSearchKey(searchLower))) ||
 				  (photo.locationP && normalizeLocation(photo.locationP).toLowerCase().includes(searchLower)) ||
+				  (photo.displayLocationP && photo.displayLocationP.toLowerCase().includes(searchLower)) ||
 				  (photo.dateP && formatDate(photo.dateP).toLowerCase().includes(searchLower)) ||
 				  (photo.distanceP && photo.distanceP.toLowerCase().includes(searchLower)) ||
 				  (photo.listOfPhotogs && photo.listOfPhotogs.some(p => p.toLowerCase().includes(searchLower)))
@@ -6009,7 +6012,7 @@ if (photographersNote) {
       if (pendingPersonalization && !ALLOW_PENDING_PERSONALIZATION && !allowMcDonaldsDesktopTest) {
         window.openRaceNotification(photo, 'results', 'in-progress'); return;
       }
-      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { displayNameP: photo.displayNameP, requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, journeyRunner: takeJourneyRunner(photo,'personalize')||pixheroRaceCardProfiles.runner(photo), routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape, footerTextAlignLandscape: photo.footerTextAlignLandscape, poweredByAlignRaceNameTopPortrait: photo.poweredByAlignRaceNameTopPortrait, elementsOffsetYPortrait: photo.elementsOffsetYPortrait, elementsOffsetYLandscape: photo.elementsOffsetYLandscape });
+      openFinisherEditor(photo.nameP || 'Race', photo.dateP ? formatDate(photo.dateP) : '', photo.organizer, photo.resultsCsv, { displayNameP: photo.displayNameP, displayLocationP: photo.displayLocationP, requireInitialName: pendingPersonalization, personalizationMode: photo.personalizationMode, funRunCategories: photo.funRunCategories, journeyRunner: takeJourneyRunner(photo,'personalize')||pixheroRaceCardProfiles.runner(photo), routeGpx: photo.routeGpx, routeColors: photo.routeColors, routeColor: photo.routeColor, categoryColor: photo.categoryColor, categoryTextColor: photo.categoryTextColor, watermarkPortrait: photo.watermarkPortrait, watermarkLandscape: photo.watermarkLandscape, watermarkPortraitDark: photo.watermarkPortraitDark, watermarkLandscapeDark: photo.watermarkLandscapeDark, watermarkPortraitWhite: photo.watermarkPortraitWhite, watermarkLandscapeWhite: photo.watermarkLandscapeWhite, watermarkPosition: photo.watermarkPosition, watermarkPositionPortrait: photo.watermarkPositionPortrait, watermarkPositionLandscape: photo.watermarkPositionLandscape, watermarkToggleEdge: photo.watermarkToggleEdge, watermarkToggleEdgePortrait: photo.watermarkToggleEdgePortrait, watermarkToggleEdgeLandscape: photo.watermarkToggleEdgeLandscape, finisherFields: photo.finisherFields, location: photo.locationP, resultsPositionPortrait: photo.resultsPositionPortrait, resultsPositionLandscape: photo.resultsPositionLandscape, resultsScalePortrait: photo.resultsScalePortrait, resultsScaleLandscape: photo.resultsScaleLandscape, showRaceName: photo.showRaceName, showDate: photo.showDate, showLocation: photo.showLocation, showDivider: photo.showDivider, poweredByPositionPortrait: photo.poweredByPositionPortrait, poweredByPositionLandscape: photo.poweredByPositionLandscape, poweredByOffsetXPortrait: photo.poweredByOffsetXPortrait, poweredByOffsetYPortrait: photo.poweredByOffsetYPortrait, poweredByOffsetXLandscape: photo.poweredByOffsetXLandscape, poweredByOffsetYLandscape: photo.poweredByOffsetYLandscape, footerTextAlignLandscape: photo.footerTextAlignLandscape, poweredByAlignRaceNameTopPortrait: photo.poweredByAlignRaceNameTopPortrait, elementsOffsetYPortrait: photo.elementsOffsetYPortrait, elementsOffsetYLandscape: photo.elementsOffsetYLandscape });
     });
     resultsAction.appendChild(finisherButton);
   }
@@ -6117,10 +6120,11 @@ if (photographersNote) {
 
 					const matchesSearch =
 					  // ✅ IMPORTANT: if search looks like a distance, do NOT match race name (prevents 1KM matching 21KM in name)
-					  (!looksLikeDistance && name && name.toLowerCase().includes(searchLower)) ||
-					  (isPhotos && !looksLikeDistance && item.displayNameP && item.displayNameP.toLowerCase().includes(searchLower)) ||
+					  (!looksLikeDistance && name && raceTitleSearchKey(name).includes(raceTitleSearchKey(searchLower))) ||
+					  (isPhotos && !looksLikeDistance && item.displayNameP && raceTitleSearchKey(item.displayNameP).includes(raceTitleSearchKey(searchLower))) ||
 
 					  (location && location.toLowerCase().includes(searchLower)) ||
+					  (isPhotos && item.displayLocationP && item.displayLocationP.toLowerCase().includes(searchLower)) ||
 					  (organizer && organizer.toLowerCase().includes(searchLower)) ||
 
 					  // ✅ Distance/category match (supports BOTH: numeric distances + text categories like 2-MAN RELAY)
@@ -12433,8 +12437,8 @@ function placement(value){
    fields.resultsLayout.value=privatePilotOfficial?'action-strips':isFunRun?'fun-bold':'classic';lastResultsLayout=fields.resultsLayout.value;fields.routeColor.value=defaultRouteColor();syncRouteColorChoices();resultTransforms={};syncCompactUi();
    void ensurePhotoOverlayFonts().catch(()=>{});
    raceLabel=[name,date].filter(Boolean).join('  ·  ');
-   raceName=String(appearance.displayNameP||name||'Race').trim();receiptLocation=String(appearance.location||'').trim();receiptDate=String(date||'').trim();
-   raceLocation=footerOptions.showLocation?String(appearance.location||'').trim():'';
+   raceName=String(appearance.displayNameP||name||'Race').trim();receiptLocation=String(appearance.displayLocationP||appearance.location||'').trim();receiptDate=String(date||'').trim();
+   raceLocation=footerOptions.showLocation?String(appearance.displayLocationP||appearance.location||'').trim():'';
    raceDate=footerOptions.showDate?String(date||'').trim():'';
    raceLocationDate=[raceLocation,raceDate].filter(Boolean).join(' - ');
    form.querySelector('[data-event]').textContent=[appearance.displayNameP||name,date].filter(Boolean).join('  ·  ');
