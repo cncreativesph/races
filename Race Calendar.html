@@ -2285,6 +2285,7 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
             catch (_) { /* Keep the current in-memory preference if storage is unavailable. */ }
         }
         // State management
+        let initialCalendarLoad=true;
         const state = {
             view: 'calendar', // 'photos' or 'calendar'
             races: [],
@@ -2436,11 +2437,13 @@ html.pixhero-pagination-fixed #stickyFooterBar button { touch-action:manipulatio
 					
                 `;
                 
-                // Reset filters
+                // Default to RUNRIO only on the first app Calendar load.
+                const defaultOrganizer=initialCalendarLoad&&APP_FEATURES_ENABLED&&state.view==='calendar'?['RUNRIO']:[];
+                initialCalendarLoad=false;
                 state.filters = {
 					location: [],
                     distance: [],
-                    organizer: [],
+                    organizer: defaultOrganizer,
                     month: [],
                     year: [],
                     day: []
