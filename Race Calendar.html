@@ -2428,7 +2428,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
         function fetchData(url){return window.PixHeroPublicFeed.get(url);}
 
         // Load data based on current view
-        async function loadData() {
+        async function loadData(resetOrganizer=false) {
             try {
                 raceList.innerHTML = `
 					
@@ -2438,8 +2438,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 					
                 `;
                 
-                // Default to RUNRIO only on the first app Calendar load.
-                const defaultOrganizer=initialCalendarLoad&&APP_FEATURES_ENABLED&&state.view==='calendar'?['RUNRIO']:[];
+                // Default to RUNRIO on initial All Races load or explicit Refresh.
+                const defaultOrganizer=(initialCalendarLoad||resetOrganizer===true)&&APP_FEATURES_ENABLED&&state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[];
                 initialCalendarLoad=false;
                 state.filters = {
 					location: [],
@@ -4708,7 +4708,7 @@ return data.filter(item => {
             state.filters = {
 				location: [],
                 distance: [],
-                organizer: [],
+                organizer: APP_FEATURES_ENABLED&&state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[],
                 month: [],
                 year: [],
                 day: []
@@ -4727,7 +4727,7 @@ return data.filter(item => {
 			if (state.view === 'photos') {
 			  return loadPhotoData();
 			} else {
-			  return loadData();
+			  return loadData(true);
 			}
 
         }
