@@ -164,6 +164,12 @@ window.PixHeroFavoriteSync={activate,save,enqueue,sync,drain,remember,profile,co
     <title>Philippines Race Calendar</title>
     <style id="pixhero-app-only-features">
       html:not(.pixhero-app-mode) #filtersContainer { display: none !important; }
+      #browserOrganizerSection { display:none; }
+      html:not(.pixhero-app-mode) #browserOrganizerSection { display:flex; align-items:center; gap:10px; margin-top:6px; padding-top:6px; border-top:1px solid var(--card-border); }
+      #browserOrganizerSection label { flex:0 0 auto; color:var(--text-primary); font-size:12px; font-weight:600; }
+      #browserOrganizerFilter { flex:1; min-width:0; width:100%; min-height:34px; background:var(--card-bg); color:var(--text-primary); border:1px solid var(--card-border); border-radius:8px; padding:4px 8px; font-family:inherit; font-size:13px; color-scheme:dark; }
+      #browserOrganizerFilter:focus-visible { outline:2px solid var(--accent-color); outline-offset:2px; }
+
     </style>
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;900&amp;display=swap" rel="stylesheet">
@@ -2037,6 +2043,11 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             </div>
         </div>
 
+        <div id="browserOrganizerSection" aria-label="Organizer filter">
+            <label for="browserOrganizerFilter">Organizer</label>
+            <select id="browserOrganizerFilter" aria-label="Filter by organizer"><option value="RUNRIO">RUNRIO</option></select>
+        </div>
+
     </div>
     <div id="stickyCollapsedFilters"></div>
   </div>
@@ -2393,7 +2404,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
           state.pagination.page = 1;
 		  searchInput.value = '';
 		  state.searchTerm = '';
-		  if (!APP_FEATURES_ENABLED || favoritesOnly) resetFiltersOnly();
+		  if (!APP_FEATURES_ENABLED || favoritesOnly) resetFiltersOnly(!APP_FEATURES_ENABLED && state.view==='calendar');
 		  searchSuggestions.classList.add('hidden');
 		  toggleClearBtn();
 
@@ -2446,7 +2457,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 `;
                 
                 // Default to RUNRIO on initial All Races load or explicit Refresh.
-                const defaultOrganizer=(initialCalendarLoad||resetOrganizer===true)&&APP_FEATURES_ENABLED&&state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[];
+                const defaultOrganizer=(initialCalendarLoad||resetOrganizer===true)&&state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[];
                 initialCalendarLoad=false;
                 state.filters = {
 					location: [],
@@ -2548,6 +2559,24 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             'ON YOUR MARK', 'PINOY FITNESS', 'RSRJ', 'SMOKE10', 'TV8 MEDIA'
         ];
         const ORGANIZER_FILTER_ORDER = [...NAMED_ORGANIZERS, 'OTHERS'];
+        const browserOrganizerFilter = document.getElementById('browserOrganizerFilter');
+        if (!APP_FEATURES_ENABLED) {
+            browserOrganizerFilter.replaceChildren(new Option('All', ''), ...ORGANIZER_FILTER_ORDER.map(name => new Option(name, name)));
+            browserOrganizerFilter.value = 'RUNRIO';
+            browserOrganizerFilter.addEventListener('change', () => {
+                const selected = browserOrganizerFilter.value;
+                state.filters = {location:[], distance:[], organizer:selected?[selected]:[], month:[], year:[], day:[]};
+                state.searchTerm = '';
+                searchInput.value = '';
+                searchSuggestions.classList.add('hidden');
+                clearSearchError();
+                toggleClearBtn();
+                state.pagination.page = 1;
+                resetPaginationForSearch();
+                updateFilters();
+                renderCurrentView();
+            });
+        }
 
         function normalizeOrganizerName(name) {
             if (!name) return '';
@@ -3050,6 +3079,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
         // Update filter UI
         function updateFilters() {
+            if (!APP_FEATURES_ENABLED) browserOrganizerFilter.value = state.filters.organizer[0] || '';
 		
 			// Location filters
 			document.querySelectorAll('#locationFilters .filter-chip').forEach(chip => {
@@ -4101,6 +4131,7 @@ function renderMyRacesOverview(races) {
 }
 // Browser-visible aggregate counts only. App visits never fetch or render them.
 function renderRaces() {
+            if (!APP_FEATURES_ENABLED) browserOrganizerFilter.value = state.filters.organizer[0] || '';
             normalizeOpeningSoonFavorites(state.races);
             const allMyRaces = favoritesOnly ? filterData(state.races,false,true) : [];
             if(favoritesOnly)updateMyRaceOrganizerOptions(allMyRaces);
@@ -4729,7 +4760,7 @@ return data.filter(item => {
             state.filters = {
 				location: [],
                 distance: [],
-                organizer: APP_FEATURES_ENABLED&&state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[],
+                organizer: state.view==='calendar'&&!favoritesOnly?['RUNRIO']:[],
                 month: [],
                 year: [],
                 day: []
