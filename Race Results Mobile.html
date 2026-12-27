@@ -1183,7 +1183,7 @@ opacity: 1;
 html.mobile-compact { --native-nav-clearance: 25px; --native-nav-content-reserve: 100px; }
 html.mobile-compact[data-pixhero-device="android"].pixhero-app-mode { --native-nav-clearance: 10px; }
 body.pb-20 {
-padding-bottom: calc(var(--native-nav-clearance) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + var(--journey-stack-height, 49px) + 4px);
+padding-bottom: calc(var(--native-nav-clearance) + var(--pagination-height) + env(safe-area-inset-bottom, 0px) + 4px);
 }
 #stickyFooterBar {
 left: 12px;
@@ -1632,12 +1632,7 @@ html.mobile-compact #stickyFooterBarInner #paginationContainer .pagination-info 
 #finisher-editor [data-photo-image],#certificate-editor [data-export]{-webkit-touch-callout:default!important;}
 #certificate-editor .cert-hint,#certificate-editor .cert-guide,#finisher-editor .finisher-hint-ring{pointer-events:none;}
 </style><style id="pixhero-journey-floating-style">
-#pixheroJourneyLink{position:fixed;bottom:var(--journey-link-bottom,calc(var(--native-nav-clearance,25px) + env(safe-area-inset-bottom,0px)));left:50%;transform:translateX(-50%);z-index:1000;pointer-events:auto;width:min(520px,calc(100% - 36px));min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:10px 12px;text-align:center;text-decoration:none;background:#ffce19;color:#111114;border:2px solid #ffe17b;border-radius:10px;font-family:Poppins,sans-serif;font-size:13px;font-weight:800;line-height:1.2;animation:pixheroJourneyGlow 2s ease-in-out infinite;box-shadow:0 8px 24px #0009}
-#pixheroJourneyLink{cursor:pointer;touch-action:manipulation;transition:none}#stickyFooterBar{bottom:calc(var(--footer-local-clearance,var(--native-nav-clearance)) + env(safe-area-inset-bottom,0px) + var(--journey-stack-height,49px))!important}
-#pixheroJourneyLink:hover{background:#ffda44}
-#pixheroJourneyLink:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@keyframes pixheroJourneyGlow{0%,100%{border-color:#ffdc58;box-shadow:0 5px 15px #0008,0 0 3px #ffce1955}50%{border-color:#fff0a8;box-shadow:0 5px 15px #0008,0 0 9px #ffce19,0 0 19px #ffce1966}}
-@media(prefers-reduced-motion:reduce){#pixheroJourneyLink{animation:none;box-shadow:0 0 6px #ffce1966}}
+#stickyFooterBar{bottom:calc(var(--footer-local-clearance,var(--native-nav-clearance)) + env(safe-area-inset-bottom,0px))!important}
 </style>
 
 <style id="pixhero-compact-time-style">
@@ -2478,8 +2473,6 @@ html.pixhero-results-sale #pixhero-sticky-top .search-bar, html.pixhero-results-
 html.pixhero-results-sale #pixheroResultsRefreshRow, html.pixhero-results-sale #filtersContainer,
 html.pixhero-results-sale #raceList, html.pixhero-results-sale #stickyFooterBar{display:none!important}
 #pixheroSalePanel{padding:.25rem 1rem 1rem}
-html.pixhero-results-sale:not(.pixhero-app-mode) #pixheroJourneyLink{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-html.pixhero-results-sale:not(.pixhero-app-mode) #pixheroSalePanel{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 #pixheroSalePanel .sale-intro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin:0 0 12px;border-radius:12px;background:#2e1741;color:#fff}
 #pixheroSalePanel .sale-intro p{flex:1;min-width:min(10rem,100%);margin:0;font-size:.875rem;line-height:1.45}
 #pixheroSalePanel .clearance-dates{display:block;margin-top:1lh;color:inherit;font:inherit}
@@ -7297,8 +7290,6 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
 
 @media(max-width:360px){:is(#finisher-app-prompt,#pixhero-update-prompt) .finisher-prompt-inner {padding-inline:12px}:is(#finisher-app-prompt,#pixhero-update-prompt) header {margin-inline:-12px;padding-inline:12px}}
 
-html.pixhero-app-mode {--journey-stack-height:0px;}
-html.pixhero-app-mode #pixheroJourneyLink {display:none!important;}
 #pixhero-update-prompt .update-confirm-group{display:grid;gap:8px;}
 #pixhero-update-prompt .update-confirm-hint{margin:0;color:var(--text-secondary,#bdbdbd);font-size:12px;line-height:1.5;}
 #pixhero-update-prompt .update-confirm{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:11px 12px;border:1px solid var(--card-border,#393939);border-radius:12px;background:var(--light-green,#202020);color:var(--text-primary,#e1e1e1);font-size:12px;line-height:1.55;}
@@ -15268,20 +15259,6 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
  new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){const b=entries.get(r.target);if(b)sync(r.target,b);}else for(const n of r.addedNodes)scan(n);}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','hidden','value']});
  // Also reflect programmatically populated race results and form resets.
  setInterval(()=>{if(document.hidden)return;for(const [input,button] of entries){if(!input.isConnected){entries.delete(input);continue;}sync(input,button);}},250);
-})();
-</script>
-<button type="button" id="pixheroJourneyLink">DISPLAY MY RACE JOURNEY</button>
-<script>
-(function(){
- const link=document.getElementById('pixheroJourneyLink'),bar=document.getElementById('stickyFooterBar'),header=document.getElementById('pixhero-sticky-top');
- if(!link||document.documentElement.classList.contains('pixhero-app-mode'))return;
- link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.openFinisherAppPrompt('DISPLAY MY RACE JOURNEY')});
- if(!bar)return;
- let frame=0;function place(){frame=0;const root=document.documentElement,stack=Math.ceil(link.getBoundingClientRect().height||46)+3;root.style.setProperty('--journey-stack-height',stack+'px');const r=bar.getBoundingClientRect();if(!r.height)return;const viewport=window.innerHeight;link.style.setProperty('--journey-link-bottom',Math.max(0,Math.round(viewport-r.bottom-stack))+'px')}
- function schedule(){if(!frame)frame=requestAnimationFrame(place)}
- if('MutationObserver' in window)new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['style','class']});
- if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(bar);observer.observe(link);if(header)observer.observe(header)}
- window.addEventListener('resize',schedule);window.addEventListener('orientationchange',schedule);schedule();
 })();
 </script>
 <style>
