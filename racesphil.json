@@ -331,7 +331,7 @@
     "organizer": "TEAM MALOFIT",
     "date": "February 21, 2027",
     "website": "https://teammalofit.myruntime.com/register/bulacan-half-marathon-2027",
-    "status": "Register"
+    "status": "Event is Full"
   },
     {
     "name": "BE GRAND BOHOL INTERNATIONAL MARATHON",
@@ -2687,6 +2687,51 @@
     "organizer": "EMPOWER",
     "date": "May 1, 2027",
     "website": "https://empower.myruntime.com/register/her-run-2027",
+    "status": "Register"
+  },
+  {
+    "name": "ARC OF CHAMPIONS BAGUIO - LEG 1",
+    "distance": "21KM,10KM,5KM",
+    "location": "Burnham Park, Baguio City",
+    "organizer": "ROYAL MNL SPORTS AND EVENTS",
+    "date": "January 24, 2027",
+    "website": "https://www.royalmnl.com/register/arcofchampionsbaguioleg1",
+    "status": "Register"
+  },
+  {
+    "name": "TAKBO PARA SA ASSUMPTA",
+    "distance": "10KM,5KM,3KM",
+    "location": "Capitol Town Grounds, City of San Fernando, Pampanga",
+    "organizer": "GREEN MEDIA EVENTS COMPANY",
+    "date": "February 6, 2027",
+    "website": "https://greenmediaevents.myruntime.com/register/takbo-para-sa-assumpta",
+    "status": "Register"
+  },
+  {
+    "name": "TAKBO PARA SA MALUSOG NA PUSO",
+    "distance": "21KM,10KM,5KM",
+    "location": "Sawangan Park, Legazpi City",
+    "organizer": "TAKBO PARA SA MALUSOG NA PUSO",
+    "date": "February 13, 2027",
+    "website": "https://www.royalmnl.com/register/takboparasamalusognapuso",
+    "status": "Register"
+  },
+  {
+    "name": "KASADYAAN MARATHON",
+    "distance": "42KM,21KM,10KM,5KM",
+    "location": "Masbate City",
+    "organizer": "PROVINCIAL GOVERNMENT OF MASBATE",
+    "date": "March 14, 2027",
+    "website": "https://www.royalmnl.com/register/kasadyaanmarathon2027",
+    "status": "Register"
+  },
+  {
+    "name": "SALVACION HALF MARATHON",
+    "distance": "21KM,10KM,5KM",
+    "location": "Joroan, Tiwi, Albay",
+    "organizer": "JOROAN CHURCH",
+    "date": "May 30, 2027",
+    "website": "https://www.royalmnl.com/register/salvacionhalfmarathon2027",
     "status": "Register"
   }
 ]
