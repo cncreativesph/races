@@ -2509,7 +2509,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 }
                 if (dateA && !dateB) return -1;
                 if (!dateA && dateB) return 1;
-                return (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase());
+                return (a.displayName || a.name || '').toLowerCase().localeCompare((b.displayName || b.name || '').toLowerCase());
             });
         }
 
@@ -3498,7 +3498,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
   // ✅ Month/day suggestions should come from FUTURE races (calendar) instead of static Jan-Dec
   dataForSuggestions.forEach(item => {
-    const name = isPhotosView ? item.nameP : item.name;
+    const name = isPhotosView ? item.nameP : (item.displayName || item.name);
     const location = isPhotosView ? item.locationP : item.location;
     const distance = isPhotosView ? item.distanceP : item.distance;
     const organizer = isPhotosView ? '' : item.organizer;
@@ -3940,7 +3940,7 @@ function confirmMyRaceRemoval(race, button) {
     dialog.setAttribute('aria-labelledby','myRaceRemoveTitle');
     dialog.setAttribute('aria-describedby','myRaceRemoveQuestion');
     dialog.innerHTML = `<form method="dialog"><header><h2 id="myRaceRemoveTitle">REMOVE THIS RACE</h2><button type="submit" value="cancel" class="my-race-dialog-close" aria-label="Close">×</button></header><div class="my-race-dialog-body"><div class="my-race-dialog-preview"><strong></strong><small></small><small></small></div><p id="myRaceRemoveQuestion">Are you sure you want to remove this race from My Planned Races?</p><div class="my-race-dialog-actions"><button value="cancel" autofocus>Cancel</button><button value="remove">Remove</button></div></div></form>`;
-    dialog.querySelector('strong').textContent = String(race.name || '').toUpperCase();
+    dialog.querySelector('strong').textContent = String(race.displayName || race.name || '').toUpperCase();
     const details = dialog.querySelectorAll('small');
     details[0].textContent = [formatDate(race.date),normalizeLocation(race.location)].filter(Boolean).join(' · ');
     details[1].textContent = myRaceDistances.get(raceFavoriteKey(race)) || 'Distance not selected';
@@ -4176,8 +4176,8 @@ function renderRaces() {
                 
                 const raceName = document.createElement('h3');
 raceName.className = 'race-name poppins-black';
-raceName.textContent = race.name
-    ? race.name.toUpperCase()
+raceName.textContent = (race.displayName || race.name)
+    ? (race.displayName || race.name).toUpperCase()
     : 'UNNAMED RACE';
 
 // Race title row
@@ -4573,7 +4573,7 @@ detailsSection.appendChild(raceTitleRow);
             const today = raceToday();
 
 return data.filter(item => {
-    const name = item.name;
+    const name = item.displayName || item.name;
     const date = item.date;
     const location = item.location;
     const distance = item.distance;
@@ -4925,7 +4925,7 @@ const pixheroPoster = (() => {
      const date=d?(months[m]+' '+(d.monthOnly?'TBA':String(day).padStart(2,'0')+(last&&+last!==+d&&last.getUTCMonth()===m?'–'+String(last.getUTCDate()).padStart(2,'0'):''))):'TBA';
      const key=raceFavoriteKey(r), km=myRacePlannedKm(r), saved=myRaceDistances.get(key);
      const categories=String(r.distance||'').split(',').map(x=>normalizeDistance(x.trim()));
-     return {name:upper(r.name)||'UNNAMED RACE',location:upper(r.location||r.locationP)||'LOCATION TBA',date,month:d?y*12+m:null,year:y??null,quarter:d?Math.floor(m/3)+1:null,km,dist:saved&&categories.includes(saved)?upper(saved):'DISTANCE TBA',registered:myRaceSavedStatus(key,r)===1,organizer:organizer(r)};
+     return {name:upper(r.displayName || r.name)||'UNNAMED RACE',location:upper(r.location||r.locationP)||'LOCATION TBA',date,month:d?y*12+m:null,year:y??null,quarter:d?Math.floor(m/3)+1:null,km,dist:saved&&categories.includes(saved)?upper(saved):'DISTANCE TBA',registered:myRaceSavedStatus(key,r)===1,organizer:organizer(r)};
    });
  }
  function group(rs){ const g=new Map();for(const r of rs){const key=r.year? r.year+'-'+r.quarter:'TBA'; if(!g.has(key))g.set(key,[]);g.get(key).push(r);}return [...g.entries()];}
