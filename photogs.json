@@ -4163,6 +4163,18 @@
     "listOfPhotogs": [],
     "photogsURL": [],
     "resultsStatus": "Available",
-    "resultsURL": "https://smoke10events.myruntime.com/results/decathlon-run-clark-leg-3-2026"
+    "resultsURL": "https://smoke10events.myruntime.com/results/decathlon-run-clark-leg-3-2026",
+    "resultsCsv": "2026 Decathlon Run Clark Leg 3.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#3643BA",
+    "categoryTextColor": "#FFFFFF"
   }
 ]
