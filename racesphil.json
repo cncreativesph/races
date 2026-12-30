@@ -2597,7 +2597,7 @@
     "organizer": "VJ SHOES & INTREPID SPIRIT, INC.",
     "date": "January 9 to 10, 2027",
     "website": "https://events.intrepidspirit.com/vj100-ultra-trail-challenge-2027/",
-    "status": "Register"
+    "status": "Event is Full"
   },
   {
     "name": "RURAL BANK OF RIZAL HALF MARATHON 2027",
@@ -2759,6 +2759,33 @@
     "organizer": "EVENTS BY DJ ABI",
     "date": "February 20, 2027",
     "website": "https://myruntime.com/register/pampanga-sunrise-run-2027-arayat-edition",
+    "status": "Register"
+  },
+  {
+    "name": "PILIPINAS TRIBE RACE MANIDE - LEG 2",
+    "distance": "21KM,10KM,5KM,3KM",
+    "location": "Paseo Greenfield City, Santa Rosa, Laguna",
+    "organizer": "TRIBONG MALASAKIT",
+    "date": "January 17, 2027",
+    "website": "https://myruntime.com/register/pilipinas-tribe-race-manide-leg-2-2027",
+    "status": "Register"
+  },
+  {
+    "name": "FESTIVAL RUN 2027",
+    "distance": "16KM,12KM,6KM",
+    "location": "SM Seaside, Cebu City",
+    "organizer": "KNC ENTERTAINMENT PRODUCTION",
+    "date": "January 24, 2027",
+    "website": "https://kncentertainmentproduction.myruntime.com/register/festival-run-2027",
+    "status": "Register"
+  },
+  {
+    "name": "WTD FUN RUN",
+    "distance": "21KM,10KM,5KM",
+    "location": "Sampaloc Lake, San Pablo City, Laguna",
+    "organizer": "WTD",
+    "date": "March 14, 2027",
+    "website": "https://myruntime.com/register/wtd-fun-run-2027",
     "status": "Register"
   }
 ]
