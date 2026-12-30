@@ -705,19 +705,19 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  <div class="dialog-actions"><button type="button" id="journeyRestoreBack">Cancel</button><button type="submit" class="gold" value="restore">Restore</button></div>
 </div></form></dialog><dialog id="journeyLegacyRestoreDialog" class="journey-restore-dialog" aria-labelledby="journeyLegacyRestoreTitle"><form method="dialog"><header><h2 id="journeyLegacyRestoreTitle" tabindex="-1" autofocus>RESTORE THIS RACE</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header><div class="journey-restore-body"><div id="journeyManualRestorePreview" class="journey-restore-preview" hidden><strong></strong><small></small><small></small></div><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel">Cancel</button><button id="journeyLegacyRestoreEdit" value="edit" hidden>Enter New Details</button><button class="gold" value="restore">Restore</button></div></div></form></dialog><dialog id="journeyDeleteDialog" class="journey-restore-dialog" aria-labelledby="journeyDeleteTitle" aria-describedby="journeyDeleteQuestion"><form method="dialog"><header><h2 id="journeyDeleteTitle" tabindex="-1" autofocus>PERMANENT DELETION</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header><div class="journey-restore-body"><div id="journeyDeletePreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyDeleteQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="journey-delete-button" value="delete">Delete Permanently</button></div></div></form></dialog><dialog id="journeyEmptyRefreshDialog" class="pin-dialog" aria-labelledby="journeyEmptyRefreshTitle"><form method="dialog"><h2 id="journeyEmptyRefreshTitle">NO RACE RESULTS YET</h2><p>If you believe your official results are already available, tap <strong>Change</strong> beside your name and use the full name you registered with.</p><button class="gold wide" value="ok">OK</button></form></dialog><dialog id="changeRunnerDialog" aria-labelledby="changeRunnerTitle"><form method="dialog"><h2 id="changeRunnerTitle">CHANGE RUNNER’S NAME</h2><p>Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button class="gold" value="continue">Continue</button></div></form></dialog>
 <style>
-#journeyGpsPrompt[hidden],#journeyNoChipPrompt[hidden],.journey-no-chip-time [hidden],#journeyNoChipDialog [hidden]{display:none!important}
+#journeyGpsPrompt[hidden],#journeyNoChipPrompt[hidden],#journeyVariantPrompt[hidden],.journey-no-chip-time [hidden],#journeyNoChipDialog [hidden]{display:none!important}
 #journeyLegacyRestoreDialog .dialog-actions{flex-wrap:wrap}
 #journeyLegacyRestoreEdit[hidden]{display:none!important}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
-html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog) h2{font-size:13.6px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog){box-sizing:border-box;width:calc(100% - 8px);max-height:calc(100% - 16px);margin:auto;padding:0;border:0;background:#181818;color:#f3f3f3;border-radius:16px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog) header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #303030}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog) h2{margin:0;font:900 17px/1.35 Poppins,sans-serif;letter-spacing:normal}
+html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog) h2{font-size:13.6px}
 .journey-restore-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;border:0;background:transparent;color:#f3f3f3}
 .journey-restore-close svg{display:block;width:17px;height:17px;pointer-events:none}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
-:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog) .journey-restore-body[hidden]{display:none}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog) .journey-restore-body{display:grid;gap:12px;padding:14px 16px 18px}
+:is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog) .journey-restore-body[hidden]{display:none}
 :is(#journeyRestoreQuestion,#journeyDeleteQuestion,#journeyRemoveQuestion,#journeyBibOwnerQuestion,#journeyBibOwnerNote,#journeyBibAddConfirmQuestion,#journeyOfficialRecoveryQuestion,#journeyLegacyRestoreDialog .journey-restore-body > p){margin:2px 0 0;font-size:14px;line-height:1.5}
-:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyOfficialRecoveryDialog)::backdrop{background:#000b}
+:is(#journeyLegacyRestoreDialog,#journeyDeleteDialog,#removeDialog,#journeyBibOwnerDialog,#journeyBibAddConfirmDialog,#journeyVariantConfirmDialog,#journeyOfficialRecoveryDialog)::backdrop{background:#000b}
 .journey-restore-dialog .journey-restore-preview{display:grid;gap:4px;padding:12px 14px;border:1px solid #53897f;border-radius:12px;background:#193f3a;color:#f3fffb;text-align:left;overflow-wrap:anywhere}
 .journey-restore-dialog .journey-restore-preview[hidden],.journey-restore-preview small:empty{display:none}
 .journey-restore-preview strong{line-height:1.35}
@@ -741,8 +741,8 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #journeyRestoreToast{position:fixed;z-index:100;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;margin:0;padding:9px 16px;border:1px solid #53897F;border-radius:999px;background:#193F3A;color:#DEFAF5;font:700 12px/1.4 Poppins,sans-serif;pointer-events:none}
 @media(max-width:360px){.journey-restore-dialog header,.journey-restore-dialog .journey-restore-body{padding-inline:12px}}
 :is(#journeyRestoreEdit,#journeyOfficialRecoveryNew)[hidden]{display:none!important}
-#journeyNoChipPrompt,.journey-no-chip-time{display:grid;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid #544822;border-radius:10px;background:#242119}
-#journeyNoChipPrompt p,.journey-no-chip-time p{margin:0;font-size:12px;line-height:1.45}
+#journeyNoChipPrompt,#journeyVariantPrompt,.journey-no-chip-time{display:grid;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid #544822;border-radius:10px;background:#242119}
+#journeyNoChipPrompt p,#journeyVariantPrompt p,.journey-no-chip-time p{margin:0;font-size:12px;line-height:1.45}
 #journeyGpsPrompt{display:grid;gap:8px}
 #journeyGpsPrompt .journey-no-chip-time{margin:0}
 #journeyGpsPrompt .journey-gps-event{display:grid;gap:4px;padding:10px 12px;border:1px solid #53897f;border-radius:10px;background:#193f3a;color:#f3fffb;overflow-wrap:anywhere}
@@ -750,8 +750,8 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 #journeyGpsPrompt [data-time-value]+.pixhero-time-row label{display:flex}
 .journey-no-chip-actions{display:flex;gap:8px;flex-wrap:wrap}
 .journey-no-chip-actions button{padding:5px 12px;min-height:36px;font-size:12px}
-:is(#journeyNoChipPrompt,#journeyBibOwnerDialog) .journey-prompt-yes{background:#193f32;border-color:#4a916f;color:#d5fae4}
-:is(#journeyNoChipPrompt,#journeyBibOwnerDialog) .journey-prompt-no{background:#54272d;border-color:#aa5a65;color:#ffe0e3}
+:is(#journeyNoChipPrompt,#journeyVariantPrompt,#journeyBibOwnerDialog) .journey-prompt-yes{background:#193f32;border-color:#4a916f;color:#d5fae4}
+:is(#journeyNoChipPrompt,#journeyVariantPrompt,#journeyBibOwnerDialog) .journey-prompt-no{background:#54272d;border-color:#aa5a65;color:#ffe0e3}
 .journey-no-chip-time form{display:grid;gap:8px}
 .journey-no-chip-time label{display:grid;gap:4px;font-size:12px}
 .journey-no-chip-time input{font-size:16px;min-width:0}
@@ -810,6 +810,10 @@ html.mobile-compact :is(#restoreDialog,#journeyLegacyRestoreDialog,#journeyDelet
 <dialog id="journeyBibAddConfirmDialog" class="journey-restore-dialog" aria-labelledby="journeyBibAddConfirmTitle" aria-describedby="journeyBibAddConfirmQuestion">
 <form method="dialog"><header><h2 id="journeyBibAddConfirmTitle" tabindex="-1" autofocus>ADD RACE MANUALLY</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
 <div class="journey-restore-body"><div id="journeyBibAddConfirmPreview" class="journey-restore-preview"><strong></strong><small></small><small></small></div><p id="journeyBibAddConfirmQuestion">Are you sure you want to continue?</p><div class="dialog-actions"><button value="cancel">Cancel</button><button class="gold" value="add">Add to My Races</button></div></div>
+</form></dialog>
+<dialog id="journeyVariantConfirmDialog" class="journey-restore-dialog" aria-labelledby="journeyVariantConfirmTitle" aria-describedby="journeyVariantConfirmQuestion">
+<form id="journeyVariantConfirmForm"><header><h2 id="journeyVariantConfirmTitle" tabindex="-1" autofocus>CONFIRM RACE RESULTS</h2><button type="button" class="journey-restore-close" id="journeyVariantClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<div class="journey-restore-body"><p id="journeyVariantConfirmQuestion"></p><div id="journeyVariantCards" style="display:grid;gap:8px"></div><p id="journeyVariantConfirmError" role="status" hidden></p><div class="dialog-actions"><button type="button" id="journeyVariantCancel">Cancel</button><button type="submit" class="gold" id="journeyVariantAdd">Add to My Races</button></div></div>
 </form></dialog>
 <dialog id="journeyBibOwnerDialog" class="journey-restore-dialog" aria-labelledby="journeyBibOwnerTitle" aria-describedby="journeyBibOwnerQuestion journeyBibOwnerNote">
 <form method="dialog"><header><h2 id="journeyBibOwnerTitle" tabindex="-1" autofocus>BIB OWNERSHIP</h2><button type="submit" class="journey-restore-close" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
@@ -1064,6 +1068,172 @@ function makeNameDistance(target){
   return prev[n];
  };
 }
+// New name formats are suggestions, not confirmed results. Keep review data
+// separate from official records and scoped to this PIN-authenticated profile.
+const journeyVariantReviewKey=()=>'pixhero-journey-variant-review-v1:'+profile.profile_id;
+function journeyVariantReview(){
+ const v=profile.profile_id?read(journeyVariantReviewKey(),null):null;
+ return v&&Array.isArray(v.candidates)&&Array.isArray(v.rejected)?v:{version:0,candidates:[],rejected:[]};
+}
+// The post-login matcher is intentionally stricter than initial discovery.
+function makeJourneyVariantMatcher(rawName){
+ const normalized=norm(rawName),parts=normalized.split(' ').filter(Boolean);
+ // A comma explicitly indicates surname-first formatting.
+ const comma=String(rawName||'').split(',');
+ const target=comma.length===2?norm(comma[1]+' '+comma[0]).split(' ').filter(Boolean):parts;
+ const sorted=target.slice().sort().join(' '),compact=normalized.replace(/ /g,''),first=target[0],last=target.at(-1);
+ const tokenDistances=new Map();
+ function minor(a,b){
+  if(a===b)return 0;
+  const length=Math.max(a.length,b.length);
+  // Do not consider a completely different short token a spelling variation.
+  const limit=length<4?0:Math.min(3,Math.floor(length/3));
+  if(!limit||Math.abs(a.length-b.length)>limit)return 4;
+  // An adjacent transposition is a common typing error.
+  if(a.length===b.length){let i=0;while(i<a.length&&a[i]===b[i])i++;if(i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))return 1;}
+  if(!tokenDistances.has(a))tokenDistances.set(a,makeNameDistance(a));
+  const d=tokenDistances.get(a)(b);
+  return d<=limit?d:4;
+ }
+ const middleCompatible=(a,b)=>a===b||(a.length===1&&b.startsWith(a))||(b.length===1&&a.startsWith(b));
+ function middleCost(a,b){
+  if(a.length===b.length){
+   let total=0;for(let i=0;i<a.length;i++){if(!middleCompatible(a[i],b[i]))total+=minor(a[i],b[i]);if(total>3)return 4;}return total;
+  }
+  // Missing middle names or initials are valid, but replacing a full
+  // middle name with an unrelated name is not.
+  const shorter=a.length<b.length?a:b,longer=a.length<b.length?b:a;
+  let i=0;for(const t of longer)if(i<shorter.length&&middleCompatible(shorter[i],t))i++;
+  return i===shorter.length?0:4;
+ }
+ return raw=>{
+  const n=norm(raw);if(!n||target.length<2)return -1;
+  if(n===normalized||n.replace(/ /g,'')===compact)return 0;
+  const tokens=n.split(' ').filter(Boolean);
+  if(tokens.length<2||tokens.length>12)return -1;
+  if(tokens.slice().sort().join(' ')===sorted)return 1;
+  // One complete first/last token must match exactly; two merely similar
+  // names, or two matching middle/given tokens with the surname omitted,
+  // are not enough to suggest a race after login.
+  if(!tokens.includes(first)&&!tokens.includes(last))return -1;
+  const orders=[tokens,tokens.slice().reverse()];
+  // Support surname-first ordering, including multi-word family names.
+  for(let i=1;i<tokens.length;i++)orders.push([...tokens.slice(i),...tokens.slice(0,i)]);
+  for(const t of orders){
+   const start=t[0],end=t.at(-1);
+   if(start!==first&&end!==last)continue;
+   const cost=minor(first,start)+minor(last,end)+middleCost(target.slice(1,-1),t.slice(1,-1));
+   if(cost===0)return 1;
+   if(cost<=3)return cost+1;
+  }
+  return -1;
+ };
+}
+function journeyVariantMarkSeen(version){
+ if(!profile.profile_id||!Number.isSafeInteger(version)||version<1)return;
+ const v=journeyVariantReview();if(!v.seenVersion)write(journeyVariantReviewKey(),{...v,seenVersion:version});
+}
+function journeyVariantRemember(rows,saved,version){
+ if(!profile.profile_id)return;
+ const prior=journeyVariantReview(),rejected=new Set(prior.rejected),byName=new Map();
+ for(const row of rows){
+  if(saved.has(row.name)||rejected.has(row.name)||!row.name||row.name.length>90)continue;
+  if(!byName.has(row.name))byName.set(row.name,new Map());
+  byName.get(row.name).set(row.id,row);
+ }
+ const candidates=[];let bytes=0;
+ // A candidate must contain ALL results for that exact spelling. Never link a
+ // truncated set; the confirmation must accurately represent what will be added.
+ for(const [name,items] of byName){
+  if(items.size>100)continue;
+  const group={name,rows:[...items.values()].sort((a,b)=>b.day.localeCompare(a.day)||a.race.localeCompare(b.race))};
+  const size=JSON.stringify(group).length;
+  if(bytes+size>900000)continue;
+  candidates.push(group);bytes+=size;
+ }
+ candidates.sort((a,b)=>b.rows[0].day.localeCompare(a.rows[0].day)||a.name.localeCompare(b.name));
+ write(journeyVariantReviewKey(),{version,seenVersion:version,candidates,rejected:[...rejected]});
+}
+function journeyVariantGroups(){
+ const v=journeyVariantReview(),p=prefs(),confirmed=new Set(journeyCacheNames()),rejected=new Set(v.rejected),deleted=new Set([...(p.removed||[]),...(p.purgedRaces||[])]);
+ return v.candidates.filter(g=>g&&typeof g.name==='string'&&!confirmed.has(g.name)&&!rejected.has(g.name)&&Array.isArray(g.rows)&&g.rows.length&&g.rows.every(r=>r.name===g.name&&r.id&&Array.isArray(r.splits))&&g.rows.some(r=>!deleted.has(r.id)));
+}
+function renderJourneyVariantPrompt(){
+ const slot=$('journeyVariantPrompt');if(!slot)return;
+ const groups=journeyVariantGroups();
+ slot.replaceChildren();slot.hidden=!groups.length;
+ if(!groups.length)return;
+ const title=document.createElement('strong');title.textContent='Possible race results';slot.append(title);
+ const deleted=new Set([...(prefs().removed||[]),...(prefs().purgedRaces||[])]);
+ for(const group of groups){
+  const rows=group.rows.filter(r=>!deleted.has(r.id)),row=rows[0],box=document.createElement('div'),question=document.createElement('p'),detail=document.createElement('small'),actions=document.createElement('div');
+  question.textContent='Did you run '+row.race+' on '+(journeySearchDate(row.day)?.formatted||row.day)+(row.location?' ('+row.location+')':'')+'?';
+  detail.textContent='Listed as: '+group.name+(row.bib?' · Bib #'+row.bib:'')+(rows.length>1?' · '+(rows.length-1)+' more result'+(rows.length===2?'':'s')+' under this name':'');
+  detail.style.display='block';detail.style.margin='3px 0';actions.className='journey-no-chip-actions';
+  const yes=document.createElement('button'),no=document.createElement('button');yes.type=no.type='button';yes.textContent='✓ Yes';no.textContent='× No';yes.className='journey-prompt-yes';no.className='journey-prompt-no';
+  yes.onclick=()=>openJourneyVariantConfirm(group.name);
+  no.onclick=()=>{const current=journeyVariantReview();write(journeyVariantReviewKey(),{...current,candidates:current.candidates.filter(g=>g.name!==group.name),rejected:[...new Set([...current.rejected,group.name])]});renderJourneyVariantPrompt();};
+  actions.append(yes,no);box.append(question,detail,actions);slot.append(box);
+ }
+}
+let journeyVariantConfirmBusy=false;
+function openJourneyVariantConfirm(name){
+ const dialog=$('journeyVariantConfirmDialog'),group=journeyVariantGroups().find(g=>g.name===name);
+ if(dialog.open||!group||journeySearching||!profile.profile_id)return;
+ const identity=profileKey(),owner=profile.profile_id,reviewVersion=journeyVariantReview().version,button=$('journeyVariantAdd'),error=$('journeyVariantConfirmError');
+ const valid=()=>profile.profile_id===owner&&profileKey()===identity&&journeyVariantReview().version===reviewVersion&&!journeySearching&&journeyVariantGroups().some(g=>g.name===name);
+ const feedback=text=>{error.textContent=text;error.hidden=!text;};
+ const deleted=new Set([...(prefs().removed||[]),...(prefs().purgedRaces||[])]);
+ const cards=$('journeyVariantCards');cards.replaceChildren();
+ const visible=group.rows.filter(r=>!deleted.has(r.id));
+ for(const row of visible){
+  const card=document.createElement('div');card.className='journey-restore-preview';card.append(document.createElement('strong'),document.createElement('small'),document.createElement('small'));journeyFillRestorePreview(card,row);
+  card.children[2].textContent=[row.bib?'BIB# '+row.bib:'',row.dist].filter(Boolean).join(' · ');
+  const stats=document.createElement('small');stats.textContent=[row.chip?'Chip Time: '+row.chip:row.gun?'Gun Time: '+row.gun:'',row.overall?'Overall: '+row.overall:'',row.gender?'Gender: '+row.gender:'',row.agePlace?'Age Group: '+row.agePlace:''].filter(Boolean).join(' · ');if(stats.textContent)card.append(stats);cards.append(card);
+ }
+ $('journeyVariantConfirmQuestion').textContent='Confirm that '+name+' is your name as listed by the organizer. These results and future results under this name will be linked to your existing My Journey profile.';
+ button.textContent=visible.length===1?'Add to My Races':'Add '+visible.length+' Results';
+ button.disabled=false;feedback('');
+ dialog.oncancel=e=>{if(journeyVariantConfirmBusy)e.preventDefault();};
+ const close=()=>{if(!journeyVariantConfirmBusy)dialog.close();};
+ $('journeyVariantCancel').onclick=$('journeyVariantClose').onclick=close;
+ $('journeyVariantConfirmForm').onsubmit=async e=>{
+  e.preventDefault();if(journeyVariantConfirmBusy)return;
+  if(!valid()){feedback('Results have changed. Close and review again.');return;}
+  if(navigator.onLine===false){feedback('Connect to the internet to confirm this name.');return;}
+  journeyVariantConfirmBusy=true;button.disabled=true;feedback('');
+  try{
+   // Read only on explicit acceptance, to preserve names confirmed on another device.
+   const remote=await pinAPI.request('/profile',{action:'get'});
+   if(!remote.ok||remote.profile?.profile_id!==owner||!valid()){feedback('Could not confirm your profile. Please try again.');return;}
+   const oldNames=journeyCacheNames(),names=[...new Set([...oldNames,...(remote.profile.variants||[]).map(cleanRunnerName),name])].filter(Boolean).sort();
+   if(names.length>30){feedback('Your profile has reached its name limit.');return;}
+   const snapshot=read(journeyResultCacheKey,null),version=journeyVariantReview().version;
+   const complete=journeyRefreshKnown&&version===journeyRefreshVersion&&snapshot?.verified===true&&journeySnapshotValid(snapshot,oldNames)&&names.every(n=>oldNames.includes(n)||n===name);
+   if(!await pinUpdateVariants(names)||!valid()){feedback('Could not save your name. Please try again.');return;}
+   // Preserve all local manual entries and tombstones. The original row IDs
+   // remain unchanged, and only an explicitly approved name is added.
+   const p=prefs();
+   write(profileKey(),{...p,names,manualRefreshOnly:false});
+   records=[...new Map([...records,...group.rows].map(r=>[r.id,r])).values()];
+   groups=new Map();for(const row of records){if(!groups.has(row.name))groups.set(row.name,[]);groups.get(row.name).push(row);}
+   const current=journeyVariantReview();write(journeyVariantReviewKey(),{...current,candidates:current.candidates.filter(g=>g.name!==name)});
+   write('journey-confirmed-profile',profile);
+   if(complete){
+    journeyScanProof={owner,version};
+    cacheConfirmedJourneyResults(version,true);
+    const ready=read(pinLocalReadyKey(owner),null);if(ready?.owner===owner)write(pinLocalReadyKey(owner),{...ready,names,at:Date.now()});
+    // If the preceding scan's D1 save is still running, send the updated
+    // snapshot after it completes rather than dropping the new pending write.
+    if(journeyD1Saving)void journeyD1Saving.finally(()=>{if(profile.profile_id===owner)void journeySaveD1Snapshot();});
+   }else cacheConfirmedJourneyResults(version,false);
+   void collect([name]);dialog.close();journeyRaceQuery='';openConfirmedJourney();
+   if($('year').value!=='all'&&visible[0]?.day.slice(0,4)!==$('year').value){$('year').value=visible[0].day.slice(0,4);render();}
+  }catch{feedback('Could not save your name. Please try again.');}
+  finally{journeyVariantConfirmBusy=false;button.disabled=false;}
+ };
+ dialog.showModal();
+}
 const journeyResultCacheKey='pixhero-journey-result-cache-v1';
 const journeyRefreshManifest='journey-refresh.json';
 let journeyRefreshVersion=0,journeyCSVRef='',journeyRefreshKnown=false,journeyManifestReachable=false,journeyResumePending=false,journeyScanProof=null,journeyD1Saving=null,journeyD1Pending=null;
@@ -1136,7 +1306,7 @@ async function journeySaveD1Snapshot(candidate=null){
  return journeyD1Saving;
 }
 function journeyApplySnapshot(snapshot){
- records=snapshot.rows;groups=new Map();
+ journeyVariantMarkSeen(snapshot.refreshVersion);records=snapshot.rows;groups=new Map();
  for(const row of records){if(!groups.has(row.name))groups.set(row.name,[]);groups.get(row.name).push(row);}
  failed=0;$('status').classList.remove('loading','search-error');$('status').textContent='';$('noMatchError').textContent='';
  openConfirmedJourney();return true;
@@ -1161,12 +1331,13 @@ function restoreFreshJourneyResults(allowStale=false){
  if(snapshot.pendingD1&&!allowStale)void journeySaveD1Snapshot(snapshot);
  return journeyApplySnapshot(snapshot);
 }
-let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false,forceD1=false){if(journeySearching)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{if(navigator.onLine===false&&auto){if(priorCacheIsVerified()&&restoreFreshJourneyResults(true))return;if(restoreManualRefreshJourney())return;if(!$('dashboard').hidden)return;}await readJourneyRefreshVersion();if(auto&&!journeyManifestReachable&&priorCacheIsVerified()&&restoreFreshJourneyResults(true))return;const local=read(journeyResultCacheKey,null),datasetChanged=journeyRefreshKnown&&local?.identity===profileKey()&&local.refreshVersion<journeyRefreshVersion;if(auto&&datasetChanged&&!forceD1&&Date.now()-pinLastHydrateAt>2500)await pinHydrate();if(auto&&!forceD1&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(auto&&await restoreD1JourneyResults())return;if(auto&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map();
+let journeySearching=false,journeyLookupUnavailable=false;async function search(auto=false,policyRefresh=false,forceD1=false){if(journeySearching||journeyVariantConfirmBusy||$('journeyVariantConfirmDialog')?.open)return;journeySearching=true;journeyLookupUnavailable=false;const wasManualOnly=journeyManualRefreshOnly();try{if(navigator.onLine===false&&auto){if(priorCacheIsVerified()&&restoreFreshJourneyResults(true))return;if(restoreManualRefreshJourney())return;if(!$('dashboard').hidden)return;}await readJourneyRefreshVersion();if(auto&&!journeyManifestReachable&&priorCacheIsVerified()&&restoreFreshJourneyResults(true))return;const local=read(journeyResultCacheKey,null),datasetChanged=journeyRefreshKnown&&local?.identity===profileKey()&&local.refreshVersion<journeyRefreshVersion;const variantCheck=auto&&journeyRefreshKnown&&journeyManifestReachable&&journeyCacheNames().length>0&&journeyVariantReview().version!==journeyRefreshVersion&&(datasetChanged||(journeyVariantReview().seenVersion||0)>0&&journeyVariantReview().seenVersion<journeyRefreshVersion||forceD1&&!policyRefresh);if(auto&&datasetChanged&&!forceD1&&Date.now()-pinLastHydrateAt>2500)await pinHydrate();if(auto&&!forceD1&&!variantCheck&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(auto&&await restoreD1JourneyResults()&&!variantCheck)return;if(auto&&!variantCheck&&priorCacheIsVerified()&&restoreFreshJourneyResults(!journeyRefreshKnown))return;if(policyRefresh&&!journeyRefreshKnown&&restoreManualRefreshJourney())return;const refreshVersionAtStart=journeyRefreshVersion,scanOwner=profile.profile_id;journeyScanProof=null;$('noMatchError').textContent='';$('identityToggleRow').hidden=true;showIdentity(false);$('dashboard').hidden=true;$('runnerToolbar').hidden=true;$('form').querySelector('.gold').disabled=true; $('status').classList.remove('search-error');$('status').classList.add('loading');const progress=()=>{const msg='Loading your race results…';if($('status').textContent!==msg)$('status').textContent=msg};progress(null);$('matches').hidden=true;failed=0;records=[];let saved=new Set(prefs().names.map(cleanRunnerName)),target=cleanRunnerName(profile.name);const targetNorm=norm(target),targetTokens=targetNorm.split(' '),distance=makeNameDistance(targetNorm),matchCache=new Map(),rejectedVariants=new Set(journeyVariantReview().rejected),variantMatch=auto?makeJourneyVariantMatcher(profile.name):null;
 const matchRank=value=>{
  if(matchCache.has(value))return matchCache.get(value);
  const name=cleanRunnerName(value);
  let rank=-1;
  if(saved.has(name))rank=0;
+ else if(auto&&saved.size&&name.length<=90&&!rejectedVariants.has(name))rank=variantMatch(name);
  else if(!auto){
   const normalized=norm(name),tokens=normalized.split(' ');
   if(normalized===targetNorm)rank=0;
@@ -1176,7 +1347,11 @@ const matchRank=value=>{
  if(matchCache.size>=8192)matchCache.clear();
  matchCache.set(value,rank);
  return rank;
-};const matchesName=n=>matchRank(n)>=0;let catalogPromise;const loadCatalogs=()=>catalogPromise||(catalogPromise=Promise.allSettled(['photogs.json','racesphil.json'].map(async f=>JSON.parse(await fetchText(f)))));let add=(rows,m)=>{for(let r of rows){let n=cleanRunnerName(get(r,'Full Name','Name','Runner Name','Participant'));if(!matchesName(n))continue;let x=convert(r,m);if(x){x.individual=!!m.resultsCsv;records.push(x);if(x.org==='OTHERS')loadCatalogs()}}};try{await scanGzip(UNIFIED,add,progress,matchesName);if(scanOwner!==profile.profile_id)throw Error('Runner changed');if(journeyRefreshKnown)journeyScanProof={owner:scanOwner,version:refreshVersionAtStart}}catch{failed++;records=[];journeyScanProof=null}if(failed&&wasManualOnly){journeyLookupUnavailable=true;await openJourneyWithoutResults();return;}if(failed&&policyRefresh&&restoreFreshJourneyResults(true))return;if(!failed&&records.some(r=>r.org==='OTHERS')){$('status').textContent='Loading your race results…';let catalogs=await loadCatalogs();organizerFallback(records,catalogs.flatMap(x=>x.status==='fulfilled'&&Array.isArray(x.value)?x.value:[]))}groups=new Map();for(let r of records){if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r)}if(!failed&&!groups.size){
+};const matchesName=n=>matchRank(n)>=0;let catalogPromise;const loadCatalogs=()=>catalogPromise||(catalogPromise=Promise.allSettled(['photogs.json','racesphil.json'].map(async f=>JSON.parse(await fetchText(f)))));let add=(rows,m)=>{for(let r of rows){let n=cleanRunnerName(get(r,'Full Name','Name','Runner Name','Participant'));if(!matchesName(n))continue;let x=convert(r,m);if(x){x.individual=!!m.resultsCsv;records.push(x);if(x.org==='OTHERS')loadCatalogs()}}};try{await scanGzip(UNIFIED,add,progress,matchesName);if(scanOwner!==profile.profile_id)throw Error('Runner changed');if(journeyRefreshKnown)journeyScanProof={owner:scanOwner,version:refreshVersionAtStart}}catch{failed++;records=[];journeyScanProof=null}if(failed&&wasManualOnly){journeyLookupUnavailable=true;await openJourneyWithoutResults();return;}if(failed&&auto&&restoreFreshJourneyResults(true))return;if(!failed&&records.some(r=>r.org==='OTHERS')){$('status').textContent='Loading your race results…';let catalogs=await loadCatalogs();organizerFallback(records,catalogs.flatMap(x=>x.status==='fulfilled'&&Array.isArray(x.value)?x.value:[]))}if(auto&&!failed&&saved.size){
+  journeyVariantRemember(records,saved,refreshVersionAtStart);
+  records=records.filter(r=>saved.has(r.name));
+ }
+ groups=new Map();for(let r of records){if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r)}if(!failed&&!groups.size&&!(auto&&saved.size)){
  if(auto)forgetJourneyResults();$('choices').textContent='';$('matches').hidden=true;$('status').classList.remove('loading','search-error');$('status').textContent='';
  if(profile.profile_id){await openJourneyWithoutResults();if(wasManualOnly&&auto&&!policyRefresh)promptJourneyEmptyRefresh();return;}
  showIdentity(true);$('noMatchError').textContent='No matching official results found.';return}if(failed&&profile.profile_id&&!saved.size){journeyLookupUnavailable=true;await openJourneyWithoutResults();return;}if(auto&&!failed&&saved.size){$('status').classList.remove('loading','search-error');$('status').textContent='';if(wasManualOnly&&journeyHasOfficialHistory())rememberJourneyManualRefresh(false);cacheConfirmedJourneyResults(refreshVersionAtStart,true);openConfirmedJourney();return}const regularMatches=()=>[...groups].filter(([n])=>matchRank(n)<2);
@@ -1206,7 +1381,7 @@ function journeyResolvedRaceRows(includeRemoved=false){
  const removed=new Set(p.removed),purged=new Set(p.purgedRaces||[]),removedAt={...p.removedAt};
  const byKey=new Map(),superseded=new Set();
  let changed=false;
- if(manual.some(row=>row.manualReason==='untimed'&&journeyPromptResultKey(row))){
+ if(manual.some(row=>['untimed','bib'].includes(row.manualReason)&&journeyPromptResultKey(row))){
   for(const row of official){
    const key=journeyPromptResultKey(row);
    if(!key||!(seconds(row.chip)>0||seconds(row.gun)>0))continue;
@@ -1214,8 +1389,8 @@ function journeyResolvedRaceRows(includeRemoved=false){
    byKey.get(key).push(row);
   }
   for(const row of manual){
-   if(row.manualReason!=='untimed')continue;
-   const matches=(byKey.get(journeyPromptResultKey(row))||[]).filter(result=>journeySamePromptEdition(row,result));
+   if(!['untimed','bib'].includes(row.manualReason))continue;
+   const matches=(byKey.get(journeyPromptResultKey(row))||[]).filter(result=>journeySamePromptEdition(row,result)&&(row.manualReason==='untimed'||seconds(row.chip||row.gun)>0&&seconds(row.chip||row.gun)===seconds(result.chip||result.gun)));
    if(matches.length!==1)continue;
    const result=matches[0];result.aliases.push(row.id);superseded.add(row.id);
    if(journeyRawGpsDistance(row)&&!result.gpsReviewEntry){
@@ -3532,7 +3707,7 @@ vrLayer.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preven
 function render(){pinSignalRaceChange();pinSchedule();$('switch').hidden=true;const showRecap=tab==='overview';$('openRecap').hidden=false;$('openRecap').textContent=showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES';$('openVideoRecap').hidden=!showRecap;$('openVideoRecap').onclick=()=>openVideoRecap();expenseInstall();
 const achievementView=showRecap?journeyAchievementSnapshot($('year').value):null;
 document.querySelectorAll('#nav button').forEach(b=>{const isActive=b.dataset.tab===tab;b.classList.toggle('active',isActive);b.setAttribute('aria-pressed',String(isActive));});
-if(showRecap)$('view').innerHTML=renderJourneyAchievements(achievementView);else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyGpsPrompt" hidden></div><div id="journeyNoChipPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyGpsPrompts(visible);renderJourneyNoChipPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt(showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES');return}if(!showRecap){void expenseOpen();return;}recapData=achievementView||journeyAchievementSnapshot($('year').value);$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
+if(showRecap)$('view').innerHTML=renderJourneyAchievements(achievementView);else {$('view').innerHTML=`<section class="race-filters">${journeyRaceSearchHTML()}<p class="journey-race-search-count" id="journeyRaceSearchCount" role="status" hidden></p><button type="button" class="manual" id="journeyManualOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Race Manually</button>${prefs().removed.length?'<button id="restoreRaces" class="restore-link">Restore removed races</button>':''}<div id="journeyGpsPrompt" hidden></div><div id="journeyNoChipPrompt" hidden></div><div id="journeyVariantPrompt" hidden></div></section><div id="journeyRaceSearchMatches"></div>`;const visible=journeyAllRaceRows().filter(r=>$('year').value==='all'||r.day.startsWith($('year').value));$('journeyManualOpen').onclick=openJourneyManual;renderJourneyGpsPrompts(visible);renderJourneyNoChipPrompt();renderJourneyVariantPrompt();bindJourneyRaceSearch(visible);renderJourneySearchResults(visible);}if($('openRecap'))$('openRecap').onclick=()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')){window.openJourneyAppPrompt(showRecap?'PHOTO RECAP':'COMPUTE MY EXPENSES');return}if(!showRecap){void expenseOpen();return;}recapData=achievementView||journeyAchievementSnapshot($('year').value);$('recap').showModal();draw();document.fonts?.load('400 21px Poppins').then(()=>{if($('recap').open&&photo)draw()}).catch(()=>{})};if($('restoreRaces'))$('restoreRaces').onclick=restorePanel;
 if(showRecap){fitJourneyRecordDistances();if(document.fonts?.status==='loading')document.fonts.ready.then(fitJourneyRecordDistances);}
 scheduleJourneyRemovedUpdate();}
 function bindJourneyRaceRemoval(){
@@ -4091,7 +4266,7 @@ async function resumeJourney(){
 // Expire only these transient editors after a prolonged app-background interval.
 const journeyEditorIdleLimit=10*60*1000;
 let journeyEditorHiddenAt=null,journeyEditorIdleTimer=0;
-function journeyHasOpenEditor(){return ['expenseDialog','expensePlannedDialog','videoRecap','recap'].some(id=>$(id)?.open);}
+function journeyHasOpenEditor(){return ['expenseDialog','expensePlannedDialog','videoRecap','recap','journeyVariantConfirmDialog'].some(id=>$(id)?.open);}
 function discardInactivePhotoRecap(){
   recapPhotoVersion++;iosExportVersion++;clearTimeout(iosExportTimer);iosExportTimer=0;
   if(recapPendingPhotoURL)URL.revokeObjectURL(recapPendingPhotoURL);recapPendingPhotoURL='';
