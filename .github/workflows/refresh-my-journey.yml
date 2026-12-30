@@ -31,7 +31,7 @@ jobs:
           for attempt in 1 2 3; do
             current=$(gh api "$endpoint?ref=main")
             sha=$(jq -er '.sha' <<< "$current")
-            old=$(jq -er '.content | @base64d | fromjson | .version | numbers' <<< "$current")
+            old=$(jq -er '.content | gsub("[[:space:]]"; "") | @base64d | fromjson | .version | numbers' <<< "$current")
             version=$(date -u +%s%3N)
             if (( version <= old )); then version=$((old + 1)); fi
             csv_ref=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
