@@ -4185,6 +4185,18 @@
     "listOfPhotogs": [],
     "photogsURL": [],
     "resultsStatus": "Available",
-    "resultsURL": "https://racerecord.myruntime.com/results/sleeping-dino-trail-run"
+    "resultsURL": "https://racerecord.myruntime.com/results/sleeping-dino-trail-run",
+    "resultsCsv": "2026 Sleeping Dino Trail Run.csv",
+    "personalizationStatus": "available",
+    "finisherFields": [
+      "distance",
+      "chipTime",
+      "gunTime",
+      "overallRank",
+      "averagePace",
+      "genderPlace"
+    ],
+    "categoryColor": "#127BAE",
+    "categoryTextColor": "#FFFFFF"
   }
 ]
