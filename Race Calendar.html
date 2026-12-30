@@ -2010,7 +2010,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
 			<div class="search-input-wrap">
-            <input type="text" id="searchInput" enterkeyhint="search" placeholder="Search race name, location, organizer, month…" class="w-full bg-transparent outline-none text-base text-black">
+            <input type="text" id="searchInput" autocomplete="off" enterkeyhint="search" placeholder="Search race name, location, organizer, month…" class="w-full bg-transparent outline-none text-base text-black">
 				<span id="searchInlineError" class="search-inline-error hidden">
 				  Type at least 3 characters
 				</span>
@@ -2366,6 +2366,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
         //const toggleViewButton = document.getElementById('toggleViewButton');
         const refreshButton = document.getElementById('refreshButton');
         const searchInput = document.getElementById('searchInput');
+        searchInput.value = '';
 		
 		const clearSearchBtn = document.getElementById('clearSearchBtn');
 
@@ -2404,7 +2405,11 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
           state.pagination.page = 1;
 		  searchInput.value = '';
 		  state.searchTerm = '';
-		  if (!APP_FEATURES_ENABLED || favoritesOnly) resetFiltersOnly(!APP_FEATURES_ENABLED && state.view==='calendar');
+		  if (!APP_FEATURES_ENABLED || favoritesOnly) resetFiltersOnly(state.view==='calendar' && !favoritesOnly);
+          else if (state.view==='calendar') {
+            state.filters.organizer = ['RUNRIO'];
+            updateFilters();
+          }
 		  searchSuggestions.classList.add('hidden');
 		  toggleClearBtn();
 
@@ -2565,9 +2570,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             browserOrganizerFilter.value = 'RUNRIO';
             browserOrganizerFilter.addEventListener('change', () => {
                 const selected = browserOrganizerFilter.value;
-                state.filters = {location:[], distance:[], organizer:selected?[selected]:[], month:[], year:[], day:[]};
-                state.searchTerm = '';
-                searchInput.value = '';
+                state.filters.organizer = selected ? [selected] : [];
+                state.searchTerm = searchInput.value.trim();
                 searchSuggestions.classList.add('hidden');
                 clearSearchError();
                 toggleClearBtn();
@@ -2739,10 +2743,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 }
             });
             
-			function clearSearchOnFilterChange() {
+			function preserveSearchOnFilterChange() {
               resetPaginationForSearch();
-			  state.searchTerm = '';
-			  searchInput.value = '';
+			  state.searchTerm = searchInput.value.trim();
 			  searchSuggestions.classList.add('hidden');
 			  clearSearchError();
 			  toggleClearBtn(); 
@@ -2774,7 +2777,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 					allLocChip.className = `filter-chip ${state.filters.location.length === 0 ? "active" : ""}`;
 					allLocChip.textContent = "All";
 					allLocChip.addEventListener("click", () => {
-					  clearSearchOnFilterChange();
+					  preserveSearchOnFilterChange();
 					  state.pagination.page = 1;
 					  state.filters.location = [];
 					  updateFilters();
@@ -2811,7 +2814,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 					  chip.textContent = loc;
 
 					  chip.addEventListener("click", () => {
-						clearSearchOnFilterChange();
+						preserveSearchOnFilterChange();
 						state.pagination.page = 1;
 
 						if (state.filters.location.includes(loc)) {
@@ -2867,7 +2870,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 allChip.className = `filter-chip ${state.filters.distance.length === 0 ? 'active' : ''}`;
                 allChip.textContent = 'All';
                 allChip.addEventListener('click', () => {
-					clearSearchOnFilterChange();
+					preserveSearchOnFilterChange();
 					state.pagination.page = 1; 
                     state.filters.distance = [];
                     updateFilters();
@@ -2881,7 +2884,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                     chip.className = `filter-chip ${state.filters.distance.includes(distance) ? 'active' : ''}`;
                     chip.textContent = distance;
                     chip.addEventListener('click', () => {
-						clearSearchOnFilterChange();
+						preserveSearchOnFilterChange();
 						state.pagination.page = 1; 
                         if (state.filters.distance.includes(distance)) {
                             state.filters.distance = state.filters.distance.filter(d => d !== distance);
@@ -2910,7 +2913,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 allChip.className = `filter-chip ${state.filters.organizer.length === 0 ? 'active' : ''}`;
                 allChip.textContent = 'All';
                 allChip.addEventListener('click', () => {
-					clearSearchOnFilterChange();
+					preserveSearchOnFilterChange();
 					
                     state.filters.organizer = [];
 					state.pagination.page = 1; 
@@ -2925,7 +2928,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                     chip.className = `filter-chip ${state.filters.organizer.includes(organizer) ? 'active' : ''}`;
                     chip.textContent = organizer;
                     chip.addEventListener('click', () => {
-						clearSearchOnFilterChange();
+						preserveSearchOnFilterChange();
 						state.pagination.page = 1; 
                         if (state.filters.organizer.includes(organizer)) {
                             state.filters.organizer = state.filters.organizer.filter(o => o !== organizer);
@@ -2951,7 +2954,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
             allMonthChip.className = `filter-chip ${state.filters.month.length === 0 ? 'active' : ''}`;
             allMonthChip.textContent = 'All';
             allMonthChip.addEventListener('click', () => {
-				clearSearchOnFilterChange();
+				preserveSearchOnFilterChange();
 				state.pagination.page = 1; 
                 state.filters.month = [];
                 updateFilters();
@@ -2965,7 +2968,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 chip.className = `filter-chip ${state.filters.month.includes(month) ? 'active' : ''}`;
                 chip.textContent = month;
                 chip.addEventListener('click', () => {
-					clearSearchOnFilterChange();
+					preserveSearchOnFilterChange();
 					state.pagination.page = 1; 
                     if (state.filters.month.includes(month)) {
                         state.filters.month = state.filters.month.filter(m => m !== month);
@@ -2994,7 +2997,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 allYearChip.className = `filter-chip ${state.filters.year.length === 0 ? 'active' : ''}`;
                 allYearChip.textContent = 'All';
                 allYearChip.addEventListener('click', () => {
-					clearSearchOnFilterChange();
+					preserveSearchOnFilterChange();
 					state.pagination.page = 1; 
                     state.filters.year = [];
                     updateFilters();
@@ -3008,7 +3011,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                     chip.className = `filter-chip ${state.filters.year.includes(year) ? 'active' : ''}`;
                     chip.textContent = year;
                     chip.addEventListener('click', () => {
-						clearSearchOnFilterChange();
+						preserveSearchOnFilterChange();
 						state.pagination.page = 1; 
                         if (state.filters.year.includes(year)) {
                             state.filters.year = state.filters.year.filter(y => y !== year);
@@ -3031,7 +3034,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                 allDayChip.className = `filter-chip ${state.filters.day.length === 0 ? 'active' : ''}`;
                 allDayChip.textContent = 'All';
                 allDayChip.addEventListener('click', () => {
-					clearSearchOnFilterChange();
+					preserveSearchOnFilterChange();
 					state.pagination.page = 1; 
                     state.filters.day = [];
                     updateFilters();
@@ -3046,7 +3049,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
                     chip.className = `filter-chip ${state.filters.day.includes(day) ? 'active' : ''}`;
                     chip.textContent = day;
                     chip.addEventListener('click', () => {
-						clearSearchOnFilterChange();
+						preserveSearchOnFilterChange();
 						state.pagination.page = 1; 
                         if (state.filters.day.includes(day)) {
                             state.filters.day = state.filters.day.filter(d => d !== day);
@@ -3448,6 +3451,38 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
         return q === MARATHON_MAJORS.toLowerCase() || q === 'pmm' || q === 'marathon majors';
       }
 
+      function calendarSearchWords(value) {
+        return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
+      }
+      function calendarTextMatches(value, query) {
+        const words = calendarSearchWords(query);
+        const haystack = calendarSearchWords(value).join(' ');
+        return words.length > 0 && words.every(word => haystack.includes(word));
+      }
+      function calendarSuggestionRank(value, query) {
+        const q = calendarSearchWords(query);
+        const text = calendarSearchWords(value).join(' ');
+        const phrase = q.join(' ');
+        if (!phrase) return 4;
+        if (text === phrase || (value === MARATHON_MAJORS && isMarathonMajorsSearch(query))) return 0;
+        if (text.includes(phrase)) return 1;
+        let pos = 0;
+        for (const word of q) {
+          const next = text.indexOf(word, pos);
+          if (next < 0) return calendarTextMatches(value, query) ? 3 : 4;
+          pos = next + word.length;
+        }
+        return 2;
+      }
+      function calendarRegionSearch(query) {
+        const q = String(query || '').trim().toLowerCase();
+        return q.length >= 3 ? LOCATION_SUGGESTIONS.find(label => label.toLowerCase().includes(q)) : undefined;
+      }
+      function calendarRegionMatches(location, query) {
+        const label = calendarRegionSearch(query);
+        return !!label && (REGION_LOCATION_MAP[label] || [label]).includes(getLocationGroupFromNormalized(normalizeLocation(location || '')));
+      }
       function generateSearchSuggestions() {
   const searchTerm = searchInput.value.toLowerCase().trim();
   if (!searchTerm) {
@@ -3504,18 +3539,18 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     const organizer = isPhotosView ? '' : item.organizer;
     const date = isPhotosView ? item.dateP : item.date;
 
-    if (name && name.toLowerCase().includes(searchTerm)) {
+    if (name && (calendarTextMatches(name, searchTerm) || (!isPhotosView && calendarTextMatches(item.name, searchTerm)))) {
       suggestions.add(name);
     }
 
     const locNorm = normalizeLocation(location);
-    if (locNorm && locNorm.toLowerCase().includes(searchTerm)) {
+    if (locNorm && calendarTextMatches(locNorm, searchTerm)) {
       suggestions.add(locNorm);
     }
 
     if (organizer) {
       const orgNorm = normalizeOrganizerName(organizer);
-      if (orgNorm && orgNorm.toLowerCase().includes(searchTerm)) {
+      if (orgNorm && (calendarTextMatches(orgNorm, searchTerm) || calendarTextMatches(organizer, searchTerm))) {
         suggestions.add(orgNorm);
       }
     }
@@ -3543,7 +3578,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     });
   });
 
-  const limitedSuggestions = Array.from(suggestions).slice(0, 5);
+  const limitedSuggestions = Array.from(suggestions)
+    .sort((a,b) => calendarSuggestionRank(a, searchTerm) - calendarSuggestionRank(b, searchTerm))
+    .slice(0, 5);
 
   if (limitedSuggestions.length > 0) {
     searchSuggestions.innerHTML = '';
@@ -3583,7 +3620,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
 		  searchInput.value = picked;
           toggleClearBtn();
-		  state.searchTerm = '';
+		  state.searchTerm = picked;
 		  searchSuggestions.classList.add('hidden');
 
 		  updateFilters();
@@ -4623,10 +4660,10 @@ return data.filter(item => {
 
 					const matchesSearch =
 					  // ✅ IMPORTANT: if search looks like a distance, do NOT match race name (prevents 1KM matching 21KM in name)
-					  (!looksLikeDistance && name && name.toLowerCase().includes(searchLower)) ||
+					  (!looksLikeDistance && (calendarTextMatches(name, rawSearch) || calendarTextMatches(item.name, rawSearch))) ||
 
-					  (normalizeKey(normalizeLocation(location)).includes(normalizeKey(searchLower))) ||
-					  (organizer && (organizer.toLowerCase().includes(searchLower) || normalizeOrganizerName(organizer).toLowerCase().includes(searchLower))) ||
+					  (calendarRegionMatches(location, rawSearch) || calendarTextMatches(normalizeLocation(location), rawSearch) || (normalizeKey(searchLower) && normalizeKey(normalizeLocation(location)).includes(normalizeKey(searchLower)))) ||
+					  (organizer && (calendarTextMatches(organizer, rawSearch) || calendarTextMatches(normalizeOrganizerName(organizer), rawSearch))) ||
 
 					  // ✅ Distance/category match (supports BOTH: numeric distances + text categories like 2-MAN RELAY)
 					  (() => {
@@ -4831,8 +4868,7 @@ function selectCalendarSection(button) {
     favoritesOnly = nextFavoritesOnly;
     myRaceStatusFilter='all';myRaceOrganizerFilter='';document.getElementById('myRacesRegistrationFilter').value='all';document.getElementById('myRacesOrganizerFilter').value='';
     if(favoritesOnly)syncCalendarFavorites();
-    searchInput.value = '';
-    state.searchTerm = '';
+    state.searchTerm = searchInput.value.trim();
     searchSuggestions.classList.add('hidden');
     clearSearchError();
     resetFiltersOnly(!favoritesOnly);
@@ -5234,6 +5270,17 @@ const journeyAccessGate=(()=>{
 
 // Set initial appearance
 updateFavoritesControl();
+window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    searchInput.value = '';
+    state.searchTerm = '';
+    searchSuggestions.classList.add('hidden');
+    clearSearchError();
+    toggleClearBtn();
+    state.pagination.page = 1;
+    resetPaginationForSearch();
+    renderCurrentView();
+});
         
         searchInput.addEventListener('input', (e) => {
             generateSearchSuggestions();
@@ -5309,10 +5356,7 @@ updateFavoritesControl();
 
 
 
-          const lowerValue = value.toLowerCase();
-			const matchedLocation = LOCATION_SUGGESTIONS.find(label =>
-			  label.toLowerCase().includes(lowerValue)
-			);
+          const matchedLocation = calendarRegionSearch(value);
 
 			if (matchedLocation) {
 			  resetFiltersOnly();
@@ -5324,7 +5368,7 @@ updateFavoritesControl();
 				state.filters.location = [matchedLocation];
 			  }
 
-			  state.searchTerm = '';
+			  state.searchTerm = value;
 			  state.pagination.page = 1;
 
 			  updateFilters();
