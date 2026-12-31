@@ -1,5 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(()=>{
+<html lang="en"><head><script id="pixhero-export-tracking">(function(){
+ 'use strict';
+ const KEY='pixhero-export-tracking-queue-v1', PROFILE='pixhero-pin-profile-v1', PATH='/api/pixhero-export-save';
+ const tools=new Set(['video_recap','photo_recap','race_expenses','summary_poster']);
+ let memory=[],flushing=false,retry=0;
+ const read=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
+ const queued=()=>[...new Map([...read(),...memory].filter(x=>x&&typeof x.event_id==='string').map(x=>[x.event_id,x])).values()];
+ const write=a=>{memory=a;try{localStorage.setItem(KEY,JSON.stringify(a));memory=[]}catch{}};
+ const owner=()=>{try{return JSON.parse(localStorage.getItem(PROFILE)||'null')?.profile_id||''}catch{return ''}};
+ function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
+ function schedule(){clearTimeout(retry);if(navigator.onLine!==false)retry=setTimeout(flush,15000);}
+ async function flush(){
+  if(flushing||navigator.onLine===false||location.origin!=='https://cncreatives.com')return;
+  const profile=owner();if(!profile)return;flushing=true;clearTimeout(retry);let blocked=false;
+  try{
+   for(const item of queued().filter(x=>x.profile_id===profile)){
+    if(owner()!==profile)break;
+    let response;
+    try{response=await fetch(PATH,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),keepalive:true,cache:'no-store'});}catch{blocked=true;schedule();break;}
+    if(response.status===401||response.status===403){blocked=true;break;}
+    if(!response.ok&&response.status!==400){blocked=true;schedule();break;}
+    write(queued().filter(x=>x.event_id!==item.event_id));
+   }
+  }finally{flushing=false;if(owner()!==profile||(!blocked&&queued().some(x=>x.profile_id===profile)))void flush();}
+ }
+ function record(tool,profile,layout=null,page=1,pages=1){
+  try{
+   const platform=document.documentElement.dataset.pixheroDevice;
+   if(!tools.has(tool)||!profile||profile!==owner()||!['ios','android'].includes(platform)||location.origin!=='https://cncreatives.com')return;
+   const item={event_id:uuid(),profile_id:profile,tool,layout,platform,page_number:page,page_count:pages,requested_at:new Date().toISOString()};
+   write([...queued(),item]);void flush();
+  }catch{/* Tracking must never interfere with saving. */}
+ }
+ // Observe native save gestures without intercepting or dismissing the context menu.
+ function hold(image,callback,valid=()=>true){
+  let timer=0,start=null,fired=false,last=0;
+  const clear=()=>{clearTimeout(timer);timer=0;start=null;};
+  const fire=()=>{if(fired||!image.isConnected||!valid())return;fired=true;last=Date.now();try{callback()}catch{}};
+  image.addEventListener('touchstart',e=>{clear();if(e.touches.length!==1)return;fired=false;const p=e.touches[0];start={x:p.clientX,y:p.clientY,at:Date.now()};timer=setTimeout(fire,550);},{passive:true});
+  image.addEventListener('touchmove',e=>{if(!start)return;const p=e.touches[0];if(e.touches.length!==1||!p||Math.hypot(p.clientX-start.x,p.clientY-start.y)>12)clear();},{passive:true});
+  image.addEventListener('touchend',()=>{if(start&&Date.now()-start.at>=550)fire();clear();},{passive:true});
+  image.addEventListener('touchcancel',clear,{passive:true});
+  image.addEventListener('contextmenu',()=>{if(start){fire()}else if(Date.now()-last>900){fired=false;fire()}});
+ }
+ window.PixHeroExportTracking=Object.freeze({record,hold});
+ window.addEventListener('online',flush);window.addEventListener('focus',flush);window.addEventListener('pageshow',flush);window.addEventListener('pixhero-relay-profile-changed',flush);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void flush();});
+})();
+</script><script>(()=>{
 'use strict';
 const F='pixhero_favorite_races_v1',D='pixhero_my_race_distances_v1',R='pixhero-calendar-registered-v1',O='pixhero-calendar-owner-v1',P='pixhero-calendar-owner-plans-v1',T='pixhero-calendar-owner-tokens-v1',Q='pixhero-pin-favorite-queue-v1',M='pixhero-calendar-race-metadata-v1',S='pixhero-pin-favorite-sent-v1',A='pixhero-pin-profile-v1',C='pixhero-pin-legacy-claim-v1',X='pixhero-pin-favorites-restored-v1';
 const MAIN='https://cncreatives.com',LEGACY='https://races.cncreatives.com',BASE=MAIN+'/api/pixhero-favorites',RACES='https://raw.githubusercontent.com/cncreativesph/races/main/racesphil.json';
@@ -5175,7 +5223,7 @@ const pixheroPoster = (() => {
  function queue(){version++;clearTimeout(timer);destroyPreviews();error.hidden=true;pending=false;if(ready())timer=setTimeout(()=>{pending=true;run()},220);}
  async function fonts(){if(!fontPromise)fontPromise=Promise.all([document.fonts.load('400 26px PosterAnton'),document.fonts.load('400 15px PosterPoppins'),document.fonts.load('700 19px PosterPoppins')]);await fontPromise;}
  async function run(){
-   if(running||!pending)return;pending=false;if(!ready())return;running=true;const v=version,valid=()=>active&&version===v&&ready(),theme=style.value,colorKey=color.value,chosen=orientation.value,who=name.value.trim();
+   if(running||!pending)return;pending=false;if(!ready())return;running=true;const v=version,valid=()=>active&&version===v&&ready(),theme=style.value,colorKey=color.value,chosen=orientation.value,who=name.value.trim(),exportOwner=favoriteSync.profile()?.owner;
    const snapshot=photos.map(p=>({image:p.image,zoom:p.zoom,x:p.x,y:p.y}));const chunks=pages.slice(),all=records.slice(),layouts=prepareLayouts(chunks,all,chosen),generated=[];
    try{
      await fonts();
@@ -5186,8 +5234,8 @@ const pixheroPoster = (() => {
        const dataUrl=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(generated[i]);});if(!valid())return;
        const item=document.createElement('section');item.className='summary-poster-result';
        if(device==='ios'){const hint=document.createElement('p');hint.className='summary-poster-hint';hint.textContent='Press and hold the photo to save it';item.append(hint);}
-       const image=document.createElement('img');image.alt='My upcoming races poster'+(generated.length>1?' page '+(i+1):'');image.src=dataUrl;image.draggable=false;await image.decode();if(!valid())return;item.append(image);
-       if(device!=='ios'){const link=document.createElement('a');link.className='summary-poster-download';link.href=url;link.download='PixHero - My Upcoming Races'+(generated.length>1?' - Page '+(i+1):'')+'.png';link.textContent='DOWNLOAD';item.append(link);}
+       const image=document.createElement('img');image.alt='My upcoming races poster'+(generated.length>1?' page '+(i+1):'');image.src=dataUrl;image.draggable=false;await image.decode();if(!valid())return;if(device==='ios')window.PixHeroExportTracking?.hold(image,()=>window.PixHeroExportTracking?.record('summary_poster',exportOwner,theme,i+1,generated.length),()=>valid()&&!previews.hidden);item.append(image);
+       if(device!=='ios'){const link=document.createElement('a');link.className='summary-poster-download';link.href=url;link.download='PixHero - My Upcoming Races'+(generated.length>1?' - Page '+(i+1):'')+'.png';link.textContent='DOWNLOAD';link.addEventListener('click',()=>{if(valid()&&!previews.hidden)window.PixHeroExportTracking?.record('summary_poster',exportOwner,theme,i+1,generated.length)});item.append(link);}
        previews.append(item);
      }
      previews.hidden=false;
