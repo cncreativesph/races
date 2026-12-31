@@ -15907,9 +15907,11 @@ function snapPositionPercent(v){const n=Number(v);return sliderActive>0&&Math.ab
 function signature(){return [photoURL,dimension.value,layout,alpha,gradientAlpha,magnify,pos.x,pos.y,calendarScale,calendarOffset.x,calendarOffset.y].join('|')}
 
 const SAFE=50;
+// Keep phone portrait wallpaper headings below the status bar/camera cutout.
+function titleTop(W,H){return dimension.value==='phone'&&H>W?Math.round(H*.08):SAFE;}
 function calGeometry(L,W,H,p){
  const side=L==='G', x=SAFE, w=side?(p?440:Math.round(W*.495)-SAFE):W-2*SAFE;
- const y=side?155:L==='F'?(p?Math.round(H*.47):520):L==='A'?(p?H*.48:550):L==='B'?(p?H*.463:522):L==='E'?(p?H*.47:535):(p?H*.457:508);
+ const y=side?Math.max(155,titleTop(W,H)+105):L==='F'?(p?Math.round(H*.47):520):L==='A'?(p?H*.48:550):L==='B'?(p?H*.463:522):L==='E'?(p?H*.47:535):(p?H*.457:508);
  return {x,y,w,h:H-SAFE-y,side,legendY:H-SAFE-40};
 }
 function calendarBounds(){const [W,H]=size();return calGeometry(layout,W,H,W<H)}
@@ -16011,20 +16013,21 @@ function overlay(ctx,W,H,p,L){
  round(ctx,x,legendY,w,40,8,'rgba(8,16,24,.82)');legend(ctx,x,legendY,w,L,p)
 }
 function title(ctx,W,H,p,L){
+ const top=titleTop(W,H);
  if(L==='F'||L==='G'){
-  const side=L==='G',x=SAFE,y=SAFE,w=side?calGeometry(L,W,H,p).w:(p?427:482),h=side?88:92,split=side?w*.36:w*.35;
+  const side=L==='G',x=SAFE,y=top,w=side?calGeometry(L,W,H,p).w:(p?427:482),h=side?88:92,split=side?w*.36:w*.35;
   round(ctx,x,y,w,h,5,'rgba(23,59,108,.92)');rect(ctx,x,y,split,h,red);
   text(ctx,'2027',x+split/2,y+h/2,55,'white','retro');text(ctx,'CALENDAR',x+split+(w-split)/2,y+h/2,p?46:49,'white','retro');
  }else{
-  if(L==='A'){text(ctx,'2027 CALENDAR',SAFE,SAFE+39,p?62:72,'white','sans',700,'left')}
+  if(L==='A'){text(ctx,'2027 CALENDAR',SAFE,top+39,p?62:72,'white','sans',700,'left')}
   else{const light=L==='E',sz=L==='D'?48:p?48:58;
    ctx.font='700 '+sz+'px PixCalPoppins, Poppins, sans-serif';const w=ctx.measureText('2027 CALENDAR').width+40;
-   round(ctx,SAFE,SAFE,w,78,16,light?'rgba(250,250,246,.82)':'rgba(10,20,30,.60)');text(ctx,'2027 CALENDAR',SAFE+20,SAFE+39,sz,light?'#12232C':'white','sans',700,'left');
+   round(ctx,SAFE,top,w,78,16,light?'rgba(250,250,246,.82)':'rgba(10,20,30,.60)');text(ctx,'2027 CALENDAR',SAFE+20,top+39,sz,light?'#12232C':'white','sans',700,'left');
   }
  }
  // branding is independent of the calendar opacity.
  ctx.font='400 15px PixCalPoppins, Poppins, sans-serif';const brand='PixHero Mobile App',tw=ctx.measureText(brand).width;
- const brandY=L==='F'?SAFE+46:L==='G'?SAFE+44:SAFE+39;
+ const brandY=L==='F'?top+46:L==='G'?top+44:top+39;
  round(ctx,W-SAFE-tw-18,brandY-13.5,tw+18,27,8,'rgba(8,16,25,.20)');
  text(ctx,brand,W-SAFE-9,brandY,15,'white','sans',400,'right');
 }
