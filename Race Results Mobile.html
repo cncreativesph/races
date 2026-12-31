@@ -16041,11 +16041,13 @@ function paint(target,scale,offset=0,layer=null){
  const c=ov.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ov.width,ov.height);c.setTransform(scale,0,0,scale,0,-offset);const bb=calendarBounds(),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;c.translate(cx+calendarOffset.x,cy+calendarOffset.y);c.scale(calendarScale,calendarScale);c.translate(-cx,-cy);overlay(c,W,H,p,layout);
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=alpha;ctx.drawImage(ov,0,0);ctx.globalAlpha=1;ctx.setTransform(scale,0,0,scale,0,-offset);title(ctx,W,H,p,layout);ctx.setTransform(1,0,0,1,0,0);
 }
-const fonts=Promise.all([document.fonts.load('700 20px PixCalPoppins'),document.fonts.load('400 15px PixCalPoppins'),document.fonts.load('700 20px PixCalOswald'),document.fonts.load('700 20px PixCalBarlow')]).catch(()=>[]);
+let fonts;
+function loadCalendarFonts(){return fonts||(fonts=Promise.all([document.fonts.load('700 20px PixCalPoppins'),document.fonts.load('400 15px PixCalPoppins'),document.fonts.load('700 20px PixCalOswald'),document.fonts.load('700 20px PixCalBarlow')]).catch(()=>[]))}
+
 function showSaveAffordance(){const ready=editorReady()&&dialog.open;download.hidden=iOS||!ready;download.setAttribute('aria-disabled',String(exporting));saveHint.hidden=!ready||!iOS;saveHint.textContent=iOS?'Press and hold the image to save.':'';}
 function clearOutput(){if(pngURL)URL.revokeObjectURL(pngURL);pngURL='';result.removeAttribute('src');result.hidden=true;download.removeAttribute('href');showSaveAffordance();}
 function invalidate(){const next=signature();if(next===lastSignature)return;lastSignature=next;generation++;clearOutput();status.hidden=true;status.textContent='';queue();showSaveAffordance()}
-function queue(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(async()=>{frame=0;await fonts;if(!editorReady()||!dialog.open)return;const [W,H]=size();const scale=.8;const pw=Math.round(W*scale),ph=Math.round(H*scale);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;paint(canvas,scale,0,previewLayer);canvas.hidden=false;wrap.hidden=false;fitPreview();updateGuide()});}
+function queue(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(async()=>{frame=0;await loadCalendarFonts();if(!editorReady()||!dialog.open)return;const [W,H]=size();const scale=.8;const pw=Math.round(W*scale),ph=Math.round(H*scale);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;paint(canvas,scale,0,previewLayer);canvas.hidden=false;wrap.hidden=false;fitPreview();updateGuide()});}
 function syncGradientUI(){gradientField.hidden=layout!=='A';gradientInput.disabled=!editorReady()||busy||layout!=='A';gradientInput.value=Math.round(gradientAlpha*100);$('pxCalendarGradientValue').textContent=gradientInput.value+'%'}
 function setControls(on){const ready=editorReady();$('pxCalendarControls').hidden=!ready;dialog.classList.toggle('pxcal-photo-ready',ready);stage.hidden=!ready;initialPhoto.hidden=ready;dimensionField.hidden=ready;dimension.disabled=busy;uploadLabel.textContent=photo?'Change Photo':'Upload Your Photo';const parent=ready?toolbarPhoto:initialPhoto;if(photoInput.parentNode!==parent)parent.appendChild(photoInput);layouts.disabled=!on||!ready;opacity.disabled=!on||!ready;zoom.disabled=!on||!ready;calSize.disabled=!on||!ready;photoInput.disabled=busy;syncBackgroundUI();syncCalendarUI();syncGradientUI();showSaveAffordance()}
 function reset(){generation++;clearTimeout(awayTimer);awaySince=null;busy=false;sliderActive=0;activeSliders.clear();lastSignature='';if(activeTool)setTool(activeTool);cancelHold();fingers.clear();drag=null;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';dimension.value='';layout='F';layouts.value='F';resetCalendar();opacity.value=80;zoom.value=100;alpha=.8;gradientAlpha=.8;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='80%';$('pxCalendarZoomValue').textContent='100%';wrap.hidden=true;canvas.hidden=true;canvas.width=1;canvas.height=1;previewLayer.width=1;previewLayer.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
@@ -16113,7 +16115,7 @@ const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)
 function u32(v){return Uint8Array.of((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255)}
 function chunk(name,data){const type=new TextEncoder().encode(name);let c=0xffffffff;for(const b of type)c=crcTable[(c^b)&255]^(c>>>8);for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return [u32(data.length),type,data,u32((c^0xffffffff)>>>0)]}
 async function makePng(id){
- await fonts;const [W,H]=size(),S=4,w=Math.round(W*S),h=Math.round(H*S);
+ await loadCalendarFonts();const [W,H]=size(),S=4,w=Math.round(W*S),h=Math.round(H*S);
  if(typeof CompressionStream==='undefined'){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c,S);return await new Promise((ok,bad)=>c.toBlob(b=>b?ok(b):bad(Error('PNG export is unavailable on this device.')),'image/png'))}
  const hdr=new Uint8Array(13);hdr.set(u32(w),0);hdr.set(u32(h),4);hdr.set([8,2,0,0,0],8);
  const parts=[Uint8Array.of(137,80,78,71,13,10,26,10),...chunk('IHDR',hdr)],cs=new CompressionStream('deflate'),writer=cs.writable.getWriter(),reader=cs.readable.getReader();
@@ -16143,9 +16145,14 @@ async function preparePNG(downloadAfter){
  try{
   const blob=await makePng(id);if(id!==generation||!dialog.open||awaySince!==null)return;
   if(pngURL)URL.revokeObjectURL(pngURL);pngURL=URL.createObjectURL(blob);
-  result.src=pngURL;await result.decode().catch(()=>{});
-  if(id!==generation||!dialog.open||awaySince!==null)return;
-  result.hidden=false;download.href=pngURL;download.download='PixHero-2027-Calendar.png';status.hidden=true;status.textContent='';
+  // Android only downloads the blob; decoding a second full-size bitmap could
+  // consume up to 139 MB of extra raster memory on phone wallpaper exports.
+  if(iOS){
+   result.src=pngURL;await result.decode().catch(()=>{});
+   if(id!==generation||!dialog.open||awaySince!==null)return;
+   result.hidden=false;
+  }
+  download.href=pngURL;download.download='PixHero-2027-Calendar.png';status.hidden=true;status.textContent='';
   if(iOS){saveHint.textContent='Press and hold the image to save.';saveHint.hidden=false;await shareIOS(blob,pngURL);}
   else if(downloadAfter){download.setAttribute('aria-disabled','false');download.click()}
  }catch(e){if(id===generation&&dialog.open){status.hidden=false;status.textContent=e.message||'Unable to prepare PNG.'}}
