@@ -15970,8 +15970,6 @@ function overlay(ctx,W,H,p,L){
  const g=calGeometry(L,W,H,p),{x,y,w,h,side,legendY}=g;
  if(L==='F'||L==='G'){classicGrid(ctx,[x,y,w,legendY-y-12],side?(p?2:3):(p?3:6));legend(ctx,x,legendY,w,L,p);return}
  if(L==='A'){
-  const start=Math.round(H*(p?.33:.43)),mid=Math.round(H*(p?.48:.54));
-  grad(ctx,0,start,W,mid-start,0,.80);grad(ctx,0,mid,W,H-mid,.80,.96);
   grid(ctx,[x,y,w,legendY-y-9],p?3:6);legend(ctx,x,legendY+5,w,L,p);return
  }
  if(L==='B'){
@@ -16005,6 +16003,11 @@ function title(ctx,W,H,p,L){
 function paint(target,scale,offset=0,layer=null){
  const [W,H]=size(),ctx=target.getContext('2d',{alpha:false}),p=W<H;
  ctx.setTransform(scale,0,0,scale,0,-offset);drawImage(ctx,W,H);
+ // Gradient is a fixed, full-bleed background, independent of calendar size, position or opacity.
+ if(layout==='A'){
+  const start=Math.round(H*(p?.33:.43)),mid=Math.round(H*(p?.48:.54));
+  grad(ctx,0,start,W,mid-start,0,.80);grad(ctx,0,mid,W,H-mid,.80,.96);
+ }
  // Group compositing means the slider affects only dates, panels and holiday legend.
  const ov=layer||document.createElement('canvas');if(ov.width!==target.width)ov.width=target.width;if(ov.height!==target.height)ov.height=target.height;
  const c=ov.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ov.width,ov.height);c.setTransform(scale,0,0,scale,0,-offset);const bb=calendarBounds(),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;c.translate(cx+calendarOffset.x,cy+calendarOffset.y);c.scale(calendarScale,calendarScale);c.translate(-cx,-cy);overlay(c,W,H,p,layout);
