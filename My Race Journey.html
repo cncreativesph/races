@@ -683,7 +683,9 @@ const task=(async()=>{const local=read(f);if(navigator.onLine===false&&local)ret
  }throw Error('Unable to load data');})().finally(()=>pending.delete(f));pending.set(f,task);return task;}
 window.PixHeroPublicFeed={get};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&document.documentElement.classList.contains('pixhero-app-mode')){
- const register=()=>navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
+ // Retire only PixHero's offline worker on Android. Preserve all local and cached data.
+ const android=/Android/i.test(navigator.userAgent||'')||document.documentElement.dataset.pixheroDevice==='android';
+ const register=()=>android?navigator.serviceWorker.getRegistrations().then(regs=>Promise.allSettled(regs.filter(r=>[r.active,r.waiting,r.installing].some(w=>w&&new URL(w.scriptURL).pathname==='/pixhero-offline-sw.js')).map(r=>r.unregister()))).catch(()=>{}):navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
  // A private/ineligible WebView may not support service workers; local feeds still work.
  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
 }
