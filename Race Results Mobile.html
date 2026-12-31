@@ -15870,7 +15870,7 @@ function fitPreview(){if(!editorReady()||stage.hidden||!stage.clientWidth||!stag
 if('ResizeObserver' in window)new ResizeObserver(fitPreview).observe(stage);window.addEventListener('resize',fitPreview);
 function hideHint(){clearTimeout(hintTimer);hint.hidden=true}
 function showHint(){clearTimeout(hintTimer);hint.hidden=false;hintTimer=setTimeout(hideHint,6500)}
-let exportTimer=0,exporting=false,autoPending=false, sliderActive=0, awaySince=null, awayTimer=0, lastSignature='';const BACKGROUND_LIMIT=5*60*1000, HD_IDLE=2500; const bgX=$('pxCalendarBackgroundX'),bgY=$('pxCalendarBackgroundY');
+let exporting=false,holdTimer=0,holdStart=null, sliderActive=0, awaySince=null, awayTimer=0,lastSignature='';const BACKGROUND_LIMIT=5*60*1000; const bgX=$('pxCalendarBackgroundX'),bgY=$('pxCalendarBackgroundY');
 const dimension=$('pxCalendarDimension'),dimensionField=$('pxCalendarDimensionField'),uploadLabel=$('pxCalendarUploadLabel');let photo=null, photoURL='', pngURL='', layout='F', alpha=.8, magnify=1, pos={x:.5,y:.5}, generation=0, busy=false, frame=0, drag=null;
 const iOS=document.documentElement.dataset.pixheroDevice==='ios'||/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -16011,21 +16011,22 @@ function paint(target,scale,offset=0,layer=null){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=alpha;ctx.drawImage(ov,0,0);ctx.globalAlpha=1;ctx.setTransform(scale,0,0,scale,0,-offset);title(ctx,W,H,p,layout);ctx.setTransform(1,0,0,1,0,0);
 }
 const fonts=Promise.all([document.fonts.load('700 20px PixCalPoppins'),document.fonts.load('400 15px PixCalPoppins'),document.fonts.load('700 20px PixCalOswald'),document.fonts.load('700 20px PixCalBarlow')]).catch(()=>[]);
-function clearOutput(){if(pngURL)URL.revokeObjectURL(pngURL);pngURL='';result.removeAttribute('src');result.hidden=true;download.hidden=true;saveHint.hidden=true;}
-function invalidate(){const next=signature();if(next===lastSignature)return;lastSignature=next;generation++;clearOutput();status.hidden=true;status.textContent='';queue();scheduleAuto()}
+function showSaveAffordance(){const ready=editorReady()&&dialog.open;download.hidden=iOS||!ready;download.setAttribute('aria-disabled',String(exporting));saveHint.hidden=!ready||!iOS;saveHint.textContent=iOS?'Press and hold the image to save.':'';}
+function clearOutput(){if(pngURL)URL.revokeObjectURL(pngURL);pngURL='';result.removeAttribute('src');result.hidden=true;download.removeAttribute('href');showSaveAffordance();}
+function invalidate(){const next=signature();if(next===lastSignature)return;lastSignature=next;generation++;clearOutput();status.hidden=true;status.textContent='';queue();showSaveAffordance()}
 function queue(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(async()=>{frame=0;await fonts;if(!editorReady()||!dialog.open)return;const [W,H]=size();const scale=.8;const pw=Math.round(W*scale),ph=Math.round(H*scale);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;paint(canvas,scale,0,previewLayer);canvas.hidden=false;wrap.hidden=false;fitPreview();updateGuide()});}
-function setControls(on){const ready=editorReady();$('pxCalendarControls').hidden=!ready;dialog.classList.toggle('pxcal-photo-ready',ready);stage.hidden=!ready;initialPhoto.hidden=ready;dimensionField.hidden=ready;dimension.disabled=busy;uploadLabel.textContent=photo?'Change Photo':'Upload Your Photo';const parent=ready?toolbarPhoto:initialPhoto;if(photoInput.parentNode!==parent)parent.appendChild(photoInput);layouts.disabled=!on||!ready;opacity.disabled=!on||!ready;zoom.disabled=!on||!ready;calSize.disabled=!on||!ready;photoInput.disabled=busy;syncBackgroundUI()}
-function reset(){generation++;clearTimeout(awayTimer);awaySince=null;sliderActive=0;activeSliders.clear();lastSignature='';if(activeTool)setTool(activeTool);clearTimeout(exportTimer);autoPending=false;fingers.clear();drag=null;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';dimension.value='';layout='F';layouts.value='F';resetCalendar();opacity.value=80;zoom.value=100;alpha=.8;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='80%';$('pxCalendarZoomValue').textContent='100%';hideHint();wrap.hidden=true;canvas.hidden=true;canvas.width=1;canvas.height=1;previewLayer.width=1;previewLayer.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
+function setControls(on){const ready=editorReady();$('pxCalendarControls').hidden=!ready;dialog.classList.toggle('pxcal-photo-ready',ready);stage.hidden=!ready;initialPhoto.hidden=ready;dimensionField.hidden=ready;dimension.disabled=busy;uploadLabel.textContent=photo?'Change Photo':'Upload Your Photo';const parent=ready?toolbarPhoto:initialPhoto;if(photoInput.parentNode!==parent)parent.appendChild(photoInput);layouts.disabled=!on||!ready;opacity.disabled=!on||!ready;zoom.disabled=!on||!ready;calSize.disabled=!on||!ready;photoInput.disabled=busy;syncBackgroundUI();showSaveAffordance()}
+function reset(){generation++;clearTimeout(awayTimer);awaySince=null;sliderActive=0;activeSliders.clear();lastSignature='';if(activeTool)setTool(activeTool);cancelHold();fingers.clear();drag=null;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';dimension.value='';layout='F';layouts.value='F';resetCalendar();opacity.value=80;zoom.value=100;alpha=.8;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='80%';$('pxCalendarZoomValue').textContent='100%';hideHint();wrap.hidden=true;canvas.hidden=true;canvas.width=1;canvas.height=1;previewLayer.width=1;previewLayer.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
 btn.addEventListener('click',()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')&&typeof window.openFinisherAppPrompt==='function'){window.openFinisherAppPrompt('CREATE CALENDAR');return}reset();dialog.showModal()});
 $('pxCalendarClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{reset()});
 photoInput.addEventListener('change',async()=>{
  const file=photoInput.files?.[0];if(!file)return;const id=++generation;busy=true;setControls(false);status.hidden=false;status.textContent='Loading photo…';clearOutput();
- const u=URL.createObjectURL(file),img=new Image();try{await new Promise((ok,bad)=>{img.onload=ok;img.onerror=()=>bad(Error('This photo could not be opened. Try a JPEG or PNG.'));img.src=u});if(id!==generation||!dialog.open){URL.revokeObjectURL(u);return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=u;photo=img;pos={x:.5,y:img.naturalWidth>=img.naturalHeight?.35:.5};magnify=1;zoom.value=100;$('pxCalendarZoomValue').textContent='100%';if(editorReady()){status.textContent='';status.hidden=true;lastSignature=signature();showHint();queue();scheduleAuto()}else{status.textContent='Photo selected. Choose a dimension.';status.hidden=false}}
+ const u=URL.createObjectURL(file),img=new Image();try{await new Promise((ok,bad)=>{img.onload=ok;img.onerror=()=>bad(Error('This photo could not be opened. Try a JPEG or PNG.'));img.src=u});if(id!==generation||!dialog.open){URL.revokeObjectURL(u);return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=u;photo=img;pos={x:.5,y:img.naturalWidth>=img.naturalHeight?.35:.5};magnify=1;zoom.value=100;$('pxCalendarZoomValue').textContent='100%';if(editorReady()){status.textContent='';status.hidden=true;lastSignature=signature();showHint();queue();showSaveAffordance()}else{status.textContent='Photo selected. Choose a dimension.';status.hidden=false}}
  catch(e){URL.revokeObjectURL(u);if(id===generation)status.textContent=e.message}
  finally{busy=false;setControls(!!photo)}
 });
 dimension.addEventListener('change',()=>{
- if(!editorReady())return;setControls(!busy);status.textContent='';status.hidden=true;resetCalendar();lastSignature=signature();showHint();queue();scheduleAuto()
+ if(!editorReady())return;setControls(!busy);status.textContent='';status.hidden=true;resetCalendar();lastSignature=signature();showHint();queue();showSaveAffordance()
 });
 layouts.addEventListener('change',()=>{layout=choices.includes(layouts.value)?layouts.value:'F';resetCalendar();invalidate()});
 opacity.addEventListener('input',()=>{alpha=Number(opacity.value)/100;$('pxCalendarOpacityValue').textContent=opacity.value+'%';invalidate()});
@@ -16035,9 +16036,9 @@ $('pxCalendarResetPosition').addEventListener('click',()=>{resetCalendar();inval
 for(const [el,axis] of [[bgX,'x'],[bgY,'y']])el.addEventListener('input',()=>{hideHint();pos[axis]=Number(el.value)/100;syncBackgroundUI();invalidate()});
 const activeSliders=new Set();
 for(const el of [opacity,zoom,calSize,bgX,bgY]){
- el.addEventListener('pointerdown',e=>{activeSliders.add(e.pointerId);sliderActive=activeSliders.size;clearTimeout(exportTimer)});
+ el.addEventListener('pointerdown',e=>{activeSliders.add(e.pointerId);sliderActive=activeSliders.size;cancelHold()});
 }
-for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{if(activeSliders.delete(e.pointerId)){sliderActive=activeSliders.size;if(!sliderActive&&!pngURL)scheduleAuto()}},true);
+for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{if(activeSliders.delete(e.pointerId)){sliderActive=activeSliders.size;}},true);
 
 
 const fingers=new Map();
@@ -16047,9 +16048,16 @@ function gestureStart(){
  const dist=pts.length>1?Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y):0;
  drag={x:mid.x,y:mid.y,px:pos.x,py:pos.y,z:magnify,dist,cx:calendarOffset.x,cy:calendarOffset.y,cs:calendarScale,mode:activeTool==='calendar'?'calendar':'photo'};
 }
-wrap.addEventListener('pointerdown',e=>{if(!photo||busy||fingers.size>=2)return;hideHint();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});gestureStart();if(fingers.size>1){for(const id of fingers.keys())try{wrap.setPointerCapture(id)}catch(_){}}});
+function cancelHold(){clearTimeout(holdTimer);holdTimer=0;holdStart=null}
+wrap.addEventListener('pointerdown',e=>{
+ if(!editorReady()||busy||fingers.size>=2)return;hideHint();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});gestureStart();
+ if(fingers.size>1){cancelHold();for(const id of fingers.keys())try{wrap.setPointerCapture(id)}catch(_){}}
+ else if(iOS&&!pngURL&&!exporting){holdStart={x:e.clientX,y:e.clientY,id:e.pointerId};holdTimer=setTimeout(()=>{holdTimer=0;if(holdStart&&fingers.size===1){holdStart=null;void preparePNG(false)}},550)}
+});
+wrap.addEventListener('contextmenu',e=>{if(iOS&&!pngURL){e.preventDefault();if(!exporting&&fingers.size<=1){cancelHold();void preparePNG(false)}}});
+
 wrap.addEventListener('pointermove',e=>{
- if(!drag||!fingers.has(e.pointerId)||!photo)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!drag||!fingers.has(e.pointerId)||!photo)return;if(holdStart&&Math.hypot(e.clientX-holdStart.x,e.clientY-holdStart.y)>6)cancelHold();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  const pts=[...fingers.values()],mid=pts.length>1?{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}:pts[0];
  if(pts.length===1&&!wrap.hasPointerCapture(e.pointerId)&&Math.hypot(mid.x-drag.x,mid.y-drag.y)<3)return;
  try{wrap.setPointerCapture(e.pointerId)}catch(_){}
@@ -16061,7 +16069,7 @@ wrap.addEventListener('pointermove',e=>{
  const [W,H]=size(),r=canvas.getBoundingClientRect(),s=Math.max(W/photo.naturalWidth,H/photo.naturalHeight)*magnify,rx=(photo.naturalWidth*s-W)/W*r.width,ry=(photo.naturalHeight*s-H)/H*r.height;
  pos={x:rx>0?clamp(drag.px-(mid.x-drag.x)/rx,0,1):.5,y:ry>0?clamp(drag.py-(mid.y-drag.y)/ry,0,1):.5};syncBackgroundUI();invalidate();
 });
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(ev,e=>{if(fingers.delete(e.pointerId)){gestureStart();if(!fingers.size&&!pngURL)scheduleAuto()}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(ev,e=>{if(holdStart?.id===e.pointerId)cancelHold();if(fingers.delete(e.pointerId)){gestureStart();}});
 // Streaming PNG encoder renders small bands to avoid oversized iOS canvases.
 const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 function u32(v){return Uint8Array.of((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255)}
@@ -16077,38 +16085,48 @@ async function makePng(id){
  await writer.close();await pump;parts.push(...chunk('IEND',new Uint8Array(0)));return new Blob(parts,{type:'image/png'})
  }catch(e){await writer.abort(e).catch(()=>{});await pump.catch(()=>{});throw e}finally{c.width=c.height=ov.width=ov.height=1}
 }
-function scheduleAuto(){
- clearTimeout(exportTimer);
- if(!editorReady()||!dialog.open||pngURL||awaySince!==null||document.hidden)return;
- exportTimer=setTimeout(async()=>{
-  if(!editorReady()||!dialog.open||busy||pngURL||awaySince!==null||document.hidden)return;
-  if(fingers.size||sliderActive){scheduleAuto();return}
-  if(exporting){autoPending=true;return}
-  exporting=true;autoPending=false;const id=generation;
-  status.hidden=false;status.textContent='Preparing PNG…';
-  try{
-   const blob=await makePng(id);
-   if(id!==generation||!dialog.open)return;
-   if(pngURL)URL.revokeObjectURL(pngURL);pngURL=URL.createObjectURL(blob);
-   result.src=pngURL;await result.decode().catch(()=>{});
-   if(id!==generation||!dialog.open)return;
-   result.hidden=false;download.href=pngURL;download.download='PixHero-2027-Calendar.png';
-   saveHint.textContent=iOS?'Press and hold the image to save.':'Your calendar is ready.';
-   saveHint.hidden=false;download.hidden=iOS;status.hidden=true;status.textContent='';
-  }catch(e){if(id===generation&&dialog.open){status.hidden=false;status.textContent=e.message||'Unable to prepare PNG.'}}
-  finally{exporting=false;if(photo&&dialog.open&&(autoPending||id!==generation))scheduleAuto()}
- },HD_IDLE);
+async function shareIOS(blob,url){
+ const name='PixHero-2027-Calendar.png';
+ const bridge=window.webkit?.messageHandlers?.webToNativeInterface;
+ if(bridge?.postMessage){
+  try{bridge.postMessage({action:'downloadBlobFile',fileName:name,url,shareFileAfterDownload:true,openFileAfterDownload:false});return true}catch(_){}
+ }
+ if(typeof window.WTN?.downloadBlobFile==='function'){
+  try{await window.WTN.downloadBlobFile({fileName:name,downloadUrl:url,shareFileAfterDownload:true,openFileAfterDownload:false});return true}catch(_){}
+ }
+ const file=new File([blob],name,{type:'image/png'});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'PixHero 2027 Calendar'});return true}catch(e){if(e.name==='AbortError')return true}}
+ return false
 }
+async function preparePNG(downloadAfter){
+ if(!editorReady()||!dialog.open||busy||exporting||awaySince!==null||document.hidden)return;
+ if(pngURL){if(downloadAfter)download.click();return}
+ exporting=true;const id=generation;download.setAttribute('aria-disabled','true');status.hidden=false;status.textContent='Preparing your calendar…';
+ try{
+  const blob=await makePng(id);if(id!==generation||!dialog.open||awaySince!==null)return;
+  if(pngURL)URL.revokeObjectURL(pngURL);pngURL=URL.createObjectURL(blob);
+  result.src=pngURL;await result.decode().catch(()=>{});
+  if(id!==generation||!dialog.open||awaySince!==null)return;
+  result.hidden=false;download.href=pngURL;download.download='PixHero-2027-Calendar.png';status.hidden=true;status.textContent='';
+  if(iOS){saveHint.textContent='Press and hold the image to save.';saveHint.hidden=false;const opened=await shareIOS(blob,pngURL);if(opened&&id===generation&&dialog.open){saveHint.textContent='Save Image from the iOS share sheet.';saveHint.hidden=false}}
+  else if(downloadAfter){download.setAttribute('aria-disabled','false');download.click()}
+ }catch(e){if(id===generation&&dialog.open){status.hidden=false;status.textContent=e.message||'Unable to prepare PNG.'}}
+ finally{exporting=false;download.setAttribute('aria-disabled','false')}
+}
+download.addEventListener('click',e=>{
+ if(iOS){e.preventDefault();return}if(pngURL&&download.href===pngURL)return;
+ e.preventDefault();if(!exporting)void preparePNG(true);
+});
 // Use the native app-state event when supplied by WebToNative; browser lifecycle
 // events are the fallback. Compare wall time on resume because iOS may suspend JS.
 function pauseEditor(){
- if(!dialog.open||awaySince!==null)return;awaySince=Date.now();clearTimeout(exportTimer);autoPending=false;fingers.clear();activeSliders.clear();sliderActive=0;drag=null;
+ if(!dialog.open||awaySince!==null)return;awaySince=Date.now();cancelHold();fingers.clear();activeSliders.clear();sliderActive=0;drag=null;
  if(exporting){generation++;status.hidden=true;status.textContent=''}
  awayTimer=setTimeout(()=>{if(dialog.open&&awaySince!==null&&Date.now()-awaySince>=BACKGROUND_LIMIT)dialog.close()},BACKGROUND_LIMIT);
 }
 function resumeEditor(){
- if(document.hidden)return;if(awaySince===null){if(dialog.open&&photo&&!pngURL)scheduleAuto();return}const elapsed=Date.now()-awaySince;awaySince=null;clearTimeout(awayTimer);
- if(!dialog.open)return;if(elapsed>=BACKGROUND_LIMIT){dialog.close();return}if(photo&&!pngURL)queue(),scheduleAuto();
+ if(document.hidden)return;if(awaySince===null)return;const elapsed=Date.now()-awaySince;awaySince=null;clearTimeout(awayTimer);
+ if(!dialog.open)return;if(elapsed>=BACKGROUND_LIMIT){dialog.close();return}if(photo&&!pngURL)queue();
 }
 document.addEventListener('visibilitychange',()=>document.hidden?pauseEditor():resumeEditor());
 window.addEventListener('pagehide',pauseEditor);window.addEventListener('pageshow',resumeEditor);
