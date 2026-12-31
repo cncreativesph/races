@@ -1,5 +1,5 @@
 'use strict';
-// Android WebView startup isolation: bypass offline interception while investigating repeat-launch hangs.
+// Android WebView startup isolation: retire the offline service-worker registration without deleting stored data.
 const ANDROID_STARTUP_BYPASS=/Android/i.test(self.navigator.userAgent||'');
 const CACHE='pixhero-offline-shell-v1';
 const SHELLS=['/racesmbl','/calendar','/journey'];
@@ -15,7 +15,7 @@ async function shellFetch(req,path){const cache=await caches.open(CACHE),key=new
 }
 async function publicFetch(request,key=request.url){const cache=await caches.open(CACHE);try{const response=await network(request,4500);if(response.ok||response.type==='opaque'){await cache.put(key,response.clone()).catch(()=>{});return response;}if(response.status<500)return response;}catch{}return (await cache.match(key))||Response.error();}
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();if(ANDROID_STARTUP_BYPASS)return;await Promise.allSettled([...SHELLS.map(path=>shellFetch(new Request(new URL(path,self.location.origin),{cache:'no-cache',credentials:'omit'}),path)),...FEEDS.map(url=>publicFetch(new Request(url,{cache:'no-cache',credentials:'omit'}))),...STATIC.map(url=>publicFetch(new Request(url,{mode:'no-cors',credentials:'omit'})))]);})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();if(ANDROID_STARTUP_BYPASS){await self.registration.unregister();return;}await Promise.allSettled([...SHELLS.map(path=>shellFetch(new Request(new URL(path,self.location.origin),{cache:'no-cache',credentials:'omit'}),path)),...FEEDS.map(url=>publicFetch(new Request(url,{cache:'no-cache',credentials:'omit'}))),...STATIC.map(url=>publicFetch(new Request(url,{mode:'no-cors',credentials:'omit'})))]);})()));
 self.addEventListener('fetch',event=>{if(ANDROID_STARTUP_BYPASS)return;const req=event.request;if(req.method!=='GET')return;const u=new URL(req.url);
  if(req.mode==='navigate'&&u.origin===self.location.origin){const path=shell(u.pathname);if(path){event.respondWith(shellFetch(req,path));return;}}
  if(FEEDS.includes(u.href)){event.respondWith(publicFetch(req));return;}
