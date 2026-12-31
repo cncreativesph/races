@@ -2958,7 +2958,9 @@ const task=(async()=>{const local=read(f);if(navigator.onLine===false&&local)ret
  }throw Error('Unable to load data');})().finally(()=>pending.delete(f));pending.set(f,task);return task;}
 window.PixHeroPublicFeed={get};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&document.documentElement.classList.contains('pixhero-app-mode')){
- const register=()=>navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
+ // Retire only PixHero's offline worker on Android. Preserve all local and cached data.
+ const android=/Android/i.test(navigator.userAgent||'')||document.documentElement.dataset.pixheroDevice==='android';
+ const register=()=>android?navigator.serviceWorker.getRegistrations().then(regs=>Promise.allSettled(regs.filter(r=>[r.active,r.waiting,r.installing].some(w=>w&&new URL(w.scriptURL).pathname==='/pixhero-offline-sw.js')).map(r=>r.unregister()))).catch(()=>{}):navigator.serviceWorker.register('/pixhero-offline-sw.js',{scope:'/'}).catch(()=>{});
  // A private/ineligible WebView may not support service workers; local feeds still work.
  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
 }
@@ -3090,7 +3092,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
         </div>
         
         <div id="pixheroResultsTabs" role="tablist" aria-label="Race results sections" hidden>
-            <button id="pixheroAllTab" role="tab" type="button" aria-selected="true" aria-controls="raceList">All Races</button>
+            <button id="pixheroAllTab" role="tab" type="button" aria-selected="true" aria-controls="raceList">All Results</button>
             <button id="pixheroSaleTab" role="tab" type="button" aria-selected="false" aria-controls="pixheroSalePanel" tabindex="-1">Sale (50% Off)</button>
             <button id="pixheroPersonalizeTab" role="tab" type="button" aria-selected="false" aria-controls="pixheroPersonalizePanel" tabindex="-1" hidden>Personalize My Photo</button>
         </div>
@@ -5303,6 +5305,11 @@ function journeyRaceConfig(r){
     const enabled=()=>APP_FEATURES_ENABLED&&!journeyEmbedded&&document.documentElement.classList.contains('pixhero-app-mode');
     let myResultsOnly=false,myResultsIntent=0,myResultsChecking=false,myResultsSessionId=null;
     const journeyAccessDialog=document.getElementById('journeyAccessDialog');
+    function showJourneyAccessPrompt(title){
+      document.getElementById('journeyAccessTitle').textContent=title;
+      if(!journeyAccessDialog.open)journeyAccessDialog.showModal();
+    }
+    window.PixHeroCalendarAccess=Object.freeze({check:()=>privatePilot.checkRaceCardSession(),prompt:()=>showJourneyAccessPrompt('Create Calendar')});
     document.getElementById('journeyAccessClose').addEventListener('click',()=>journeyAccessDialog.close());
     document.getElementById('goToMyJourney').addEventListener('click',()=>window.location.assign('https://cncreatives.com/journey'));
     journeyAccessDialog.addEventListener('click',e=>{if(e.target===journeyAccessDialog){const b=journeyAccessDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)journeyAccessDialog.close();}});
@@ -5336,7 +5343,7 @@ function journeyRaceConfig(r){
         if(session.state==='signed-out'){
           setMyResultsOnly(false);
           if(snapshot){invalidate();renderPhotos(true);}
-          if(!journeyAccessDialog.open)journeyAccessDialog.showModal();
+          showJourneyAccessPrompt('Show My Race Results');
           return;
         }
         if(session.state!=='signed-in')return;
@@ -16054,7 +16061,34 @@ function queue(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFram
 function syncGradientUI(){gradientField.hidden=layout!=='A';gradientInput.disabled=!editorReady()||busy||layout!=='A';gradientInput.value=Math.round(gradientAlpha*100);$('pxCalendarGradientValue').textContent=gradientInput.value+'%'}
 function setControls(on){const ready=editorReady();$('pxCalendarControls').hidden=!ready;dialog.classList.toggle('pxcal-photo-ready',ready);stage.hidden=!ready;initialPhoto.hidden=ready;dimensionField.hidden=ready;dimension.disabled=busy;uploadLabel.textContent=photo?'Change Photo':'Upload Your Photo';const parent=ready?toolbarPhoto:initialPhoto;if(photoInput.parentNode!==parent)parent.appendChild(photoInput);layouts.disabled=!on||!ready;opacity.disabled=!on||!ready;zoom.disabled=!on||!ready;calSize.disabled=!on||!ready;photoInput.disabled=busy;syncBackgroundUI();syncCalendarUI();syncGradientUI();showSaveAffordance()}
 function reset(){generation++;clearTimeout(awayTimer);awaySince=null;busy=false;sliderActive=0;activeSliders.clear();lastSignature='';if(activeTool)setTool(activeTool);cancelHold();fingers.clear();drag=null;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';dimension.value='';layout='F';layouts.value='F';resetCalendar();opacity.value=80;zoom.value=100;alpha=.8;gradientAlpha=.8;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='80%';$('pxCalendarZoomValue').textContent='100%';wrap.hidden=true;canvas.hidden=true;canvas.width=1;canvas.height=1;previewLayer.width=1;previewLayer.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
-btn.addEventListener('click',()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')&&typeof window.openFinisherAppPrompt==='function'){window.openFinisherAppPrompt('CREATE CALENDAR');return}reset();dialog.showModal()});
+let calendarProfileId=null,checkingCalendarLogin=false,flushingCalendarLogs=false;
+const CALENDAR_LOG_KEY='pixhero-calendar-save-queue-v1';
+function readCalendarLogs(){try{const q=JSON.parse(localStorage.getItem(CALENDAR_LOG_KEY)||'[]');return Array.isArray(q)?q:[]}catch{return []}}
+function writeCalendarLogs(q){try{localStorage.setItem(CALENDAR_LOG_KEY,JSON.stringify(q))}catch{}}
+function calendarEventId(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+async function flushCalendarLogs(profileId){
+ if(!profileId||flushingCalendarLogs||navigator.onLine===false)return;flushingCalendarLogs=true;
+ try{for(const item of readCalendarLogs().filter(x=>x.profile_id===profileId)){
+   let res;try{res=await fetch('/api/pixhero-calendar-save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(item),keepalive:true,cache:'no-store'})}catch{break}
+   if(!res.ok)break;const body=await res.json().catch(()=>null);if(!body?.ok)break;
+   writeCalendarLogs(readCalendarLogs().filter(x=>x.event_id!==item.event_id));
+ }}finally{flushingCalendarLogs=false}
+}
+function cachedCalendarProfile(){try{return JSON.parse(localStorage.getItem('pixhero-pin-profile-v1')||'null')?.profile_id||null}catch{return null}}
+function recordCalendarSave(){
+ if(!calendarProfileId||!editorReady())return;const [w,h]=size(),item={event_id:calendarEventId(),profile_id:calendarProfileId,dimension:dimension.value,layout,orientation:w<h?'portrait':'landscape',platform:iOS?'ios':'android'};
+ writeCalendarLogs([...readCalendarLogs(),item]);void flushCalendarLogs(calendarProfileId);
+}
+window.addEventListener('online',()=>void flushCalendarLogs(calendarProfileId||cachedCalendarProfile()));
+window.addEventListener('load',()=>{if(readCalendarLogs().length)setTimeout(()=>void flushCalendarLogs(cachedCalendarProfile()),1200)},{once:true});
+btn.addEventListener('click',async()=>{
+ if(!document.documentElement.classList.contains('pixhero-app-mode')){if(typeof window.openFinisherAppPrompt==='function')window.openFinisherAppPrompt('CREATE CALENDAR');return}
+ if(checkingCalendarLogin||dialog.open)return;checkingCalendarLogin=true;btn.disabled=true;
+ try{const access=window.PixHeroCalendarAccess;if(!access)return;const session=await access.check();
+  if(session?.state!=='signed-in'||!session.id){access.prompt();return}
+  calendarProfileId=session.id;reset();dialog.showModal();void flushCalendarLogs(calendarProfileId);
+ }catch{window.PixHeroCalendarAccess?.prompt()}finally{checkingCalendarLogin=false;btn.disabled=false}
+});
 $('pxCalendarClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{reset()});
 photoInput.addEventListener('change',async()=>{
  const file=photoInput.files?.[0];if(!file)return;const id=++generation;busy=true;setControls(false);status.hidden=true;status.textContent='';clearOutput();
@@ -16156,14 +16190,14 @@ async function preparePNG(downloadAfter){
    result.hidden=false;
   }
   download.href=pngURL;download.download='PixHero-2027-Calendar.png';status.hidden=true;status.textContent='';
-  if(iOS){saveHint.textContent='Press and hold the image to save.';saveHint.hidden=false;await shareIOS(blob,pngURL);}
+  if(iOS){saveHint.textContent='Press and hold the image to save.';saveHint.hidden=false;recordCalendarSave();await shareIOS(blob,pngURL);}
   else if(downloadAfter){download.setAttribute('aria-disabled','false');download.click()}
  }catch(e){if(id===generation&&dialog.open){status.hidden=false;status.textContent=e.message||'Unable to prepare PNG.'}}
  finally{exporting=false;download.setAttribute('aria-disabled','false');dialog.removeAttribute('aria-busy')}
 }
 download.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!exporting)download.click()}});
 download.addEventListener('click',e=>{
- if(iOS){e.preventDefault();return}if(pngURL&&download.href===pngURL)return;
+ if(iOS){e.preventDefault();return}if(pngURL&&download.href===pngURL){recordCalendarSave();return}
  e.preventDefault();if(!exporting)void preparePNG(true);
 });
 // Use the native app-state event when supplied by WebToNative; browser lifecycle
