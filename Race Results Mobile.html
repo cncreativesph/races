@@ -15753,7 +15753,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <option value="F">01 — Classic Grid</option><option value="A">02 — Gradient</option><option value="B">03 — Glass Panel</option><option value="E">04 — Light Cards</option><option value="G">05 — Classic Side Grid</option><option value="D">06 — Quarters</option>
    </select>
   </label>
-  <label for="pxCalendarOpacity">Calendar Opacity <output id="pxCalendarOpacityValue">100%</output><input id="pxCalendarOpacity" type="range" min="0" max="100" value="100" step="1" disabled></label>
+  <label for="pxCalendarOpacity">Calendar Opacity <output id="pxCalendarOpacityValue">90%</output><input id="pxCalendarOpacity" type="range" min="0" max="100" value="90" step="1" disabled></label>
   <label for="pxCalendarZoom">Photo Zoom <output id="pxCalendarZoomValue">100%</output><input id="pxCalendarZoom" type="range" min="100" max="250" value="100" step="1" disabled></label>
   <button id="pxCalendarExport" type="button" disabled>Create PNG</button>
  </div>
@@ -15776,7 +15776,7 @@ const holidays={regular:new Set(['1-1','3-25','3-26','4-9','5-1','6-12','8-30','
 const type=(m,d)=>Object.keys(holidays).find(k=>holidays[k].has(m+'-'+d))||'';
 const choices=['F','A','B','E','G','D'];const names={F:'Classic Grid',A:'Gradient',B:'Glass Panel',E:'Light Cards',G:'Classic Side Grid',D:'Quarters'};
 const canvas=$('pxCalendarPreview'), photoInput=$('pxCalendarFile'), status=$('pxCalendarStatus'), layouts=$('pxCalendarLayouts'), opacity=$('pxCalendarOpacity'), zoom=$('pxCalendarZoom'), create=$('pxCalendarExport'), result=$('pxCalendarOutput'), download=$('pxCalendarDownload'), saveHint=$('pxCalendarSaveHint');
-let photo=null, photoURL='', pngURL='', layout='F', alpha=1, magnify=1, pos={x:.5,y:.5}, generation=0, busy=false, frame=0, drag=null;
+let photo=null, photoURL='', pngURL='', layout='F', alpha=.9, magnify=1, pos={x:.5,y:.5}, generation=0, busy=false, frame=0, drag=null;
 const iOS=document.documentElement.dataset.pixheroDevice==='ios'||/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function size(){return photo&&photo.naturalWidth>=photo.naturalHeight?[6500/3,1000]:[1000,6500/3]}
@@ -15869,8 +15869,9 @@ function title(ctx,W,H,p,L){
  }
  // branding is independent of the calendar opacity.
  ctx.font='400 15px PixCalPoppins, Poppins, sans-serif';const brand='PixHero Mobile App',tw=ctx.measureText(brand).width;
- round(ctx,W-29-tw-18,28,tw+18,27,8,'rgba(8,16,25,.20)');
- text(ctx,brand,W-38,41.5,15,'white','sans',400,'right');
+ const brandY=L==='F'?74:L==='G'?66:L==='A'?77:67;
+ round(ctx,W-29-tw-18,brandY-13.5,tw+18,27,8,'rgba(8,16,25,.20)');
+ text(ctx,brand,W-38,brandY,15,'white','sans',400,'right');
 }
 function paint(target,scale,offset=0,layer=null){
  const [W,H]=size(),ctx=target.getContext('2d',{alpha:false}),p=W<H;
@@ -15885,7 +15886,7 @@ function clearOutput(){if(pngURL)URL.revokeObjectURL(pngURL);pngURL='';result.re
 function invalidate(){generation++;clearOutput();queue()}
 function queue(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(async()=>{frame=0;await fonts;if(!photo||!dialog.open)return;const [W,H]=size();const scale=.8;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);paint(canvas,scale);canvas.hidden=false});}
 function setControls(on){$('pxCalendarControls').hidden=!photo;dialog.classList.toggle('pxcal-photo-ready',!!photo);layouts.disabled=!on;opacity.disabled=!on;zoom.disabled=!on;create.disabled=!on||busy;photoInput.disabled=busy}
-function reset(){generation++;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';layout='F';layouts.value='F';opacity.value=100;zoom.value=100;alpha=1;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='100%';$('pxCalendarZoomValue').textContent='100%';canvas.hidden=true;canvas.width=1;canvas.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
+function reset(){generation++;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';photo=null;photoInput.value='';layout='F';layouts.value='F';opacity.value=90;zoom.value=100;alpha=.9;magnify=1;pos={x:.5,y:.5};$('pxCalendarOpacityValue').textContent='90%';$('pxCalendarZoomValue').textContent='100%';canvas.hidden=true;canvas.width=1;canvas.height=1;clearOutput();status.textContent='';status.hidden=true;setControls(false)}
 btn.addEventListener('click',()=>{if(!document.documentElement.classList.contains('pixhero-app-mode')&&typeof window.openFinisherAppPrompt==='function'){window.openFinisherAppPrompt('CREATE CALENDAR');return}reset();dialog.showModal()});
 $('pxCalendarClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{reset()});
 photoInput.addEventListener('change',async()=>{
