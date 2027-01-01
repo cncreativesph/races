@@ -1127,54 +1127,37 @@ function journeyVariantReview(){
 }
 // The post-login matcher is intentionally stricter than initial discovery.
 function makeJourneyVariantMatcher(rawName){
- const normalized=norm(rawName),parts=normalized.split(' ').filter(Boolean);
- // A comma explicitly indicates surname-first formatting.
- const comma=String(rawName||'').split(',');
- const target=comma.length===2?norm(comma[1]+' '+comma[0]).split(' ').filter(Boolean):parts;
- const sorted=target.slice().sort().join(' '),compact=normalized.replace(/ /g,''),first=target[0],last=target.at(-1);
- const tokenDistances=new Map();
- function minor(a,b){
-  if(a===b)return 0;
-  const length=Math.max(a.length,b.length);
-  // Do not consider a completely different short token a spelling variation.
-  const limit=length<4?0:Math.min(3,Math.floor(length/3));
-  if(!limit||Math.abs(a.length-b.length)>limit)return 4;
-  // An adjacent transposition is a common typing error.
-  if(a.length===b.length){let i=0;while(i<a.length&&a[i]===b[i])i++;if(i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))return 1;}
-  if(!tokenDistances.has(a))tokenDistances.set(a,makeNameDistance(a));
-  const d=tokenDistances.get(a)(b);
-  return d<=limit?d:4;
- }
+ // Automatic suggestions must never infer that different given names or
+ // surnames belong to the same runner. Initial discovery remains unchanged.
+ const tokenize=raw=>{
+  const comma=String(raw||'').split(',');
+  return norm(comma.length===2?comma[1]+' '+comma[0]:raw).split(' ').filter(Boolean);
+ };
+ const target=tokenize(rawName),first=target[0];
+ const familyParticles=new Set(['DE','DEL','DELA','DELOS','LAS','LOS','LA','SAN','SANTA','STA','VAN','VON']);
+ const familyStart=t=>{let i=t.length-1;while(i>1&&familyParticles.has(t[i-1]))i--;return i;};
+ const targetFamilyStart=familyStart(target),family=target.slice(targetFamilyStart).join(' ');
+ const targetMiddle=target.slice(1,targetFamilyStart);
  const middleCompatible=(a,b)=>a===b||(a.length===1&&b.startsWith(a))||(b.length===1&&a.startsWith(b));
- function middleCost(a,b){
-  if(a.length===b.length){
-   let total=0;for(let i=0;i<a.length;i++){if(!middleCompatible(a[i],b[i]))total+=minor(a[i],b[i]);if(total>3)return 4;}return total;
-  }
-  // Missing middle names or initials are valid, but replacing a full
-  // middle name with an unrelated name is not.
-  const shorter=a.length<b.length?a:b,longer=a.length<b.length?b:a;
-  let i=0;for(const t of longer)if(i<shorter.length&&middleCompatible(shorter[i],t))i++;
-  return i===shorter.length?0:4;
- }
+ const middleMatches=(a,b)=>{
+  // A missing middle name or initial is fine; different full names are not.
+  const shorter=a.length<=b.length?a:b,longer=a.length<=b.length?b:a;
+  let j=0;for(const token of longer)if(j<shorter.length&&middleCompatible(shorter[j],token))j++;
+  return j===shorter.length;
+ };
  return raw=>{
-  const n=norm(raw);if(!n||target.length<2)return -1;
-  if(n===normalized||n.replace(/ /g,'')===compact)return 0;
-  const tokens=n.split(' ').filter(Boolean);
+  if(target.length<2||!first||!family)return -1;
+  const tokens=tokenize(raw);
   if(tokens.length<2||tokens.length>12)return -1;
-  if(tokens.slice().sort().join(' ')===sorted)return 1;
-  // One complete first/last token must match exactly; two merely similar
-  // names, or two matching middle/given tokens with the surname omitted,
-  // are not enough to suggest a race after login.
-  if(!tokens.includes(first)&&!tokens.includes(last))return -1;
-  const orders=[tokens,tokens.slice().reverse()];
-  // Support surname-first ordering, including multi-word family names.
-  for(let i=1;i<tokens.length;i++)orders.push([...tokens.slice(i),...tokens.slice(0,i)]);
+  if(tokens.join(' ')===target.join(' '))return 0;
+  // Comma-delimited surname-first forms have already been canonicalized.
+  // Also permit unambiguous family-name-first forms without punctuation.
+  const orders=[tokens];
+  if(!String(raw||'').includes(','))for(let i=1;i<tokens.length;i++)orders.push([...tokens.slice(i),...tokens.slice(0,i)]);
   for(const t of orders){
-   const start=t[0],end=t.at(-1);
-   if(start!==first&&end!==last)continue;
-   const cost=minor(first,start)+minor(last,end)+middleCost(target.slice(1,-1),t.slice(1,-1));
-   if(cost===0)return 1;
-   if(cost<=3)return cost+1;
+   const i=familyStart(t);
+   if(t[0]!==first||t.slice(i).join(' ')!==family)continue;
+   if(middleMatches(targetMiddle,t.slice(1,i)))return 1;
   }
   return -1;
  };
@@ -1185,9 +1168,9 @@ function journeyVariantMarkSeen(version){
 }
 function journeyVariantRemember(rows,saved,version){
  if(!profile.profile_id)return;
- const prior=journeyVariantReview(),rejected=new Set(prior.rejected),byName=new Map();
+ const prior=journeyVariantReview(),rejected=new Set(prior.rejected),byName=new Map(),matches=makeJourneyVariantMatcher(profile.name);
  for(const row of rows){
-  if(saved.has(row.name)||rejected.has(row.name)||!row.name||row.name.length>90)continue;
+  if(saved.has(row.name)||rejected.has(row.name)||!row.name||row.name.length>90||matches(row.name)<0)continue;
   if(!byName.has(row.name))byName.set(row.name,new Map());
   byName.get(row.name).set(row.id,row);
  }
@@ -1205,8 +1188,8 @@ function journeyVariantRemember(rows,saved,version){
  write(journeyVariantReviewKey(),{version,seenVersion:version,candidates,rejected:[...rejected]});
 }
 function journeyVariantGroups(){
- const v=journeyVariantReview(),p=prefs(),confirmed=new Set(journeyCacheNames()),rejected=new Set(v.rejected),deleted=new Set([...(p.removed||[]),...(p.purgedRaces||[])]);
- return v.candidates.filter(g=>g&&typeof g.name==='string'&&!confirmed.has(g.name)&&!rejected.has(g.name)&&Array.isArray(g.rows)&&g.rows.length&&g.rows.every(r=>r.name===g.name&&r.id&&Array.isArray(r.splits))&&g.rows.some(r=>!deleted.has(r.id)));
+ const v=journeyVariantReview(),p=prefs(),confirmed=new Set(journeyCacheNames()),rejected=new Set(v.rejected),deleted=new Set([...(p.removed||[]),...(p.purgedRaces||[])]),matches=makeJourneyVariantMatcher(profile.name);
+ return v.candidates.filter(g=>g&&typeof g.name==='string'&&matches(g.name)>=0&&!confirmed.has(g.name)&&!rejected.has(g.name)&&Array.isArray(g.rows)&&g.rows.length&&g.rows.every(r=>r.name===g.name&&r.id&&Array.isArray(r.splits))&&g.rows.some(r=>!deleted.has(r.id)));
 }
 function renderJourneyVariantPrompt(){
  const slot=$('journeyVariantPrompt');if(!slot)return;
