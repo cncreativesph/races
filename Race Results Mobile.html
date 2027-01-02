@@ -16461,14 +16461,14 @@ async function isFoodLocally(image){
 function distinctAngle(a,b,size=24){
  if(!b)return true;
  let best=Infinity,bestChanged=0;
- for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
   let offset=0,count=0;
-  for(let y=2;y<size-2;y++)for(let x=2;x<size-2;x++){offset+=a[y*size+x]-b[(y+dy)*size+x+dx];count++}
+  for(let y=3;y<size-3;y++)for(let x=3;x<size-3;x++){offset+=a[y*size+x]-b[(y+dy)*size+x+dx];count++}
   offset=Math.max(-35,Math.min(35,offset/count));let sum=0,changed=0;
-  for(let y=2;y<size-2;y++)for(let x=2;x<size-2;x++){const diff=Math.abs(a[y*size+x]-b[(y+dy)*size+x+dx]-offset);sum+=diff;if(diff>=22)changed++}
+  for(let y=3;y<size-3;y++)for(let x=3;x<size-3;x++){const diff=Math.abs(a[y*size+x]-b[(y+dy)*size+x+dx]-offset);sum+=diff;if(diff>=22)changed++}
   const d=sum/count;if(d<best){best=d;bestChanged=changed/count}
  }
- return best>=11&&bestChanged>=.25
+ return best>=7.5&&bestChanged>=.18
 }
 
 function bmi(p){return p.weight/(p.height/100)**2}
@@ -16700,14 +16700,19 @@ $('ccLive').onclick=async()=>{
    if(!stream||busy||inspecting||gen!==liveGeneration||v.readyState<2)return;
    try{
     ctx.drawImage(v,0,0,24,24);const data=ctx.getImageData(0,0,24,24).data,gray=Array.from({length:576},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])/3);
-    const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<5&&mean>22?steady+1:0;lastFrame=gray;
+    const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<9&&mean>22?steady+1:0;lastFrame=gray;
     const now=Date.now();
     if(rejectedSignature){if(now<retryAfter||!distinctAngle(gray,rejectedSignature)){steady=0;lastChanged=0;return}rejectedSignature=null;lastCapture=now;lastChanged=0;steady=0;return}
     const novel=frameSignatures.every(sig=>distinctAngle(gray,sig));
     if(novel&&!lastChanged)lastChanged=now;if(!novel)lastChanged=0;
     // The first candidate is locally screened regardless of hand motion. Only later angles require a stable, distinct view.
     const firstReady=scanFrames.length===0&&now-lastCapture>=1400;
-    const nextReady=scanFrames.length>0&&now-lastCapture>=2800&&steady>=3&&now-lastChanged>=1350;
+    // Novelty is translation/brightness compensated. Permit a modestly moving hand after a sustained new view.
+    const newViewFor=lastChanged?now-lastChanged:0;
+    const nextReady=scanFrames.length>0&&now-lastCapture>=2400&&newViewFor>=1100&&(steady>=2||(newViewFor>=2300&&diff<14));
+    if(scanFrames.length&&$('ccOverlay').querySelector('.cc-sweep-caption')){
+     $('ccOverlay').querySelector('.cc-sweep-caption').textContent=novel?'Different angle detected. Hold briefly.':'Move around the meal to another angle.';
+    }
     if(mean>22&&novel&&(firstReady||nextReady)){
      const image=scale(v,v.videoWidth,v.videoHeight);
      if(scanFrames.includes(image))return;
