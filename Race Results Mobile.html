@@ -16340,7 +16340,7 @@ const menu=JSON.parse($('ccStarbucksData').textContent),menuNames=Object.keys(me
 const day=()=>{const p=new Intl.DateTimeFormat('en',{timeZone:PHT,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')};
 const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-PH'),dec=n=>(Math.round(n*10)/10).toFixed(1);
 let token='',db={profile:null,history:[],meals:[],dailyProfiles:{}},panel='scan',items=[],pendingImage='',stream=null,liveTimer=null,liveGeneration=0,lastFrame=null,lastScanned=null,steady=0,lastScan=0,busy=false,sessionGeneration=0,sourceType='estimate',editId=null;
-let cameraFallback=false,profileDate='',scanFrames=[],frameSignatures=[],uploading=false,foodConfirmed=false,inspecting=false,rejectedSignature=null,retryAfter=0;
+let cameraFallback=false,profileDate='',scanFrames=[],frameSignatures=[],uploading=false,foodConfirmed=false,inspecting=false,rejectedSignature=null,retryAfter=0,labelMode=false,labelSignature=null;
 function txt(id,v){$(id).textContent=v}
 function el(tag,v,cls){const n=document.createElement(tag);if(v!==undefined)n.textContent=v;if(cls)n.className=cls;return n}
 function validData(x){return x&&Array.isArray(x.history)&&Array.isArray(x.meals)}
@@ -16381,24 +16381,88 @@ function withTimeout(p,ms){let id;return Promise.race([p,new Promise((_,rej)=>{i
 function parseNutritionOCR(raw){
  const text=String(raw||'').normalize('NFKC').replace(/[–—]/g,'-').replace(/[\u00a0\t]/g,' '),lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),joined=lines.join('\n');
  const markers=[/\b(?:calories|energy|kcal)\b/i,/\b(?:total\s+fat|fat)\b/i,/\b(?:carbohydrates?|carbs)\b/i,/\bprotein\b/i,/\bserving\s+size\b/i].filter(r=>r.test(joined)).length;
- const label=/nutri\s*tion\s*(?:fac[tis]+|information|value[s]?)/i.test(joined)||(/\bserving\s+size\b/i.test(joined)&&markers>=3)||markers>=4&&/\b(?:per\s+serving|%\s*(?:daily|dv)|per\s+100\s*[gm])/i.test(joined);
+ const rowPatterns=[
+  /^(?:[\W_]*)(?:calories|energy|calorific value)\b/i,
+  /^(?:[\W_]*)(?:total\s+)?fat\b/i,
+  /^(?:[\W_]*)(?:total\s+)?(?:carbohydrates?|carbs)\b/i,
+  /^(?:[\W_]*)protein\b/i,
+  /^(?:[\W_]*)(?:sodium|cholesterol|dietary fiber|total sugars)\b/i
+ ];
+ const rowMarkers=rowPatterns.filter(rx=>lines.some(line=>rx.test(line))).length;
+ const servingContext=/\b(?:serving\s+size|servings?\s+per\s+container|amount\s+per\s+serving|per\s+serving|per\s+100\s*(?:g|ml)|daily\s+value|%\s*dv|%\s*daily)\b/i.test(joined);
+ // A combination of ordinary nutrition-table rows is enough, even if the title
+ // is cropped or OCR misses some letters. A single advertising claim is not.
+ const label=/nutri\s*tion\s*(?:fac[tis]+|information|value[s]?)/i.test(joined)||(/\bnutri\s*tion\b/i.test(joined)&&rowMarkers>=1)||(servingContext&&(rowMarkers>=2||markers>=3))||rowMarkers>=3;
  if(!label)return {kind:'not_label'};
  // Different nutrient columns cannot be interpreted reliably without column geometry. Do not guess.
- if(/\bper\s*100\s*(?:g|ml)\b/i.test(joined)&&/\bper\s*(?:serving|portion)\b/i.test(joined))return {kind:'label',items:[]};
- const get=(rx,unit)=>{for(const line of lines){const m=line.match(rx);if(!m)continue;const rest=m[1]||'';const values=[...rest.matchAll(/(\d+(?:[.,]\d+)?)\s*(kcal|kj|mg|g)?\b/gi)];if(!values.length)continue;let v=unit?values.find(x=>x[2]&&x[2].toLowerCase()===unit):values[0];if(!v&&unit==='g')v=values.find(x=>x[2]?.toLowerCase()==='mg');if(!v)continue;let n=Number(v[1].replace(',','.'));if(v[2]?.toLowerCase()==='mg')n/=1000;if(Number.isFinite(n)&&n>=0)return n}return null};
+ if(/\bper\s*100\s*(?:g|ml)\b/i.test(joined)&&/\bper\s*(?:serving|portion)\b/i.test(joined))return {kind:'label',items:[],conflict:true};
+ const get=(rx,unit)=>{for(const line of lines){const m=line.match(rx);if(!m)continue;const rest=m[1]||'';const values=[...rest.matchAll(/(\d+(?:[.,]\d+)?)\s*(kcal|kj|mg|g)?\b/gi)];if(!values.length)continue;let v=unit?values.find(x=>x[2]&&x[2].toLowerCase()===unit):values[0];if(!v&&unit==='g')v=values.find(x=>x[2]?.toLowerCase()==='mg');if(!v&&unit){const before=rest.match(/^\s*\(?\s*(kcal|kj|mg|g)\s*\)?\s*[:=-]?\s*(\d+(?:[.,]\d+)?)(?![\d.,])\s*(?!%)/i);if(before&&(before[1].toLowerCase()===unit||unit==='g'&&before[1].toLowerCase()==='mg'))v=['',before[2],before[1]];else if(unit==='g'&&/^\s*0(?:[.,]0+)?(?:\s|$)/.test(rest)&&!/^\s*0(?:[.,]0+)?\s*%/.test(rest))v=['','0','g']}if(!v)continue;let n=Number(v[1].replace(',','.'));if(v[2]?.toLowerCase()==='mg')n/=1000;if(Number.isFinite(n)&&n>=0)return n}return null};
  let kcal=get(/^\s*calories\b(?!\s+from\s+fat)\s*[:=-]?\s*(.*)$/i);
  if(kcal===null)kcal=get(/^\s*(?:energy|calories|calorific value)\b\s*[:=-]?\s*(.*)$/i,'kcal');
  if(kcal===null){const kj=get(/^\s*energy\b\s*[:=-]?\s*(.*)$/i,'kj');if(kj!==null)kcal=kj/4.184}
  const protein=get(/^\s*protein\b\s*[:=-]?\s*(.*)$/i,'g'),carbs=get(/^\s*(?:total\s+)?(?:carbohydrates?|carbs)\b\s*[:=-]?\s*(.*)$/i,'g'),fat=get(/^\s*(?:total\s+)?fat\b\s*[:=-]?\s*(.*)$/i,'g');
  let portion='';for(const line of lines){let m=line.match(/^\s*serving\s+size\s*[:=-]?\s*(.+)/i);if(m){portion=m[1].trim().slice(0,70);break}}
  if(!portion){const m=joined.match(/\bper\s*(100\s*(?:g|ml))\b/i);if(m)portion=m[1];else if(/\bper\s*serving\b/i.test(joined))portion='1 serving'}
- if(!portion||!/[0-9]/.test(portion)||[kcal,protein,carbs,fat].some(n=>n===null||!Number.isFinite(n))||kcal>2500||protein>300||carbs>500||fat>300)return {kind:'label',items:[]};
- return {kind:'label',items:[{name:'Nutrition facts',portion,kcal:Math.round(kcal),protein,carbs,fat,alternatives:[],labelVisible:true}]}
+ const safe=(v,max)=>Number.isFinite(v)&&v>=0&&v<=max?v:null;
+ const partial={portion:portion&&/[0-9]/.test(portion)?portion:'',kcal:safe(kcal,2500),protein:safe(protein,300),carbs:safe(carbs,500),fat:safe(fat,300)};
+ return labelFromParts([partial])
+}
+function labelFromParts(parts){
+ // Independent OCR passes may each read different rows of the same image.
+ // Merge only explicit matching values; a conflict is never resolved by guessing.
+ const good=parts.filter(Boolean),combined={};let conflict=false;
+ for(const k of ['kcal','protein','carbs','fat']){const vals=[...new Set(good.map(p=>p[k]).filter(v=>Number.isFinite(v)&&v>=0))];if(vals.length>1)conflict=true;combined[k]=vals.length===1?vals[0]:null}
+ const portions=good.map(p=>p.portion).filter(Boolean),measured=portions.filter(x=>measuredPortion(x)),chosen=measured.length?measured:portions;
+ const canonical=x=>{const m=measuredPortion(x);return m?m.amount+' '+m.unit:x.trim().toLowerCase().replace(/\s+/g,' ')};
+ const unique=[...new Set(chosen.map(canonical))];if(unique.length>1)conflict=true;combined.portion=unique.length===1?chosen[0]:'';
+ if(conflict||!combined.portion||['kcal','protein','carbs','fat'].some(k=>combined[k]===null))return {kind:'label',items:[],partial:combined,conflict};
+ return {kind:'label',partial:combined,items:[{name:'Nutrition facts',portion:combined.portion,kcal:Math.round(combined.kcal),protein:combined.protein,carbs:combined.carbs,fat:combined.fat,alternatives:[],labelVisible:true}]}
+}
+function nutritionHeading(data){
+ for(const block of data?.blocks||[])for(const paragraph of block.paragraphs||[])for(const line of paragraph.lines||[]){
+  if(!/nutri\s*tion\s*(?:fac[tis]+|information|value[s]?)/i.test(line.text||''))continue;
+  const words=(line.words||[]).filter(w=>/nutri|fact|information|value/i.test(w.text||'')&&w.bbox),boxes=words.map(w=>w.bbox);
+  if(boxes.length>=2)return {x0:Math.min(...boxes.map(b=>b.x0)),y0:Math.min(...boxes.map(b=>b.y0)),x1:Math.max(...boxes.map(b=>b.x1)),y1:Math.max(...boxes.map(b=>b.y1))};
+  if(line.bbox)return line.bbox
+ }
+ return null
+}
+async function cropNutritionLabel(image,data,contrast=true){
+ const img=new Image();img.src=image;await img.decode();const w=img.naturalWidth,h=img.naturalHeight,box=nutritionHeading(data);
+ let x=w*.15,y=h*.1,cw=w*.7,ch=h*.8;
+ if(box&&box.x1>box.x0&&box.y1>box.y0){
+  const hw=box.x1-box.x0;x=Math.max(0,box.x0-hw*.10);y=Math.max(0,box.y0-hw*.06);
+  cw=Math.min(w-x,hw*1.34);ch=Math.min(h-y,hw*2.05);
+ }
+ const scale=Math.min(4,1600/Math.max(cw,ch),Math.max(1,900/cw)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(img,x,y,cw,ch,0,0,canvas.width,canvas.height);
+ if(contrast){
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data,hist=new Uint32Array(256);let n=0;
+  for(let i=0;i<d.length;i+=4){const g=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g;hist[g]++;n++}
+  let lo=0,hi=255,count=0;while(lo<254&&count+hist[lo]<n*.025){count+=hist[lo];lo++}count=0;while(hi>lo&&count+hist[hi]<n*.025){count+=hist[hi];hi--}
+  if(hi-lo>=35)for(let i=0;i<d.length;i+=4){const g=Math.max(0,Math.min(255,Math.round((d[i]-lo)*255/(hi-lo))));d[i]=d[i+1]=d[i+2]=g}
+  ctx.putImageData(pixels,0,0)
+ }
+ return canvas
 }
 async function readNutritionOCR(image){
  const worker=await withTimeout(warmNutritionOCR(),45000);
- const result=await withTimeout(worker.recognize(image),25000);
- return parseNutritionOCR(result.data.text)
+ const first=await withTimeout(worker.recognize(image,{}, {blocks:true,text:true}),25000);
+ let parsed=parseNutritionOCR(first.data.text);
+ if(parsed.kind!=='label'||parsed.items?.length)return parsed;
+ const parts=[parsed.partial];let conflict=!!parsed.conflict;
+ // A real label heading was found. Crop around it and retry with enlarged text;
+ // no cloud request, even if a label is only partly readable.
+ let crop;
+ try{
+  crop=await cropNutritionLabel(image,first.data,true);
+  let second=await withTimeout(worker.recognize(crop),25000);
+  parsed=parseNutritionOCR(second.data.text);if(parsed.kind==='label'){parts.push(parsed.partial);conflict=conflict||!!parsed.conflict;const merged=labelFromParts(parts);conflict=conflict||!!merged.conflict;if(!conflict&&merged.items?.length)return merged}
+  await worker.setParameters({tessedit_pageseg_mode:'4'});
+  second=await withTimeout(worker.recognize(crop),25000);
+  parsed=parseNutritionOCR(second.data.text);if(parsed.kind==='label'){parts.push(parsed.partial);conflict=conflict||!!parsed.conflict;const merged=labelFromParts(parts);conflict=conflict||!!merged.conflict;if(!conflict&&merged.items?.length)return merged}
+ }catch{}finally{if(crop)crop.width=crop.height=1;await worker.setParameters({tessedit_pageseg_mode:'6'}).catch(()=>{})}
+ return {kind:'label',items:[]}
 }
 
 // Local binary food screening: only pretrained model and runtime are downloaded.
@@ -16528,7 +16592,7 @@ function calc(p){const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='male'?5:-
 function category(v){return v<18.5?'Underweight':v<25?'Healthy weight':v<30?'Overweight':'Obesity range'}
 function sums(list){return list.reduce((a,i)=>{for(const k of ['kcal','protein','carbs','fat'])a[k]+=Number(i[k])||0;return a},{kcal:0,protein:0,carbs:0,fat:0})}
 function stopCamera(){liveGeneration++;clearInterval(liveTimer);liveTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('ccVideo');v.srcObject=null;v.hidden=true;$('ccReticle').hidden=true;$('ccStop').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Start Scanning';lastFrame=lastScanned=null;steady=0}
-function clearScan(){stopCamera();items=[];pendingImage='';scanFrames=[];frameSignatures=[];foodConfirmed=false;inspecting=false;rejectedSignature=null;retryAfter=0;editId=null;$('ccPreview').hidden=true;$('ccPreview').removeAttribute('src');$('ccCamera').classList.remove('cc-portrait');$('ccOverlay').classList.remove('cc-working');$('ccOverlay').hidden=true;$('ccCameraPlaceholder').hidden=false;$('ccAnalyze').hidden=true;$('ccReview').hidden=true;txt('ccScanStatus','Sweep 180° or 360° around the meal.')}
+function clearScan(){stopCamera();items=[];pendingImage='';scanFrames=[];frameSignatures=[];foodConfirmed=false;inspecting=false;rejectedSignature=null;retryAfter=0;labelMode=false;labelSignature=null;editId=null;$('ccPreview').hidden=true;$('ccPreview').removeAttribute('src');$('ccCamera').classList.remove('cc-portrait');$('ccOverlay').classList.remove('cc-working');$('ccOverlay').hidden=true;$('ccCameraPlaceholder').hidden=false;$('ccAnalyze').hidden=true;$('ccReview').hidden=true;txt('ccScanStatus','Sweep 180° or 360° around the meal.')}
 function choosePanel(name){if(panel==='scan'&&name!=='scan'){if(inspecting){clearScan()}else stopCamera();if(busy){$('ccOverlay').hidden=true;$('ccOverlay').classList.remove('cc-working');txt('ccScanStatus','Scan interrupted. Try again.');$('ccAnalyze').hidden=scanFrames.length!==4;$('ccAnalyze').textContent='Try again'}}panel=name;for(const x of d.querySelectorAll('[data-cc-panel]'))x.hidden=x.dataset.ccPanel!==name;for(const x of $('ccNav').querySelectorAll('button'))x.setAttribute('aria-selected',String(x.dataset.ccGo===name));$('ccContent').scrollTop=0;if(name==='today')renderToday();if(name==='scan')renderScanCalorieStatus();if(name==='profile')renderProfile();if(name==='progress')renderProgress()}
 const DISCLAIMER_KEY='pixhero-calorie-disclaimer-v2',disclaimer=$('ccDisclaimer');
 function showDisclaimer(force=false){if(!d.open||disclaimer.open)return;let seen=false;try{seen=localStorage.getItem(DISCLAIMER_KEY)==='1'}catch{}if(force||!seen){stopCamera();disclaimer.showModal()}}
@@ -16649,8 +16713,8 @@ function renderItems(){const root=$('ccItems');root.replaceChildren();$('ccRevie
   const portion=el('input'),measurement=measuredPortion(item.portion),numericPortion=!!measurement,portionLabel=el('label'),nutrientInputs={};
   if(numericPortion){portion.type='number';portion.min='0.1';portion.max='10000';portion.step='any';portion.inputMode='decimal';portion.value=String(Math.round(measurement.amount*1000)/1000);portion.placeholder=measurement.unit;portion.setAttribute('aria-label','Serving size ('+measurement.unit+')');portionReference(item,measurement)}
   else{portion.value=item.portion;portion.placeholder='e.g. 100 g or 1 serving';portion.maxLength=100;portion.setAttribute('aria-label','Serving size')}
-  portionLabel.append(el('span',numericPortion?'Serving size ('+measurement.unit+')':'Serving size','cc-label'),portion);card.append(portionLabel);
-  const nutrients=el('details',undefined,'cc-nutrition'),summary=el('summary','Edit nutrition'),macro=el('div',undefined,'cc-macro-summary');const macroText=()=>fmt(item.kcal)+' kcal · '+dec(item.protein)+' g protein · '+dec(item.carbs)+' g carbs · '+dec(item.fat)+' g fat';macro.textContent=macroText();nutrients.open=sourceType==='manual'||!!editId||!item.name;nutrients.append(summary);const row=el('div',undefined,'cc-grid');for(const [k,label] of [['kcal','Calories (kcal)'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']]){const l=el('label'),input=el('input');input.type='number';input.min='0';input.max='10000';input.step=k==='kcal'?'1':'0.1';input.inputMode='decimal';input.value=item[k];nutrientInputs[k]=input;input.oninput=()=>{item[k]=Math.max(0,Number(input.value)||0);delete item.official;delete item.barcode;const m=measuredPortion(item.portion);if(m)portionReference(item,m,true);else delete item.nutritionBasis;macro.textContent=macroText();updateReviewTotal()};l.append(el('span',label,'cc-label'),input);row.append(l)}nutrients.append(row);card.append(macro,nutrients);
+  portionLabel.append(el('span',numericPortion?'Serving size ('+measurement.unit+') · Edit if needed':'Serving size','cc-label'),portion);card.append(portionLabel);
+  const nutrients=el('details',undefined,'cc-nutrition'),summary=el('summary','Edit Nutrition (Optional)'),macro=el('div',undefined,'cc-macro-summary');const macroText=()=>fmt(item.kcal)+' kcal · '+dec(item.protein)+' g protein · '+dec(item.carbs)+' g carbs · '+dec(item.fat)+' g fat';macro.textContent=macroText();nutrients.open=sourceType==='manual'||!!editId||!item.name;nutrients.append(summary);const row=el('div',undefined,'cc-grid');for(const [k,label] of [['kcal','Calories (kcal)'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']]){const l=el('label'),input=el('input');input.type='number';input.min='0';input.max='10000';input.step=k==='kcal'?'1':'0.1';input.inputMode='decimal';input.value=item[k];nutrientInputs[k]=input;input.oninput=()=>{item[k]=Math.max(0,Number(input.value)||0);delete item.official;delete item.barcode;const m=measuredPortion(item.portion);if(m)portionReference(item,m,true);else delete item.nutritionBasis;macro.textContent=macroText();updateReviewTotal()};l.append(el('span',label,'cc-label'),input);row.append(l)}nutrients.append(row);card.append(macro,nutrients);
   portion.oninput=()=>{
    let next=null;
    if(numericPortion){const amount=Number(portion.value);if(portion.value!==''&&Number.isFinite(amount)&&amount>=0.1&&amount<=10000)next={amount,unit:measurement.unit};item.portion=next?String(next.amount)+' '+next.unit:''}
@@ -16743,6 +16807,10 @@ function showScanResult(j,image,status){
  if(panel==='scan')requestAnimationFrame(()=>$('ccReview').scrollIntoView({block:'start',behavior:'smooth'}));
  return true
 }
+function showLabelRetry(){
+ $('ccReticle').hidden=true;const msg='Move closer and hold steady. Reading nutrition facts…';
+ $('ccOverlay').classList.remove('cc-working');$('ccOverlay').replaceChildren(el('strong','Nutrition facts detected'),el('span',msg));txt('ccScanStatus',msg)
+}
 async function inspectCandidate(image,signature,ocrImage=image){
  if(inspecting||!token)return;inspecting=true;const gen=sessionGeneration,lg=liveGeneration;
  txt('ccScanStatus','Checking food or nutrition facts…');$('ccOverlay').hidden=false;$('ccOverlay').classList.add('cc-working');$('ccOverlay').textContent='Checking subject…';
@@ -16752,7 +16820,14 @@ async function inspectCandidate(image,signature,ocrImage=image){
   if(!active())return;
   if(local.kind==='label'){
    if(local.items?.length){inspecting=false;stopCamera();showScanResult(local,image,'Nutrition facts scanned. Review the serving size.');recordLocalLabelUsage();return}
-   rejectCandidate(signature,'Nutrition facts are unclear. Move closer and try again.');return;
+   labelMode=true;labelSignature=signature||labelSignature;rejectedSignature=null;retryAfter=Date.now()+1800;scanFrames=[];frameSignatures=[];foodConfirmed=false;
+   showLabelRetry();return;
+  }
+  if(labelMode){
+   if(!signature||!labelSignature||!distinctAngle(signature,labelSignature)){
+    retryAfter=Date.now()+1800;showLabelRetry();return
+   }
+   labelMode=false;labelSignature=null;$('ccReticle').hidden=!stream;scanPrompt()
   }
   const food=await isFoodLocally(image);
   if(!active())return;
@@ -16775,7 +16850,7 @@ $('ccLive').onclick=async()=>{
  if(cameraFallback||!navigator.mediaDevices?.getUserMedia){warmNutritionOCR().catch(()=>{});warmFoodModel().catch(()=>{});$('ccCaptureFile').click();return}
  const gen=++liveGeneration;$('ccLive').disabled=true;warmNutritionOCR().catch(()=>{});warmFoodModel().catch(()=>{});
  try{
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   if(gen!==liveGeneration||!d.open||panel!=='scan'){s.getTracks().forEach(t=>t.stop());return}
   stream=s;const v=$('ccVideo');v.srcObject=s;v.hidden=false;await v.play();
   $('ccPreview').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Stop Camera';$('ccCamera').classList.toggle('cc-portrait',v.videoHeight>v.videoWidth);$('ccCameraPlaceholder').hidden=true;$('ccReticle').hidden=false;
@@ -16788,6 +16863,14 @@ $('ccLive').onclick=async()=>{
     ctx.drawImage(v,0,0,24,24);const data=ctx.getImageData(0,0,24,24).data,gray=Array.from({length:576},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])/3);
     const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<9&&mean>22?steady+1:0;lastFrame=gray;
     const now=Date.now();
+    if(labelMode){
+     if(now<retryAfter)return;
+     if(mean>22&&(steady>=1||now-lastCapture>=2600)){
+      lastCapture=now;steady=0;
+      inspectCandidate(scale(v,v.videoWidth,v.videoHeight),gray,scale(v,v.videoWidth,v.videoHeight,1920,2000000));
+     }
+     return
+    }
     if(rejectedSignature){if(now<retryAfter||!distinctAngle(gray,rejectedSignature)){steady=0;lastChanged=0;return}rejectedSignature=null;lastCapture=now;lastChanged=0;steady=0;return}
     const novel=frameSignatures.every(sig=>distinctAngle(gray,sig));
     if(novel&&!lastChanged)lastChanged=now;if(!novel)lastChanged=0;
@@ -16803,7 +16886,7 @@ $('ccLive').onclick=async()=>{
      const image=scale(v,v.videoWidth,v.videoHeight);
      if(scanFrames.includes(image))return;
      lastCapture=now;lastChanged=0;steady=0;
-     inspectCandidate(image,gray,scale(v,v.videoWidth,v.videoHeight,1280,1100000));
+     inspectCandidate(image,gray,scale(v,v.videoWidth,v.videoHeight,1600,1600000));
     }
    }catch(e){scanPrompt('Keep the meal in view and try again.');lastCapture=Date.now();}
   },450)
