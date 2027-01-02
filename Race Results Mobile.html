@@ -7321,52 +7321,7 @@ html.mobile-compact :is(#finisher-editor,#certificate-editor) [data-result-picke
 <a data-store hidden target="_blank" rel="noopener noreferrer"></a>
 </div>
 </dialog>
-<dialog id="pixhero-update-prompt" aria-labelledby="pixhero-update-heading" aria-describedby="pixhero-update-message">
-<div class="finisher-prompt-inner">
-<header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
-<p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to get the latest features and improvements.</p>
-<a data-store hidden target="_blank" rel="noopener noreferrer"></a>
-<div class="update-confirm-group">
-<p id="pixhero-update-confirm-hint" class="update-confirm-hint">Already updated? Check the box below to confirm.</p>
-<label class="update-confirm"><input type="checkbox" name="alreadyUpdated" aria-labelledby="pixhero-update-optout-title" aria-describedby="pixhero-update-optout-detail"><span class="update-confirm-copy"><span id="pixhero-update-optout-title">Do not show this pop-up again</span><span id="pixhero-update-optout-detail">I confirm that I can see the <strong>My Journey</strong> tab at the bottom of the app</span></span></label>
-</div>
-</div>
-</dialog>
-<script id="pixhero-results-update-script" data-cfasync="false">
-(() => {
- const root=document.documentElement;
- if(!root.classList.contains('pixhero-app-mode'))return;
- const ios=root.dataset.pixheroDevice==='ios',android=root.dataset.pixheroDevice==='android';
- if(!ios&&!android)return;
- const d=document.getElementById('pixhero-update-prompt'),box=d.querySelector('[name="alreadyUpdated"]'),store=d.querySelector('[data-store]');
- const preference='pixhero.results.updateNotice.myJourney.optOut.v2';
- let dismissed=false,shown=false,ready=false;
- const optedOut=()=>{try{return dismissed||localStorage.getItem(preference)==='1';}catch{return dismissed;}};
- function saveIfChecked(){
-  if(!box.checked)return;
-  dismissed=true;
-  try{localStorage.setItem(preference,'1');}catch{}
- }
- store.href=ios?'https://apps.apple.com/ph/app/pixhero/id6749287330':'https://play.google.com/store/apps/details?id=pixheroapp.com';
- store.textContent=ios?'Update on the App Store':'Update on Google Play';
- store.hidden=false;
- d.querySelector('[data-close]').addEventListener('click',()=>{saveIfChecked();d.close();});
- d.addEventListener('close',saveIfChecked);
- function showForVisit(){
-  if(!ready||shown||optedOut()||document.hidden||document.querySelector('dialog[open]'))return;
-  box.checked=false;
-  d.showModal();
-  shown=true;
- }
- function waitUntilReady(){setTimeout(()=>{ready=true;showForVisit();},650);}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',waitUntilReady,{once:true});
- else waitUntilReady();
- document.addEventListener('visibilitychange',showForVisit);
- document.addEventListener('close',e=>{if(e.target!==d)showForVisit();},true);
- // A back/forward-cache return is a new visit, not a repeat in the same open page.
- window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;showForVisit();}});
-})();
-</script>
+
 <script id="pixhero-photo-enhancement">
 // Conventional, bounded-memory enhancement; never modifies certificate artwork or text.
 function pixHeroExportSize(g){
@@ -16223,5 +16178,90 @@ bindStateBridge();window.addEventListener('load',bindStateBridge,{once:true});
 reset();
 })();
 
+</script>
+<style id="pixhero-native-update-css">
+#pixhero-update-prompt{position:fixed;inset:0;margin:auto;width:min(calc(100% - 24px),470px);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid var(--card-border,#303030);border-radius:24px;background:var(--card-bg,#181818);color:var(--text-primary,#F3F3F3);box-shadow:0 12px 40px #0006;box-sizing:border-box;color-scheme:dark;font-family:'Poppins',sans-serif;font-size:14px;line-height:1.5}
+#pixhero-update-prompt::backdrop{background:rgba(0,0,0,.72)}
+#pixhero-update-prompt *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+#pixhero-update-prompt .finisher-prompt-inner{display:grid;gap:16px;padding:0 16px 20px}
+#pixhero-update-prompt header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);border-bottom:1px solid var(--card-border,#303030);width:auto}
+#pixhero-update-prompt h2{margin:0;font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
+#pixhero-update-prompt header [data-close]{appearance:none;-webkit-appearance:none;flex:0 0 32px;width:32px;height:32px;min-width:0;min-height:0;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pixhero-update-prompt header [data-close] svg{width:1em;height:1em;pointer-events:none;display:block}
+#pixhero-update-prompt [hidden]{display:none!important}
+#pixhero-update-prompt .finisher-prompt-message{margin:0;color:var(--text-primary,#F3F3F3);font-size:14px;line-height:1.6}
+#pixhero-update-prompt [data-store]{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:12px;background:#007aff;color:#fff;font-size:13px;font-weight:900;text-decoration:none;text-align:center}
+@media(max-width:360px){#pixhero-update-prompt .finisher-prompt-inner{padding-inline:12px}#pixhero-update-prompt header{margin-inline:-12px;padding-inline:12px}}
+</style>
+<dialog id="pixhero-update-prompt" aria-labelledby="pixhero-update-heading" aria-describedby="pixhero-update-message">
+<div class="finisher-prompt-inner">
+<header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
+<p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to get the latest features and improvements.</p>
+<a data-store hidden target="_blank" rel="noopener noreferrer"></a>
+</div>
+</dialog>
+<script id="pixhero-native-update" data-cfasync="false">
+(function(){
+ 'use strict';
+ const root=document.documentElement,d=document.getElementById('pixhero-update-prompt');
+ if(!d||!root.classList.contains('pixhero-app-mode')||window.top!==window.self)return;
+ const platform=root.dataset.pixheroDevice;
+ // Public store version verified 2027-01-02; builds verified on owner's devices.
+ const latest={ios:{version:'12',build:'1',store:'https://apps.apple.com/ph/app/pixhero/id6749287330',text:'Update on the App Store'},android:{version:'4.0',build:'71',store:'https://play.google.com/store/apps/details?id=pixheroapp.com',text:'Update on Google Play'}}[platform];
+ if(!latest)return;
+ const store=d.querySelector('[data-store]');
+ store.href=latest.store;store.textContent=latest.text;store.hidden=false;
+ d.querySelector('[data-close]').addEventListener('click',()=>{if(d.open)d.close()});
+ let running=false,known=false,older=false,shown=false,attempts=0,nextAt=0;
+ // Compare version names separately from build numbers; later/TestFlight builds
+ // must never be prompted to downgrade. Unknown or malformed values fail closed.
+ function parse(v){if(typeof v!=='string'&&typeof v!=='number')return null;const t=String(v).trim();if(!/^\d{1,10}(?:\.\d{1,10}){0,5}$/.test(t))return null;return t.split('.').map(Number)}
+ function cmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const n=(a[i]||0)-(b[i]||0);if(n)return Math.sign(n)}return 0}
+ function accept(raw){
+  let data=raw;if(typeof data==='string'){try{data=JSON.parse(data)}catch{return false}}
+  if(!data||typeof data!=='object'||(data.type&&data.type!=='deviceInfo')||(data.reqType&&data.reqType!=='deviceInfo'))return false;
+  if(data.platform&&String(data.platform).toLowerCase()!==platform)return false;
+  const v=parse(data.appVersion),build=parse(data.appVersionCode);
+  if(!v||!build)return false;
+  const versionOrder=cmp(v,parse(latest.version));
+  older=versionOrder<0||(versionOrder===0&&cmp(build,parse(latest.build))<0);
+  known=true;if(!older&&d.open)d.close();return true;
+ }
+ function showForVisit(){
+  if(!known||!older||shown||document.hidden||d.open||document.querySelector('dialog[open]'))return;
+  try{d.showModal();shown=true}catch{}
+ }
+ function probe(){
+  if(running||known||attempts>=2||Date.now()<nextAt)return;
+  attempts++;running=true;let timer,restore=()=>{},settled=false;
+  const finish=ok=>{
+   if(settled)return;settled=true;clearTimeout(timer);restore();running=false;
+   if(ok){showForVisit();return}
+   nextAt=Date.now()+1500;if(attempts<2)setTimeout(probe,1550);
+  };
+  timer=setTimeout(()=>finish(false),4500);
+  try{
+   if(typeof window.WTN?.deviceInfo==='function'){
+    Promise.resolve(window.WTN.deviceInfo()).then(data=>{if(!settled)finish(accept(data))},()=>finish(false));return;
+   }
+   // Official WebToNative SDK 1.1.39 deviceInfo protocol. Preserve other hooks.
+   const android=window.WebToNativeInterface,ios=window.webkit?.messageHandlers?.webToNativeInterface;
+   const target=platform==='android'?android:window,hook=platform==='android'?'androidCBHook':'iosCBHook';
+   if(platform==='android'?typeof android?.getDeviceInfo!=='function':typeof ios?.postMessage!=='function'){finish(false);return}
+   const prior=target[hook];
+   const callback=function(data){if(!settled&&accept(data))finish(true);if(typeof prior==='function'){try{return prior.apply(this,arguments)}catch{}}};
+   target[hook]=callback;
+   restore=()=>{try{if(target[hook]===callback){if(prior===undefined)delete target[hook];else target[hook]=prior}}catch{}};
+   if(target[hook]!==callback){finish(false);return}
+   if(platform==='android')android.getDeviceInfo();else ios.postMessage({action:'deviceInfo'});
+  }catch{finish(false)}
+ }
+ // No storage, tracking, or startup dependency. Only the outdated visit shows.
+ setTimeout(probe,650);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){probe();showForVisit()}});
+ document.addEventListener('close',e=>{if(e.target!==d)showForVisit()},true);
+ window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;known=false;older=false;attempts=0;nextAt=0;probe()}});
+ window.addEventListener('focus',()=>{probe();showForVisit()});
+})();
 </script>
 </body></html>
