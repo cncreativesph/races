@@ -1,0 +1,4 @@
+PixHero local food screening model
+
+Source: mrdbourke/food-not-food-classifier-csatv2-v2 (https://huggingface.co/mrdbourke/food-not-food-classifier-csatv2-v2), revision a2b248a8a4de4bb788be17d5a54334f06a839e4f. Licensed under Apache License 2.0.
+Modified for PixHero: fixed 256x256 input, exact adaptive-average-pooling conversion, ONNX opset 17, weight-only signed 8-bit quantization; gzip archive split into five binary parts. This model screens food/drink versus non-food locally; it does not estimate nutrition. No endorsement implied.
