@@ -16293,7 +16293,7 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
   <section data-cc-panel="scan" hidden>
    <div class="cc-card"><div class="cc-section-title" style="margin-bottom:4px"><h3>Food scanner</h3></div><p id="ccScanCalorieStatus" class="cc-muted" style="margin:0 0 10px"></p>
     <div class="cc-camera" id="ccCamera"><div class="cc-placeholder" id="ccCameraPlaceholder">Scan food or nutrition facts.</div><video id="ccVideo" muted playsinline autoplay hidden></video><img id="ccPreview" alt="Meal preview" hidden><div class="cc-reticle" id="ccReticle" hidden><svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="rotate(-90 50 50)"><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="0"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-25"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-50"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-75"/></g></svg></div><div class="cc-overlay" id="ccOverlay" hidden></div></div>
-    <button class="cc-primary" id="ccLive" type="button" style="width:100%">Scan Food</button><div class="cc-muted" style="margin-top:9px"><strong style="color:#f3f4f6">Scan food or nutrition facts.</strong><br>Food: 5 scans per day only<br>Nutrition facts: Unlimited scans</div>
+    <button class="cc-primary" id="ccLive" type="button" style="width:100%">Start Scanning</button><div class="cc-muted" style="margin-top:9px"><strong style="color:#f3f4f6">Scan food or nutrition facts.</strong><br>Food: 5 scans per day only<br>Nutrition facts: Unlimited scans</div>
     <input id="ccCaptureFile" type="file" accept="image/*" capture="environment" hidden>
     <p id="ccScanStatus" class="cc-muted" style="margin-top:9px" role="status">Sweep 180° or 360° around the meal.</p>
     <p class="cc-muted" style="margin-top:6px">Calorie estimates may vary.</p>
@@ -16481,7 +16481,7 @@ function displayDate(date){return new Date(date+'T12:00:00Z').toLocaleDateString
 function calc(p){const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='male'?5:-161);return {bmr,maintenance:Number(p.exerciseKcal)>0?bmr*1.2+Number(p.exerciseKcal):bmr*p.activity,bmi:bmi(p)}}
 function category(v){return v<18.5?'Underweight':v<25?'Healthy weight':v<30?'Overweight':'Obesity range'}
 function sums(list){return list.reduce((a,i)=>{for(const k of ['kcal','protein','carbs','fat'])a[k]+=Number(i[k])||0;return a},{kcal:0,protein:0,carbs:0,fat:0})}
-function stopCamera(){liveGeneration++;clearInterval(liveTimer);liveTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('ccVideo');v.srcObject=null;v.hidden=true;$('ccReticle').hidden=true;$('ccStop').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Scan Food';lastFrame=lastScanned=null;steady=0}
+function stopCamera(){liveGeneration++;clearInterval(liveTimer);liveTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('ccVideo');v.srcObject=null;v.hidden=true;$('ccReticle').hidden=true;$('ccStop').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Start Scanning';lastFrame=lastScanned=null;steady=0}
 function clearScan(){stopCamera();items=[];pendingImage='';scanFrames=[];frameSignatures=[];foodConfirmed=false;inspecting=false;rejectedSignature=null;retryAfter=0;editId=null;$('ccPreview').hidden=true;$('ccPreview').removeAttribute('src');$('ccCamera').classList.remove('cc-portrait');$('ccOverlay').classList.remove('cc-working');$('ccOverlay').hidden=true;$('ccCameraPlaceholder').hidden=false;$('ccAnalyze').hidden=true;$('ccReview').hidden=true;txt('ccScanStatus','Sweep 180° or 360° around the meal.')}
 function choosePanel(name){if(panel==='scan'&&name!=='scan'){if(inspecting){clearScan()}else stopCamera();if(busy){$('ccOverlay').hidden=true;$('ccOverlay').classList.remove('cc-working');txt('ccScanStatus','Scan interrupted. Try again.');$('ccAnalyze').hidden=scanFrames.length!==4;$('ccAnalyze').textContent='Try again'}}panel=name;for(const x of d.querySelectorAll('[data-cc-panel]'))x.hidden=x.dataset.ccPanel!==name;for(const x of $('ccNav').querySelectorAll('button'))x.setAttribute('aria-selected',String(x.dataset.ccGo===name));$('ccContent').scrollTop=0;if(name==='today')renderToday();if(name==='scan')renderScanCalorieStatus();if(name==='profile')renderProfile();if(name==='progress')renderProgress()}
 const DISCLAIMER_KEY='pixhero-calorie-disclaimer-v2',disclaimer=$('ccDisclaimer');
@@ -16713,7 +16713,7 @@ $('ccLive').onclick=async()=>{
     }
    }catch(e){txt('ccScanStatus','Hold the meal in view. '+e.message)}
   },450)
- }catch{stopCamera();$('ccCameraPlaceholder').hidden=false;cameraFallback=true;txt('ccScanStatus','Tap Scan Food to capture each of the four angles.');$('ccCaptureFile').click()}
+ }catch{stopCamera();$('ccCameraPlaceholder').hidden=false;cameraFallback=true;txt('ccScanStatus','Tap Start Scanning to capture each of the four angles.');$('ccCaptureFile').click()}
 };
 
 button.hidden=!document.documentElement.classList.contains('pixhero-app-mode');
