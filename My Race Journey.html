@@ -1195,15 +1195,28 @@ function journeyVariantGroups(){
  const v=journeyVariantReview(),p=prefs(),confirmed=new Set(journeyCacheNames()),rejected=new Set(v.rejected),deleted=new Set([...(p.removed||[]),...(p.purgedRaces||[])]),matches=makeJourneyVariantMatcher(profile.name);
  return v.candidates.filter(g=>g&&typeof g.name==='string'&&matches(g.name)>=0&&!confirmed.has(g.name)&&!rejected.has(g.name)&&Array.isArray(g.rows)&&g.rows.length&&g.rows.every(r=>r.name===g.name&&r.id&&Array.isArray(r.splits))&&g.rows.some(r=>!deleted.has(r.id)));
 }
+// Prompt years are also selectable when no official race is confirmed in that year.
+function journeyPromptYear(day){return /^(\d{4})-\d{2}-\d{2}$/.exec(String(day||''))?.[1]||''}
+function journeyPromptInYear(day){const year=$('year')?.value||journeyCurrentYear();return year==='all'||journeyPromptYear(day)===year}
+function journeyIncludePromptYears(days){
+ const select=$('year');if(!select)return;
+ const before=select.value,added=days.map(journeyPromptYear).filter(Boolean),existing=Array.from(select.options,o=>o.value);
+ const years=[...new Set([...existing,...added])].sort().reverse();
+ if(years.length===existing.length)return;
+ select.replaceChildren(...years.map(y=>new Option(y==='all'?'All':y,y)));
+ if(years.includes(before))select.value=before;
+}
 function renderJourneyVariantPrompt(){
  const slot=$('journeyVariantPrompt');if(!slot)return;
- const groups=journeyVariantGroups();
- slot.replaceChildren();slot.hidden=!groups.length;
- if(!groups.length)return;
- const title=document.createElement('strong');title.textContent='Possible race results';slot.append(title);
  const deleted=new Set([...(prefs().removed||[]),...(prefs().purgedRaces||[])]);
- for(const group of groups){
-  const rows=group.rows.filter(r=>!deleted.has(r.id)),row=rows[0],box=document.createElement('div'),question=document.createElement('p'),detail=document.createElement('small'),actions=document.createElement('div');
+ const groups=journeyVariantGroups().map(group=>({group,rows:group.rows.filter(r=>!deleted.has(r.id))}));
+ journeyIncludePromptYears(groups.flatMap(({rows})=>rows.map(r=>r.day)));
+ const visible=groups.map(({group,rows})=>({group,rows:rows.filter(r=>journeyPromptInYear(r.day))})).filter(g=>g.rows.length);
+ slot.replaceChildren();slot.hidden=!visible.length;
+ if(!visible.length)return;
+ const title=document.createElement('strong');title.textContent='Possible race results';slot.append(title);
+ for(const {group,rows} of visible){
+  const row=rows[0],box=document.createElement('div'),question=document.createElement('p'),detail=document.createElement('small'),actions=document.createElement('div');
   question.textContent='Did you run '+row.race+' on '+(journeySearchDate(row.day)?.formatted||row.day)+(row.location?' ('+row.location+')':'')+'?';
   detail.textContent='Listed as: '+group.name+(row.bib?' · Bib #'+row.bib:'')+(rows.length>1?' · '+(rows.length-1)+' more result'+(rows.length===2?'':'s')+' under this name':'');
   detail.style.display='block';detail.style.margin='3px 0';actions.className='journey-no-chip-actions';
@@ -1400,7 +1413,7 @@ async function openJourneyWithoutResults(){
  write('journey-confirmed-profile',profile);saveSuggestions();$('status').classList.remove('loading','search-error');$('status').textContent='';$('noMatchError').textContent='';openConfirmedJourney();
 }
 $('journeySkipResults').onclick=()=>{if(!profile.profile_id||prefs().names.length||journeySearching)return;records=[];groups=new Map();void openJourneyWithoutResults();};
-function openConfirmedJourney(){let p=prefs();try{window.PixHeroFavoriteSync.confirmIdentity(profile,p.names)}catch{}void window.PixHeroFavoriteSync.sync();$('matches').hidden=true;$('login').hidden=true;$('identityToggleRow').hidden=true;$('dashboard').hidden=false;$('runnerToolbar').hidden=false;$('runner').textContent=displayRunner(p.names);const select=$('year'),old=select.value,current=journeyCurrentYear(),years=[...new Set([current,...journeyAllRaceRows().map(r=>r.day.slice(0,4)).filter(y=>/^\d{4}$/.test(y))])].sort().reverse();select.replaceChildren(...years.map(y=>new Option(y,y)));select.value=years.includes(old)?old:current;render()}function displayRunner(names){let typed=norm(profile.name).split(' ');function score(n){let t=norm(n).split(' ');return (n.includes(',')?-100:0)+(t[0]===typed[0]?30:0)+(t.at(-1)===typed.at(-1)?25:0)+(t.length>=2?10:0)+(groups.get(n)?.length||0)/100}return [...names].sort((a,b)=>score(b)-score(a))[0]||profile.name}function sameResult(a,b){if(!!a.virtual!==!!b.virtual)return false;if(a.id===b.id)return true;if(a.individual===b.individual||norm(a.name)!==norm(b.name)||!a.km||a.km!==b.km)return false;let delta=Math.abs(Date.parse(a.day)-Date.parse(b.day))/86400000;if(delta>1)return false;let x=seconds(a.chip),y=seconds(b.chip);if(x==null||x!==y)return false;if(a.bib&&b.bib&&norm(a.bib)!==norm(b.bib))return false;let tokens=n=>norm(n).split(' ').filter(t=>t.length>2&&!/^(RUN|RACE|MARATHON|MANILA|PHILIPPINES|20[0-9]{2})$/.test(t));let aa=tokens(a.race),bb=tokens(b.race),shared=aa.filter(t=>bb.includes(t));return shared.length>=2||shared.length>=1&&(norm(a.location)===norm(b.location)&&!!a.location||a.bib&&b.bib&&norm(a.bib)===norm(b.bib))}function journeyOfficialRows(p){let out=[],names=new Set(p.names.map(cleanRunnerName));for(let r of records.filter(x=>names.has(x.name))){let i=out.findIndex(x=>sameResult(x,r));if(i<0){out.push({...r,aliases:[r.id]});continue}let old=out[i],preferred=r.individual&&!old.individual?r:old,other=preferred===old?r:old;let merged={...preferred,aliases:[...old.aliases,r.id]};for(let k in other)if(!merged[k]||(k==='splits'&&other.splits.length>merged.splits.length))merged[k]=other[k];if(merged.org==='OTHERS'&&other.org!=='OTHERS')merged.org=other.org;out[i]=merged}return out;}
+function openConfirmedJourney(){let p=prefs();try{window.PixHeroFavoriteSync.confirmIdentity(profile,p.names)}catch{}void window.PixHeroFavoriteSync.sync();$('matches').hidden=true;$('login').hidden=true;$('identityToggleRow').hidden=true;$('dashboard').hidden=false;$('runnerToolbar').hidden=false;$('runner').textContent=displayRunner(p.names);const select=$('year'),old=select.value,current=journeyCurrentYear(),years=[...new Set([current,...(/^\d{4}$/.test(old)?[old]:[]),...journeyAllRaceRows().map(r=>r.day.slice(0,4)).filter(y=>/^\d{4}$/.test(y))])].sort().reverse();select.replaceChildren(...years.map(y=>new Option(y,y)));select.value=years.includes(old)?old:current;render()}function displayRunner(names){let typed=norm(profile.name).split(' ');function score(n){let t=norm(n).split(' ');return (n.includes(',')?-100:0)+(t[0]===typed[0]?30:0)+(t.at(-1)===typed.at(-1)?25:0)+(t.length>=2?10:0)+(groups.get(n)?.length||0)/100}return [...names].sort((a,b)=>score(b)-score(a))[0]||profile.name}function sameResult(a,b){if(!!a.virtual!==!!b.virtual)return false;if(a.id===b.id)return true;if(a.individual===b.individual||norm(a.name)!==norm(b.name)||!a.km||a.km!==b.km)return false;let delta=Math.abs(Date.parse(a.day)-Date.parse(b.day))/86400000;if(delta>1)return false;let x=seconds(a.chip),y=seconds(b.chip);if(x==null||x!==y)return false;if(a.bib&&b.bib&&norm(a.bib)!==norm(b.bib))return false;let tokens=n=>norm(n).split(' ').filter(t=>t.length>2&&!/^(RUN|RACE|MARATHON|MANILA|PHILIPPINES|20[0-9]{2})$/.test(t));let aa=tokens(a.race),bb=tokens(b.race),shared=aa.filter(t=>bb.includes(t));return shared.length>=2||shared.length>=1&&(norm(a.location)===norm(b.location)&&!!a.location||a.bib&&b.bib&&norm(a.bib)===norm(b.bib))}function journeyOfficialRows(p){let out=[],names=new Set(p.names.map(cleanRunnerName));for(let r of records.filter(x=>names.has(x.name))){let i=out.findIndex(x=>sameResult(x,r));if(i<0){out.push({...r,aliases:[r.id]});continue}let old=out[i],preferred=r.individual&&!old.individual?r:old,other=preferred===old?r:old;let merged={...preferred,aliases:[...old.aliases,r.id]};for(let k in other)if(!merged[k]||(k==='splits'&&other.splits.length>merged.splits.length))merged[k]=other[k];if(merged.org==='OTHERS'&&other.org!=='OTHERS')merged.org=other.org;out[i]=merged}return out;}
 function journeyPromptResultKey(row){
  const km=Number(row.km),bib=journeyManualBibKey(row.bib);
  return !row.virtual&&row.day&&km>0&&Number.isFinite(km)&&bib?JSON.stringify([row.day,km,bib]):'';
@@ -2963,8 +2976,10 @@ function renderJourneyNoChipPrompt(calendar=undefined){
   if(activation.requireOfficialRoster&&!journeyLockedRosterEntry(choice,choice.options))return [];
   return choice.options.length?[choice]:[];
  }));
- slot.replaceChildren();slot.hidden=!active.length;
- for(const choice of active){
+ journeyIncludePromptYears(active.map(choice=>choice.day));
+ const visible=active.filter(choice=>journeyPromptInYear(choice.day));
+ slot.replaceChildren();slot.hidden=!visible.length;
+ for(const choice of visible){
   const box=document.createElement('div'),question=document.createElement('p'),actions=document.createElement('div');
   question.textContent='Did you run '+choice.p.nameP+' on '+new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(choice.day+'T00:00:00Z'))+' ('+choice.p.locationP+')?';actions.className='journey-no-chip-actions';
   const yes=document.createElement('button'),no=document.createElement('button');
