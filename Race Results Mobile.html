@@ -16617,10 +16617,50 @@ function emptyItem(){return {name:'',portion:'1 serving',kcal:0,protein:0,carbs:
 function updateReviewTotal(){txt('ccReviewTotal',fmt(sums(items).kcal)+' kcal');if(!$('ccOverlay').hidden){$('ccOverlay').replaceChildren(el('strong',(items.length&&items.every(i=>i.official||i.barcode||i.labelVisible)?'':'≈ ')+fmt(sums(items).kcal)+' kcal'),el('span',items.length&&items.every(i=>i.official)?'Published menu values':items.length&&items.every(i=>i.barcode||i.labelVisible)?'Nutrition facts · review serving':'Estimated meal · review portions'))}}
 function openManual(){if(busy)return;clearScan();sourceType='manual';items=[emptyItem()];$('ccMealDate').value=day();txt('ccNotes','Enter the serving and nutrition from a label or your own estimate.');renderItems();choosePanel('scan');$('ccReview').scrollIntoView({block:'start'})}
 $('ccManualToday').addEventListener('click',openManual);
+// Keep the original nutrition estimate as a local reference to avoid cumulative rounding.
+const nutrientKeys=['kcal','protein','carbs','fat'];
+function measuredPortion(text){
+ const t=String(text||'').trim();
+ if(/\d\s*(?:[-–—]|\bto\b)\s*\d/i.test(t)||/\b(?:g|grams?)\s*\/\s*(?:ml|millilit(?:er|re)s?)\b/i.test(t))return null;
+ const values=[...t.matchAll(/(?:^|[^\d.,])([0-9]+(?:[.,][0-9]+)?)\s*(kilograms?|kg|grams?|g|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l)\b/gi)];
+ if(values.length!==1)return null;
+ const raw=values[0][1];let amount=Number(/^\d{1,3},\d{3}$/.test(raw)?raw.replace(',',''):raw.replace(',','.')),u=values[0][2].toLowerCase(),unit;
+ if(u==='kg'||u.startsWith('kilogram')){amount*=1000;unit='g'}
+ else if(u==='g'||u.startsWith('gram'))unit='g';
+ else if(u==='l'||u.startsWith('liter')||u.startsWith('litre')){amount*=1000;unit='mL'}
+ else unit='mL';
+ return Number.isFinite(amount)&&amount>0&&amount<=10000?{amount,unit}:null
+}
+function portionReference(item,measurement,reset=false){
+ if(!measurement)return null;
+ const current=item.nutritionBasis;
+ if(!reset&&current?.unit===measurement.unit&&Number.isFinite(current.amount)&&current.amount>0&&nutrientKeys.every(k=>Number.isFinite(current[k])&&current[k]>=0))return current;
+ const base={amount:measurement.amount,unit:measurement.unit};
+ for(const k of nutrientKeys)base[k]=Math.max(0,Number(item[k])||0);
+ item.nutritionBasis=base;return base
+}
+function recalculatePortion(item,measurement){
+ const base=portionReference(item,measurement);if(!base)return;
+ const factor=measurement.amount/base.amount;
+ for(const k of nutrientKeys){const precision=k==='kcal'?1:10;item[k]=Math.round(base[k]*factor*precision)/precision}
+}
 function renderItems(){const root=$('ccItems');root.replaceChildren();$('ccReview').hidden=false;$('ccSaveMeal').textContent=editId?'Update meal':'Save meal';$('ccDeleteMeal').hidden=!editId;
  for(const [index,item] of items.entries()){const card=el('div',undefined,'cc-food-card'),title=el('div',undefined,'cc-food-title'),name=el('input'),remove=el('button','×','cc-small-btn');name.value=item.name;name.placeholder='Food or drink';name.maxLength=100;name.setAttribute('aria-label','Food name');name.oninput=()=>{item.name=name.value;delete item.official;delete item.barcode};remove.type='button';remove.setAttribute('aria-label','Remove food');remove.onclick=()=>{items.splice(index,1);renderItems()};const nameLabel=el('label');nameLabel.append(el('span','Food','cc-label'),name);title.append(nameLabel);if(items.length>1)title.append(remove);card.append(title);
-  const portion=el('input');portion.value=item.portion;portion.placeholder='Serving size';portion.maxLength=100;portion.setAttribute('aria-label','Portion');portion.oninput=()=>{item.portion=portion.value;delete item.official;delete item.barcode};const portionLabel=el('label');portionLabel.append(el('span','Serving size','cc-label'),portion);card.append(portionLabel);
-  const nutrients=el('details',undefined,'cc-nutrition'),summary=el('summary','Edit nutrition'),macro=el('div',undefined,'cc-macro-summary');const macroText=()=>fmt(item.kcal)+' kcal · '+dec(item.protein)+' g protein · '+dec(item.carbs)+' g carbs · '+dec(item.fat)+' g fat';macro.textContent=macroText();nutrients.open=sourceType==='manual'||!!editId||!item.name;nutrients.append(summary);const row=el('div',undefined,'cc-grid');for(const [k,label] of [['kcal','Calories (kcal)'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']]){const l=el('label'),input=el('input');input.type='number';input.min='0';input.max='10000';input.step=k==='kcal'?'1':'0.1';input.inputMode='decimal';input.value=item[k];input.oninput=()=>{item[k]=Math.max(0,Number(input.value)||0);delete item.official;delete item.barcode;macro.textContent=macroText();updateReviewTotal()};l.append(el('span',label,'cc-label'),input);row.append(l)}nutrients.append(row);card.append(macro,nutrients);
+  const portion=el('input'),measurement=measuredPortion(item.portion),numericPortion=!!measurement,portionLabel=el('label'),nutrientInputs={};
+  if(numericPortion){portion.type='number';portion.min='0.1';portion.max='10000';portion.step='any';portion.inputMode='decimal';portion.value=String(Math.round(measurement.amount*1000)/1000);portion.placeholder=measurement.unit;portion.setAttribute('aria-label','Serving size ('+measurement.unit+')');portionReference(item,measurement)}
+  else{portion.value=item.portion;portion.placeholder='e.g. 100 g or 1 serving';portion.maxLength=100;portion.setAttribute('aria-label','Serving size')}
+  portionLabel.append(el('span',numericPortion?'Serving size ('+measurement.unit+')':'Serving size','cc-label'),portion);card.append(portionLabel);
+  const nutrients=el('details',undefined,'cc-nutrition'),summary=el('summary','Edit nutrition'),macro=el('div',undefined,'cc-macro-summary');const macroText=()=>fmt(item.kcal)+' kcal · '+dec(item.protein)+' g protein · '+dec(item.carbs)+' g carbs · '+dec(item.fat)+' g fat';macro.textContent=macroText();nutrients.open=sourceType==='manual'||!!editId||!item.name;nutrients.append(summary);const row=el('div',undefined,'cc-grid');for(const [k,label] of [['kcal','Calories (kcal)'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)']]){const l=el('label'),input=el('input');input.type='number';input.min='0';input.max='10000';input.step=k==='kcal'?'1':'0.1';input.inputMode='decimal';input.value=item[k];nutrientInputs[k]=input;input.oninput=()=>{item[k]=Math.max(0,Number(input.value)||0);delete item.official;delete item.barcode;const m=measuredPortion(item.portion);if(m)portionReference(item,m,true);else delete item.nutritionBasis;macro.textContent=macroText();updateReviewTotal()};l.append(el('span',label,'cc-label'),input);row.append(l)}nutrients.append(row);card.append(macro,nutrients);
+  portion.oninput=()=>{
+   let next=null;
+   if(numericPortion){const amount=Number(portion.value);if(portion.value!==''&&Number.isFinite(amount)&&amount>=0.1&&amount<=10000)next={amount,unit:measurement.unit};item.portion=next?String(next.amount)+' '+next.unit:''}
+   else{item.portion=portion.value;next=measuredPortion(item.portion)}
+   if(next){if(!item.nutritionBasis||item.nutritionBasis.unit!==next.unit)portionReference(item,next,true);else recalculatePortion(item,next)}
+   // Do not change nutrition on invalid or unitless text; numeric empty cannot be saved.
+   delete item.official;delete item.barcode;
+   for(const k of nutrientKeys)nutrientInputs[k].value=item[k];
+   macro.textContent=macroText();updateReviewTotal()
+  };
   if(item.official){card.append(el('p','Menu-based nutrition · confirm customizations','cc-muted'))}
   if(item.labelVisible)card.append(el('p','Nutrition facts · confirm serving size','cc-muted'));
   if(item.barcode){const a=el('a','Nutrition data: Open Food Facts','cc-muted');a.href='https://world.openfoodfacts.org/product/'+item.barcode;a.target='_blank';a.rel='noopener';card.append(a)}
