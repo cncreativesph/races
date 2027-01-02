@@ -5307,9 +5307,7 @@ function journeyRaceConfig(r){
     const journeyAccessDialog=document.getElementById('journeyAccessDialog');
     function showJourneyAccessPrompt(title){
       document.getElementById('journeyAccessTitle').textContent=title;
-      window.PixHeroUpdatePriority?.applyLoginGate();
-      if(!journeyAccessDialog.open)journeyAccessDialog.showModal();
-      window.PixHeroUpdatePriority?.applyLoginGate();
+      if(!window.PixHeroUpdatePriority?.applyLoginGate()&&!journeyAccessDialog.open)journeyAccessDialog.showModal();
     }
     window.PixHeroCalendarAccess=Object.freeze({check:()=>privatePilot.checkRaceCardSession(),prompt:()=>showJourneyAccessPrompt('Create Calendar')});
     document.getElementById('journeyAccessClose').addEventListener('click',()=>journeyAccessDialog.close());
@@ -16215,42 +16213,16 @@ reset();
  let running=false,known=false,older=false,shown=false,attempts=0,nextAt=0;
  let readyResolve;const ready=new Promise(resolve=>{readyResolve=resolve});
  const gate=document.getElementById('journeyAccessDialog');
- let gateOriginal=null;
- // Keep the existing login gate's access restrictions, but replace its action
- // with the store on outdated builds. Do not alter profiles or saved data.
+ // One mandatory dialog and one identical appearance on every tab.
+ // Never leave the login dialog on top of it; the latest build retains its
+ // original login restrictions and wording.
  function applyLoginGate(){
-  if(!gate||!known||!older)return false;
-  const title=gate.querySelector('h2'),message=gate.querySelector('p'),button=gate.querySelector('#goToMyJourney');
-  if(!title||!message||!button)return false;
-  if(!gateOriginal)gateOriginal={title:title.textContent,message:message.textContent,button:button.textContent};
-  title.textContent=d.querySelector('h2').textContent;
-  message.textContent=d.querySelector('p').textContent;
-  button.textContent=latest.text;
-  const close=gate.querySelector('#journeyAccessClose');
-  if(close){close.hidden=true;close.style.setProperty('display','none','important')}
-  if(gate.open){shown=true;if(d.open)d.close()}
+  if(!known||!older)return false;
+  if(gate?.open)gate.close();
+  showForVisit();
   return true;
  }
- function restoreLoginGate(){
-  if(!gateOriginal||!gate)return;
-  gate.querySelector('h2').textContent=gateOriginal.title;
-  gate.querySelector('p').textContent=gateOriginal.message;
-  gate.querySelector('#goToMyJourney').textContent=gateOriginal.button;
-  const close=gate.querySelector('#journeyAccessClose');
-  if(close){close.hidden=false;close.style.removeProperty('display')}
-  gateOriginal=null;
- }
- if(gate){
-  gate.addEventListener('click',e=>{
-   if(!(known&&older))return;
-   if(e.target===gate||e.target.closest('#journeyAccessClose')){e.preventDefault();e.stopImmediatePropagation();return}
-   if(e.target.closest('#goToMyJourney')){
-    e.preventDefault();e.stopImmediatePropagation();window.location.assign(latest.store);
-   }
-  },true);
-  gate.addEventListener('cancel',e=>{if(known&&older)e.preventDefault()});
-  new MutationObserver(()=>{if(known&&older){if(gate.open)applyLoginGate();else showForVisit()}}).observe(gate,{attributes:true,attributeFilter:['open']});
- }
+ if(gate)new MutationObserver(()=>{if(known&&older&&gate.open)applyLoginGate()}).observe(gate,{attributes:true,attributeFilter:['open']});
  window.PixHeroUpdatePriority=Object.freeze({ready,applyLoginGate});
  // Compare version names separately from build numbers; later/TestFlight builds
  // must never be prompted to downgrade. Unknown or malformed values fail closed.
@@ -16266,12 +16238,12 @@ reset();
   if(versionOrder===0&&!build)return false;
   older=versionOrder<0||(versionOrder===0&&cmp(build,parse(latest.build))<0);
   known=true;
-  if(older)applyLoginGate();else{restoreLoginGate();if(d.open)d.close()}
+  if(older)applyLoginGate();else if(d.open)d.close()
   return true;
  }
  function showForVisit(){
   if(!known||!older||document.hidden)return;
-  if(gate?.open){applyLoginGate();return}
+  if(gate?.open)gate.close();
   if(d.open)return;
   try{d.showModal();shown=true}catch{}
  }
@@ -16305,11 +16277,11 @@ reset();
  setTimeout(probe,100);setTimeout(readyResolve,4800);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){probe();showForVisit()}});
  document.addEventListener('close',()=>{if(known&&older)setTimeout(showForVisit,0)},true);
- window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;known=false;older=false;restoreLoginGate();attempts=0;nextAt=0;probe()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;known=false;older=false;attempts=0;nextAt=0;probe()}});
  window.addEventListener('focus',()=>{probe();showForVisit()});
  new MutationObserver(records=>{
   if(!known||!older||document.hidden)return;
-  const blocker=gate?.open?gate:d;
+  const blocker=d;
   if(records.some(r=>r.target.tagName==='DIALOG'&&r.target!==blocker&&r.target.open)){
    if(blocker.open){try{blocker.close();blocker.showModal()}catch{}}
    else showForVisit();
