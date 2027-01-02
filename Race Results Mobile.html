@@ -16270,6 +16270,7 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
 #pxCalorie .cc-chart text{fill:#a5abb4;font:10px Poppins,sans-serif}#pxCalorie #ccDailyChart{height:auto;min-height:148px;aspect-ratio:340/174}#pxCalorie #ccDailyChart [role=button]{cursor:pointer;touch-action:manipulation}#pxCalorie #ccDailyChart [role=button]:focus{outline:2px solid #f4f5f7;outline-offset:0}
 #pxCalorie .cc-target-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:10px;padding:10px 2px;border:1px solid #34363b;border-radius:11px;background:#16181b;font-size:11px;color:#a9adb5}#pxCalorie .cc-target-breakdown>div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;padding:1px 4px;text-align:center}#pxCalorie .cc-target-breakdown>div:nth-child(2),#pxCalorie .cc-target-breakdown>div:nth-child(3){border-left:1px solid #41454c}#pxCalorie .cc-target-breakdown>div>span{line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center}#pxCalorie .cc-target-breakdown strong{white-space:nowrap;color:#f3f4f6;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}#pxCalorie #ccWorkoutRow{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #34363b;margin:8px 8px 0;padding-top:8px}#pxCalorie #ccWorkoutRow>span{min-height:0}#pxCalorie #ccGoalAdjustment{grid-column:1/-1;margin:8px 8px 0;padding-top:6px;border-top:1px solid #34363b}#pxCalorie .cc-target-breakdown [hidden],#pxCalorie .cc-target-breakdown[hidden],#pxCalorie #ccGoalAdjustment:empty{display:none!important}
 #pxCalorie .cc-profile-actions{display:flex;flex-direction:column;gap:8px}#pxCalorie .cc-profile-actions button{width:100%}#pxCalorie .cc-profile-actions button[hidden]{display:none!important}#pxCalorie #ccProfileForm[data-locked="true"] :is(input,select){opacity:1;color:#f3f4f6;-webkit-text-fill-color:#f3f4f6;cursor:default}#pxCalorie #ccProfileForm[data-locked="true"] .pixhero-text-clear{display:none!important}
+#pxCalorie .cc-scan-actions{display:flex;gap:8px;align-items:stretch}#pxCalorie .cc-scan-actions #ccLive{flex:1;min-width:0}#pxCalorie .cc-scan-actions #ccScanLock{flex:0 0 48px;display:grid;place-content:center;padding:0;color:#a9adb5}#pxCalorie #ccScanLock[hidden]{display:none!important}#pxCalorie #ccScanCalorieStatus[data-state="locked"]{color:#ffaaa5}
 #pxCalorie .cc-profile form{display:grid;gap:10px}
 #pxCalorie #ccBMIGuidance[data-state="warning"],#pxCalorie #ccBMICategory[data-state="warning"]{color:#ff9e9e}#pxCalorie #ccBMICategory[data-state="healthy"]{color:#78d69a}
 @media(min-width:640px){#pxCalorie{height:min(94dvh,900px);border:1px solid #383b42;border-radius:20px}}
@@ -16302,7 +16303,7 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
   <section data-cc-panel="scan" hidden>
    <div class="cc-card"><div class="cc-section-title" style="margin-bottom:4px"><h3>Food scanner</h3></div><p id="ccScanCalorieStatus" class="cc-muted" style="margin:0 0 10px"></p>
     <div class="cc-camera" id="ccCamera"><div class="cc-placeholder" id="ccCameraPlaceholder">Scan food or nutrition facts.</div><video id="ccVideo" muted playsinline autoplay hidden></video><img id="ccPreview" alt="Meal preview" hidden><div class="cc-reticle" id="ccReticle" hidden><svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="rotate(-90 50 50)"><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="0"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-25"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-50"/><circle cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="22 78" stroke-dashoffset="-75"/></g></svg></div><div class="cc-overlay" id="ccOverlay" hidden></div></div>
-    <button class="cc-primary" id="ccLive" type="button" style="width:100%">Start Scanning</button><div class="cc-muted" style="margin-top:9px"><strong style="color:#f3f4f6">Scan food or nutrition facts.</strong><br>Food: 5 scans per day only<br>Nutrition facts: Unlimited scans</div>
+    <div class="cc-scan-actions"><button class="cc-primary" id="ccLive" type="button" disabled>Start Scanning</button><button class="cc-secondary" id="ccScanLock" type="button" data-cc-go="profile" aria-label="Update profile to unlock scanner" title="Update profile to unlock scanner"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button></div><div class="cc-muted" style="margin-top:9px"><strong style="color:#f3f4f6">Scan food or nutrition facts.</strong><br>Food: 5 scans per day only<br>Nutrition facts: Unlimited scans</div>
     <input id="ccCaptureFile" type="file" accept="image/*" capture="environment" hidden>
     <p id="ccScanStatus" class="cc-muted" style="margin-top:9px" role="status">Sweep 180° or 360° around the meal.</p>
     <p class="cc-muted" style="margin-top:6px">Calorie estimates may vary.</p>
@@ -16589,6 +16590,7 @@ function bmi(p){return p.weight/(p.height/100)**2}
 const activityNames={1.2:'Sedentary',1.375:'Lightly active',1.55:'Moderately active',1.725:'Very active',1.9:'Extra active'};
 function validProfile(p){return p&&p.height>=100&&p.height<=250&&p.weight>=25&&p.weight<=350&&p.age>=20&&p.age<=100&&['male','female'].includes(p.sex)&&(Number(p.exerciseKcal)>0||Object.prototype.hasOwnProperty.call(activityNames,p.activity))&&Number.isFinite(Number(p.exerciseKcal??0))&&Number(p.exerciseKcal??0)>=0&&Number(p.exerciseKcal??0)<=10000}
 function dailyProfile(date){const p=db.dailyProfiles?.[date];return validProfile(p)?p:null}
+function hasTodayProfile(){return !!dailyProfile(day())&&dailyTarget(day())>0}
 function dailyTarget(date){const p=dailyProfile(date);return p?(Number.isFinite(p.target)&&p.target>0?p.target:calc(p).target):0}
 function phtDate(at){try{const parts=new Intl.DateTimeFormat('en',{timeZone:PHT,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(at));return ['year','month','day'].map(k=>parts.find(x=>x.type===k).value).join('-')}catch{return ''}}
 function displayDate(date){return new Date(date+'T12:00:00Z').toLocaleDateString('en-PH',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})}
@@ -16605,7 +16607,7 @@ function calc(p){
 }
 function category(v){return v<18.5?'Underweight':v<25?'Healthy weight':v<30?'Overweight':'Obesity range'}
 function sums(list){return list.reduce((a,i)=>{for(const k of ['kcal','protein','carbs','fat'])a[k]+=Number(i[k])||0;return a},{kcal:0,protein:0,carbs:0,fat:0})}
-function stopCamera(){liveGeneration++;clearInterval(liveTimer);liveTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('ccVideo');v.srcObject=null;v.hidden=true;$('ccReticle').hidden=true;$('ccStop').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Start Scanning';lastFrame=lastScanned=null;steady=0}
+function stopCamera(){liveGeneration++;clearInterval(liveTimer);liveTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('ccVideo');v.srcObject=null;v.hidden=true;$('ccReticle').hidden=true;$('ccStop').hidden=true;$('ccLive').disabled=!hasTodayProfile();$('ccLive').textContent='Start Scanning';lastFrame=lastScanned=null;steady=0}
 function clearScan(){stopCamera();items=[];pendingImage='';scanFrames=[];frameSignatures=[];foodConfirmed=false;inspecting=false;rejectedSignature=null;retryAfter=0;labelMode=false;labelSignature=null;editId=null;$('ccPreview').hidden=true;$('ccPreview').removeAttribute('src');$('ccCamera').classList.remove('cc-portrait');$('ccOverlay').classList.remove('cc-working');$('ccOverlay').hidden=true;$('ccCameraPlaceholder').hidden=false;$('ccAnalyze').hidden=true;$('ccReview').hidden=true;txt('ccScanStatus','Sweep 180° or 360° around the meal.')}
 function choosePanel(name){if(panel==='scan'&&name!=='scan'){if(inspecting){clearScan()}else stopCamera();if(busy){$('ccOverlay').hidden=true;$('ccOverlay').classList.remove('cc-working');txt('ccScanStatus','Scan interrupted. Try again.');$('ccAnalyze').hidden=scanFrames.length!==4;$('ccAnalyze').textContent='Try again'}}panel=name;for(const x of d.querySelectorAll('[data-cc-panel]'))x.hidden=x.dataset.ccPanel!==name;for(const x of $('ccNav').querySelectorAll('button'))x.setAttribute('aria-selected',String(x.dataset.ccGo===name));$('ccContent').scrollTop=0;if(name==='today')renderToday();if(name==='scan')renderScanCalorieStatus();if(name==='profile')renderProfile();if(name==='progress')renderProgress()}
 const DISCLAIMER_KEY='pixhero-calorie-disclaimer-v3',disclaimer=$('ccDisclaimer');
@@ -16649,7 +16651,12 @@ function calorieStatus(target,consumed){
  const difference=Math.round(target)-Math.round(consumed);
  return difference===0?'Daily calorie target reached':difference>0?fmt(difference)+' kcal remaining':fmt(-difference)+' kcal above estimated target';
 }
-function renderScanCalorieStatus(){const date=day(),target=dailyTarget(date),consumed=sums(db.meals.filter(m=>m.date===date).flatMap(m=>m.items)).kcal;txt('ccScanCalorieStatus',target?'Today: '+calorieStatus(target,consumed):'Set your daily calorie target in Profile.')}
+function renderScanCalorieStatus(){const date=day(),target=dailyTarget(date),consumed=sums(db.meals.filter(m=>m.date===date).flatMap(m=>m.items)).kcal,allowed=hasTodayProfile();
+ if(!allowed&&stream)clearScan();
+ $('ccLive').disabled=!allowed||(!stream&&(busy||uploading||inspecting));$('ccScanLock').hidden=allowed;$('ccAnalyze').disabled=!allowed||busy;
+ txt('ccScanCalorieStatus',allowed?'Today: '+calorieStatus(target,consumed):'Update your profile for today before you can use the scanner.');
+ $('ccScanCalorieStatus').dataset.state=allowed?'':'locked';
+}
 function renderToday(){const date=$('ccDay').value||day(),meals=db.meals.filter(m=>m.date===date),s=sums(meals.flatMap(m=>m.items));txt('ccConsumed',fmt(s.kcal));for(const [id,k] of [['ccProtein','protein'],['ccCarbs','carbs'],['ccFat','fat']])txt(id,dec(s[k])+' g');const target=dailyTarget(date),badge=$('ccTargetBadge');badge.hidden=!target;if(target){const diff=Math.round(target)-Math.round(s.kcal);badge.dataset.state=diff===0?'met':diff>0?'below':'above';badge.textContent=diff===0?'Target reached':diff>0?'Below target':'Above target'}$('ccProgressBar').style.width=target?Math.min(100,s.kcal/target*100)+'%':'0';txt('ccTargetText',target?fmt(target)+' kcal estimated target · '+calorieStatus(target,s.kcal):(date===day()?'Set today’s planned activity intensity in Profile.':'No calorie target recorded for this day.'));const list=$('ccMealLog');list.replaceChildren();if(!meals.length){list.append(el('p','No meals logged yet.','cc-muted'));return}for(const m of meals.slice().reverse()){const row=el('div',undefined,'cc-row'),desc=el('div'),btn=el('button','Edit','cc-small-btn');btn.type='button';desc.append(el('strong',m.type+' · '+fmt(sums(m.items).kcal)+' kcal'),el('p',m.items.map(i=>i.name).join(', '),'cc-muted'));btn.addEventListener('click',()=>{clearScan();items=JSON.parse(JSON.stringify(m.items));editId=m.id;sourceType=m.source||'manual';$('ccMealDate').value=m.date;$('ccMealType').value=m.type;renderItems();choosePanel('scan');$('ccReview').scrollIntoView({block:'start'});});row.append(desc,btn);list.append(row)}}
 $('ccDay').addEventListener('change',renderToday);
 function profileStatus(message="",state=""){const status=$("ccProfileStatus");status.dataset.state=state;status.textContent=message}
@@ -16695,7 +16702,7 @@ $('ccProfileForm').addEventListener('submit',e=>{
  if(idx>=0)db.history[idx]=measurement;else db.history.push(measurement);
  if(save()){profileStatus();showCalculated(p);profileEditing=false;captureProfileFields();updateProfileActions();recordAnonymousProfileSave()}else{db.profile=old;db.history=historyBefore;if(prev)db.dailyProfiles[date]=prev;else delete db.dailyProfiles[date];profileStatus('Could not save to this device.','error')}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.open&&panel==='profile'&&profileDate!==day())renderProfile()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.open&&token){if(panel==='profile'&&profileDate!==day())renderProfile();if(panel==='scan')renderScanCalorieStatus()}});
 function chart(id,values){const svg=$(id),ns='http://www.w3.org/2000/svg';svg.replaceChildren();const create=(tag,a,t)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(a))n.setAttribute(k,v);if(t!==undefined)n.textContent=t;svg.append(n);return n};if(!values.length){create('text',{x:160,y:70,'text-anchor':'middle'},'Record a measurement to start');return}const min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min),top=max+range*.15,bottom=min-range*.15,pts=values.map((v,i)=>[32+(values.length===1?0:i*265/(values.length-1)),115-(v-bottom)/(top-bottom)*92]);for(const y of [24,70,115])create('line',{x1:30,x2:300,y1:y,y2:y,stroke:'#34383e'});if(pts.length>1)create('polyline',{points:pts.map(p=>p.join(',')).join(' '),stroke:'#487bb6','stroke-width':3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});pts.forEach(([x,y])=>create('circle',{cx:x,cy:y,r:3.5,fill:'#7db5ff'}));create('text',{x:8,y:18},dec(top));create('text',{x:8,y:133},dec(bottom));create('text',{x:300,y:12,'text-anchor':'end'},dec(values.at(-1)))}
 function renderProgress(){
  const chartDate=$('ccDay').value||day();renderDailyChart(chartDate,dailyTarget(chartDate));
@@ -16816,13 +16823,13 @@ function rejectCandidate(signature,message){
  $('ccAnalyze').hidden=true;scanPrompt(message);
 }
 async function readFiles(files){
- if(!files.length||busy||uploading||inspecting)return;
+ if(!hasTodayProfile()){renderScanCalorieStatus();return}if(!files.length||busy||uploading||inspecting)return;
  if(scanFrames.length>=4||!$('ccReview').hidden)clearScan();
  if(files.length>4-scanFrames.length){txt('ccScanStatus','Capture another angle of the same meal.');return}
  stopCamera();const gen=sessionGeneration,lg=liveGeneration;uploading=true;$('ccLive').disabled=true;
  try{
   for(const file of files){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();if(gen!==sessionGeneration||lg!==liveGeneration||panel!=='scan')return;$('ccCamera').classList.toggle('cc-portrait',img.naturalHeight>img.naturalWidth);const image=scale(img,img.naturalWidth,img.naturalHeight);if(scanFrames.includes(image)){txt('ccScanStatus','Use a different angle of the same meal.');continue}await inspectCandidate(image,null,scale(img,img.naturalWidth,img.naturalHeight,1280,1100000));if(!d.open||panel!=='scan'||!$('ccReview').hidden||busy)return;}finally{URL.revokeObjectURL(url)}}
- }catch{txt('ccScanStatus','Cannot open this photo. Try a JPEG image.')}finally{uploading=false;if(!busy){$('ccLive').disabled=false}}
+ }catch{txt('ccScanStatus','Cannot open this photo. Try a JPEG image.')}finally{uploading=false;if(!busy){renderScanCalorieStatus()}}
 }
 $('ccCaptureFile').onchange=e=>{readFiles(Array.from(e.target.files));e.target.value=''};
 function manualOnLimit(){
@@ -16842,9 +16849,9 @@ function showLabelRetry(){
  $('ccOverlay').classList.remove('cc-working');$('ccOverlay').replaceChildren(el('strong','Nutrition facts detected'),el('span',msg));txt('ccScanStatus',msg)
 }
 async function inspectCandidate(image,signature,ocrImage=image){
- if(inspecting||!token)return;inspecting=true;const gen=sessionGeneration,lg=liveGeneration;
+ if(!hasTodayProfile()){renderScanCalorieStatus();return}if(inspecting||!token)return;inspecting=true;const gen=sessionGeneration,lg=liveGeneration;
  txt('ccScanStatus','Checking food or nutrition facts…');$('ccOverlay').hidden=false;$('ccOverlay').classList.add('cc-working');$('ccOverlay').textContent='Checking subject…';
- const active=()=>gen===sessionGeneration&&lg===liveGeneration&&d.open&&panel==='scan';
+ const active=()=>gen===sessionGeneration&&lg===liveGeneration&&d.open&&panel==='scan'&&hasTodayProfile();
  try{
   const local=await readNutritionOCR(ocrImage);
   if(!active())return;
@@ -16870,25 +16877,25 @@ async function inspectCandidate(image,signature,ocrImage=image){
  }catch(e){if(active())rejectCandidate(signature,'Food screening unavailable. Try again.')}
  finally{if(gen===sessionGeneration&&lg===liveGeneration){inspecting=false;$('ccOverlay').classList.remove('cc-working')}}
 }
-async function analyze(images,retry=false){if(busy||!token||!foodConfirmed||images.length!==4)return;const image=images[0];pendingImage=image;busy=true;const gen=sessionGeneration,lg=liveGeneration;$('ccAnalyze').disabled=true;txt('ccScanStatus','Analyzing food…');$('ccOverlay').hidden=false;$('ccOverlay').classList.add('cc-working');$('ccOverlay').textContent='Analyzing food…';$('ccLive').disabled=!stream;try{let j=await api('scan',scanRequest({images,ocrOnly:true},retry));if(j.items?.length===1&&j.items[0].detectedBarcode&&!j.items[0].labelVisible){const found=await barcodeLookup(j.items[0].detectedBarcode);if(found){j.items=[labelResult(found,j.items[0])];j.notes='Confirm the serving size on your package.'}}if(gen!==sessionGeneration||!d.open||lg!==liveGeneration)return;if(!j.items?.length){retrySubject('Keep the same food in view. Try again.');return}if(stream)stopCamera();showScanResult(j,image,'Four angles analyzed. Review the estimate.');}catch(e){if(gen!==sessionGeneration||lg!==liveGeneration)return;if(e.status===429){manualOnLimit();return}if(stream){retrySubject(e.message)}else{$('ccOverlay').hidden=true;txt('ccScanStatus',e.message);if(scanFrames.length===4){$('ccAnalyze').hidden=false;$('ccAnalyze').textContent='Try again'}}}finally{if(gen===sessionGeneration){busy=false;$('ccAnalyze').disabled=false;$('ccLive').disabled=false;$('ccOverlay').classList.remove('cc-working')}}}
+async function analyze(images,retry=false){if(!hasTodayProfile()){renderScanCalorieStatus();return}if(busy||!token||!foodConfirmed||images.length!==4)return;const image=images[0];pendingImage=image;busy=true;const gen=sessionGeneration,lg=liveGeneration;$('ccAnalyze').disabled=true;txt('ccScanStatus','Analyzing food…');$('ccOverlay').hidden=false;$('ccOverlay').classList.add('cc-working');$('ccOverlay').textContent='Analyzing food…';$('ccLive').disabled=!stream;try{let j=await api('scan',scanRequest({images,ocrOnly:true},retry));if(j.items?.length===1&&j.items[0].detectedBarcode&&!j.items[0].labelVisible){const found=await barcodeLookup(j.items[0].detectedBarcode);if(found){j.items=[labelResult(found,j.items[0])];j.notes='Confirm the serving size on your package.'}}if(gen!==sessionGeneration||!d.open||lg!==liveGeneration||!hasTodayProfile())return;if(!j.items?.length){retrySubject('Keep the same food in view. Try again.');return}if(stream)stopCamera();showScanResult(j,image,'Four angles analyzed. Review the estimate.');}catch(e){if(gen!==sessionGeneration||lg!==liveGeneration)return;if(e.status===429){manualOnLimit();return}if(stream){retrySubject(e.message)}else{$('ccOverlay').hidden=true;txt('ccScanStatus',e.message);if(scanFrames.length===4){$('ccAnalyze').hidden=false;$('ccAnalyze').textContent='Try again'}}}finally{if(gen===sessionGeneration){busy=false;renderScanCalorieStatus();$('ccOverlay').classList.remove('cc-working')}}}
 $('ccAnalyze').onclick=()=>scanFrames.length===4&&analyze(scanFrames.slice(),true);
 $('ccStop').onclick=()=>{stopCamera();$('ccCameraPlaceholder').hidden=false;txt('ccScanStatus','Camera stopped.')};
 $('ccLive').onclick=async()=>{
  if(stream){clearScan();txt('ccScanStatus','Camera stopped.');return}
- if(busy||uploading||inspecting)return;
+ if(!hasTodayProfile()){renderScanCalorieStatus();return}if(busy||uploading||inspecting)return;
  if(scanFrames.length===4||!$('ccReview').hidden||(!foodConfirmed&&scanFrames.length))clearScan();
  if(cameraFallback||!navigator.mediaDevices?.getUserMedia){warmNutritionOCR().catch(()=>{});warmFoodModel().catch(()=>{});$('ccCaptureFile').click();return}
  const gen=++liveGeneration;$('ccLive').disabled=true;warmNutritionOCR().catch(()=>{});warmFoodModel().catch(()=>{});
  try{
   const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  if(gen!==liveGeneration||!d.open||panel!=='scan'){s.getTracks().forEach(t=>t.stop());return}
+  if(gen!==liveGeneration||!d.open||panel!=='scan'||!hasTodayProfile()){s.getTracks().forEach(t=>t.stop());return}
   stream=s;const v=$('ccVideo');v.srcObject=s;v.hidden=false;await v.play();
   $('ccPreview').hidden=true;$('ccLive').disabled=false;$('ccLive').textContent='Stop Camera';$('ccCamera').classList.toggle('cc-portrait',v.videoHeight>v.videoWidth);$('ccCameraPlaceholder').hidden=true;$('ccReticle').hidden=false;
   scanPrompt();
   const sample=document.createElement('canvas');sample.width=24;sample.height=24;const ctx=sample.getContext('2d',{willReadFrequently:true});
   let lastCapture=Date.now(),lastChanged=0;const distance=(a,b)=>a.reduce((sum,n,i)=>sum+Math.abs(n-b[i]),0)/a.length;
   liveTimer=setInterval(()=>{
-   if(!stream||busy||inspecting||gen!==liveGeneration||v.readyState<2)return;
+   if(!hasTodayProfile()){clearScan();renderScanCalorieStatus();return}if(!stream||busy||inspecting||gen!==liveGeneration||v.readyState<2)return;
    try{
     ctx.drawImage(v,0,0,24,24);const data=ctx.getImageData(0,0,24,24).data,gray=Array.from({length:576},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])/3);
     const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<9&&mean>22?steady+1:0;lastFrame=gray;
@@ -16920,9 +16927,10 @@ $('ccLive').onclick=async()=>{
     }
    }catch(e){scanPrompt('Keep the meal in view and try again.');lastCapture=Date.now();}
   },450)
- }catch{stopCamera();$('ccCameraPlaceholder').hidden=false;cameraFallback=true;txt('ccScanStatus','Tap Start Scanning to capture each of the four angles.');$('ccCaptureFile').click()}
+ }catch{stopCamera();$('ccCameraPlaceholder').hidden=false;if(!hasTodayProfile()){renderScanCalorieStatus();return}cameraFallback=true;txt('ccScanStatus','Tap Start Scanning to capture each of the four angles.');$('ccCaptureFile').click()}
 };
 
+let gateDate=day();setInterval(()=>{const date=day();if(date===gateDate)return;gateDate=date;if(d.open&&token){if(panel==='scan')renderScanCalorieStatus();else if(panel==='profile')renderProfile();else if(panel==='today'){$('ccDay').value=date;renderToday()}}},15000);
 button.hidden=!document.documentElement.classList.contains('pixhero-app-mode');
 })();
 </script>
