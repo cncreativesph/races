@@ -16298,7 +16298,7 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
   <section data-cc-panel="today">
    <div class="cc-card cc-hero"><div class="cc-section-title"><span class="cc-brand">DAILY FUEL</span></div><div class="cc-calorie-label-row"><span class="cc-label">Calories logged</span><span id="ccTargetBadge" class="cc-target-badge" hidden></span></div><div><strong class="cc-big" id="ccConsumed">0</strong> <span class="cc-muted">kcal</span></div><div class="cc-bar"><span id="ccProgressBar"></span></div><p class="cc-muted" id="ccTargetText">Set today’s planned activity intensity in Profile.</p><div class="cc-hero-actions"><button class="cc-primary" type="button" data-cc-go="scan">Scan food</button><button class="cc-secondary" type="button" id="ccManualToday">Add manually</button></div></div>
    <div class="cc-card cc-triple"><div><span class="cc-label">Protein</span><strong id="ccProtein">0 g</strong></div><div><span class="cc-label">Carbs</span><strong id="ccCarbs">0 g</strong></div><div><span class="cc-label">Fat</span><strong id="ccFat">0 g</strong></div></div>
-   <div class="cc-card"><div class="cc-section-title"><h3>Meal log</h3><span class="cc-muted">PHT</span></div><div id="ccMealLog"></div></div>
+   <div class="cc-card"><div class="cc-section-title"><h3>Meal log</h3></div><div id="ccMealLog"></div></div>
   </section>
   <section data-cc-panel="scan" hidden>
    <div class="cc-card"><div class="cc-section-title" style="margin-bottom:4px"><h3>Food scanner</h3></div><p id="ccScanCalorieStatus" class="cc-muted" style="margin:0 0 10px"></p>
@@ -16665,7 +16665,7 @@ function captureProfileFields(){profileFields=Object.fromEntries([...$('ccProfil
 function updateProfileActions(){const exists=!!dailyProfile(profileDate),locked=exists&&!profileEditing,f=$('ccProfileForm');f.dataset.locked=String(locked);$('ccProfileSummary').hidden=!locked;for(const field of f.querySelectorAll('input,select,textarea'))field.disabled=locked;$('ccEditProfile').hidden=!locked;$('ccProfileSubmit').hidden=locked;$('ccProfileSubmit').textContent=exists?'Save Changes':'Save Profile';$('ccDiscardProfile').hidden=!(exists&&profileEditing)}
 function renderProfile(){
  profileDate=day();const current=dailyProfile(profileDate),p=current||db.profile,f=$('ccProfileForm');
- txt('ccProfileDate',displayDate(profileDate)+' · PHT');f.reset();
+ txt('ccProfileDate',displayDate(profileDate));f.reset();
  if(p)for(const k of ['height','weight','age','sex'])if(f.elements[k]&&p[k]!==undefined)f.elements[k].value=p[k];
  goalAuto=!(p&&Object.hasOwn(goalNames,p.goalMode));f.elements.goalMode.value=goalAuto?suggestedGoal(p):p.goalMode;f.elements.activity.value=current?String(current.activity):'';f.elements.exerciseKcal.value=current?.exerciseKcal?String(current.exerciseKcal):'';const shown=readProfileForm();showCalculated(shown);
  const matches=current&&validProfile(shown)&&Object.hasOwn(activityNames,shown.activity)&&['height','weight','age','sex','activity'].every(k=>current[k]===shown[k])&&Number(current.exerciseKcal||0)===shown.exerciseKcal&&(current.goal||'maintain')===shown.goal&&Math.round(dailyTarget(profileDate))===calc(shown).target;
