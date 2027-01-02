@@ -16705,13 +16705,16 @@ $('ccLive').onclick=async()=>{
     if(rejectedSignature){if(now<retryAfter||!distinctAngle(gray,rejectedSignature)){steady=0;lastChanged=0;return}rejectedSignature=null;lastCapture=now;lastChanged=0;steady=0;return}
     const novel=frameSignatures.every(sig=>distinctAngle(gray,sig));
     if(novel&&!lastChanged)lastChanged=now;if(!novel)lastChanged=0;
-    if(mean>22&&novel&&now-lastCapture>=(scanFrames.length?2800:1400)&&steady>=(scanFrames.length?3:2)&&(!scanFrames.length||now-lastChanged>=1350)){
+    // The first candidate is locally screened regardless of hand motion. Only later angles require a stable, distinct view.
+    const firstReady=scanFrames.length===0&&now-lastCapture>=1400;
+    const nextReady=scanFrames.length>0&&now-lastCapture>=2800&&steady>=3&&now-lastChanged>=1350;
+    if(mean>22&&novel&&(firstReady||nextReady)){
      const image=scale(v,v.videoWidth,v.videoHeight);
      if(scanFrames.includes(image))return;
      lastCapture=now;lastChanged=0;steady=0;
      inspectCandidate(image,gray,scale(v,v.videoWidth,v.videoHeight,1280,1100000));
     }
-   }catch(e){txt('ccScanStatus','Hold the meal in view. '+e.message)}
+   }catch(e){scanPrompt('Keep the meal in view and try again.');lastCapture=Date.now();}
   },450)
  }catch{stopCamera();$('ccCameraPlaceholder').hidden=false;cameraFallback=true;txt('ccScanStatus','Tap Start Scanning to capture each of the four angles.');$('ccCaptureFile').click()}
 };
