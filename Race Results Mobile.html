@@ -16278,6 +16278,11 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
 #pxCalorie .cc-target-badge{display:inline-flex;align-items:center;border:1px solid #7db5ff65;border-radius:999px;background:#7db5ff18;color:#a5caff;font-size:10px;font-weight:600;padding:4px 9px;line-height:1.3;white-space:nowrap}
 #pxCalorie .cc-target-badge[data-state="met"]{border-color:#67b5a56e;background:#65ad9d20;color:#a8dfd4}
 #pxCalorie .cc-target-badge[data-state="above"]{border-color:#c7a87670;background:#c7a87620;color:#efd3a2}
+
+/* Match the Personalize My Photo entry fields; iOS zooms focused values below 16px. */
+#pxCalorie :is(input:not(.cc-pin):not([type="file"]):not([type="hidden"]),select,textarea){font-size:16px!important;line-height:1.4}
+#pxCalorie :is(input:not(.cc-pin),textarea)::placeholder{font-size:12px!important;font-weight:400;opacity:1}
+@media(max-width:360px){#pxCalorie :is(input:not(.cc-pin),textarea)::placeholder{font-size:11px!important}}
 </style>
 <dialog id="pxCalorie" aria-labelledby="ccTitle">
  <header class="cc-head"><div><div class="cc-brand">PIXHERO</div><h2 id="ccTitle">CALORIE COUNTER</h2></div><button class="cc-close" id="ccClose" type="button" aria-label="Close">×</button></header>
@@ -16460,15 +16465,56 @@ async function isFoodLocally(image){
 // Reject minor vibration, panning, shadows and isolated local movement.
 function distinctAngle(a,b,size=24){
  if(!b)return true;
- let best=Infinity,bestChanged=0;
- for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
-  let offset=0,count=0;
-  for(let y=3;y<size-3;y++)for(let x=3;x<size-3;x++){offset+=a[y*size+x]-b[(y+dy)*size+x+dx];count++}
-  offset=Math.max(-35,Math.min(35,offset/count));let sum=0,changed=0;
-  for(let y=3;y<size-3;y++)for(let x=3;x<size-3;x++){const diff=Math.abs(a[y*size+x]-b[(y+dy)*size+x+dx]-offset);sum+=diff;if(diff>=22)changed++}
-  const d=sum/count;if(d<best){best=d;bestChanged=changed/count}
+ // Compare the image region at multiple scales: zoom, pan, slight camera roll
+ // and exposure changes of an already accepted angle cannot advance the sweep.
+ const center=(size-1)/2,margin=3,limit=7.5,changedLimit=.18,errors=new Float32Array((size-2*margin)**2);
+ function similar(src,dst,scale,angle,dx,dy,step){
+  const c=Math.cos(angle)*scale,k=Math.sin(angle)*scale;let sum=0,n=0;
+  for(let y=margin;y<size-margin;y+=step)for(let x=margin;x<size-margin;x+=step){
+   const u=center+c*(x-center)-k*(y-center)+dx,v=center+k*(x-center)+c*(y-center)+dy;
+   if(u<0||v<0||u>=size-1||v>=size-1)continue;
+   const ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy,i=iy*size+ix;
+   const q=(dst[i]*(1-fx)+dst[i+1]*fx)*(1-fy)+(dst[i+size]*(1-fx)+dst[i+size+1]*fx)*fy;
+   const e=src[y*size+x]-q;errors[n++]=e;sum+=e;
+  }
+  if(n<Math.ceil((size-2*margin)/step)**2*.82)return false;
+  const offset=Math.max(-35,Math.min(35,sum/n));let absolute=0,changed=0;
+  for(let i=0;i<n;i++){const d=Math.abs(errors[i]-offset);absolute+=d;if(d>=22)changed++}
+  // A sparse pass cheaply rules out clearly different transforms; verify an
+  // apparent match using the complete overlapping region.
+  // At large scale differences, earlier downsampling has lost fine texture.
+  // Allow a slightly wider photometric tolerance while requiring geometric alignment.
+  const zoomTolerance=scale<=.6?2.5:scale<=.75?1:0,zoomChanged=scale<=.6?.045:0;
+  return absolute/n<limit+zoomTolerance+(step===1?0:2)||changed/n<changedLimit+zoomChanged+(step===1?0:.045)
  }
- return best>=7.5&&bestChanged>=.18
+ function lowPass(src){
+  const out=new Float32Array(src.length);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let sum=0,total=0;for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){const k=(yy===0?2:1)*(xx===0?2:1),j=Math.max(0,Math.min(size-1,y+yy))*size+Math.max(0,Math.min(size-1,x+xx));sum+=src[j]*k;total+=k}out[y*size+x]=sum/total}
+  return out
+ }
+ const blurA=lowPass(a),blurB=lowPass(b);
+ function sameView(src,dst,scale,angle,dx,dy){
+  if(similar(src,dst,scale,angle,dx,dy,2)&&similar(src,dst,scale,angle,dx,dy,1))return true;
+  // A zoomed-out view contains less texture in the corresponding patch.
+  // Compare a low-pass version of the closer view before treating it as novel.
+  if(scale<=.65){const smooth=src===a?blurA:blurB;return similar(smooth,dst,scale,angle,dx,dy,2)&&similar(smooth,dst,scale,angle,dx,dy,1)}
+  return false
+ }
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(sameView(a,b,1,0,dx,dy))return false;
+ // Search close zooms and camera rolls first. Use reciprocal matching for
+ // substantial zooms, so the smaller field of view is compared inside the larger.
+ const scales=[.95,.90,.85,.80,.75,.70,.65,.60,.55,.50,.45,.40,.35,.30];
+ for(const scale of [1,...scales]){
+  for(const deg of [0,-4,4,-8,8]){
+   if(scale===1&&deg===0)continue;const angle=deg*Math.PI/180;
+   if(sameView(a,b,scale,angle,0,0)||sameView(b,a,scale,angle,0,0))return false;
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+    if(dx===0&&dy===0)continue;
+    if(sameView(a,b,scale,angle,dx,dy)||sameView(b,a,scale,angle,dx,dy))return false;
+   }
+  }
+ }
+ return true
 }
 
 function bmi(p){return p.weight/(p.height/100)**2}
