@@ -11072,8 +11072,6 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 #pixhero-update-prompt .finisher-prompt-inner{display:grid;gap:16px;padding:0 16px 20px}
 #pixhero-update-prompt header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px -4px;padding:12px 16px;background:var(--card-bg,#181818);border-bottom:1px solid var(--card-border,#303030);width:auto}
 #pixhero-update-prompt h2{margin:0;font-size:17px;font-weight:900;line-height:1.35;text-transform:uppercase}
-#pixhero-update-prompt header [data-close]{appearance:none;-webkit-appearance:none;flex:0 0 32px;width:32px;height:32px;min-width:0;min-height:0;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#pixhero-update-prompt header [data-close] svg{width:1em;height:1em;pointer-events:none;display:block}
 #pixhero-update-prompt [hidden]{display:none!important}
 #pixhero-update-prompt .finisher-prompt-message{margin:0;color:var(--text-primary,#F3F3F3);font-size:14px;line-height:1.6}
 #pixhero-update-prompt [data-store]{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:12px;background:#007aff;color:#fff;font-size:13px;font-weight:900;text-decoration:none;text-align:center}
@@ -11081,8 +11079,8 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
 </style>
 <dialog id="pixhero-update-prompt" aria-labelledby="pixhero-update-heading" aria-describedby="pixhero-update-message">
 <div class="finisher-prompt-inner">
-<header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2><button type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20M22 2L2 22"/></svg></button></header>
-<p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to get the latest features and improvements.</p>
+<header><h2 id="pixhero-update-heading">UPDATE PIXHERO</h2></header>
+<p id="pixhero-update-message" class="finisher-prompt-message">Update PixHero to continue using this app.</p>
 <a data-store hidden target="_blank" rel="noopener noreferrer"></a>
 </div>
 </dialog>
@@ -11097,8 +11095,47 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
  if(!latest)return;
  const store=d.querySelector('[data-store]');
  store.href=latest.store;store.textContent=latest.text;store.hidden=false;
- d.querySelector('[data-close]').addEventListener('click',()=>{if(d.open)d.close()});
+ d.addEventListener('cancel',e=>e.preventDefault());
  let running=false,known=false,older=false,shown=false,attempts=0,nextAt=0;
+ let readyResolve;const ready=new Promise(resolve=>{readyResolve=resolve});
+ const gate=document.getElementById('journeyAccessDialog');
+ let gateOriginal=null;
+ // Keep the existing login gate's access restrictions, but replace its action
+ // with the store on outdated builds. Do not alter profiles or saved data.
+ function applyLoginGate(){
+  if(!gate||!known||!older)return false;
+  const title=gate.querySelector('h2'),message=gate.querySelector('p'),button=gate.querySelector('#goToMyJourney');
+  if(!title||!message||!button)return false;
+  if(!gateOriginal)gateOriginal={title:title.textContent,message:message.textContent,button:button.textContent};
+  title.textContent=d.querySelector('h2').textContent;
+  message.textContent=d.querySelector('p').textContent;
+  button.textContent=latest.text;
+  const close=gate.querySelector('#journeyAccessClose');
+  if(close){close.hidden=true;close.style.setProperty('display','none','important')}
+  if(gate.open){shown=true;if(d.open)d.close()}
+  return true;
+ }
+ function restoreLoginGate(){
+  if(!gateOriginal||!gate)return;
+  gate.querySelector('h2').textContent=gateOriginal.title;
+  gate.querySelector('p').textContent=gateOriginal.message;
+  gate.querySelector('#goToMyJourney').textContent=gateOriginal.button;
+  const close=gate.querySelector('#journeyAccessClose');
+  if(close){close.hidden=false;close.style.removeProperty('display')}
+  gateOriginal=null;
+ }
+ if(gate){
+  gate.addEventListener('click',e=>{
+   if(!(known&&older))return;
+   if(e.target===gate||e.target.closest('#journeyAccessClose')){e.preventDefault();e.stopImmediatePropagation();return}
+   if(e.target.closest('#goToMyJourney')){
+    e.preventDefault();e.stopImmediatePropagation();window.location.assign(latest.store);
+   }
+  },true);
+  gate.addEventListener('cancel',e=>{if(known&&older)e.preventDefault()});
+  new MutationObserver(()=>{if(known&&older){if(gate.open)applyLoginGate();else showForVisit()}}).observe(gate,{attributes:true,attributeFilter:['open']});
+ }
+ window.PixHeroUpdatePriority=Object.freeze({ready,applyLoginGate});
  // Compare version names separately from build numbers; later/TestFlight builds
  // must never be prompted to downgrade. Unknown or malformed values fail closed.
  function parse(v){if(typeof v!=='string'&&typeof v!=='number')return null;const t=String(v).trim();if(!/^\d{1,10}(?:\.\d{1,10}){0,5}$/.test(t))return null;return t.split('.').map(Number)}
@@ -11108,13 +11145,18 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
   if(!data||typeof data!=='object'||(data.type&&data.type!=='deviceInfo')||(data.reqType&&data.reqType!=='deviceInfo'))return false;
   if(data.platform&&String(data.platform).toLowerCase()!==platform)return false;
   const v=parse(data.appVersion),build=parse(data.appVersionCode);
-  if(!v||!build)return false;
+  if(!v)return false;
   const versionOrder=cmp(v,parse(latest.version));
+  if(versionOrder===0&&!build)return false;
   older=versionOrder<0||(versionOrder===0&&cmp(build,parse(latest.build))<0);
-  known=true;if(!older&&d.open)d.close();return true;
+  known=true;
+  if(older)applyLoginGate();else{restoreLoginGate();if(d.open)d.close()}
+  return true;
  }
  function showForVisit(){
-  if(!known||!older||shown||document.hidden||d.open||document.querySelector('dialog[open]'))return;
+  if(!known||!older||document.hidden)return;
+  if(gate?.open){applyLoginGate();return}
+  if(d.open)return;
   try{d.showModal();shown=true}catch{}
  }
  function probe(){
@@ -11122,7 +11164,8 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
   attempts++;running=true;let timer,restore=()=>{},settled=false;
   const finish=ok=>{
    if(settled)return;settled=true;clearTimeout(timer);restore();running=false;
-   if(ok){showForVisit();return}
+   if(ok){readyResolve();showForVisit();return}
+   readyResolve();
    nextAt=Date.now()+1500;if(attempts<2)setTimeout(probe,1550);
   };
   timer=setTimeout(()=>finish(false),4500);
@@ -11143,11 +11186,19 @@ html body .pixhero-text-clear-wrap > button.pixhero-text-clear[hidden] {display:
   }catch{finish(false)}
  }
  // No storage, tracking, or startup dependency. Only the outdated visit shows.
- setTimeout(probe,650);
+ setTimeout(probe,100);setTimeout(readyResolve,4800);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){probe();showForVisit()}});
- document.addEventListener('close',e=>{if(e.target!==d)showForVisit()},true);
- window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;known=false;older=false;attempts=0;nextAt=0;probe()}});
+ document.addEventListener('close',()=>{if(known&&older)setTimeout(showForVisit,0)},true);
+ window.addEventListener('pageshow',e=>{if(e.persisted){shown=d.open;known=false;older=false;restoreLoginGate();attempts=0;nextAt=0;probe()}});
  window.addEventListener('focus',()=>{probe();showForVisit()});
+ new MutationObserver(records=>{
+  if(!known||!older||document.hidden)return;
+  const blocker=gate?.open?gate:d;
+  if(records.some(r=>r.target.tagName==='DIALOG'&&r.target!==blocker&&r.target.open)){
+   if(blocker.open){try{blocker.close();blocker.showModal()}catch{}}
+   else showForVisit();
+  }
+ }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 })();
 </script>
 </body></html>
