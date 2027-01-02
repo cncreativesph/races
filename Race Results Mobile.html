@@ -16181,19 +16181,19 @@ reset();
 
 </script>
 <style id="pxCalorieStyle">
-#pxCalorieCounter{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:7px 12px;margin:0 0 6px;background:#176ac2;color:#fff;border:0;border-radius:13px;font:650 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:34px;cursor:pointer;touch-action:manipulation}
+#pxCalorieCounter{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:7px 12px;margin:0 0 6px;background:#176ac2;color:#fff;border:0;border-radius:13px;font:650 13px/1.4 Poppins,sans-serif;min-height:34px;cursor:pointer;touch-action:manipulation}
 #pxCalorieCounter svg{width:18px;height:18px}
 #pxCreateCalendar{display:none!important}
 html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
-#pxCalorie{--cc-accent:#7db5ff;--cc-yellow:#7db5ff;--cc-card:#1b1d21;--cc-border:#34363b;box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100vw,620px);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-radius:0;background:#111216;color:#f8f8f9;color-scheme:dark;font:400 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+#pxCalorie{--cc-accent:#7db5ff;--cc-yellow:#7db5ff;--cc-card:#1b1d21;--cc-border:#34363b;box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100vw,620px);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;border-radius:0;background:#111216;color:#f8f8f9;color-scheme:dark;font:400 13px/1.5 Poppins,sans-serif;overflow:hidden}
 #pxCalorie[open]{display:flex;flex-direction:column}html.pixhero-app-mode #pxCalorie{padding-bottom:30px}html.pixhero-app-mode[data-pixhero-device="android"] #pxCalorie{padding-bottom:15px}#pxCalorie::backdrop{background:#000d}
-#pxCalorie *,#pxCalorie *::before,#pxCalorie *::after{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important}
+#pxCalorie *,#pxCalorie *::before,#pxCalorie *::after{box-sizing:border-box;font-family:Poppins,sans-serif!important}
 #pxCalorie [hidden]{display:none!important}
 #pxCalorie :is(button,input,select){font:inherit;color:inherit;box-shadow:none;margin:0;min-width:0}
 #pxCalorie button{cursor:pointer;touch-action:manipulation}
 #pxCalorie .cc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px 9px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--cc-border);flex:none;background:#111216}
-#pxCalorie .cc-brand{font-size:10px;font-weight:600;letter-spacing:.075em;color:var(--cc-yellow)}
-#pxCalorie h2,#pxCalorie h3,#pxCalorie p{margin:0}#pxCalorie h2{font-size:19px;font-weight:650}#pxCalorie h3{font-size:15px;font-weight:600}
+#pxCalorie .cc-brand{font-size:9px;font-weight:800;letter-spacing:1.6px;color:var(--cc-yellow)}
+#pxCalorie h2,#pxCalorie h3,#pxCalorie p{margin:0}#pxCalorie h2{font-size:18px;font-weight:700}#pxCalorie h3{font-size:15px;font-weight:700}#pxCalorie .cc-head h2{font-size:18px;line-height:1.2;letter-spacing:-.3px;font-weight:700}@media(max-width:480px){#pxCalorie .cc-head h2{font-size:17px}}
 #pxCalorie .cc-close{width:36px;height:36px;border:1px solid var(--cc-border);border-radius:50%;background:#23252a;color:#fff;font-size:21px;display:grid;place-items:center;padding:0;flex:none}
 #pxCalorie .cc-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:13px;min-height:0}
 #pxCalorie .cc-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:calc(72dvh - 55px);padding:18px}
@@ -16201,8 +16201,8 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
 #pxCalorie .cc-lock h2{font-size:17px}#pxCalorie .cc-lock p{color:#aaa;font-size:13px}
 #pxCalorie .cc-lock form{display:grid;gap:12px;width:min(100%,300px)}
 #pxCalorie input,#pxCalorie select{font-weight:400;width:100%;min-height:42px;border:1px solid #45474d;border-radius:10px;color:#fff;background:#222428;padding:8px 11px;appearance:auto}
-#pxCalorie input.cc-pin{min-height:52px;text-align:center;text-indent:.24em;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.24em;background:#222;appearance:none;-webkit-appearance:none}
-#pxCalorie .cc-primary,#pxCalorie .cc-secondary{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;padding:11px 12px;font-weight:600;min-height:42px;border:1px solid transparent}
+#pxCalorie input.cc-pin{min-height:52px;text-align:center;text-indent:.24em;font:700 22px Poppins,sans-serif;letter-spacing:.24em;background:#222;appearance:none;-webkit-appearance:none}
+#pxCalorie .cc-primary,#pxCalorie .cc-secondary{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;padding:11px 12px;font-weight:700;min-height:42px;border:1px solid transparent}
 #pxCalorie .cc-primary{background:#176ac2;color:#fff}#pxCalorie .cc-secondary{background:#282b31;border-color:#41434a;color:#f3f4f5}
 #pxCalorie .cc-primary:disabled,#pxCalorie .cc-secondary:disabled{opacity:.5;cursor:not-allowed}
 #pxCalorie .cc-card{border:1px solid var(--cc-border);background:var(--cc-card);border-radius:17px;padding:14px;margin:0 0 12px}
@@ -16211,14 +16211,14 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
 #pxCalorie .cc-label{font-size:12px;color:#abb0b8;font-weight:600;display:block;margin:0 0 4px}
 #pxCalorie .cc-muted{font-size:12px;color:#a9adb5;line-height:1.55}
 #pxCalorie .cc-error{font-size:12px;color:#ffaaa5;white-space:pre-wrap}
-#pxCalorie .cc-num{font-size:35px;font-weight:650;letter-spacing:-.035em;line-height:1.05;color:var(--cc-yellow)}
-#pxCalorie .cc-big{font-size:52px;font-weight:650;letter-spacing:-.035em;line-height:.98;color:var(--cc-yellow)}
+#pxCalorie .cc-num{font-size:35px;font-weight:800;letter-spacing:-.035em;line-height:1.05;color:var(--cc-yellow)}
+#pxCalorie .cc-big{font-size:52px;font-weight:800;letter-spacing:-.035em;line-height:.98;color:var(--cc-yellow)}
 #pxCalorie .cc-hero{display:grid;gap:7px}#pxCalorie .cc-hero-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:7px}
 #pxCalorie .cc-bar{height:7px;border-radius:99px;background:#3a3b41;overflow:hidden;margin:6px 0}
 #pxCalorie .cc-bar>span{display:block;height:100%;background:var(--cc-accent);border-radius:99px;width:0}
 #pxCalorie .cc-section-title{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 10px}
 #pxCalorie .cc-nav{display:grid;grid-template-columns:repeat(4,1fr);flex:none;border-top:1px solid #303239;background:#18191e;padding:5px 4px max(8px,env(safe-area-inset-bottom))}
-#pxCalorie .cc-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;color:#a7a9af;font:600 10px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:45px}
+#pxCalorie .cc-nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;color:#a7a9af;font:600 10px/1.3 Poppins,sans-serif;min-height:45px}
 #pxCalorie .cc-nav button[aria-selected="true"]{color:var(--cc-yellow)}
 #pxCalorie .cc-nav svg,#pxCalorie .cc-hero-actions svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #pxCalorie .cc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--cc-border)}
@@ -16264,12 +16264,12 @@ html:not(.pixhero-app-mode) #pxCalorieCounter{display:none!important}
 #pxCalorie #ccReview .pixhero-text-clear-wrap > input{padding-right:9px!important}
 #pxCalorie #ccReview .cc-food-card select{margin-top:0}
 #pxCalorie .cc-chart{width:100%;height:140px;display:block;margin:8px auto;background:#14171a;border-radius:9px}
-#pxCalorie .cc-chart text{fill:#a5abb4;font:10px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}#pxCalorie #ccDailyChart{height:auto;min-height:148px;aspect-ratio:340/174}#pxCalorie #ccDailyChart [role=button]{cursor:pointer;touch-action:manipulation}#pxCalorie #ccDailyChart [role=button]:focus{outline:2px solid #f4f5f7;outline-offset:0}
+#pxCalorie .cc-chart text{fill:#a5abb4;font:10px Poppins,sans-serif}#pxCalorie #ccDailyChart{height:auto;min-height:148px;aspect-ratio:340/174}#pxCalorie #ccDailyChart [role=button]{cursor:pointer;touch-action:manipulation}#pxCalorie #ccDailyChart [role=button]:focus{outline:2px solid #f4f5f7;outline-offset:0}
 #pxCalorie .cc-profile form{display:grid;gap:10px}
 @media(min-width:640px){#pxCalorie{height:min(94dvh,900px);border:1px solid #383b42;border-radius:20px}}
-:is(#ccDisclaimer,#ccPrivacyNotice){box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(calc(100% - 32px),440px);max-width:calc(100% - 32px);max-height:85dvh;overflow:auto;padding:20px;border:1px solid #37393e;border-radius:20px;background:#1b1d21;color:#f8f8f9;box-shadow:0 14px 50px #0009;color-scheme:dark;font:400 14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-:is(#ccDisclaimer,#ccPrivacyNotice) *{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important}:is(#ccDisclaimer,#ccPrivacyNotice)::backdrop{background:#000b}:is(#ccDisclaimer,#ccPrivacyNotice) h2{margin:0 0 14px;text-align:center;font:650 20px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#f8f8f9}:is(#ccDisclaimer,#ccPrivacyNotice) p{margin:0 0 18px;color:#e5e6e9;font:400 13px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-:is(#ccDisclaimerClose,#ccPrivacyClose){display:block;width:100%;padding:12px;background:#176ac2;color:#fff;border:0;border-radius:12px;font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;min-height:44px}
+:is(#ccDisclaimer,#ccPrivacyNotice){box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(calc(100% - 32px),440px);max-width:calc(100% - 32px);max-height:85dvh;overflow:auto;padding:20px;border:1px solid #37393e;border-radius:20px;background:#1b1d21;color:#f8f8f9;box-shadow:0 14px 50px #0009;color-scheme:dark;font:400 14px/1.6 Poppins,sans-serif}
+:is(#ccDisclaimer,#ccPrivacyNotice) *{font-family:Poppins,sans-serif!important}:is(#ccDisclaimer,#ccPrivacyNotice)::backdrop{background:#000b}:is(#ccDisclaimer,#ccPrivacyNotice) h2{margin:0 0 14px;text-align:center;font:650 20px/1.25 Poppins,sans-serif;color:#f8f8f9}:is(#ccDisclaimer,#ccPrivacyNotice) p{margin:0 0 18px;color:#e5e6e9;font:400 13px/1.65 Poppins,sans-serif}
+:is(#ccDisclaimerClose,#ccPrivacyClose){display:block;width:100%;padding:12px;background:#176ac2;color:#fff;border:0;border-radius:12px;font:600 14px Poppins,sans-serif;cursor:pointer;min-height:44px}
 #pxCalorie .cc-privacy-link{border:0;background:none;color:var(--cc-accent);font-size:12px;font-weight:500;text-decoration:underline;padding:3px 0 0;min-height:25px}
 </style>
 <dialog id="pxCalorie" aria-labelledby="ccTitle">
@@ -16393,14 +16393,14 @@ async function readNutritionOCR(image){
 function distinctAngle(a,b,size=24){
  if(!b)return true;
  let best=Infinity,bestChanged=0;
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
   let offset=0,count=0;
-  for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){offset+=a[y*size+x]-b[(y+dy)*size+x+dx];count++}
-  offset=Math.max(-25,Math.min(25,offset/count));let sum=0,changed=0;
-  for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){const diff=Math.abs(a[y*size+x]-b[(y+dy)*size+x+dx]-offset);sum+=diff;if(diff>=16)changed++}
+  for(let y=2;y<size-2;y++)for(let x=2;x<size-2;x++){offset+=a[y*size+x]-b[(y+dy)*size+x+dx];count++}
+  offset=Math.max(-35,Math.min(35,offset/count));let sum=0,changed=0;
+  for(let y=2;y<size-2;y++)for(let x=2;x<size-2;x++){const diff=Math.abs(a[y*size+x]-b[(y+dy)*size+x+dx]-offset);sum+=diff;if(diff>=22)changed++}
   const d=sum/count;if(d<best){best=d;bestChanged=changed/count}
  }
- return best>=8&&bestChanged>=.20
+ return best>=11&&bestChanged>=.25
 }
 
 function bmi(p){return p.weight/(p.height/100)**2}
@@ -16543,9 +16543,9 @@ function scanPrompt(){
  const n=scanFrames.length;$('ccReticle').querySelectorAll('circle').forEach((c,i)=>c.classList.toggle('done',i<n));
  $('ccOverlay').classList.remove('cc-working');$('ccOverlay').hidden=false;
  const row=el('div',undefined,'cc-sweep-row'),arrow=el('span','↻','cc-sweep-arrow'),label=el('div',undefined,'cc-sweep-text'),progress=el('div',undefined,'cc-sweep-progress');
- arrow.setAttribute('aria-hidden','true');label.append(el('div',n+'/4 angles captured'),el('div',n===0?'Start above the meal':n===1?'Rotate slowly around the meal':n===2?'Continue to another angle':'Keep rotating for the final view','cc-sweep-caption'));row.append(arrow,label);
+ arrow.setAttribute('aria-hidden','true');label.append(el('div',n+'/4 angles captured'),el('div',n===0?'Start above the meal':n===1?'Move to a different angle, then hold steady':n===2?'Continue to another angle and hold steady':'Move to the final angle and hold steady','cc-sweep-caption'));row.append(arrow,label);
  for(let i=0;i<4;i++)progress.append(el('i',undefined,i<n?'done':''));$('ccOverlay').replaceChildren(row,progress);
- txt('ccScanStatus',n===1?'Move slowly to a different angle.':n===2?'Continue to a third angle.':n===3?'Move to the final angle.':'Capturing the first angle…');
+ txt('ccScanStatus',n===1?'Move to a different angle, then hold briefly.':n===2?'Move to a third angle, then hold briefly.':n===3?'Move to the final angle, then hold briefly.':'Capturing the first angle…');
 
 }
 async function readFiles(files){
@@ -16617,10 +16617,10 @@ $('ccLive').onclick=async()=>{
    if(!stream||busy||inspecting||gen!==liveGeneration||v.readyState<2)return;
    try{
     ctx.drawImage(v,0,0,24,24);const data=ctx.getImageData(0,0,24,24).data,gray=Array.from({length:576},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])/3);
-    const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<12&&mean>22?steady+1:0;lastFrame=gray;
+    const mean=gray.reduce((a,b)=>a+b,0)/gray.length;const diff=lastFrame?distance(gray,lastFrame):99;steady=diff<5&&mean>22?steady+1:0;lastFrame=gray;
     const now=Date.now(),novel=frameSignatures.every(sig=>distinctAngle(gray,sig));
     if(novel&&!lastChanged)lastChanged=now;if(!novel)lastChanged=0;
-    if(mean>22&&novel&&now-lastCapture>=1400&&(steady>=2||now-lastChanged>=2500)){
+    if(mean>22&&novel&&now-lastCapture>=(scanFrames.length?2800:1400)&&steady>=(scanFrames.length?3:2)&&(!scanFrames.length||now-lastChanged>=1350)){
      const image=scale(v,v.videoWidth,v.videoHeight);
      if(scanFrames.includes(image))return;
      scanFrames.push(image);frameSignatures.push(gray);lastCapture=now;lastChanged=0;steady=0;
